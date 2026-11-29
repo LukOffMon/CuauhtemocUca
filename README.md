@@ -12,6 +12,14 @@ Los datos se guardan en el navegador de cada dispositivo. Para pasarlos a otro: 
 
 Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEED_PERIODS` y `SEED_TASKS` al inicio del script: los cambios llegan solos a la app sin borrar lo que el alumno editó desde ella.
 
+## Ecología · Expedición al Jardín Botánico UAA
+
+`ecologia/index.html`: reporte en conjunto (Luka Santiago Macías Lara y Mauricio Alférez Herrera) de la expedición del 28 de octubre de 2026, con animación de entrada (maceta, gota y planta). Mobile first.
+**https://lukoffmon.github.io/CuauhtemocUca/ecologia/**
+
+- `ecologia/img/`: fotos del recorrido, de la Colección Zoológica y de los frijoles, reducidas para el celular.
+- Los reportes individuales van en el PDF que se entrega aparte; ese PDF enlaza a esta página.
+
 ## Playlist → MP3
 
 `playlist-mp3/`: página para convertir una playlist de YouTube a MP3 en un ZIP. Corre en tu computadora (`python3 server.py`); ver `playlist-mp3/README.md`.
