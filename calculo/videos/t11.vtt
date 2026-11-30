@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:10.245 --> 00:00:20.102
+Optimizar es encontrar el mejor valor posible: el volumen más grande, el material más chico. La herramienta es la misma de siempre: derivar e igualar a cero.
+
+00:00:20.752 --> 00:00:35.228
+El método tiene seis pasos. Dibuja y nombra variables. Escribe la función objetivo. Usa la restricción para dejar una sola variable, y escribe el dominio. Deriva e iguala a cero. Justifica. Y responde con unidades.
+
+00:00:36.978 --> 00:00:49.500
+Ejemplo: con 40 metros de cerca, ¿qué rectángulo encierra más área? El área es equis por y. La restricción es el perímetro: 2 equis más 2 y igual a 40, así que y es 20 menos equis.
+
+00:00:50.150 --> 00:00:55.927
+Sustituyo: el área queda 20 equis menos equis al cuadrado, con equis entre cero y 20.
+
+00:00:56.577 --> 00:01:01.612
+Derivo: 20 menos 2 equis. Igualo a cero: equis igual a 10.
+
+00:01:02.262 --> 00:01:11.330
+La segunda derivada es menos 2, negativa: es un máximo. El corral óptimo es un cuadrado de 10 por 10, con 100 metros cuadrados.
+
+00:01:11.980 --> 00:01:22.007
+En el examen, la justificación vale puntos. Nunca te quedes solo en equis igual a algo. Ahora resuelve los problemas 39, 40 y 41.
+
+00:01:22.657 --> 00:01:29.758
+Ahora ve a los problemas 39, 40 y 41. Intenta resolver cada uno antes de ver la solución.
+

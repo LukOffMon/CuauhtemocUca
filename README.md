@@ -20,6 +20,18 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - `ecologia/img/`: fotos del recorrido, de la Colección Zoológica y de los frijoles, reducidas para el celular.
 - Los reportes individuales van en el PDF que se entrega aparte; ese PDF enlaza a esta página.
 
+## Cálculo Diferencial · Guía del examen final 27-1
+
+`calculo/`: guía interactiva para dominar el examen final en 3 días.
+**https://lukoffmon.github.io/CuauhtemocUca/calculo/**
+
+- 12 temas y los 45 problemas de la guía, resueltos paso a paso (se destapan uno por uno y la gráfica se anima con cada paso).
+- 57 videos narrados con subtítulos: uno por tema (`videos/t01`–`t12`) y uno por problema (`videos/p01`–`p45`).
+- Plan de 3 días, progreso por problema (solo / con ayuda / no me salió), exploradores interactivos por tema, simulacro con ejercicios nuevos y calificación, formulario imprimible, errores típicos y estrategia del día del examen.
+- Contenido en `data-problemas.js` y `data-temas.js`: de ahí salen la guía y los videos.
+- Volver a producir los videos: `cd calculo/produccion && node render.js all` (Playwright, ffmpeg, `espeak-ng` + `mbrola-mx2`). `node render.js p05 t02` produce solo esos.
+- KaTeX 0.16.11 (MIT) en `vendor/katex/`. Fuentes Archivo y JetBrains Mono (OFL) en `fonts/`.
+
 ## Playlist → MP3
 
 `playlist-mp3/`: página para convertir una playlist de YouTube a MP3 en un ZIP. Corre en tu computadora (`python3 server.py`); ver `playlist-mp3/README.md`.

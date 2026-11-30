@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:14.193 --> 00:00:24.109
+Paso 1: nombramos la variable. Sea equis el lado del cuadrado que recortamos. Tiene que ser mayor que cero y menor que 12, porque si no, no queda lámina.
+
+00:00:24.759 --> 00:00:32.882
+Al recortar equis de cada lado, la base queda de 24 menos 2 equis por cada lado. Al doblar, la altura de la caja es equis.
+
+00:00:33.532 --> 00:00:38.785
+El volumen es base por altura: equis por 24 menos 2 equis al cuadrado.
+
+00:00:39.435 --> 00:00:50.585
+Derivamos con producto y cadena. Factorizamos 24 menos 2 equis, y adentro queda 24 menos 2 equis menos 4 equis, que es 24 menos 6 equis.
+
+00:00:51.235 --> 00:01:01.869
+Igualamos a cero. 24 menos 2 equis da equis igual a 12, que no sirve porque la caja tendría volumen cero. 24 menos 6 equis da equis igual a 4.
+
+00:01:02.519 --> 00:01:14.395
+Justificamos con la primera derivada. Antes de 4, por ejemplo en 1, V prima es positiva. Después, en 6, es negativa. Cambia de más a menos: es un máximo.
+
+00:01:15.045 --> 00:01:24.950
+El recorte debe medir 4 centímetros. La caja queda de 16 por 16 por 4, con un volumen máximo de 1024 centímetros cúbicos.
+
+00:01:25.600 --> 00:01:31.170
+Ahora pausa el video y resuélvelo tú solo, sin mirar. Si te sale igual, ya lo dominas.
+
