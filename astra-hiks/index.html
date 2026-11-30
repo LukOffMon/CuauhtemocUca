@@ -299,6 +299,94 @@ body.is-live .toast{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   .h-display{font-size:30px}
 }
 
+/* ===== 3.0: guardado, entrenar, progreso y parche de interfaz ===== */
+/* desplazamiento exacto: nada queda debajo del encabezado, la barra de ejercicios, la barra de la sesión o el teclado */
+html{scroll-padding-top:calc(var(--toph,57px) + 58px);scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.ex{scroll-margin-top:calc(var(--toph,57px) + 58px)}
+.top-in{position:relative}
+.saved{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(100% + 6px);font-size:11px;font-weight:700;color:var(--good);
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--good) 40%,var(--line));border-radius:999px;padding:3px 9px;
+  opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;white-space:nowrap;pointer-events:none}
+.saved.on{opacity:1;transform:none}
+.tab{position:relative}
+.tab.live::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--surface)}
+.livebar .rest-btn{min-height:42px;padding:6px 10px;gap:6px;font:700 15px var(--mono)}
+.livebar .rest-btn.on{background:var(--accent-2);border-color:var(--accent-2);color:#fff}
+.livebar .rest-btn small{font:700 11px var(--body);opacity:.85}
+.rest-run{display:flex;align-items:center;gap:2px}
+.livebar .pg{cursor:pointer}.livebar .tm{cursor:pointer}
+@media (max-width:420px){.livebar .lbl{display:none}.livebar-in{gap:8px}.livebar .btn.primary{padding:8px 12px}}
+.jumps{position:sticky;top:var(--toph,57px);z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:8px 16px;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overscroll-behavior-x:contain}
+.jumps::-webkit-scrollbar{display:none}
+.jump{flex:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:600;min-height:34px}
+.jump.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.jump.sk{color:var(--muted);text-decoration:line-through}
+.jump.tog[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.ex.next{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.ex.skipped{opacity:.7;border-style:dashed}
+.ex.just-done{animation:doneIn .35s ease}
+@keyframes doneIn{0%{transform:scale(.98);background:color-mix(in srgb,var(--good) 18%,var(--surface))}100%{transform:none}}
+.done-btn[aria-pressed="true"] svg{animation:checkPop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes checkPop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+.note-chips{display:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:6px}
+.ex-note:focus-within .note-chips,.ex-note.keep .note-chips{display:flex}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chip-b{flex:none;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;min-height:32px;white-space:nowrap}
+.chip-b[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.vol{font-size:11.5px;color:var(--muted);padding-left:6px;white-space:nowrap}
+.hint .sug{color:var(--good);font-weight:600;margin-top:3px}
+.link{background:none;border:0;padding:2px 0;color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+button.set-i{background:none;border:1px solid transparent;border-radius:8px;min-height:46px;padding:0;width:100%}
+.set-row.t-c button.set-i{color:var(--new);border-color:color-mix(in srgb,var(--new) 40%,transparent)}
+.set-row.t-d button.set-i{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
+.set-row.t-f button.set-i{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.set-row.t-c .inp{opacity:.75}
+.live-pr{align-self:center;flex:none}
+.pr.pop{animation:prPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes prPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.seg.energy button{min-width:44px}
+.card.warn{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
+.goal{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.goal .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.goal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:9px}
+.routine .preview summary{cursor:pointer;font-weight:600}
+.routine .preview ol{margin:6px 0 0;padding-left:22px;line-height:1.7}
+.routine .acts{align-items:center}
+.seg.wide.tri{grid-template-columns:1fr 1fr 1fr}
+.prog{width:100%;text-align:left}
+@media (hover:hover){.prog:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
+.rec{color:var(--accent);font-weight:700;white-space:nowrap}
+.reo{display:flex;flex-direction:column;gap:4px}
+.reo-row{display:grid;grid-template-columns:28px minmax(0,1fr) repeat(4,36px);align-items:center;gap:2px;padding:4px 0;border-bottom:1px solid var(--line)}
+.reo-row .ex-num{font-size:18px;line-height:1}
+.reo-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-ok{gap:10px;background:color-mix(in srgb,var(--good) 12%,var(--surface-2));border:1px solid color-mix(in srgb,var(--good) 35%,var(--line));border-radius:12px;padding:10px 12px;font-size:13.5px}
+.pr-burst{position:absolute;right:24px;top:52px;font-size:42px;color:var(--accent);pointer-events:none;animation:burst 1.1s ease forwards}
+@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-40deg)}40%{opacity:1;transform:scale(1.3) rotate(10deg)}100%{opacity:0;transform:scale(1) rotate(0) translateY(-30px)}}
+.sheet{position:relative;animation:sheetIn .24s cubic-bezier(.2,.8,.2,1);transition:transform .16s ease}
+.sheet-wrap{animation:fadeIn .2s ease}
+.sheet-wrap.closing{opacity:0;transition:opacity .16s}
+.sheet-wrap.closing .sheet{transform:translateY(40px)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 0;flex:none}
+@media (min-width:700px){.grab{display:none}}
+@keyframes sheetIn{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+body.has-sheet{overflow:hidden}
+.news summary{cursor:pointer;padding:6px 0}
+.news ul{margin:4px 0 8px;padding-left:20px;line-height:1.6;font-size:14px}
+#app.enter>*{animation:viewIn .22s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toast{animation:toastIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+body.typing .tabs,body.typing .livebar{display:none}
+body.typing main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html.big main{zoom:1.1}
+input[type="search"].inp{-webkit-appearance:none;appearance:none}
+@media (prefers-reduced-motion:reduce){#app.enter>*,.toast,.sheet,.sheet-wrap,.ex.just-done,.pr.pop,.pr-burst,.done-btn svg{animation:none!important}}
+
 /* Pantalla de entrada: nebulosa Astra (~1 s). Solo transform y opacity: fluida en cualquier teléfono. */
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0c0720;overflow:hidden;
   transition:opacity .38s ease, visibility .38s}
@@ -342,6 +430,7 @@ window.__t0 = performance.now();</script>
     <b>Astra Hik's</b>
   </div>
   <div class="hello" id="hello"></div>
+  <span class="saved" id="saved" aria-hidden="true">✓ Guardado</span>
   <span class="netpill" id="net" hidden>Sin conexión</span>
 </div></header>
 
@@ -375,7 +464,8 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-function blankDB(){ return {v:2, profile:{name:'', theme:'astra', unit:'kg', sound:true}, sessions:[], routines:[], seeded:[], active:null}; }
+const APP_VERSION = '3.0.0';
+function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
 const SEED_ROUTINES = [{
@@ -419,25 +509,100 @@ function seedRoutines(d){
   }
   return d;
 }
+/* deja cualquier copia (vieja, importada o de otra ventana) con la forma actual */
+function normalize(d){
+  if(!d || !Array.isArray(d.sessions)) return null;
+  d.profile = Object.assign(blankDB().profile, d.profile||{});
+  if(d.profile.theme !== 'auto' && (!THEMES[d.profile.theme] || (!d.v || d.v < 2) && d.profile.theme === 'nocturno')) d.profile.theme = 'astra';
+  d.v = 3;
+  d.routines = Array.isArray(d.routines) ? d.routines : []; d.seeded = Array.isArray(d.seeded) ? d.seeded : [];
+  d.body = Array.isArray(d.body) ? d.body : [];
+  d.trash = (Array.isArray(d.trash) ? d.trash : []).filter(t => t && t.item && Date.now() - (t.at||0) < 30*864e5);
+  return seedRoutines(d);
+}
+let bootState = 'ok';
 function load(){
-  try{
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if(d && Array.isArray(d.sessions)){
-      d.profile = Object.assign(blankDB().profile, d.profile||{});
-      if(!THEMES[d.profile.theme] || (!d.v || d.v < 2) && d.profile.theme === 'nocturno') d.profile.theme = 'astra';
-      d.v = 2;
-      d.routines = Array.isArray(d.routines) ? d.routines : []; d.seeded = Array.isArray(d.seeded) ? d.seeded : [];
-      return seedRoutines(d);
-    }
-  }catch(e){}
+  const raw = (() => { try{ return localStorage.getItem(KEY); }catch(e){ return null; } })();
+  if(raw){
+    try{ const d = normalize(JSON.parse(raw)); if(d) return d; }catch(e){}
+    /* nunca se pisa una copia que no se pudo leer: se aparta para recuperarla */
+    try{ localStorage.setItem(KEY + '-ilegible-' + Date.now(), raw); }catch(e){}
+    bootState = 'corrupt';
+  } else bootState = 'empty';
   return seedRoutines(blankDB());
 }
 let db = load();
-let saveTimer;
-function saveNow(){ clearTimeout(saveTimer); try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast('No se pudo guardar en este navegador. Exporta un respaldo.'); } }
+let saveTimer, lastRaw = (() => { try{ return localStorage.getItem(KEY); }catch(e){ return null; } })();
+
+/* Espejo en IndexedDB: una segunda copia de todo y copias diarias de los últimos días */
+const IDB = (() => {
+  let p;
+  const open = () => p ||= new Promise((ok, no) => {
+    if(!('indexedDB' in window)) return no(new Error('sin IndexedDB'));
+    const r = indexedDB.open('astra-hiks', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('snaps'); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  });
+  const tx = (st, mode, fn) => open().then(d => new Promise((ok, no) => {
+    const t = d.transaction(st, mode), req = fn(t.objectStore(st));
+    t.oncomplete = () => ok(req && req.result); t.onerror = () => no(t.error); t.onabort = () => no(t.error);
+  }));
+  return {
+    get: (st, k) => tx(st, 'readonly', s => s.get(k)),
+    put: (st, k, v) => tx(st, 'readwrite', s => s.put(v, k)),
+    del: (st, k) => tx(st, 'readwrite', s => s.delete(k)),
+    keys: st => tx(st, 'readonly', s => s.getAllKeys()),
+  };
+})();
+const hasContent = d => d && (d.sessions.length || d.routines.some(r => !SEED_ROUTINES.some(x => x.id === r.id)) || d.profile.name);
+async function mirror(raw, extra){
+  try{
+    await IDB.put('kv', 'db', raw);
+    await IDB.put('snaps', extra || today(), raw);
+    const keys = (await IDB.keys('snaps')).sort();
+    for(const k of keys.slice(0, Math.max(0, keys.length - 10))) await IDB.del('snaps', k);
+  }catch(e){}
+}
+function saveNow(){
+  clearTimeout(saveTimer);
+  const raw = JSON.stringify(db);
+  if(raw === lastRaw) return true; /* sin cambios: no se reescribe nada (así una ventana vieja no pisa a la nueva) */
+  try{
+    const stored = localStorage.getItem(KEY);
+    /* otra ventana guardó algo que esta no vio: esa versión se aparta como copia antes de escribir */
+    if(stored && lastRaw && stored !== lastRaw) mirror(stored, `${today()} otra ventana ${nowHM()}`);
+    localStorage.setItem(KEY, raw); lastRaw = raw;
+  }catch(e){ toast('No se pudo guardar en este navegador. Exporta un respaldo.'); return false; }
+  mirror(raw); flashSaved();
+  return true;
+}
 function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
 addEventListener('pagehide', saveNow);
-document.addEventListener('visibilitychange', () => { if(document.hidden) saveNow(); });
+/* otra ventana o pestaña guardó: esta toma esa versión en vez de pisarla después */
+function adoptStored(){
+  let raw; try{ raw = localStorage.getItem(KEY); }catch(e){ return; }
+  if(!raw || raw === lastRaw) return;
+  if(JSON.stringify(db) !== lastRaw) return saveNow(); /* esta ventana tiene cambios sin guardar: ganan los más recientes */
+  try{ const d = normalize(JSON.parse(raw)); if(!d) return; db = d; lastRaw = raw; applyTheme(); safeRender(); }catch(e){}
+}
+addEventListener('storage', e => { if(e.key === KEY) adoptStored(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden) saveNow(); else adoptStored(); });
+addEventListener('focus', adoptStored);
+/* si escribes en un campo, el redibujado espera a que salgas de él (no pierdes el cursor) */
+let pendingRender = false;
+function safeRender(){ const a = document.activeElement; if(a && /INPUT|TEXTAREA/.test(a.tagName) && a.closest('#app')){ pendingRender = true; return; } render(); }
+document.addEventListener('focusout', () => setTimeout(() => { if(pendingRender && !document.activeElement?.closest?.('#app input, #app textarea')){ pendingRender = false; render(); } }, 0));
+function flashSaved(){ const el = document.getElementById('saved'); if(!el) return; el.classList.add('on'); clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => el.classList.remove('on'), 1400); }
+/* si no había datos (o no se pudieron leer), se buscan en el espejo de IndexedDB */
+async function recover(){
+  if(bootState === 'ok') return;
+  try{
+    const raw = await IDB.get('kv', 'db'); if(!raw) return;
+    const d = normalize(JSON.parse(raw));
+    if(!hasContent(d) || hasContent(db)) return;
+    db = d; saveNow(); applyTheme(); render(); toast('Recuperé tus datos de la copia de seguridad del teléfono');
+  }catch(e){}
+}
 
 /* ================= Utilidades ================= */
 const $ = (s, el=document) => el.querySelector(s);
@@ -479,12 +644,17 @@ const activeS = () => db.active ? getS(db.active) : null;
 
 /* ================= Estadística y retro ================= */
 const UNITS = ['kg','lb','pl','indf'];
+const SET_TYPES = {c:'Calentamiento', d:'Drop set', f:'Al fallo'};
+/* 1RM estimado (Epley), solo con series de 1 a 12 reps */
+const e1rm = (kg, reps) => !isNaN(kg) && reps >= 1 && reps <= 12 ? (reps === 1 ? kg : kg*(1 + reps/30)) : NaN;
+function best1rm(ex){ let b = NaN; for(const st of validSets(ex)){ if(st.t === 'c') continue; const v = e1rm(toKg(st.w, st.u), num(st.reps)); if(!isNaN(v) && !(v <= b)) b = v; } return b; }
 const toKg = (w, u) => { const n = num(w); if(isNaN(n) || u === 'indf' || u === 'pl') return NaN; return u === 'lb' ? n*LB : n; };
 const validSets = ex => (ex.sets||[]).filter(st => String(st.reps??'').trim() !== '' || (st.u !== 'indf' && String(st.w??'').trim() !== ''));
 function exStats(ex){
   let top = NaN, topReps = 0, vol = 0, reps = 0, maxReps = 0, n = 0, weighted = false; const units = new Set();
   let pl = NaN, plReps = 0;
   for(const st of validSets(ex)){
+    if(st.t === 'c') continue; /* el calentamiento no cuenta para marcas ni volumen */
     n++;
     const r = num(st.reps), rr = isNaN(r) ? 0 : r;
     reps += rr; maxReps = Math.max(maxReps, rr);
@@ -623,7 +793,7 @@ function toHiks(list){
       if(ex.note) out.push(`> ${oneLine(ex.note)}`);
       validSets(ex).forEach((st, j) => {
         const r = String(st.reps||'').trim() || '0';
-        out.push(`${j+1}. ${r} x ${st.u === 'indf' || !String(st.w).trim() ? 'indf' : `${String(st.w).trim()} ${st.u}`}`);
+        out.push(`${j+1}. ${r} x ${st.u === 'indf' || !String(st.w).trim() ? 'indf' : `${String(st.w).trim()} ${st.u}`}${st.t ? ` [${st.t}]` : ''}`);
       });
       out.push('');
     }
@@ -639,6 +809,13 @@ function parseTime(v){ const m = /^(\d{1,2})[:.h](\d{2})/.exec(v.trim()); return
 const UNIT_RE = '(p\\s*lbs?|p\\s*kgs?|pl|placas?|p|kg|kgs|kilos?|lb|lbs|libras?)';
 function unitOf(t){ const uu = (t || '').toLowerCase(); return /^p/.test(uu) ? 'pl' : uu ? (/^l/.test(uu) ? 'lb' : 'kg') : (db.profile.unit === 'lb' ? 'lb' : 'kg'); }
 function parseSet(line){
+  /* "[c]" calentamiento, "[d]" drop, "[f]" al fallo */
+  const tm = /\s*\[(c|d|f)\]\s*$/i.exec(line), t = tm ? tm[1].toLowerCase() : '';
+  const st = parseSet0(tm ? line.slice(0, tm.index) : line);
+  if(st && t) st.t = t;
+  return st;
+}
+function parseSet0(line){
   const l = line.replace(/^(\d+[.)]|[-*])\s+/, '').trim();
   /* orden "peso x reps", como en "143Lb x 8" o "6PLb x 8" */
   const wf = new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*' + UNIT_RE + '\\s*[x×*]\\s*(\\d+)$', 'i').exec(l);
@@ -700,8 +877,10 @@ function splitName(raw){
 function cleanSession(x){
   return {
     id: String(x.id||'') || uid(), date: x.date, start: x.start||'', end: x.end||'', title: x.title||'', note: x.note||'', finished: true,
+    ...(x.routineId ? {routineId: String(x.routineId)} : {}), ...(x.routineNote ? {routineNote: String(x.routineNote)} : {}),
+    ...(x.energy >= 1 && x.energy <= 5 ? {energy: +x.energy} : {}), ...(x.finishedAt ? {finishedAt: +x.finishedAt} : {}),
     exercises: (x.exercises||[]).map(e => ({id: e.id || uid(), name: String(e.name||''), note: String(e.note||''),
-      sets: (e.sets||[]).map(st => ({reps: String(st.reps ?? ''), w: String(st.w ?? ''), u: UNITS.includes(st.u) ? st.u : 'kg'}))}))
+      sets: (e.sets||[]).map(st => Object.assign({reps: String(st.reps ?? ''), w: String(st.w ?? ''), u: UNITS.includes(st.u) ? st.u : 'kg'}, SET_TYPES[st.t] ? {t:st.t} : {}))}))
   };
 }
 function importRoutine(raw){
@@ -767,7 +946,7 @@ async function exportPDF(s){
   try{ await loadPDF(); }catch(e){ return toast('No se pudo cargar el generador de PDF. Abre la app una vez con internet.'); }
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({unit:'mm', format:'a4'});
-  const T = THEMES[db.profile.theme] || THEMES.nocturno;
+  const T = curTheme();
   /* en papel: banda morada con texto blanco y detalles amarillos (tema Astra), o el color del tema elegido */
   const BAND = hex2rgb(T.band || T.accent), BAND_ON = T.band ? [255,255,255] : (T.dark ? [20,20,24] : [255,255,255]);
   const HL = T.band ? hex2rgb(T.dark ? T.accent : T.accent2) : hex2rgb(T.accent);
@@ -946,12 +1125,14 @@ function backupCard(){
     <div style="min-width:0;flex:1"><b>Respalda tu bitácora</b><div class="muted" style="font-size:13px">${n} sesiones viven solo en este teléfono.${last ? ` Último respaldo: ${fdateShort(dstr(new Date(last)))}.` : ''}</div></div>
     <div class="stack" style="gap:6px"><button class="btn primary sm" data-act="export-all">Respaldar</button><button class="btn ghost sm" data-act="backup-later">Luego</button></div></section>`;
 }
-const ui = {view:'hoy', sid:null, cal:null, histTab:'ses'};
+const ui = {view:'hoy', sid:null, cal:null, histTab:'ses', histR:'', q:'', pq:'', progSort:'cambios', pendingOnly:false};
 const ICON = {
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+  top:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4h12M12 20V9M7 13l5-5 5 5"/></svg>',
+  bottom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20h12M12 4v11M7 11l5 5 5-5"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -961,29 +1142,81 @@ const ICON = {
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
+  skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>',
+  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
 };
 
+/* ---- Tema (incluye "Automático": Astra de noche, Astra Día de día, según el teléfono) ---- */
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function themeKey(){ const k = db.profile.theme; return k === 'auto' ? (darkMQ.matches ? 'astra' : 'astradia') : (THEMES[k] ? k : 'astra'); }
+const curTheme = () => THEMES[themeKey()];
+try{ darkMQ.addEventListener('change', () => { if(db.profile.theme === 'auto'){ applyTheme(); render(); } }); }catch(e){}
 function applyTheme(){
-  const t = THEMES[db.profile.theme] || THEMES.nocturno, r = document.documentElement.style;
+  const t = curTheme(), r = document.documentElement.style;
   r.setProperty('--bg', t.bg); r.setProperty('--surface', t.surface); r.setProperty('--surface-2', t.surface2); r.setProperty('--line', t.line);
   r.setProperty('--fg', t.fg); r.setProperty('--muted', t.muted); r.setProperty('--accent', t.accent); r.setProperty('--ink', t.ink);
   r.setProperty('--same', t.muted); r.colorScheme = t.dark ? 'dark' : 'light';
   r.setProperty('--good', t.dark ? '#4cc38a' : '#1f8f5c'); r.setProperty('--bad', t.dark ? '#ef6b6b' : '#c92a2a'); r.setProperty('--new', t.dark ? '#6aa8ff' : '#1c64d1');
   $('meta[name="theme-color"]').content = t.bg;
+  document.documentElement.classList.toggle('big', !!db.profile.big);
 }
+function greet(){ const h = new Date().getHours(); return h < 5 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
 function renderHello(){
   const n = db.profile.name.trim();
-  $('#hello').innerHTML = n ? `Hola, <strong>${esc(n.split(/\s+/)[0])}</strong>` : '';
+  $('#hello').innerHTML = n ? `${greet()}, <strong>${esc(n.split(/\s+/)[0])}</strong>` : '';
 }
 function render(){
+  pendingRender = false;
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === ({sesion:'historial', rutina:'hoy'}[ui.view] || ui.view) ? 'page' : 'false'));
+  $('.tab[data-v="hoy"]')?.classList.toggle('live', !!activeS());
   const app = $('#app');
+  const key = ui.view + (ui.sid || '') + (ui.view === 'historial' ? ui.histTab : '');
+  const enter = key !== render.last; render.last = key;
+  app.classList.toggle('enter', enter); clearTimeout(render.t); if(enter) render.t = setTimeout(() => app.classList.remove('enter'), 300);
   app.innerHTML = ({hoy:viewHoy, historial:viewHist, calendario:viewCal, ajustes:viewAjustes, sesion:viewSesion, rutina:viewRutina}[ui.view] || viewHoy)();
   renderHello();
   renderLivebar();
   document.querySelectorAll('.ex-name').forEach(fit);
+  if(ui.view === 'historial') filterList();
+  if(ui.view === 'ajustes') fillDataStatus();
+  document.documentElement.style.setProperty('--toph', ($('.top')?.offsetHeight || 57) + 'px');
 }
-function liveProgress(s){ const named = s.exercises.filter(e => e.name.trim() || validSets(e).length); return [named.filter(e => e.done).length, named.length]; }
+const liveList = s => s.exercises.filter(e => !e.skip && (e.name.trim() || validSets(e).length));
+function liveProgress(s){ const named = liveList(s); return [named.filter(e => e.done).length, named.length]; }
+
+/* ---- Descanso entre series: empieza solo al escribir las reps de una serie ---- */
+let rest = null, restCtx = null;
+const fmtSec = t => `${Math.floor(t/60)}:${pad(Math.max(0, t)%60)}`;
+const restLeft = () => rest ? Math.max(0, Math.ceil((rest.end - Date.now())/1000)) : 0;
+try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){} /* no corta la música del teléfono */
+function scheduleBeep(sec){
+  try{ restCtx?.close(); }catch(e){} restCtx = null;
+  if(db.profile.sound === false) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+  try{
+    const ctx = new AC(); ctx.resume?.().catch(() => {});
+    const t0 = ctx.currentTime + sec;
+    [[880, 0], [1318.5, .16], [1760, .32]].forEach(([f, at]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + at); g.gain.exponentialRampToValueAtTime(0.22, t0 + at + .01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + .35);
+      o.connect(g); g.connect(ctx.destination); o.start(t0 + at); o.stop(t0 + at + .4);
+    });
+    restCtx = ctx; setTimeout(() => { if(restCtx === ctx){ ctx.close().catch(() => {}); restCtx = null; } }, (sec + 2)*1000);
+  }catch(e){}
+}
+function startRest(sec){
+  sec = sec || db.profile.rest || 90;
+  rest = {end: Date.now() + sec*1000};
+  scheduleBeep(sec); renderLivebar();
+}
+function addRest(sec){ if(!rest) return startRest(sec); rest.end += sec*1000; scheduleBeep(restLeft()); renderLivebar(); }
+function stopRest(){ rest = null; try{ restCtx?.close(); }catch(e){} restCtx = null; renderLivebar(); }
+function restHTML(){
+  if(!rest) return `<button class="btn sm rest-btn" data-act="rest-start" aria-label="Empezar descanso">${ICON.timer}<span class="num">${fmtSec(db.profile.rest || 90)}</span></button>`;
+  return `<div class="rest-run"><button class="btn sm rest-btn on" data-act="rest-add" aria-label="Sumar 15 segundos al descanso"><span class="num" data-rest>${fmtSec(restLeft())}</span><small>+15</small></button><button class="icon-btn" data-act="rest-stop" aria-label="Terminar descanso">${ICON.x}</button></div>`;
+}
 function renderLivebar(){
   const s = activeS(), show = !!s && ui.view === 'hoy';
   document.body.classList.toggle('is-live', show);
@@ -993,8 +1226,9 @@ function renderLivebar(){
   const [d, n] = liveProgress(s);
   bar.innerHTML = `<div class="livebar-in">
     <span class="tm" data-timer>${clock(duration(s))}</span>
-    <div class="pg"><span>${d} de ${n} ejercicios hechos</span><div class="bar"><i style="width:${n ? d/n*100 : 0}%"></i></div></div>
-    <button class="btn primary" data-act="finish">${ICON.flag} Terminar</button></div>`;
+    <div class="pg"><span>${d} de ${n} hechos</span><div class="bar"><i style="width:${n ? d/n*100 : 0}%"></i></div></div>
+    ${restHTML()}
+    <button class="btn primary" data-act="finish" aria-label="Terminar sesión">${ICON.flag}<span class="lbl">Terminar</span></button></div>`;
   keepAwake(true);
 }
 /* pantalla encendida mientras entrenas (si el teléfono lo permite) */
@@ -1007,21 +1241,43 @@ async function keepAwake(on){
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && activeS()) keepAwake(true); });
 function go(v, sid){ ui.view = v; ui.sid = sid || null; render(); scrollTo({top:0}); }
+/* marca qué cambió y cuándo: la sesión en curso (para detectar si la olvidaste) y la rutina (para saber qué nota es más nueva) */
+const isRoutine = s => db.routines.includes(s);
+function touch(s){ if(!s) return; if(isRoutine(s)) s.editedAt = Date.now(); else if(!s.finished) s.lastEditAt = Date.now(); }
+const hmOf = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
 /* ---- Entrenar ---- */
-function lastDoneRoutine(r){ const k = norm(r.name); return sorted().filter(s => s.finished && (norm(s.title) === k || s.routineId === r.id)).pop(); }
+function lastDoneRoutine(r){ const k = norm(r.name); return sorted().filter(s => s.finished && (s.routineId === r.id || (!s.routineId && norm(s.title) === k))).pop(); }
+function routineStats(r){
+  const k = norm(r.name), list = db.sessions.filter(s => s.finished && (s.routineId === r.id || (!s.routineId && norm(s.title) === k)));
+  const ds = list.map(duration).filter(d => d > 0 && d < 300);
+  return {n: list.length, avg: ds.length ? ds.reduce((a, b) => a + b, 0)/ds.length : null};
+}
+/* la rutina que toca: la que hace más tiempo no haces (entre las que ya hiciste alguna vez) */
+function suggestedRoutine(){
+  const rs = db.routines.filter(r => r.exercises.length); if(!rs.length) return null;
+  const done = rs.map(r => [r, lastDoneRoutine(r)]).filter(([, l]) => l);
+  if(!done.length) return rs[0];
+  done.sort((a, b) => sortKey(a[1]) < sortKey(b[1]) ? -1 : sortKey(a[1]) > sortKey(b[1]) ? 1 : 0);
+  return done[0][0];
+}
 function routinesHTML(){
-  const list = db.routines.map(r => {
-    const last = lastDoneRoutine(r);
+  const list = db.routines.map((r, i) => {
+    const last = lastDoneRoutine(r), st = routineStats(r);
     const sets = r.exercises.reduce((t, e) => t + validSets(e).length, 0);
     return `<article class="routine">
       <div class="t">${esc(r.name || 'Rutina')}</div>
       <button class="btn primary" data-act="start-routine" data-id="${r.id}">${ICON.play} Empezar</button>
       ${r.note ? `<div class="s"><span class="tagline">${esc(r.note)}</span></div>` : ''}
-      <div class="s">${r.exercises.length} ejercicios · ${sets} series${last ? ` · última vez ${fdateShort(last.date)}` : ' · aún sin hacer'}</div>
+      <div class="s">${r.exercises.length} ejercicios · ${sets} series${st.avg ? ` · ~${fmtMin(st.avg)}` : ''}${last ? ` · última vez ${fdateShort(last.date)}` : ' · aún sin hacer'}${st.n ? ` · ${st.n} ${st.n > 1 ? 'veces' : 'vez'}` : ''}</div>
+      ${r.exercises.length ? `<details class="s preview"><summary>Ver ejercicios</summary><ol>${r.exercises.map(e => `<li>${esc(e.name)}${e.note ? ` <span class="muted">· ${esc(e.note)}</span>` : ''}</li>`).join('')}</ol></details>` : ''}
       <div class="acts">
         <button class="btn sm" data-act="edit-routine" data-id="${r.id}">Editar</button>
+        <button class="btn sm ghost" data-act="dup-routine" data-id="${r.id}" aria-label="Duplicar rutina" title="Duplicar">${ICON.copy}</button>
         <button class="btn sm ghost" data-act="routine-hiks" data-id="${r.id}">${ICON.file} .hiks</button>
+        <span class="spacer"></span>
+        <button class="icon-btn" data-act="mv-routine" data-d="-1" data-id="${r.id}" ${i === 0 ? 'disabled' : ''} aria-label="Subir rutina">${ICON.up}</button>
+        <button class="icon-btn" data-act="mv-routine" data-d="1" data-id="${r.id}" ${i === db.routines.length - 1 ? 'disabled' : ''} aria-label="Bajar rutina">${ICON.down}</button>
       </div>
     </article>`;
   }).join('');
@@ -1030,12 +1286,24 @@ function routinesHTML(){
     <div class="routines">${list || '<div class="card empty">Sin rutinas. Crea una o guarda una sesión como rutina.</div>'}</div>
   </section>`;
 }
+function lastSessionCard(last){
+  if(!last) return '';
+  const R = retro(last);
+  return `<section class="card stack">
+    <div class="row"><h2 class="h-sec">Tu última sesión</h2><span class="spacer"></span><span class="eyebrow">${esc(fdateShort(last.date))}</span></div>
+    <button class="hist-item" data-act="open" data-id="${last.id}" style="padding:0;border:0;background:none">
+      <div class="date-box"><span class="d">${pdate(last.date).getDate()}</span><span class="m">${MON3[pdate(last.date).getMonth()]}</span></div>
+      <div style="min-width:0"><div class="t">${esc(last.title || 'Sesión')}</div><div class="s">${esc(R.headline)}${R.sub ? ` · ${esc(R.sub)}` : ''}</div></div>
+      <div class="r"><span class="num">${fmtMin(duration(last))}</span></div>
+    </button></section>`;
+}
 function viewHoy(){
   const s = activeS();
   if(s) return editor(s, 'live');
   const fin = sorted().filter(x => x.finished);
   const last = fin[fin.length - 1];
   const w = weekSummary(today());
+  const sug = suggestedRoutine();
   const welcome = !db.profile.name.trim() ? `
     <section class="card stack">
       <div class="eyebrow">Bienvenida</div>
@@ -1043,21 +1311,33 @@ function viewHoy(){
       <p class="muted" style="margin:0">Tu nombre aparece en la app y en tus PDF. Todo se guarda solo en este dispositivo, sin cuentas, y funciona sin internet.</p>
       <div class="add-ex"><input class="inp" id="welcome-name" placeholder="Tu nombre" autocomplete="given-name"><button class="btn primary" data-act="save-name">Guardar</button></div>
     </section>` : '';
+  const goal = db.profile.goal || 3, daysOn = w.days.filter(Boolean).length;
   return `
     ${welcome}
     <section class="hero">
       <div class="eyebrow">${esc(fdateLong(today()))}</div>
-      <h1 class="h-display">${fin.length ? 'Listo para entrenar' : 'Tu primera sesión'}</h1>
-      ${db.routines[0] ? `<button class="btn primary big" data-act="start-routine" data-id="${db.routines[0].id}">${ICON.play} Empezar ${esc(db.routines[0].name)}</button>` : ''}
-      <button class="btn ${db.routines[0] ? '' : 'primary big'}" data-act="start">${ICON.plus} Sesión libre</button>
+      <h1 class="h-display">${fin.length ? (daysOn >= goal ? 'Meta de la semana cumplida' : 'Listo para entrenar') : 'Tu primera sesión'}</h1>
+      ${fin.length ? `<div class="goal"><div class="row" style="gap:6px"><b class="num">${daysOn} / ${goal}</b><span class="muted">días esta semana</span>${weekStreak() ? `<span class="spacer"></span><span class="tagline">Racha: ${weekStreak()} sem.</span>` : ''}</div><div class="bar"><i style="width:${Math.min(100, daysOn/goal*100)}%"></i></div></div>` : ''}
+      ${sug ? `<button class="btn primary big" data-act="start-routine" data-id="${sug.id}">${ICON.play} ${db.routines.length > 1 ? 'Toca hoy: ' : 'Empezar '}${esc(sug.name)}</button>` : ''}
+      <button class="btn ${sug ? '' : 'primary big'}" data-act="start">${ICON.plus} Sesión libre</button>
       ${last ? `<button class="btn big" data-act="repeat" data-id="${last.id}">${ICON.copy} Repetir la última: ${esc(last.title || fdateShort(last.date))}</button>` : ''}
       <button class="btn ghost" data-act="import">${ICON.imp} Importar o pegar (.hiks / texto)</button>
     </section>
     ${routinesHTML()}
     ${backupCard()}
+    ${lastSessionCard(last)}
     ${weekCard(w)}
     ${installCard(true)}
   `;
+}
+/* semanas seguidas cumpliendo la meta de días (la semana actual cuenta en cuanto la cumples) */
+function weekStreak(){
+  const goal = db.profile.goal || 3, days = new Map();
+  for(const s of db.sessions){ if(!s.finished) continue; const k = dstr(monday(pdate(s.date))); if(!days.has(k)) days.set(k, new Set()); days.get(k).add(s.date); }
+  const met = d => (days.get(dstr(d))?.size || 0) >= goal;
+  let wk = monday(new Date()), n = met(wk) ? 1 : 0; wk = addDays(wk, -7);
+  while(met(wk)){ n++; wk = addDays(wk, -7); }
+  return n;
 }
 function weekCard(w){
   const tdy = today(), mon = pdate(w.mon);
@@ -1085,18 +1365,38 @@ function allExerciseNames(){
   for(const s of [...db.routines, ...sorted()]) for(const e of s.exercises) if(e.name.trim()) m.set(norm(e.name), e.name.trim());
   return [...m.values()].sort((a,b) => a.localeCompare(b, 'es'));
 }
-const setTxt = st => `${st.reps || '?'}×${st.u === 'indf' || !String(st.w).trim() ? 'indf' : `${st.w} ${st.u}`}`;
+const setTxt = st => `${st.reps || '?'}×${st.u === 'indf' || !String(st.w).trim() ? 'indf' : `${st.w} ${st.u}`}${st.t ? ` ${st.t.toUpperCase()}` : ''}`;
+/* ejercicio de la rutina del que salió este (por su id, o por nombre) */
+function baseOf(s, ex){
+  const r = isRoutine(s) ? s : s.routineId && getR(s.routineId); if(!r) return null;
+  return r.exercises.find(e => ex.rx && e.id === ex.rx) || r.exercises.find(e => norm(e.name) === norm(ex.name)) || null;
+}
+/* "sube el peso": la vez pasada completaste las reps meta de la rutina en todas las series de trabajo */
+function suggestion(s, ex, p){
+  const b = baseOf(s, ex); if(!b) return '';
+  const target = Math.max(0, ...validSets(b).filter(st => st.t !== 'c').map(st => num(st.reps)).filter(n => !isNaN(n)));
+  const work = validSets(p.ex).filter(st => st.t !== 'c' && st.u !== 'indf');
+  if(!target || !work.length || !work.every(st => num(st.reps) >= target)) return '';
+  return `La vez pasada completaste ${target} reps en todas las series: prueba subir el peso.`;
+}
 function hintHTML(s, ex){
   if(!ex.name.trim()) return '';
+  const rt = isRoutine(s);
   const p = prevExercise(s, ex.name);
-  if(!p) return s.isRoutine ? 'Aún no lo registras en una sesión.' : 'Primera vez: hoy marcas tu punto de partida.';
-  return `${s.isRoutine ? 'Última vez' : 'Anterior'} (${fdateShort(p.s.date)}): <b class="num">${esc(validSets(p.ex).map(setTxt).join('  ·  '))}</b>`;
+  if(!p) return rt ? 'Aún no lo registras en una sesión.' : 'Primera vez: hoy marcas tu punto de partida.';
+  const ps = exStats(p.ex), rm = best1rm(p.ex), eu = ps.unit === 'lb' || ps.unit === 'kg' ? ps.unit : undefined;
+  let h = `${rt ? 'Última vez' : 'Anterior'} (${fdateShort(p.s.date)}): <b class="num">${esc(validSets(p.ex).map(setTxt).join('  ·  '))}</b>`;
+  if(eu && !isNaN(ps.top)) h += ` <span class="num">(${fw(ps.top, eu === 'lb' ? 'kg' : 'lb')})</span>`;
+  if(!isNaN(rm)) h += ` · 1RM ≈ <span class="num">${fw(rm, eu)}</span>`;
+  const sug = suggestion(s, ex, p); if(sug) h += `<div class="sug">↑ ${sug}</div>`;
+  if(!rt && !s.finished) h += ` <button class="link" data-act="use-prev" data-ex="${ex.id}">Usar estos números</button>`;
+  return h;
 }
 const UNIT_TITLE = 'Cambiar unidad: kg, lb, pl (placas) o indf';
 function setRow(ex, st, i){
   const ind = st.u === 'indf';
-  return `<div class="set-row">
-    <span class="set-i">${i+1}</span>
+  return `<div class="set-row ${st.t ? 't-' + st.t : ''}">
+    <button class="set-i" data-act="set-type" data-ex="${ex.id}" data-i="${i}" title="Tipo de serie: normal, calentamiento, drop o al fallo" aria-label="Serie ${i+1}: ${SET_TYPES[st.t] || 'normal'}. Tocar para cambiar el tipo">${st.t ? st.t.toUpperCase() : i+1}</button>
     <input class="inp" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="reps" value="${esc(st.reps)}" data-f="reps" data-ex="${ex.id}" data-i="${i}" aria-label="Repeticiones serie ${i+1}">
     <span class="set-x">×</span>
     <input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${ind ? 'sin peso' : st.u === 'pl' ? 'placas' : 'peso'}" value="${ind ? '' : esc(st.w)}" ${ind ? 'disabled' : ''} data-f="w" data-ex="${ex.id}" data-i="${i}" aria-label="Peso serie ${i+1}">
@@ -1104,24 +1404,45 @@ function setRow(ex, st, i){
     <button class="icon-btn" data-act="del-set" data-ex="${ex.id}" data-i="${i}" aria-label="Quitar serie ${i+1}">${ICON.x}</button>
   </div>`;
 }
-function exCard(s, ex, i, n, live){
+/* récord en el momento: superas tu mejor marca anterior de ese ejercicio */
+function isLivePR(s, ex){
+  if(!ex.name.trim() || !prevExercise(s, ex.name)) return false;
+  const c = exStats(ex), b = priorBest(s, ex.name);
+  return (c.weighted && !isNaN(b.top) && c.top > b.top + 0.05) || (!isNaN(c.pl) && !isNaN(b.pl) && c.pl > b.pl) || (!c.weighted && isNaN(c.pl) && c.maxReps > b.reps && b.reps > 0);
+}
+const volTxt = ex => { const v = exStats(ex).vol; return v ? `vol ${fw(v)}` : ''; };
+const NOTE_CHIPS = ['UNI', 'H', 'Agarre abierto', 'Agarre cerrado', 'Pausa', 'Lento', 'Asiento'];
+const SESSION_CHIPS = ['Dormí bien', 'Dormí poco', 'Comí bien', 'Con prisa', 'Molestia', 'Mucha energía'];
+function exCard(s, ex, i, n, mode, next){
+  const live = mode === 'live';
   const doneBtn = live ? `<button class="done-btn" data-act="done" data-ex="${ex.id}" aria-pressed="${!!ex.done}" aria-label="${ex.done ? 'Marcar como pendiente' : 'Marcar como hecho'}">${ICON.check}</button>` : '';
+  if(live && ex.skip){
+    if(ui.pendingOnly) return '';
+    return `<article class="ex skipped" data-exid="${ex.id}"><div class="row" style="gap:8px;flex-wrap:nowrap;padding:10px 12px 10px 14px">
+      <span class="ex-num" style="line-height:1">${i+1}</span>
+      <span style="min-width:0;flex:1"><div class="nm" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ex.name || 'Ejercicio')}</div><div class="muted" style="font-size:12.5px">Saltado hoy · sigue en tu rutina</div></span>
+      <button class="btn sm" data-act="skip" data-ex="${ex.id}">Retomar</button></div></article>`;
+  }
   if(live && ex.done){
+    if(ui.pendingOnly) return '';
     const sum = validSets(ex).map(setTxt).join(' · ') || 'sin series';
     return `<article class="ex done" data-exid="${ex.id}"><div class="row" style="gap:0;flex-wrap:nowrap;padding-right:10px">
       <button class="ex-mini" data-act="expand" data-ex="${ex.id}" aria-label="Abrir ${esc(ex.name)}">
         <span class="ex-num" style="line-height:1">${i+1}</span>
-        <span style="min-width:0"><div class="nm">${esc(ex.name || 'Ejercicio')}</div><div class="sm">${esc(sum)}</div></span>
+        <span style="min-width:0"><div class="nm">${esc(ex.name || 'Ejercicio')}${isLivePR(s, ex) ? ' <span class="pr">★</span>' : ''}</div><div class="sm">${esc(sum)}</div></span>
         <span></span>
       </button>${doneBtn}</div></article>`;
   }
-  return `<article class="ex" data-exid="${ex.id}">
+  const pr = live && isLivePR(s, ex);
+  return `<article class="ex ${next ? 'next' : ''}" data-exid="${ex.id}">
     <div class="ex-head">
       <span class="ex-num">${i+1}</span>
       <textarea class="ex-name" rows="1" placeholder="Nombre del ejercicio" data-f="name" data-ex="${ex.id}" aria-label="Nombre del ejercicio" enterkeyhint="done">${esc(ex.name)}</textarea>
+      ${live ? `<span class="pr live-pr" data-pr="${ex.id}" ${pr ? '' : 'hidden'}>★ Récord</span>` : ''}
       ${doneBtn}
     </div>
-    <div class="ex-note"><input class="inp" placeholder="Notas: UNI, H12, agarre…" value="${esc(ex.note)}" data-f="note" data-ex="${ex.id}" aria-label="Notas del ejercicio"></div>
+    <div class="ex-note"><input class="inp" placeholder="Notas: UNI, H12, agarre…" value="${esc(ex.note)}" data-f="note" data-ex="${ex.id}" aria-label="Notas del ejercicio">
+      <div class="note-chips">${NOTE_CHIPS.map(c => `<button type="button" class="chip-b" data-chip="${esc(c)}" data-ex="${ex.id}">${esc(c)}</button>`).join('')}</div></div>
     <div class="hint" data-hint="${ex.id}">${hintHTML(s, ex)}</div>
     <div class="sets">
       <div class="set-row head"><span></span><span style="text-align:center">Reps</span><span></span><span style="text-align:center">Peso</span><span style="text-align:center">Unidad</span><span></span></div>
@@ -1129,28 +1450,51 @@ function exCard(s, ex, i, n, live){
     </div>
     <div class="ex-foot">
       <button class="btn sm" data-act="add-set" data-ex="${ex.id}">${ICON.plus} Serie</button>
+      <span class="vol num" data-vol="${ex.id}">${volTxt(ex)}</span>
       <span class="spacer"></span>
       <div class="ex-tools">
         <button class="icon-btn" data-act="mv" data-d="-1" data-ex="${ex.id}" ${i === 0 ? 'disabled' : ''} aria-label="Subir ejercicio">${ICON.up}</button>
         <button class="icon-btn" data-act="mv" data-d="1" data-ex="${ex.id}" ${i === n-1 ? 'disabled' : ''} aria-label="Bajar ejercicio">${ICON.down}</button>
+        <button class="icon-btn" data-act="dup-ex" data-ex="${ex.id}" aria-label="Duplicar ejercicio">${ICON.copy}</button>
+        ${live ? `<button class="icon-btn" data-act="skip" data-ex="${ex.id}" aria-label="Saltar hoy (se queda en la rutina)">${ICON.skip}</button>` : ''}
         <button class="icon-btn" data-act="del-ex" data-ex="${ex.id}" aria-label="Quitar ejercicio">${ICON.trash}</button>
       </div>
     </div>
   </article>`;
 }
+function jumpsHTML(s){
+  if(s.exercises.length < 4) return '';
+  const list = s.exercises.map((e, i) => `<button class="jump ${e.done ? 'ok' : ''} ${e.skip ? 'sk' : ''}" data-act="jump" data-ex="${e.id}">${i+1}. ${esc(e.name || 'Ejercicio')}</button>`).join('');
+  return `<nav class="jumps" aria-label="Ir a un ejercicio"><button class="jump tog" data-act="pending-only" aria-pressed="${ui.pendingOnly}">Solo pendientes</button>${list}</nav>`;
+}
+/* sesión olvidada: lleva horas abierta y no la tocas desde hace rato */
+function staleHTML(s){
+  const d = duration(s); if(!(d > 180)) return '';
+  const le = s.lastEditAt || s.startedAt; if(!le || Date.now() - le < 45*60000) return '';
+  const hm = hmOf(le);
+  return `<section class="card stack warn"><b>¿Olvidaste terminar la sesión?</b>
+    <div class="muted" style="font-size:13.5px">Lleva ${fmtMin(d)} abierta. Tu último cambio fue a las <span class="num">${hm}</span>.</div>
+    <div class="grid-2"><button class="btn primary" data-act="finish-at" data-hm="${hm}">${ICON.flag} Terminar a las ${hm}</button><button class="btn" data-act="still-here">Sigo entrenando</button></div></section>`;
+}
+function energyHTML(s){
+  return `<div class="field"><label>Energía de hoy</label><div class="seg energy">${[1,2,3,4,5].map(n => `<button data-act="energy" data-v="${n}" aria-pressed="${s.energy === n}" aria-label="Energía ${n} de 5">${n}</button>`).join('')}</div></div>`;
+}
 function editor(s, mode){
   const live = mode === 'live', routine = mode === 'routine';
   const names = allExerciseNames();
   const dur = routine ? null : duration(s);
+  const reorder = s.exercises.length > 2 ? `<button class="btn sm ghost" data-act="reorder">${ICON.sort} Reordenar</button>` : '';
   const head = routine ? `
-    <div class="row"><button class="btn sm ghost" data-act="nav" data-v="hoy">${ICON.back} Entrenar</button></div>
+    <div class="row"><button class="btn sm ghost" data-act="nav" data-v="hoy">${ICON.back} Entrenar</button><span class="spacer"></span>${reorder}</div>
     <section class="card session-head">
       <span class="eyebrow">Rutina base</span>
       <input class="inp" style="font:800 24px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em" placeholder="Nombre de la rutina" value="${esc(s.name)}" data-f="r-name" aria-label="Nombre de la rutina">
       <input class="inp" placeholder="Notas de la rutina (RIR, objetivo, días…)" value="${esc(s.note)}" data-f="r-note" aria-label="Notas de la rutina">
-      <p class="muted" style="margin:0;font-size:13px">Los pesos y series de aquí son el punto de partida: al empezar la rutina se copian a la sesión y ahí los ajustas.</p>
+      <p class="muted" style="margin:0;font-size:13px">Los pesos y series de aquí son el punto de partida: al empezar la rutina se usan tus últimos números. El orden, los nombres y las notas que cambies durante una sesión se guardan aquí al terminarla.</p>
+      ${lastDoneRoutine(s) ? `<button class="btn sm" data-act="sync-from-last" data-id="${s.id}">${ICON.copy} Copiar orden y notas de la última sesión</button>` : ''}
     </section>` : `
-    ${live ? '' : `<div class="row"><button class="btn sm ghost" data-act="nav" data-v="historial">${ICON.back} Bitácora</button></div>`}
+    <div class="row">${live ? '' : `<button class="btn sm ghost" data-act="nav" data-v="historial">${ICON.back} Bitácora</button>`}<span class="spacer"></span>${reorder}</div>
+    ${live ? staleHTML(s) : ''}
     <section class="card session-head">
       <div class="row">
         ${live ? '<span class="live-dot" aria-hidden="true"></span><span class="eyebrow">Sesión en curso</span>' : `<span class="eyebrow">${esc(fdateLong(s.date))}</span>`}
@@ -1166,13 +1510,17 @@ function editor(s, mode){
         ${live ? '' : `<div class="field"><label for="s-end">Fin</label><input class="inp" type="time" id="s-end" value="${s.end}" data-f="s-end"></div>`}
       </div>
       ${live ? '</details>' : ''}
-    </section>`;
+    </section>
+    ${live ? jumpsHTML(s) : ''}`;
+  const synced = !routine && s.routineId && getR(s.routineId);
   const tail = routine ? `
       <button class="btn primary big" data-act="start-routine" data-id="${s.id}">${ICON.play} Empezar esta rutina</button>
       <div class="grid-2">
         <button class="btn" data-act="routine-hiks" data-id="${s.id}">${ICON.file} Exportar .hiks</button>
+        <button class="btn" data-act="dup-routine" data-id="${s.id}">${ICON.copy} Duplicar</button>
         <button class="btn danger" data-act="del-routine" data-id="${s.id}" data-confirm>${ICON.trash} Borrar rutina</button>
       </div>` : live ? `
+      ${synced && db.profile.autoSync !== false ? `<p class="muted" style="margin:0;font-size:12.5px;text-align:center">Al terminar, el orden, los nombres y las notas de hoy se guardan en «${esc(synced.name)}». Lo que saltes se queda en la rutina.</p>` : ''}
       <button class="btn primary big" data-act="finish">${ICON.flag} Terminar sesión y ver retro</button>
       <button class="btn danger" data-act="discard" data-confirm>Descartar sesión</button>
     ` : `
@@ -1185,21 +1533,28 @@ function editor(s, mode){
         <div class="grid-2">
           <button class="btn" data-act="pdf" data-id="${s.id}">${ICON.pdf} PDF detallado</button>
           <button class="btn" data-act="hiks" data-id="${s.id}">${ICON.file} Archivo .hiks</button>
+          <button class="btn" data-act="share-retro" data-id="${s.id}">${ICON.share} Compartir retro</button>
+          <button class="btn" data-act="copy-hiks" data-id="${s.id}">${ICON.copy} Copiar como texto</button>
           <button class="btn" data-act="repeat" data-id="${s.id}">${ICON.copy} Repetir hoy</button>
           <button class="btn" data-act="save-routine" data-id="${s.id}">${ICON.plus} Guardar como rutina</button>
+          ${synced ? `<button class="btn" data-act="sync-routine" data-id="${s.id}">${ICON.sort} Pasar orden y notas a «${esc(synced.name)}»</button>` : ''}
           <button class="btn danger" data-act="del-session" data-id="${s.id}" data-confirm>${ICON.trash} Borrar sesión</button>
         </div>
       </section>`;
+  const nextId = live ? (s.exercises.find(e => !e.done && !e.skip)?.id) : null;
   return `
     ${head}
     <datalist id="ex-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    ${s.exercises.map((ex, i) => exCard(s, ex, i, s.exercises.length, live)).join('')}
+    ${s.exercises.map((ex, i) => exCard(s, ex, i, s.exercises.length, mode, ex.id === nextId)).join('')}
+    ${live && ui.pendingOnly && !nextId && s.exercises.length ? '<div class="card empty">Todo hecho. Toca <b>Terminar</b> para ver tu retro.</div>' : ''}
     <section class="card stack">
       <div class="add-ex">
         <input class="inp" id="new-ex" list="ex-names" placeholder="Agregar ejercicio…" aria-label="Nuevo ejercicio" enterkeyhint="done">
         <button class="btn primary" data-act="add-ex">${ICON.plus} Agregar</button>
       </div>
-      ${routine ? '' : `<textarea class="inp" placeholder="Nota de la sesión (cómo te sentiste, sueño, comida…)" data-f="s-note" aria-label="Nota de la sesión">${esc(s.note)}</textarea>`}
+      ${routine ? '' : `<textarea class="inp" placeholder="Nota de la sesión (cómo te sentiste, sueño, comida…)" data-f="s-note" aria-label="Nota de la sesión">${esc(s.note)}</textarea>
+      <div class="chips">${SESSION_CHIPS.map(c => `<button type="button" class="chip-b" data-schip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      ${energyHTML(s)}`}
     </section>
     ${tail}
   `;
@@ -1216,20 +1571,34 @@ function retroHTML(R){
     ${R.sub ? `<div class="muted">${esc(R.sub)}</div>` : ''}
     ${items || R.items.length ? `<div class="retro-list">${items}${group('igual', R.cnt.igual > 1 ? 'siguen igual' : 'sigue igual')}${group('nuevo', R.cnt.nuevo > 1 ? 'nuevos' : 'nuevo')}</div>` : ''}`;
 }
+function retroText(s){
+  const R = retro(s);
+  const out = [`Astra Hik's · ${s.title || 'Sesión'} · ${fdateShort(s.date)}`, `${fmtMin(duration(s))} · ${R.headline}${R.items.length && R.cnt.mejoro ? ' ejercicios' : ''}`];
+  if(R.sub) out.push(R.sub);
+  for(const i of R.items) if(i.st === 'mejoro' || i.st === 'bajo') out.push(`${i.st === 'mejoro' ? '▲' : '▼'} ${i.name}${i.pr ? ' ★' : ''}: ${i.d}`);
+  return out.join('\n');
+}
+async function shareText(text, label){
+  try{ if(navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({text}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  try{ await navigator.clipboard.writeText(text); toast(`${label} copiado`); }catch(e){ toast('No se pudo copiar en este navegador'); }
+}
 
 /* ---- Bitácora ---- */
 function exerciseSeries(){
   const m = new Map();
   for(const s of sorted()) for(const e of s.exercises){
     if(!e.name.trim() || !validSets(e).length) continue;
-    const k = norm(e.name); if(!m.has(k)) m.set(k, {name:e.name.trim(), pts:[]});
+    const k = norm(e.name); if(!m.has(k)) m.set(k, {k, name:e.name.trim(), pts:[]});
     const st = exStats(e);
-    m.get(k).pts.push({date:s.date, st, sets:validSets(e)});
+    m.get(k).pts.push({date:s.date, sid:s.id, st, rm:best1rm(e), sets:validSets(e)});
   }
-  /* primero lo que cambió en su última vez (mejoró, bajó), luego lo nuevo y lo que sigue igual */
-  const rank = {mejoro:0, bajo:1, nuevo:2, igual:3};
-  const st = x => { const n = x.pts.length; return compare(x.pts[n-1].st, n > 1 ? x.pts[n-2].st : null).st; };
-  return [...m.values()].sort((a, b) => rank[st(a)] - rank[st(b)] || b.pts[b.pts.length-1].date.localeCompare(a.pts[a.pts.length-1].date) || a.name.localeCompare(b.name, 'es'));
+  return [...m.values()];
+}
+const seriesStatus = x => { const n = x.pts.length; return compare(x.pts[n-1].st, n > 1 ? x.pts[n-2].st : null).st; };
+function seriesVal(x){
+  const last = x.pts[x.pts.length-1], useKg = last.st.weighted, usePl = !useKg && !isNaN(last.st.pl);
+  const eu = last.st.unit === 'lb' || last.st.unit === 'kg' ? last.st.unit : undefined;
+  return {val: p => useKg ? p.st.top : usePl ? p.st.pl : p.st.reps, fmt: v => isNaN(v) ? '—' : useKg ? fw(v, eu) : usePl ? `${fmtNum(v)} pl` : `${fmtNum(v)} reps`, eu, useKg};
 }
 function spark(vals){
   const v = vals.filter(x => !isNaN(x)); if(v.length < 2) return '';
@@ -1242,52 +1611,103 @@ function spark(vals){
     <polyline points="${d}" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3" fill="var(--accent)"/></svg>`;
 }
+/* volumen de las últimas 8 semanas */
+function volumeChart(){
+  const mon = monday(new Date()), weeks = Array.from({length:8}, (_, i) => addDays(mon, (i - 7)*7));
+  const vals = weeks.map(a => db.sessions.filter(s => s.finished && pdate(s.date) >= a && pdate(s.date) < addDays(a, 7)).reduce((t, s) => t + sessionStats(s).vol, 0));
+  if(!vals.some(v => v)) return '';
+  const hi = Math.max(...vals), u = dispUnit();
+  const bars = vals.map((v, i) => { const h = v ? Math.max(3, v/hi*64) : 0; return `<g><rect x="${i*40 + 6}" y="${72 - h}" width="28" height="${h}" rx="5" fill="${i === 7 ? 'var(--accent)' : 'var(--accent-2)'}" opacity="${i === 7 ? 1 : .55}"><title>${fw(v)}</title></rect>
+    <text x="${i*40 + 20}" y="88" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--mono)">${weeks[i].getDate()}/${weeks[i].getMonth()+1}</text></g>`; }).join('');
+  return `<section class="card stack"><div class="row"><h2 class="h-sec">Volumen por semana</h2><span class="spacer"></span><span class="eyebrow">${u}</span></div>
+    <svg viewBox="0 0 320 92" width="100%" role="img" aria-label="Volumen de las últimas 8 semanas">${bars}</svg>
+    <div class="muted" style="font-size:12.5px">Esta semana: <b class="num">${vals[7] ? fw(vals[7]) : '—'}</b> · la pasada: <span class="num">${vals[6] ? fw(vals[6]) : '—'}</span></div></section>`;
+}
 function viewProgress(){
   const list = exerciseSeries();
   if(!list.length) return '<div class="card empty">Cuando termines sesiones aquí verás cómo avanza cada ejercicio.</div>';
-  return '<div class="hist">' + list.map(x => {
-    const last = x.pts[x.pts.length-1], prev = x.pts[x.pts.length-2];
-    const r = compare(last.st, prev ? prev.st : null);
-    const useKg = last.st.weighted, usePl = !useKg && !isNaN(last.st.pl);
-    const val = p => useKg ? p.st.top : usePl ? p.st.pl : p.st.reps;
-    const eu = last.st.unit === 'lb' || last.st.unit === 'kg' ? last.st.unit : undefined;
-    const fmt = v => useKg ? fw(v, eu) : usePl ? `${fmtNum(v)} pl` : `${fmtNum(v)} reps`;
+  const rank = {mejoro:0, bajo:1, nuevo:2, igual:3}, lastD = x => x.pts[x.pts.length-1].date;
+  const sorters = {
+    cambios: (a, b) => rank[seriesStatus(a)] - rank[seriesStatus(b)] || lastD(b).localeCompare(lastD(a)) || a.name.localeCompare(b.name, 'es'),
+    recientes: (a, b) => lastD(b).localeCompare(lastD(a)) || a.name.localeCompare(b.name, 'es'),
+    az: (a, b) => a.name.localeCompare(b.name, 'es'),
+    veces: (a, b) => b.pts.length - a.pts.length || a.name.localeCompare(b.name, 'es'),
+  };
+  list.sort(sorters[ui.progSort] || sorters.cambios);
+  const sortBar = `<div class="chips scroll">${[['cambios','Cambios'],['recientes','Recientes'],['az','A–Z'],['veces','Más veces']].map(([k, l]) => `<button class="chip-b" data-act="prog-sort" data-v="${k}" aria-pressed="${ui.progSort === k}">${l}</button>`).join('')}</div>`;
+  return `${volumeChart()}
+    <input class="inp" id="pq" type="search" placeholder="Buscar ejercicio…" value="${esc(ui.pq)}" aria-label="Buscar ejercicio" autocomplete="off">
+    ${sortBar}
+    <div class="hist">` + list.map(x => {
+    const last = x.pts[x.pts.length-1], r = compare(last.st, x.pts.length > 1 ? x.pts[x.pts.length-2].st : null);
+    const {val, fmt} = seriesVal(x);
     const vals = x.pts.slice(-12).map(val), best = Math.max(...x.pts.map(val).filter(v => !isNaN(v)));
-    return `<div class="prog">
+    return `<button class="prog" data-act="ex-detail" data-k="${esc(x.k)}" data-q="${esc(x.k)}">
       <div style="min-width:0"><div class="t">${esc(x.name)}</div>
         <div class="s"><span class="num">${fmt(val(last))}</span> · mejor ${fmt(best)} · ${x.pts.length} ${x.pts.length > 1 ? 'veces' : 'vez'}</div></div>
       ${spark(vals) || '<span></span>'}
       <span class="chip ${r.st}">${STLABEL[r.st]}</span>
-    </div>`;
+    </button>`;
   }).join('') + '</div>';
 }
+function viewRecords(){
+  const list = exerciseSeries().sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  if(!list.length) return '<div class="card empty">Tus mejores marcas aparecerán aquí.</div>';
+  return `<div class="hist">${list.map(x => {
+    const {val, fmt} = seriesVal(x);
+    let bi = 0; x.pts.forEach((p, i) => { if(val(p) >= val(x.pts[bi]) || isNaN(val(x.pts[bi]))) bi = i; });
+    const b = x.pts[bi], rm = Math.max(...x.pts.map(p => p.rm).filter(v => !isNaN(v)));
+    const reps = b.st.weighted ? b.st.topReps : !isNaN(b.st.pl) ? b.st.plReps : 0;
+    return `<button class="prog" data-act="ex-detail" data-k="${esc(x.k)}" style="grid-template-columns:minmax(0,1fr) auto">
+      <div style="min-width:0"><div class="t">${esc(x.name)}</div>
+        <div class="s">${fdateShort(b.date)}${isFinite(rm) ? ` · 1RM ≈ ${fw(rm, seriesVal(x).eu)}` : ''}</div></div>
+      <span class="num rec">★ ${fmt(val(b))}${reps ? ` × ${reps}` : ''}</span></button>`;
+  }).join('')}</div>`;
+}
 function viewHist(){
-  const tabs = `<div class="seg wide" role="tablist">
-    <button data-act="hist-tab" data-t="ses" aria-pressed="${ui.histTab !== 'ex'}">Sesiones</button>
-    <button data-act="hist-tab" data-t="ex" aria-pressed="${ui.histTab === 'ex'}">Progreso</button></div>`;
+  const tabs = `<div class="seg wide tri" role="tablist">
+    <button data-act="hist-tab" data-t="ses" aria-pressed="${ui.histTab === 'ses'}">Sesiones</button>
+    <button data-act="hist-tab" data-t="ex" aria-pressed="${ui.histTab === 'ex'}">Progreso</button>
+    <button data-act="hist-tab" data-t="rec" aria-pressed="${ui.histTab === 'rec'}">Récords</button></div>`;
   if(ui.histTab === 'ex') return `<div class="row"><h1 class="h-display">Bitácora</h1></div>${tabs}${viewProgress()}`;
+  if(ui.histTab === 'rec') return `<div class="row"><h1 class="h-display">Bitácora</h1></div>${tabs}${viewRecords()}`;
   return `<div class="row"><h1 class="h-display">Bitácora</h1><span class="spacer"></span><button class="btn sm" data-act="import">${ICON.imp} Importar</button><button class="btn sm" data-act="export-all">${ICON.file} Respaldo</button></div>${tabs}${viewSessions()}`;
 }
 function viewSessions(){
-  const list = sorted().reverse();
+  let list = sorted().reverse();
   if(!list.length) return `<div class="card empty">Aún no hay sesiones. Empieza una en <b>Entrenar</b> o importa un archivo .hiks.<div style="margin-top:14px"><button class="btn" data-act="import">${ICON.imp} Importar .hiks</button></div></div>`;
-  let html = `<div class="hist">`;
+  const fr = ui.histR && getR(ui.histR);
+  if(fr) list = list.filter(s => s.routineId === fr.id || (!s.routineId && norm(s.title) === norm(fr.name)));
+  const rchips = db.routines.length ? `<div class="chips scroll"><button class="chip-b" data-act="hist-r" data-id="" aria-pressed="${!fr}">Todas</button>${db.routines.map(r => `<button class="chip-b" data-act="hist-r" data-id="${r.id}" aria-pressed="${fr === r}">${esc(r.name)}</button>`).join('')}</div>` : '';
+  /* totales por mes */
+  const months = new Map();
+  for(const s of list){ const k = s.date.slice(0, 7); const m = months.get(k) || {n:0, min:0}; m.n++; m.min += duration(s) || 0; months.set(k, m); }
+  let html = `<input class="inp" id="q" type="search" placeholder="Buscar por título o ejercicio…" value="${esc(ui.q)}" aria-label="Buscar sesiones" autocomplete="off">${rchips}<div class="hist">`;
   let curM = '';
   for(const s of list){
-    const d = pdate(s.date), mk = `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    if(mk !== curM){ curM = mk; html += `<div class="eyebrow month-label">${mk}</div>`; }
+    const d = pdate(s.date), mk = s.date.slice(0, 7);
+    if(mk !== curM){ curM = mk; const t = months.get(mk); html += `<div class="eyebrow month-label">${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${t.n} ${t.n > 1 ? 'sesiones' : 'sesión'} · ${fmtMin(t.min)}</div>`; }
     const st = sessionStats(s);
-    let chip = '';
+    let chip = '', R = null;
     if(!s.finished) chip = '<span class="chip live">En curso</span>';
-    else { const R = retro(s); chip = R.cnt.mejoro ? `<span class="chip mejoro">+${R.cnt.mejoro} mejoras</span>` : R.items.length ? `<span class="chip ${R.cnt.bajo > R.cnt.igual ? 'bajo' : R.cnt.igual ? 'igual' : 'nuevo'}">${R.cnt.bajo > R.cnt.igual ? 'Bajó' : R.cnt.igual ? 'Igual' : 'Nuevo'}</span>` : ''; }
-    html += `<button class="hist-item" data-act="open" data-id="${s.id}">
+    else { R = retro(s); chip = R.cnt.mejoro ? `<span class="chip mejoro">+${R.cnt.mejoro} mejoras</span>` : R.items.length ? `<span class="chip ${R.cnt.bajo > R.cnt.igual ? 'bajo' : R.cnt.igual ? 'igual' : 'nuevo'}">${R.cnt.bajo > R.cnt.igual ? 'Bajó' : R.cnt.igual ? 'Igual' : 'Nuevo'}</span>` : ''; }
+    const q = norm([s.title, s.note, ...s.exercises.map(e => e.name)].join(' '));
+    html += `<button class="hist-item" data-act="open" data-id="${s.id}" data-q="${esc(q)}">
       <div class="date-box"><span class="d">${d.getDate()}</span><span class="m">${MON3[d.getMonth()]}</span></div>
       <div style="min-width:0"><div class="t">${esc(s.title || s.exercises.map(e => e.name).filter(Boolean).slice(0,3).join(', ') || 'Sesión')}</div>
-        <div class="s">${st.ex} ejercicios · ${st.sets} series${st.vol ? ` · ${fw(st.vol)}` : ''}</div></div>
+        <div class="s">${st.ex} ejercicios · ${st.sets} series${st.vol ? ` · ${fw(st.vol)}` : ''}${s.energy ? ` · energía ${s.energy}/5` : ''}${R && R.prs ? ` · <b class="rec">★ ${R.prs}</b>` : ''}</div></div>
       <div class="r"><span class="num">${fmtMin(duration(s))}</span>${chip}</div>
     </button>`;
   }
-  return html + '</div>';
+  return html + '<div class="card empty" id="no-results" hidden>Nada coincide con tu búsqueda.</div></div>';
+}
+/* filtra la lista sin redibujar (no se pierde el teclado mientras escribes) */
+function filterList(){
+  const box = $('#q') ? '#q' : $('#pq') ? '#pq' : null; if(!box) return;
+  const k = norm($(box).value); let any = false;
+  document.querySelectorAll('#app [data-q]').forEach(el => { el.hidden = !!k && !el.dataset.q.includes(k); if(!el.hidden) any = true; });
+  document.querySelectorAll('#app .month-label').forEach(l => { let n = l.nextElementSibling, vis = false; while(n && !n.classList.contains('month-label')){ if(n.dataset.q !== undefined && !n.hidden) vis = true; n = n.nextElementSibling; } l.hidden = !vis; });
+  const nr = $('#no-results'); if(nr) nr.hidden = any;
 }
 function viewSesion(){
   const s = getS(ui.sid);
@@ -1300,12 +1720,50 @@ function viewRutina(){
   if(!r){ ui.view = 'hoy'; return viewHoy(); }
   return editor(r, 'routine');
 }
+/* detalle de un ejercicio: gráfica completa, historial, mejor marca, renombrar en todo */
+function showExDetail(k){
+  const x = exerciseSeries().find(x => x.k === k); if(!x) return;
+  const {val, fmt, eu} = seriesVal(x);
+  const v = x.pts.map(val), ok = v.filter(n => !isNaN(n));
+  let chart = '';
+  if(ok.length > 1){
+    const W = 320, H = 120, lo = Math.min(...ok), hi = Math.max(...ok), span = hi - lo || 1;
+    const pts = x.pts.map((p, i) => isNaN(v[i]) ? null : [14 + i*(W-28)/(x.pts.length-1), H - 18 - (v[i]-lo)/span*(H-36)]).filter(Boolean);
+    chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución de ${esc(x.name)}">
+      <line x1="14" x2="${W-14}" y1="${H-18}" y2="${H-18}" stroke="var(--line)"/>
+      <polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--accent-2)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--accent)"/>`).join('')}
+      <text x="14" y="${H-4}" font-size="10" fill="var(--muted)" font-family="var(--mono)">${fdateShort(x.pts[0].date)}</text>
+      <text x="${W-14}" y="${H-4}" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">${fdateShort(x.pts[x.pts.length-1].date)}</text>
+      <text x="14" y="12" font-size="10" fill="var(--muted)" font-family="var(--mono)">${esc(fmt(hi))}</text></svg>`;
+  }
+  const rm = Math.max(...x.pts.map(p => p.rm).filter(n => !isNaN(n)));
+  const rows = x.pts.map((p, i) => ({p, r: compare(p.st, i ? x.pts[i-1].st : null)})).reverse().map(({p, r}) =>
+    `<button class="retro-item" data-act="open" data-id="${p.sid}" data-close style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0"><b class="num">${fdateShort(p.date)}</b><span class="chip ${r.st}">${STLABEL[r.st]}</span><span class="d num">${esc(p.sets.map(setTxt).join(' · '))}</span></button>`).join('');
+  sheet(`<div class="row"><h2 class="h-sec" style="min-width:0;overflow-wrap:anywhere">${esc(x.name)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    ${chart}
+    <div class="stats">
+      <div class="stat"><div class="k">Mejor</div><div class="v">${fmt(Math.max(...ok))}</div></div>
+      <div class="stat"><div class="k">1RM estimado</div><div class="v">${isFinite(rm) ? fw(rm, eu) : '—'}</div></div>
+      <div class="stat"><div class="k">Veces</div><div class="v">${x.pts.length}</div><div class="c flat">desde ${fdateShort(x.pts[0].date)}</div></div>
+    </div>
+    <div class="retro-list">${rows}</div>
+    <div class="field"><label for="rn">Renombrar en todo el historial y las rutinas</label>
+      <div class="add-ex"><input class="inp" id="rn" value="${esc(x.name)}"><button class="btn" data-act="rename-ex" data-k="${esc(x.k)}">Renombrar</button></div>
+      <span class="muted" style="font-size:12.5px">Si usas el nombre de otro ejercicio, se juntan en uno solo.</span></div>`);
+}
+function renameEverywhere(k, name){
+  name = name.trim(); if(!name) return toast('Escribe el nuevo nombre');
+  const snap = JSON.stringify(db); let n = 0;
+  for(const s of [...db.sessions, ...db.routines]) for(const e of s.exercises) if(norm(e.name) === k){ e.name = name; n++; }
+  saveNow(); closeSheets(); render(); toastUndo(`Renombrado en ${n} lugares`, snap);
+}
 
 /* ---- Calendario ---- */
 function viewCal(){
-  const base = ui.cal || (() => { const d = new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })();
+  const now = new Date(), base = ui.cal || {y:now.getFullYear(), m:now.getMonth()};
   ui.cal = base;
-  const {y, m} = base;
+  const {y, m} = base, isCur = y === now.getFullYear() && m === now.getMonth();
   const first = new Date(y, m, 1), lead = (first.getDay()+6)%7, dim = new Date(y, m+1, 0).getDate();
   const byDate = sessionsByDate(), td = today(), tdD = pdate(td);
   let cells = DOW.map(d => `<div class="dow">${d}</div>`).join('');
@@ -1317,37 +1775,59 @@ function viewCal(){
     const mins = list.reduce((t, s) => t + (duration(s)||0), 0);
     if(list.length){ att++; tot += mins; nses += list.length; }
     const cls = list.length ? 'on' : past ? 'miss' : 'future';
-    const label = list.length ? shortMin(mins) : past && ds !== td ? '✕' : '';
+    const label = list.length ? (list.length > 1 ? `${list.length}× ${shortMin(mins)}` : shortMin(mins)) : past && ds !== td ? '✕' : '';
     cells += list.length
-      ? `<button class="day on ${ds === td ? 'today' : ''}" data-act="open" data-id="${list[0].id}" aria-label="${d}: ${fmtMin(mins)}"><span class="n">${d}</span><span class="mins">${label}</span></button>`
+      ? `<button class="day on ${ds === td ? 'today' : ''}" ${list.length > 1 ? `data-act="day" data-d="${ds}"` : `data-act="open" data-id="${list[0].id}"`} aria-label="${d}: ${list.length} sesiones, ${fmtMin(mins)}"><span class="n">${d}</span><span class="mins">${label}</span></button>`
+      : past && ds !== td ? `<button class="day miss" data-act="day" data-d="${ds}" aria-label="${d}: registrar una sesión de ese día"><span class="n">${d}</span><span class="mins">${label}</span></button>`
       : `<div class="day ${cls} ${ds === td ? 'today' : ''}"><span class="n">${d}</span><span class="mins">${label}</span></div>`;
   }
   const pct = elapsed ? Math.round(att/elapsed*100) : 0;
+  const pm = m ? m - 1 : 11, py = m ? y : y - 1;
+  const prevAtt = new Set(db.sessions.filter(s => s.date.startsWith(`${py}-${pad(pm+1)}`)).map(s => s.date)).size;
+  const streak = weekStreak();
   return `
     <h1 class="h-display">Calendario</h1>
     <section class="card stack">
       <div class="cal-nav">
         <button class="icon-btn" data-act="cal" data-d="-1" aria-label="Mes anterior">${ICON.back}</button>
         <h2 class="h-sec">${MONTHS[m]} ${y}</h2>
+        ${isCur ? '' : '<button class="btn sm" data-act="cal-today">Hoy</button>'}
         <button class="icon-btn" data-act="cal" data-d="1" aria-label="Mes siguiente" style="transform:scaleX(-1)">${ICON.back}</button>
       </div>
       <div class="cal">${cells}</div>
-      <div class="legend"><span><i style="background:var(--accent);border-color:var(--accent)"></i>Asististe (duración)</span><span><i style="background:color-mix(in srgb,var(--bad) 18%,var(--surface))"></i>No asististe</span><span><i></i>Por venir</span></div>
+      <div class="legend"><span><i style="background:var(--accent);border-color:var(--accent)"></i>Asististe (duración)</span><span><i style="background:color-mix(in srgb,var(--bad) 18%,var(--surface))"></i>No asististe (toca para registrar)</span><span><i></i>Por venir</span></div>
     </section>
     <section class="stats">
       <div class="stat"><div class="k">Días asistidos</div><div class="v">${att}<span class="muted" style="font-size:14px"> / ${elapsed}</span></div><div class="c flat">${pct}% de asistencia</div></div>
+      <div class="stat"><div class="k">vs. ${MONTHS[pm]}</div><div class="v">${prevAtt}</div><div class="c ${att > prevAtt ? 'up' : att < prevAtt ? 'down' : 'flat'}">días ese mes</div></div>
       <div class="stat"><div class="k">Sesiones</div><div class="v">${nses}</div></div>
       <div class="stat"><div class="k">Tiempo total</div><div class="v">${fmtMin(tot)}</div></div>
       <div class="stat"><div class="k">Promedio por día</div><div class="v">${att ? fmtMin(tot/att) : '—'}</div></div>
+      <div class="stat"><div class="k">Racha</div><div class="v">${streak}</div><div class="c flat">semanas con ${db.profile.goal || 3}+ días</div></div>
     </section>`;
+}
+function showDay(ds){
+  const list = (sessionsByDate().get(ds) || []).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
+  const body = list.length
+    ? `<div class="hist">${list.map(s => `<button class="hist-item" data-act="open" data-id="${s.id}" data-close><div class="date-box"><span class="d num" style="font-size:16px">${esc(s.start || '—')}</span></div><div style="min-width:0"><div class="t">${esc(s.title || 'Sesión')}</div><div class="s">${sessionStats(s).ex} ejercicios</div></div><div class="r num">${fmtMin(duration(s))}</div></button>`).join('')}</div>`
+    : `<p class="muted" style="margin:0">No registraste nada ese día. ¿Entrenaste y no lo anotaste?</p>
+       <div class="stack" style="gap:8px">${db.routines.filter(r => r.exercises.length).map(r => `<button class="btn" data-act="past-session" data-d="${ds}" data-id="${r.id}" data-close>${ICON.play} Desde ${esc(r.name)}</button>`).join('')}
+       <button class="btn" data-act="past-session" data-d="${ds}" data-close>${ICON.plus} Sesión vacía</button></div>`;
+  sheet(`<div class="row"><h2 class="h-sec" style="text-transform:none">${esc(fdateLong(ds))}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>${body}`);
 }
 
 /* ---- Perfil / ajustes ---- */
+function seg(act, opts, cur){ return `<div class="seg">${opts.map(([k, l]) => `<button data-act="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join('')}</div>`; }
 function viewAjustes(){
   const p = db.profile;
-  const themes = Object.entries(THEMES).map(([k, t]) => `<button class="theme" data-act="theme" data-t="${k}" aria-pressed="${p.theme === k}">
+  const themes = [['auto', {name:'Automático', bg:'linear-gradient(90deg,#100a24 50%,#f7f4ff 50%)', accent:'#ffd447', surface2:'#6a3df0', fg:'#a99fcb'}], ...Object.entries(THEMES)].map(([k, t]) => `<button class="theme" data-act="theme" data-t="${k}" aria-pressed="${p.theme === k}">
       <span class="sw" style="background:${t.bg}"><i style="background:${t.accent}"></i><i style="background:${t.surface2}"></i><i style="background:${t.fg}"></i></span>
       <span class="nm">${t.name}</span></button>`).join('');
+  const fin = db.sessions.filter(s => s.finished);
+  const totMin = fin.reduce((t, s) => t + (duration(s) || 0), 0), totVol = fin.reduce((t, s) => t + sessionStats(s).vol, 0);
+  const totPR = fin.reduce((t, s) => t + retro(s).prs, 0);
+  const body = [...db.body].sort((a, b) => a.date.localeCompare(b.date));
+  const bu = dispUnit();
   return `
     <h1 class="h-display">Perfil</h1>
     ${installCard(false)}
@@ -1359,28 +1839,59 @@ function viewAjustes(){
       </div>
     </section>
     <section class="card stack">
-      <div class="field"><label>Sonido al abrir la app</label>
+      <h2 class="h-sec">Entrenamiento</h2>
+      <div class="field"><label>Meta semanal (días)</label>${seg('goal', [1,2,3,4,5,6,7].map(n => [n, n]), p.goal || 3)}</div>
+      <div class="field"><label>Descanso entre series</label>${seg('rest-pref', [[0,'No'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']], p.rest ?? 90)}
+        <span class="muted" style="font-size:12.5px">Empieza solo cuando escribes las reps de una serie. Al terminar vibra y suena.</span></div>
+      <div class="field"><label>Guardar en la rutina lo que cambies en la sesión</label>${seg('autosync', [['on','Sí'],['off','No']], p.autoSync !== false ? 'on' : 'off')}
+        <span class="muted" style="font-size:12.5px">Orden, nombres, notas y ejercicios nuevos o quitados pasan a la rutina al terminar. Lo que saltes hoy se queda.</span></div>
+    </section>
+    <section class="card stack">
+      <div class="field"><label>Sonidos (entrada y fin del descanso)</label>
         <div class="row">
           <div class="seg">${[['on','Sí'],['off','No']].map(([k, l]) => `<button data-act="sound" data-v="${k}" aria-pressed="${(p.sound !== false) === (k === 'on')}">${l}</button>`).join('')}</div>
           <button class="btn sm" data-act="sound-test">${ICON.play} Escuchar</button>
         </div>
-        <span class="muted" style="font-size:12.5px">Acompaña la nebulosa de entrada. Si el teléfono está en silencio o el navegador bloquea el audio, la app abre sin sonido.</span>
+        <span class="muted" style="font-size:12.5px">Si el teléfono está en silencio o el navegador bloquea el audio, la app sigue sin sonido. No corta tu música.</span>
       </div>
     </section>
     <section class="card stack">
       <h2 class="h-sec">Tema de color</h2>
       <div class="themes">${themes}</div>
+      <div class="field"><label>Tamaño del texto</label>${seg('big', [['0','Normal'],['1','Grande']], p.big ? '1' : '0')}</div>
+    </section>
+    <section class="card stack">
+      <h2 class="h-sec">Peso corporal</h2>
+      <div class="add-ex"><input class="inp" id="bw" inputmode="decimal" placeholder="Tu peso de hoy (${bu})" aria-label="Peso corporal en ${bu}"><button class="btn primary" data-act="bw-save">Guardar</button></div>
+      ${body.length ? `<div class="row">${spark(body.slice(-20).map(b => b.kg)) || ''}<div class="muted" style="font-size:13px">Último: <b class="num">${fw(body[body.length-1].kg)}</b> (${fdateShort(body[body.length-1].date)})${body.length > 1 ? ` · ${body[body.length-1].kg >= body[0].kg ? '+' : '−'}${fw(Math.abs(body[body.length-1].kg - body[0].kg))} desde ${fdateShort(body[0].date)}` : ''}</div></div>
+        <div class="retro-list">${body.slice(-5).reverse().map(b => `<div class="retro-item" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:center"><span class="num">${fdateShort(b.date)}</span><b class="num">${fw(b.kg)}</b><button class="icon-btn" data-act="bw-del" data-d="${b.date}" aria-label="Borrar registro">${ICON.x}</button></div>`).join('')}</div>` : '<p class="muted" style="margin:0;font-size:13px">Anótalo de vez en cuando para ver tu tendencia.</p>'}
+    </section>
+    <section class="card stack">
+      <h2 class="h-sec">Tu historia</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Sesiones</div><div class="v">${fin.length}</div></div>
+        <div class="stat"><div class="k">Tiempo</div><div class="v">${fmtMin(totMin)}</div></div>
+        <div class="stat"><div class="k">Volumen</div><div class="v">${totVol ? fw(totVol) : '—'}</div></div>
+        <div class="stat"><div class="k">Récords</div><div class="v">${totPR}</div></div>
+      </div>
     </section>
     <section class="card stack">
       <h2 class="h-sec">Tus datos</h2>
-      <p class="muted" style="margin:0">No hay cuentas ni servidores: todo vive en este teléfono. Descarga un respaldo de vez en cuando o para pasarlo a otro dispositivo. El respaldo incluye sesiones y rutinas.${db.lastBackup ? ` Último respaldo: ${fdateShort(dstr(new Date(db.lastBackup)))}.` : ''}</p>
+      <p class="muted" style="margin:0">No hay cuentas ni servidores: todo vive en este teléfono (con una segunda copia interna y copias diarias). Descarga un respaldo de vez en cuando o para pasarlo a otro dispositivo.${db.lastBackup ? ` Último respaldo: ${fdateShort(dstr(new Date(db.lastBackup)))}.` : ''}</p>
+      <div class="muted" id="store-status" style="font-size:13px"></div>
       <div class="grid-2">
-        <button class="btn" data-act="export-all">${ICON.file} Descargar respaldo .hiks</button>
-        <button class="btn" data-act="import">${ICON.imp} Importar .hiks</button>
+        <button class="btn" data-act="export-all">${ICON.file} Respaldo .hiks</button>
+        <button class="btn" data-act="export-json">${ICON.file} Respaldo completo .json</button>
+        <button class="btn" data-act="export-csv">${ICON.file} Tabla CSV (Excel)</button>
+        <button class="btn" data-act="import">${ICON.imp} Importar .hiks / .json</button>
       </div>
+      <details><summary style="cursor:pointer;font-weight:600">Copias automáticas</summary><div id="snaps" class="stack" style="gap:6px;margin-top:10px"><span class="muted">Cargando…</span></div></details>
+      <details><summary style="cursor:pointer;font-weight:600">Papelera (${db.trash.length})</summary><div class="stack" style="gap:6px;margin-top:10px">
+        ${db.trash.length ? db.trash.slice().reverse().map((t, i) => `<div class="row" style="flex-wrap:nowrap"><span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.kind === 'r' ? 'Rutina' : 'Sesión'}: <b>${esc(t.item.name || t.item.title || (t.item.date ? fdateShort(t.item.date) : ''))}</b> <span class="muted">· borrada ${fdateShort(dstr(new Date(t.at)))}</span></span><button class="btn sm" data-act="trash-restore" data-i="${db.trash.length - 1 - i}">Recuperar</button></div>`).join('') + '<button class="btn sm ghost danger" data-act="trash-empty" data-confirm>Vaciar papelera</button>' : '<span class="muted">Vacía. Lo que borres se queda aquí 30 días.</span>'}
+      </div></details>
       <details>
         <summary style="cursor:pointer;font-weight:600">Cómo es el formato .hiks</summary>
-        <p class="muted">Es texto simple: ábrelo en Notas, Bloc de notas o VS Code, edítalo y vuelve a importarlo. Si la sesión ya existe (mismo <span class="num">id</span>, o misma fecha e inicio) se actualiza; si no, se agrega.</p>
+        <p class="muted">Es texto simple: ábrelo en Notas, Bloc de notas o VS Code, edítalo y vuelve a importarlo. Si la sesión ya existe (mismo <span class="num">id</span>, o misma fecha e inicio) se actualiza; si no, se agrega. <span class="num">[c]</span> al final de una serie es calentamiento, <span class="num">[d]</span> drop y <span class="num">[f]</span> al fallo.</p>
 <pre class="format">#ASTRA-HIKS 1
 fecha: 2026-11-11
 inicio: 18:30
@@ -1389,7 +1900,7 @@ titulo: Pierna
 
 ## Sentadilla
 &gt; bajar a paralelo
-1. 10 x 60 kg
+1. 10 x 40 kg [c]
 2. 8 x 70 kg
 
 ## Dominadas
@@ -1402,77 +1913,192 @@ fecha: 2026-11-13
       </details>
       <button class="btn danger" data-act="wipe" data-confirm>${ICON.trash} Borrar todos mis datos</button>
     </section>
-    <p class="muted" style="text-align:center;font-size:12px">Astra Hik's · ${db.sessions.length} sesiones guardadas</p>`;
+    <div class="row" style="justify-content:center;gap:8px"><span class="muted" style="font-size:12px">Astra Hik's ${APP_VERSION} · ${db.sessions.length} sesiones guardadas</span>
+      <button class="btn sm ghost" data-act="news">Novedades</button><button class="btn sm ghost" data-act="check-update">Buscar actualización</button></div>`;
 }
-
+async function fillDataStatus(){
+  const st = $('#store-status');
+  if(st){
+    try{
+      const per = await navigator.storage?.persisted?.(), est = await navigator.storage?.estimate?.();
+      const used = est ? `${Math.max(1, Math.round((est.usage || 0)/1024))} KB usados` : '';
+      st.innerHTML = per ? `Almacenamiento protegido: el navegador no lo borra solo. ${used}` : `${used}${used ? ' · ' : ''}El navegador podría borrar los datos si falta espacio. <button class="link" data-act="persist">Protegerlos</button>`;
+    }catch(e){}
+  }
+  const box = $('#snaps'); if(!box) return;
+  try{
+    const keys = (await IDB.keys('snaps')).sort().reverse();
+    box.innerHTML = keys.length ? keys.map(k => `<div class="row" style="flex-wrap:nowrap"><span class="num" style="flex:1;min-width:0">${esc(k)}</span><button class="btn sm" data-act="snap-restore" data-k="${esc(k)}" data-confirm>Restaurar</button></div>`).join('')
+      + '<span class="muted" style="font-size:12.5px">Se guarda una copia por día (las últimas 10). Restaurar se puede deshacer.</span>' : '<span class="muted">Aún no hay copias.</span>';
+  }catch(e){ box.innerHTML = '<span class="muted">Este navegador no permite copias internas.</span>'; }
+}
 /* ================= Acciones ================= */
-/* from: una sesión pasada (copia tal cual) o una rutina (usa lo último que registraste de cada ejercicio, o la base) */
-function newSession(from, isRoutine){
-  const s = {id:uid(), date:today(), start:nowHM(), startedAt:Date.now(), end:'', title: from ? (isRoutine ? from.name : from.title) || '' : '', note:'', finished:false,
-    routineId: isRoutine ? from.id : (from?.routineId || ''), routineNote: isRoutine ? from.note || '' : (from?.routineNote || ''), exercises: []};
+/* from: una sesión pasada (copia tal cual) o una rutina (usa lo último que registraste de cada ejercicio, o la base).
+   opts.past: registrar una sesión ya hecha en otra fecha. */
+function newSession(from, routine, opts = {}){
+  const past = !!opts.past;
+  const s = {id:uid(), date: opts.date || today(), start: past ? '' : nowHM(), end:'', title: from ? (routine ? from.name : from.title) || '' : '', note:'', finished: past,
+    routineId: routine ? from.id : (from?.routineId || ''), routineNote: routine ? from.note || '' : (from?.routineNote || ''), exercises: []};
+  if(!past){ s.startedAt = Date.now(); s.lastEditAt = Date.now(); }
   if(from) s.exercises = from.exercises.filter(e => e.name.trim()).map(e => {
-    const prev = isRoutine ? prevExercise(s, e.name) : null;
+    const prev = routine ? prevExercise(s, e.name) : null;
     const sets = (prev ? validSets(prev.ex) : validSets(e)).map(st => ({...st}));
-    return {id:uid(), name:e.name, note: e.note || prev?.ex.note || '', sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
+    /* la nota más reciente gana: la de tu última sesión, salvo que hayas editado la rutina después */
+    const prevAt = prev ? (prev.s.finishedAt || pdate(prev.s.date).getTime() + 864e5 - 1) : 0;
+    const note = routine ? (((from.editedAt || 0) > prevAt ? e.note : (prev ? prev.ex.note : e.note)) ?? e.note ?? '') : (e.note || '');
+    return {id:uid(), rx: routine ? e.id : (e.rx || ''), name:e.name, note: note || '', sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
   });
-  db.sessions.push(s); db.active = s.id; saveNow();
+  db.sessions.push(s);
+  if(past){ saveNow(); go('sesion', s.id); toast('Sesión registrada: ajusta horas y números'); return s; }
+  db.active = s.id; saveNow();
   go('hoy');
   if(!from) setTimeout(() => $('#new-ex')?.focus(), 50);
+  return s;
 }
 const getR = id => db.routines.find(r => r.id === id);
 function findEx(id){ for(const s of [...db.sessions, ...db.routines]){ const e = s.exercises.find(e => e.id === id); if(e) return [s, e]; } return [null, null]; }
 function currentS(){ return ui.view === 'sesion' ? getS(ui.sid) : ui.view === 'rutina' ? getR(ui.sid) : activeS(); }
+/* la rutina queda como la sesión: orden, nombres, notas, ejercicios nuevos y quitados. Lo saltado se queda en su lugar. */
+function planSync(s){
+  const r = s.routineId && getR(s.routineId); if(!r) return null;
+  const pool = [...r.exercises];
+  const take = e => { let i = e.rx ? pool.findIndex(x => x.id === e.rx) : -1; if(i < 0) i = pool.findIndex(x => norm(x.name) === norm(e.name)); return i >= 0 ? pool.splice(i, 1)[0] : null; };
+  const out = s.exercises.filter(e => e.name.trim()).map(e => {
+    const b = take(e);
+    if(b) return {...b, name: e.name.trim(), note: e.note || ''};
+    const sets = (validSets(e).length ? validSets(e) : e.sets).map(({reps, w, u, t}) => Object.assign({reps, w, u}, t ? {t} : {}));
+    return {id: uid(), name: e.name.trim(), note: e.note || '', sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
+  });
+  if(!out.length) return null;
+  const strip = list => JSON.stringify(list.map(e => [e.name, e.note]));
+  if(strip(out) === strip(r.exercises) && out.length === r.exercises.length) return null;
+  return {r, out};
+}
+let lastSync = null;
+function applySync(plan){
+  if(!plan) return false;
+  lastSync = {rid: plan.r.id, before: plan.r.exercises, editedAt: plan.r.editedAt};
+  plan.r.exercises = plan.out; plan.r.editedAt = Date.now();
+  return true;
+}
 function addExercise(){
   const s = currentS(), inp = $('#new-ex'); if(!s) return;
   const name = (inp?.value || '').trim();
   const prev = name ? prevExercise(s, name) : null;
   const u = prev ? (validSets(prev.ex).slice(-1)[0]?.u || dispUnit()) : dispUnit();
   const ex = {id:uid(), name, note: prev?.ex.note || '', sets: prev ? validSets(prev.ex).map(st => ({...st})) : [{reps:'', w:'', u}]};
-  s.exercises.push(ex); saveNow(); render();
+  s.exercises.push(ex); touch(s); saveNow(); render();
   const el = document.querySelector(`[data-exid="${ex.id}"] ${name ? '[data-f="reps"]' : '.ex-name'}`);
-  el?.focus(); el?.scrollIntoView({block:'center', behavior:'smooth'});
+  el?.focus({preventScroll:true}); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
 }
 function armConfirm(btn){
   if(btn.classList.contains('armed')) return true;
-  btn.classList.add('armed'); btn.dataset.label = btn.innerHTML; btn.innerHTML = 'Toca otra vez para confirmar';
+  btn.classList.add('armed'); btn.dataset.label = btn.innerHTML; btn.innerHTML = 'Toca otra vez para confirmar'; buzz(10);
   setTimeout(() => { if(btn.isConnected && btn.classList.contains('armed')){ btn.classList.remove('armed'); btn.innerHTML = btn.dataset.label; } }, 3500);
   return false;
 }
-function finishSession(){
+let pendingPlan = null;
+function finishSession(endHM){
   const s = activeS(); if(!s) return;
-  s.end = nowHM(); s.finished = true; delete s.startedAt; db.active = null;
-  s.exercises = s.exercises.map(({done, ...e}) => ({...e, sets: validSets(e)})).filter(e => e.name.trim() || e.sets.length);
+  stopRest(); keepAwake(false);
+  const plan = planSync(s);
+  const synced = db.profile.autoSync !== false && applySync(plan);
+  pendingPlan = !synced && plan ? plan : null;
+  s.end = endHM || nowHM(); s.finished = true; s.finishedAt = Date.now(); delete s.startedAt; delete s.lastEditAt; db.active = null;
+  s.exercises = s.exercises.filter(e => !e.skip).map(({done, skip, ...e}) => ({...e, sets: validSets(e)})).filter(e => e.name.trim() || e.sets.length);
   saveNow();
-  ui.view = 'sesion'; ui.sid = s.id; render(); scrollTo({top:0});
-  showRetro(s);
+  ui.view = 'sesion'; ui.sid = s.id; pushState(); render(); scrollTo({top:0});
+  showRetro(s, synced ? plan.r : null);
 }
-function showRetro(s){
+function showRetro(s, syncedR){
   const R = retro(s);
-  const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Retroalimentación">
-    <div class="row"><span class="eyebrow">Sesión terminada · ${fmtMin(duration(s))}</span><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+  const pr = pendingPlan && pendingPlan.r;
+  const w = sheet(`<div class="row"><span class="eyebrow">Sesión terminada · ${fmtMin(duration(s))}</span><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${duration(s) > 150 ? `<p class="muted" style="margin:0;font-size:13px">¿Duró de verdad ${fmtMin(duration(s))}? Si olvidaste terminar, corrige la hora de fin en la sesión.</p>` : ''}
+    ${syncedR ? `<div class="note-ok row" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">Guardé el orden y las notas de hoy en «${esc(syncedR.name)}».</span><button class="btn sm" data-act="undo-sync">Deshacer</button></div>` : ''}
+    ${pr ? `<div class="note-ok row" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">Cambiaste el orden o las notas de «${esc(pr.name)}».</span><button class="btn sm primary" data-act="apply-pending">Guardar en la rutina</button></div>` : ''}
+    ${R.prs ? `<div class="pr-burst" aria-hidden="true">★</div>` : ''}
     ${retroHTML(R)}
     ${weekCard(R.week).replace('<section class="card stack">', '<section class="stack" style="border-top:1px solid var(--line);padding-top:14px">')}
     <div class="sheet-actions">
       <button class="btn primary" data-act="pdf" data-id="${s.id}">${ICON.pdf} PDF</button>
-      <button class="btn" data-act="hiks" data-id="${s.id}">${ICON.file} .hiks</button>
+      <button class="btn" data-act="share-retro" data-id="${s.id}">${ICON.share} Compartir</button>
       <button class="btn ghost" data-close>Cerrar</button>
-    </div>
-  </div>`;
-  wrap.addEventListener('click', e => { if(e.target === wrap || e.target.closest('[data-close]')) wrap.remove(); });
-  document.body.appendChild(wrap);
+    </div>`, null, 'Retroalimentación');
   buzz([20, 60, 20]);
   setTimeout(() => loadPDF().catch(() => {}), 300);
+  return w;
+}
+/* ---- Hojas (ventanas desde abajo): se cierran tocando afuera, con ✕, con Esc o con el botón Atrás del teléfono ---- */
+function sheet(html, onClose, label){
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label || 'Ventana')}"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  wrap._onClose = onClose;
+  wrap.addEventListener('click', e => { if(e.target === wrap || e.target.closest('[data-close]')) setTimeout(() => closeSheet(wrap)); });
+  /* deslizar hacia abajo desde el borde superior cierra la hoja */
+  const sh = wrap.firstElementChild; let y0 = null, dy = 0;
+  sh.addEventListener('touchstart', e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  sh.addEventListener('touchmove', e => { if(y0 == null) return; dy = e.touches[0].clientY - y0; if(dy > 0){ sh.style.transform = `translateY(${dy}px)`; sh.style.transition = 'none'; } }, {passive:true});
+  sh.addEventListener('touchend', () => { if(y0 == null) return; sh.style.transition = ''; if(dy > 110) closeSheet(wrap); else sh.style.transform = ''; y0 = null; });
+  document.body.appendChild(wrap);
+  document.body.classList.add('has-sheet');
+  try{ history.pushState({...(history.state || {}), sheet:true}, ''); }catch(e){}
+  setTimeout(() => wrap.querySelector('.sheet [data-close], .sheet button, .sheet input')?.focus({preventScroll:true}), 30);
+  return wrap;
+}
+let popGuard = false, afterPop = null;
+function closeSheet(wrap, fromPop){
+  if(!wrap || !wrap.isConnected) return;
+  wrap.classList.add('closing');
+  const done = () => { wrap.remove(); if(!document.querySelector('.sheet-wrap')) document.body.classList.remove('has-sheet'); wrap._onClose?.(); };
+  if(reduceMotion()) done(); else setTimeout(done, 160);
+  if(!fromPop && history.state?.sheet){ popGuard = true; history.back(); }
+}
+function closeSheets(){ document.querySelectorAll('.sheet-wrap').forEach(w => closeSheet(w)); }
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- Navegación con el botón Atrás del teléfono, recordando dónde ibas en cada pantalla ---- */
+function pushState(){
+  try{
+    history.replaceState({...(history.state || {}), y: scrollY}, '');
+    history.pushState({v: ui.view, sid: ui.sid}, '');
+  }catch(e){}
+}
+function go(v, sid){
+  if(popGuard){ afterPop = () => go(v, sid); return; }
+  const same = ui.view === v && ui.sid === (sid || null);
+  ui.view = v; ui.sid = sid || null;
+  if(!same) pushState();
+  render(); scrollTo({top:0});
+}
+addEventListener('popstate', e => {
+  if(popGuard){ popGuard = false; const f = afterPop; afterPop = null; f?.(); return; }
+  const open = [...document.querySelectorAll('.sheet-wrap')].pop();
+  if(open){ closeSheet(open, true); return; }
+  const st = e.state || {v:'hoy'};
+  ui.view = st.v || 'hoy'; ui.sid = st.sid || null;
+  render(); requestAnimationFrame(() => scrollTo({top: st.y || 0}));
+});
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const open = [...document.querySelectorAll('.sheet-wrap')].pop(); if(open) closeSheet(open); } });
+/* desplazamiento exacto: deja la tarjeta completa debajo del encabezado y de la barra de ejercicios */
+function scrollToEl(el, opt = {}){
+  if(!el) return;
+  requestAnimationFrame(() => {
+    const top = $('.top')?.offsetHeight || 0, jumps = $('.jumps')?.offsetHeight || 0;
+    const y = el.getBoundingClientRect().top + scrollY - top - jumps - 12;
+    scrollTo({top: Math.max(0, y), behavior: reduceMotion() || opt.instant ? 'auto' : 'smooth'});
+    /* la barra de ejercicios se mueve solo de lado (scrollIntoView también movería la página y cortaría el desplazamiento) */
+    const bar = $('.jumps'), j = el.dataset.exid && bar?.querySelector(`.jump[data-ex="${el.dataset.exid}"]`);
+    if(j) bar.scrollTo({left: Math.max(0, j.offsetLeft - (bar.clientWidth - j.offsetWidth)/2), behavior: reduceMotion() ? 'auto' : 'smooth'});
+  });
 }
 /* borrar con "Deshacer": guarda una copia antes del cambio */
 function toastUndo(msg, snap){
   document.querySelectorAll('.toast:not(.update)').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast undo'; t.setAttribute('role', 'status');
   t.innerHTML = `<span>${esc(msg)}</span><button type="button">Deshacer</button>`;
-  t.querySelector('button').addEventListener('click', () => { const v = ui.view, id = ui.sid; db = JSON.parse(snap); saveNow(); t.remove(); ui.view = v; ui.sid = id; render(); toast('Listo, se recuperó'); });
-  document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
+  t.querySelector('button').addEventListener('click', () => { const v = ui.view, id = ui.sid; db = normalize(JSON.parse(snap)); saveNow(); t.remove(); ui.view = v; ui.sid = id; applyTheme(); render(); toast('Listo, se recuperó'); });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 8000);
 }
 const buzz = ms => { try{ navigator.vibrate?.(ms); }catch(e){} };
 function toast(msg){
@@ -1480,83 +2106,291 @@ function toast(msg){
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
+function toTrash(kind, item){ db.trash.push({kind, item: JSON.parse(JSON.stringify(item)), at: Date.now()}); if(db.trash.length > 60) db.trash.shift(); }
+function exportJSON(){
+  db.lastBackup = Date.now(); saveNow();
+  deliver(`astra-hiks_completo_${today()}.json`, new Blob([JSON.stringify({...db, exportedAt: new Date().toISOString(), app: APP_VERSION}, null, 1)], {type:'application/json'}), 'Respaldo completo');
+}
+function exportCSV(){
+  const rows = [['fecha','inicio','fin','titulo','ejercicio','nota','serie','tipo','reps','peso','unidad','kg']];
+  for(const s of sorted().filter(s => s.finished)) for(const e of s.exercises) validSets(e).forEach((st, j) => {
+    const kg = toKg(st.w, st.u);
+    rows.push([s.date, s.start, s.end, s.title, e.name, e.note, j + 1, SET_TYPES[st.t] || 'Normal', st.reps, st.u === 'indf' ? '' : st.w, st.u, isNaN(kg) ? '' : round1(kg)]);
+  });
+  if(rows.length < 2) return toast('Todavía no hay series que exportar');
+  const csv = rows.map(r => r.map(c => /[",;\n]/.test(String(c ?? '')) ? `"${String(c).replace(/"/g, '""')}"` : (c ?? '')).join(',')).join('\n');
+  deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
+}
+const NEWS = [
+  ['Tus cambios ya no se pierden', [
+    'La rutina guarda el orden, los nombres y las notas que cambias durante la sesión (al terminarla, con Deshacer)',
+    'Al empezar una rutina gana la nota más reciente de cada ejercicio, no la vieja',
+    'Quitar un ejercicio en la sesión también lo quita de la rutina; "Saltar hoy" lo deja en su lugar',
+    'Ajuste para elegir si la rutina se actualiza sola o te pregunta',
+    'Botón para copiar orden y notas de la última sesión a la rutina',
+    'Dos ventanas abiertas ya no se pisan: la vieja toma los datos nuevos',
+    'Solo se escribe cuando hay cambios reales',
+    'Segunda copia interna (IndexedDB): si el navegador borra o daña los datos, se recuperan solos',
+    'Copias automáticas por día (las últimas 10) que puedes restaurar',
+    'Aviso "Guardado" en el encabezado',
+    'Papelera: sesiones y rutinas borradas se recuperan durante 30 días',
+    'Estado del almacenamiento y botón para protegerlo',
+    'Respaldo completo .json (perfil, peso, papelera) y su importación',
+  ]],
+  ['Entrenar', [
+    'Descanso automático al escribir las reps de una serie',
+    'Descanso configurable, +15 s y saltar',
+    'Vibración y sonido al terminar el descanso (sin cortar tu música)',
+    'Tipos de serie tocando su número: calentamiento, drop, al fallo (el calentamiento no cuenta en récords)',
+    'Sugerencia "sube el peso" cuando completaste las reps meta',
+    '1RM estimado en cada ejercicio',
+    'Barra para saltar a cualquier ejercicio',
+    'Filtro "Solo pendientes"',
+    'Hoja "Reordenar" con mover al inicio y al final',
+    'Duplicar ejercicio',
+    'Saltar un ejercicio solo por hoy',
+    'Chips rápidos para notas (UNI, H, agarre, pausa…)',
+    'Volumen de cada ejercicio en vivo',
+    'Botón "Usar estos números" de la vez anterior',
+    'Equivalencia lb ⇄ kg de tu marca anterior',
+    'Energía de la sesión (1 a 5)',
+    'Aviso de sesión olvidada para terminarla a la hora de tu último cambio',
+    'Punto en la pestaña Entrenar mientras hay sesión en curso',
+    'El siguiente ejercicio pendiente queda resaltado',
+  ]],
+  ['Rutinas', [
+    'Duplicar rutina', 'Ordenar rutinas', '"Toca hoy": sugiere la que hace más que no haces',
+    'Duración estimada de cada rutina', 'Ver los ejercicios de la rutina sin abrirla',
+  ]],
+  ['Bitácora y progreso', [
+    'Buscador de sesiones', 'Filtro por rutina', 'Totales por mes', 'Energía y récords en cada sesión',
+    'Detalle por ejercicio con gráfica, historial y mejor marca', 'Buscador en Progreso', 'Orden en Progreso',
+    'Renombrar un ejercicio en todo (junta duplicados)', 'Gráfica de volumen de 8 semanas', 'Pestaña Récords',
+    'Compartir la retro como texto', 'Copiar la sesión como texto .hiks', 'Exportar todas las series a CSV (Excel)',
+  ]],
+  ['Calendario', [
+    'Días con varias sesiones: eliges cuál abrir', 'Registrar una sesión de un día pasado',
+    'Racha de semanas cumpliendo tu meta', 'Meta semanal de días con su barra', 'Comparación con el mes anterior', 'Botón "Hoy"',
+  ]],
+  ['Perfil y detalles', [
+    'Tema Automático (claro u oscuro según el teléfono)', 'Texto grande', 'Registro de peso corporal con tendencia',
+    'Saludo según la hora', 'Tu historia: sesiones, tiempo, volumen y récords', 'Novedades al actualizar',
+    'Chips rápidos para la nota de la sesión', 'Récord en el momento en que lo rompes', 'Tarjeta con tu última sesión',
+    'Deshacer una importación', 'Versión de la app y "Buscar actualización"',
+  ]],
+  ['Interfaz (parche de experiencia)', [
+    'Al marcar un ejercicio como hecho, el siguiente queda completo debajo del encabezado (ya no se corta)',
+    'Agregar ejercicio, abrir uno hecho o saltar desde la barra usan el mismo desplazamiento exacto',
+    'Los campos que tocas nunca quedan tapados por el encabezado, la barra de la sesión o el teclado',
+    'Mientras escribes en el teléfono se ocultan las barras de abajo para que veas lo que escribes',
+    'La barra de ejercicios se mueve sola para mostrar el que sigue',
+    'El botón Atrás del teléfono cierra ventanas y regresa a la pantalla anterior, donde ibas',
+    'Ventanas que se cierran deslizando hacia abajo o con Esc, con animación suave',
+    'Volver a tocar la pestaña en la que estás te sube al inicio',
+    'Cada pantalla aparece con una transición suave (se desactiva si pides menos movimiento)',
+    'Animación al marcar hecho y destello de estrella cuando rompes un récord',
+    'Botones de tipo de serie y unidad más grandes, fáciles de tocar con guantes',
+    'Avisos con entrada suave, que no tapan la barra de la sesión',
+    'Barra de la sesión más compacta en pantallas chicas',
+    'Al tocar el cronómetro de la barra vas directo al ejercicio que sigue',
+  ]],
+];
+function showNews(){
+  const total = NEWS.reduce((t, [, l]) => t + l.length, 0);
+  sheet(`<div class="row"><h2 class="h-sec">Novedades ${APP_VERSION}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <p class="muted" style="margin:0">${total} mejoras. Lo más importante: lo que cambias en una sesión (orden, notas) ahora se guarda en tu rutina.</p>
+    ${NEWS.map(([t, l], i) => `<details class="news" ${i === 0 ? 'open' : ''}><summary><b>${esc(t)}</b> <span class="muted">(${l.length})</span></summary><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
+    <button class="btn primary" data-close>Entendido</button>`, null, 'Novedades');
+}
+function insertChip(inp, c){
+  const v = inp.value.replace(/\s+$/, '');
+  inp.value = !v ? c : /(^|\s)H$/.test(v) ? `${v}${c}` : `${v} · ${c}`;
+  inp.dispatchEvent(new Event('input', {bubbles:true}));
+  inp.focus({preventScroll:true}); try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
+}
 
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if(!b) return;
+  const chip = e.target.closest('[data-chip], [data-schip]');
+  if(chip){
+    const inp = chip.dataset.chip != null ? document.querySelector(`[data-f="note"][data-ex="${chip.dataset.ex}"]`) : document.querySelector('[data-f="s-note"]');
+    if(inp) insertChip(inp, chip.dataset.chip ?? chip.dataset.schip); return;
+  }
+  const b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
   const a = b.dataset.act;
   if(b.hasAttribute('data-confirm') && !armConfirm(b)) return;
   const [s, ex] = b.dataset.ex ? findEx(b.dataset.ex) : [null, null];
   switch(a){
-    case 'nav': if(b.dataset.v === 'calendario') ui.cal = null; go(b.dataset.v); break;
+    case 'nav': {
+      const v = b.dataset.v;
+      if(v === 'calendario') ui.cal = null;
+      if(b.classList.contains('tab') && ui.view === v){ scrollTo({top:0, behavior: reduceMotion() ? 'auto' : 'smooth'}); break; }
+      go(v); break; }
     case 'start': newSession(null); break;
     case 'repeat': { if(activeS()) { toast('Ya tienes una sesión en curso'); go('hoy'); break; } newSession(getS(b.dataset.id)); toast('Sesión copiada: ajusta los números de hoy'); break; }
     case 'save-name': { const v = $('#welcome-name').value.trim(); if(!v) return toast('Escribe tu nombre'); db.profile.name = v; saveNow(); render(); toast(`Listo, ${v}`); break; }
     case 'add-ex': addExercise(); break;
-    case 'add-set': { buzz(8); const last = ex.sets[ex.sets.length - 1]; ex.sets.push(last ? {...last} : {reps:'', w:'', u:dispUnit()}); saveNow(); render();
-      const rows = document.querySelectorAll(`[data-exid="${ex.id}"] [data-f="reps"]`); rows[rows.length - 1]?.focus(); break; }
-    case 'del-set': { const snap = JSON.stringify(db); ex.sets.splice(+b.dataset.i, 1); saveNow(); render(); toastUndo('Serie quitada', snap); break; }
-    case 'unit': { const st = ex.sets[+b.dataset.i]; st.u = UNITS[(UNITS.indexOf(st.u)+1) % UNITS.length]; save();
+    case 'add-set': { buzz(8); const last = ex.sets[ex.sets.length - 1]; ex.sets.push(last ? {...last} : {reps:'', w:'', u:dispUnit()}); touch(s); saveNow(); render();
+      const rows = document.querySelectorAll(`[data-exid="${ex.id}"] [data-f="reps"]`); rows[rows.length - 1]?.focus({preventScroll:true}); scrollToEl(rows[rows.length - 1]?.closest('.set-row'), {instant:true}); break; }
+    case 'del-set': { const snap = JSON.stringify(db); ex.sets.splice(+b.dataset.i, 1); touch(s); saveNow(); render(); toastUndo('Serie quitada', snap); break; }
+    case 'set-type': { const st = ex.sets[+b.dataset.i]; const order = ['', 'c', 'd', 'f']; const t = order[(order.indexOf(st.t || '') + 1) % order.length]; if(t) st.t = t; else delete st.t; touch(s); saveNow(); buzz(6);
+      b.textContent = t ? t.toUpperCase() : (+b.dataset.i + 1); b.closest('.set-row').className = `set-row ${t ? 't-' + t : ''}`; toast(SET_TYPES[t] || 'Serie normal'); break; }
+    case 'unit': { const st = ex.sets[+b.dataset.i]; st.u = UNITS[(UNITS.indexOf(st.u)+1) % UNITS.length]; touch(s); save();
       b.dataset.u = st.u; b.textContent = st.u;
       const w = b.parentElement.querySelector('[data-f="w"]'); w.disabled = st.u === 'indf'; w.placeholder = st.u === 'indf' ? 'sin peso' : st.u === 'pl' ? 'placas' : 'peso'; w.value = st.u === 'indf' ? '' : st.w; break; }
-    case 'del-ex': { const snap = JSON.stringify(db); s.exercises = s.exercises.filter(x => x !== ex); saveNow(); render(); toastUndo(`${ex.name || 'Ejercicio'} quitado`, snap); break; }
-    case 'mv': { const i = s.exercises.indexOf(ex), j = i + (+b.dataset.d); if(j < 0 || j >= s.exercises.length) return; [s.exercises[i], s.exercises[j]] = [s.exercises[j], s.exercises[i]]; saveNow(); render(); break; }
+    case 'del-ex': { const snap = JSON.stringify(db); s.exercises = s.exercises.filter(x => x !== ex); touch(s); saveNow(); render();
+      toastUndo(!isRoutine(s) && !s.finished && s.routineId && db.profile.autoSync !== false ? `${ex.name || 'Ejercicio'} quitado (también de la rutina al terminar)` : `${ex.name || 'Ejercicio'} quitado`, snap); break; }
+    case 'dup-ex': { const i = s.exercises.indexOf(ex); const c = {...JSON.parse(JSON.stringify(ex)), id: uid(), done: false}; delete c.rx; s.exercises.splice(i + 1, 0, c); touch(s); saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${c.id}"]`)); toast('Ejercicio duplicado'); break; }
+    case 'skip': { ex.skip = !ex.skip; if(ex.skip) ex.done = false; touch(s); saveNow(); render(); buzz(8);
+      if(ex.skip){ const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done && !e.skip); scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`)); toast('Saltado hoy: sigue en tu rutina'); }
+      else scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break; }
+    case 'mv': { const i = s.exercises.indexOf(ex), j = i + (+b.dataset.d); if(j < 0 || j >= s.exercises.length) return; [s.exercises[i], s.exercises[j]] = [s.exercises[j], s.exercises[i]]; touch(s); saveNow(); render();
+      const btn = document.querySelector(`[data-exid="${ex.id}"] [data-act="mv"][data-d="${b.dataset.d}"]`); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`), {instant:true}); (btn && !btn.disabled ? btn : null)?.focus({preventScroll:true}); break; }
+    case 'reorder': showReorder(); break;
+    case 'jump': { if(ex.done || ex.skip){ if(ex.done){ ex.done = false; saveNow(); render(); } } scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break; }
+    case 'pending-only': ui.pendingOnly = !ui.pendingOnly; render(); break;
+    case 'use-prev': { const p = prevExercise(s, ex.name); if(!p) break; const snap = JSON.stringify(db); ex.sets = validSets(p.ex).map(st => ({...st})); touch(s); saveNow(); render(); toastUndo('Números de la vez anterior cargados', snap); break; }
+    case 'energy': { const v = +b.dataset.v; const cur = currentS(); if(!cur) break; cur.energy = cur.energy === v ? undefined : v; touch(cur); saveNow(); document.querySelectorAll('[data-act="energy"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === cur.energy))); buzz(6); break; }
+    case 'rest-start': buzz(8); startRest(); break;
+    case 'rest-add': buzz(6); addRest(15); break;
+    case 'rest-stop': stopRest(); break;
+    case 'finish-at': finishSession(b.dataset.hm); break;
+    case 'still-here': { const cur = activeS(); if(cur){ cur.lastEditAt = Date.now(); saveNow(); render(); } break; }
     case 'hist-tab': ui.histTab = b.dataset.t; render(); break;
+    case 'hist-r': ui.histR = b.dataset.id; render(); break;
+    case 'prog-sort': ui.progSort = b.dataset.v; render(); break;
+    case 'ex-detail': showExDetail(b.dataset.k); break;
+    case 'rename-ex': renameEverywhere(b.dataset.k, $('#rn')?.value || ''); break;
     case 'install': installApp(); break;
     case 'backup-later': db.lastBackup = Date.now() - 7*864e5; saveNow(); render(); break;
-    case 'finish': keepAwake(false); finishSession(); break;
+    case 'finish': finishSession(); break;
     case 'done': {
-      ex.done = !ex.done; buzz(ex.done ? 18 : 8); saveNow(); render();
-      if(ex.done){ const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done) || s.exercises.find(e => !e.done);
-        const el = nx && document.querySelector(`[data-exid="${nx.id}"]`); el?.scrollIntoView({block:'start', behavior:'smooth'}); }
-      else document.querySelector(`[data-exid="${ex.id}"]`)?.scrollIntoView({block:'center'});
+      ex.done = !ex.done; if(ex.done) ex.skip = false; buzz(ex.done ? 18 : 8); touch(s); saveNow(); render();
+      if(ex.done){
+        const card = document.querySelector(`[data-exid="${ex.id}"]`); card?.classList.add('just-done');
+        const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done && !e.skip) || s.exercises.find(e => !e.done && !e.skip);
+        scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`));
+      } else scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
       break; }
-    case 'expand': ex.done = false; saveNow(); render(); document.querySelector(`[data-exid="${ex.id}"]`)?.scrollIntoView({block:'center'}); break;
-    case 'discard': { keepAwake(false); const snap = JSON.stringify(db); setTimeout(() => toastUndo('Sesión descartada', snap), 0); const cur = activeS(); db.sessions = db.sessions.filter(x => x !== cur); db.active = null; saveNow(); go('hoy'); toast('Sesión descartada'); break; }
+    case 'expand': ex.done = false; saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break;
+    case 'discard': { keepAwake(false); stopRest(); const snap = JSON.stringify(db); const cur = activeS(); db.sessions = db.sessions.filter(x => x !== cur); db.active = null; saveNow(); go('hoy'); toastUndo('Sesión descartada', snap); break; }
     case 'open': go('sesion', b.dataset.id); break;
     case 'pdf': exportPDF(getS(b.dataset.id)); break;
     case 'hiks': exportHiks(getS(b.dataset.id)); break;
+    case 'share-retro': shareText(retroText(getS(b.dataset.id)), 'Resumen'); break;
+    case 'copy-hiks': navigator.clipboard?.writeText(toHiks([getS(b.dataset.id)])).then(() => toast('Sesión copiada como texto'), () => toast('No se pudo copiar')); break;
     case 'export-all': exportAll(); break;
+    case 'export-json': exportJSON(); break;
+    case 'export-csv': exportCSV(); break;
     case 'import': showImport(); break;
     case 'pick-file': $('#file').click(); break;
-    case 'paste-import': { const t = $('#paste-text').value; if(!t.trim()) return toast('Pega el texto primero'); document.querySelector('.sheet-wrap')?.remove(); handleImportText(t); break; }
+    case 'paste-import': { const t = $('#paste-text').value; if(!t.trim()) return toast('Pega el texto primero'); closeSheets(); setTimeout(() => handleImportText(t), 200); break; }
     case 'start-routine': { if(activeS()){ toast('Ya tienes una sesión en curso'); go('hoy'); break; } newSession(getR(b.dataset.id), true); toast('Rutina cargada con tus últimos números'); break; }
     case 'edit-routine': go('rutina', b.dataset.id); break;
+    case 'dup-routine': { const r = getR(b.dataset.id); const c = JSON.parse(JSON.stringify(r)); c.id = uid(); c.name = `${r.name} (copia)`; c.exercises.forEach(e => e.id = uid()); delete c.editedAt;
+      db.routines.splice(db.routines.indexOf(r) + 1, 0, c); saveNow(); go('rutina', c.id); toast('Rutina duplicada'); break; }
+    case 'mv-routine': { const r = getR(b.dataset.id), i = db.routines.indexOf(r), j = i + (+b.dataset.d); if(j < 0 || j >= db.routines.length) break; [db.routines[i], db.routines[j]] = [db.routines[j], db.routines[i]]; saveNow(); render(); break; }
     case 'new-routine': { const r = {id:uid(), name:'Nueva rutina', note:'', exercises:[]}; db.routines.push(r); saveNow(); go('rutina', r.id); setTimeout(() => { const i = $('[data-f="r-name"]'); i?.focus(); i?.select(); }, 50); break; }
     case 'routine-hiks': { const r = getR(b.dataset.id); deliver(`astra-hiks_rutina_${slug(r.name) || 'rutina'}.hiks`, new Blob([toHiks([{...r, isRoutine:true}])], {type:'text/plain'}), 'Rutina'); break; }
-    case 'del-routine': { const snap = JSON.stringify(db); db.routines = db.routines.filter(r => r.id !== b.dataset.id); saveNow(); go('hoy'); toastUndo('Rutina borrada', snap); break; }
+    case 'del-routine': { const snap = JSON.stringify(db); const r = getR(b.dataset.id); if(r) toTrash('r', r); db.routines = db.routines.filter(r => r.id !== b.dataset.id); saveNow(); go('hoy'); toastUndo('Rutina borrada (está en la Papelera)', snap); break; }
     case 'save-routine': { const src = getS(b.dataset.id); const r = {id:uid(), name: src.title || `Rutina ${fdateShort(src.date)}`, note: src.routineNote || '',
         exercises: src.exercises.filter(e => e.name.trim()).map(e => ({id:uid(), name:e.name, note:e.note, sets:validSets(e).map(st => ({...st}))}))};
       db.routines.push(r); saveNow(); go('rutina', r.id); toast('Rutina creada'); break; }
-    case 'del-session': { const snap = JSON.stringify(db); db.sessions = db.sessions.filter(x => x.id !== b.dataset.id); saveNow(); go('historial'); toastUndo('Sesión borrada', snap); break; }
+    case 'sync-routine': { const src = getS(b.dataset.id); const plan = planSync(src); if(!plan){ toast('La rutina ya tiene ese orden y esas notas'); break; } applySync(plan); saveNow(); render(); toastUndoSync(); break; }
+    case 'sync-from-last': { const r = getR(b.dataset.id), last = lastDoneRoutine(r); if(!last) break; const plan = planSync({...last, routineId: r.id}); if(!plan){ toast('Ya coincide con tu última sesión'); break; } applySync(plan); saveNow(); render(); toastUndoSync(); break; }
+    case 'undo-sync': undoSync(); b.closest('.note-ok')?.remove(); break;
+    case 'apply-pending': { if(pendingPlan){ applySync(pendingPlan); pendingPlan = null; saveNow(); toast('Rutina actualizada'); } b.closest('.note-ok')?.remove(); break; }
+    case 'del-session': { const snap = JSON.stringify(db); const x = getS(b.dataset.id); if(x) toTrash('s', x); db.sessions = db.sessions.filter(x => x.id !== b.dataset.id); saveNow(); go('historial'); toastUndo('Sesión borrada (está en la Papelera)', snap); break; }
+    case 'trash-restore': { const t = db.trash[+b.dataset.i]; if(!t) break; db.trash.splice(+b.dataset.i, 1);
+      if(t.kind === 'r'){ if(getR(t.item.id)) t.item.id = uid(); db.routines.push(t.item); } else { if(getS(t.item.id)) t.item.id = uid(); t.item.finished = true; db.sessions.push(t.item); }
+      saveNow(); render(); toast('Recuperado de la Papelera'); break; }
+    case 'trash-empty': db.trash = []; saveNow(); render(); toast('Papelera vacía'); break;
+    case 'snap-restore': restoreSnap(b.dataset.k); break;
+    case 'persist': navigator.storage?.persist?.().then(ok => { toast(ok ? 'Datos protegidos' : 'El navegador no lo permitió. Instala la app para protegerlos.'); fillDataStatus(); }); break;
     case 'cal': { const c = ui.cal; let m = c.m + (+b.dataset.d), y = c.y; if(m < 0){ m = 11; y--; } if(m > 11){ m = 0; y++; } ui.cal = {y, m}; render(); break; }
+    case 'cal-today': ui.cal = null; render(); break;
+    case 'day': showDay(b.dataset.d); break;
+    case 'past-session': { const r = b.dataset.id ? getR(b.dataset.id) : null; newSession(r, !!r, {past:true, date:b.dataset.d}); break; }
     case 'theme': db.profile.theme = b.dataset.t; saveNow(); applyTheme(); render(); break;
+    case 'big': db.profile.big = b.dataset.v === '1'; saveNow(); applyTheme(); render(); break;
+    case 'goal': db.profile.goal = +b.dataset.v; saveNow(); render(); break;
+    case 'rest-pref': db.profile.rest = +b.dataset.v; saveNow(); render(); break;
+    case 'autosync': db.profile.autoSync = b.dataset.v === 'on'; saveNow(); render(); break;
+    case 'bw-save': { const v = num($('#bw')?.value); if(isNaN(v) || v <= 0) return toast('Escribe tu peso, por ejemplo 72.5'); const kg = dispUnit() === 'lb' ? v*LB : v;
+      db.body = db.body.filter(x => x.date !== today()); db.body.push({date: today(), kg}); saveNow(); render(); toast('Peso guardado'); break; }
+    case 'bw-del': db.body = db.body.filter(x => x.date !== b.dataset.d); saveNow(); render(); break;
     case 'sound': db.profile.sound = b.dataset.v === 'on'; saveNow(); render(); if(db.profile.sound) playIntro(true); break;
     case 'sound-test': playIntro(true); break;
     case 'unit-pref': db.profile.unit = b.dataset.u; saveNow(); render(); break;
-    case 'wipe': db = blankDB(); saveNow(); applyTheme(); go('hoy'); toast('Datos borrados'); break;
+    case 'news': showNews(); break;
+    case 'check-update': navigator.serviceWorker?.getRegistration?.().then(r => r ? r.update() : null).then(() => toast(navigator.onLine ? 'Revisé: si hay una versión nueva te aviso aquí abajo' : 'Sin conexión: lo reviso cuando vuelva el internet'), () => toast('No se pudo revisar ahora')); break;
+    case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = seedRoutines(blankDB()); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
   }
 });
+function toastUndoSync(){
+  document.querySelectorAll('.toast:not(.update)').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast undo'; t.setAttribute('role', 'status');
+  t.innerHTML = '<span>Rutina actualizada con el orden y las notas</span><button type="button">Deshacer</button>';
+  t.querySelector('button').addEventListener('click', () => { undoSync(); t.remove(); });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 8000);
+}
+function undoSync(){
+  if(!lastSync) return; const r = getR(lastSync.rid); if(!r) return;
+  r.exercises = lastSync.before; r.editedAt = lastSync.editedAt; lastSync = null; saveNow(); render(); toast('La rutina quedó como estaba');
+}
+async function restoreSnap(k){
+  try{
+    const raw = await IDB.get('snaps', k); const d = normalize(JSON.parse(raw)); if(!d) throw 0;
+    const snap = JSON.stringify(db); db = d; saveNow(); applyTheme(); go('hoy'); toastUndo(`Restaurada la copia ${k}`, snap);
+  }catch(e){ toast('No se pudo restaurar esa copia'); }
+}
+function showReorder(){
+  const s = currentS(); if(!s) return;
+  const w = sheet(`<div class="row"><h2 class="h-sec">Reordenar</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="reo" id="reo"></div><button class="btn primary" data-close>Listo</button>`, () => render(), 'Reordenar ejercicios');
+  const draw = () => { $('#reo').innerHTML = s.exercises.map((e, i) => `<div class="reo-row"><span class="ex-num">${i+1}</span><span class="nm">${esc(e.name || 'Ejercicio')}</span>
+    <button class="icon-btn" data-reo="top" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Al inicio">${ICON.top}</button>
+    <button class="icon-btn" data-reo="-1" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Subir">${ICON.up}</button>
+    <button class="icon-btn" data-reo="1" data-i="${i}" ${i === s.exercises.length - 1 ? 'disabled' : ''} aria-label="Bajar">${ICON.down}</button>
+    <button class="icon-btn" data-reo="bottom" data-i="${i}" ${i === s.exercises.length - 1 ? 'disabled' : ''} aria-label="Al final">${ICON.bottom}</button></div>`).join(''); };
+  draw();
+  w.addEventListener('click', e => {
+    const b = e.target.closest('[data-reo]'); if(!b || b.disabled) return;
+    const i = +b.dataset.i, arr = s.exercises, d = b.dataset.reo;
+    const j = d === 'top' ? 0 : d === 'bottom' ? arr.length - 1 : i + (+d); if(j < 0 || j >= arr.length) return;
+    const [x] = arr.splice(i, 1); arr.splice(j, 0, x); touch(s); saveNow(); buzz(6); draw();
+    w.querySelector(`[data-reo="${d}"][data-i="${j}"]`)?.focus({preventScroll:true});
+  });
+}
 document.addEventListener('input', e => {
-  const el = e.target, f = el.dataset.f; if(!f) return;
+  const el = e.target;
+  if(el.id === 'q'){ ui.q = el.value; filterList(); return; }
+  if(el.id === 'pq'){ ui.pq = el.value; filterList(); return; }
+  const f = el.dataset.f; if(!f) return;
   if(f.startsWith('p-')){ db.profile.name = el.value; renderHello(); save(); return; }
-  if(f.startsWith('r-')){ const r = currentS(); if(r){ r[f.slice(2)] = el.value; save(); } return; }
+  if(f.startsWith('r-')){ const r = currentS(); if(r){ r[f.slice(2)] = el.value; touch(r); save(); } return; }
   if(f.startsWith('s-')){
     const s = currentS(); if(!s) return;
     const k = f.slice(2);
     if(k === 'date'){ if(!el.value) return; s.date = el.value; }
     else if(k === 'start'){ s.start = el.value; if(!s.finished){ const m = hm2min(el.value); if(m != null){ const d = pdate(s.date); d.setMinutes(m); s.startedAt = Math.min(Date.now(), d.getTime()); } } }
     else s[k] = el.value;
-    save(); return;
+    touch(s); save(); return;
   }
   const [s, ex] = findEx(el.dataset.ex); if(!ex) return;
   if(f === 'name'){ ex.name = el.value; }
   else if(f === 'note'){ ex.note = el.value; }
   else { const st = ex.sets[+el.dataset.i]; if(st) st[f] = el.value; }
-  save();
+  touch(s); save();
+  if(f === 'reps' || f === 'w'){
+    const v = document.querySelector(`[data-vol="${ex.id}"]`); if(v) v.textContent = volTxt(ex);
+    const p = document.querySelector(`[data-pr="${ex.id}"]`);
+    if(p){ const on = isLivePR(s, ex); if(on && p.hidden){ p.hidden = false; p.classList.add('pop'); buzz([15, 40, 15]); } else if(!on) p.hidden = true; }
+  }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if(el.dataset.f === 'name'){ const [s, ex] = findEx(el.dataset.ex); const h = document.querySelector(`[data-hint="${ex.id}"]`); if(h) h.innerHTML = hintHTML(s, ex); }
+  if(el.dataset.f === 'reps' && el.value.trim() && (db.profile.rest ?? 90) > 0){ const [s] = findEx(el.dataset.ex); if(s && s.id === db.active && ui.view === 'hoy') startRest(); }
   if(el.dataset.f === 's-end' || el.dataset.f === 's-start' || el.dataset.f === 's-date'){ if(ui.view === 'sesion') render(); }
 });
 /* al tocar reps o peso se selecciona el número: lo que escribas lo reemplaza */
@@ -1564,6 +2398,12 @@ const selAll = el => { try{ el.setSelectionRange(0, el.value.length); }catch(_){
 document.addEventListener('focusin', e => { const el = e.target, f = el.dataset?.f; if(f !== 'reps' && f !== 'w') return; el._fresh = true; selAll(el); requestAnimationFrame(() => selAll(el)); setTimeout(() => { selAll(el); el._fresh = false; }, 120); });
 document.addEventListener('pointerup', e => { if(e.target._fresh){ e.preventDefault(); selAll(e.target); } });
 document.addEventListener('mouseup', e => { if(e.target._fresh) e.preventDefault(); });
+/* mientras escribes en el teléfono se esconden las barras de abajo (no tapan el campo ni el teclado) */
+const coarse = matchMedia('(pointer:coarse)');
+document.addEventListener('focusin', e => { if(coarse.matches && e.target.matches?.('#app input:not([type="date"]):not([type="time"]), #app textarea')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { if(!document.activeElement?.matches?.('#app input, #app textarea')) document.body.classList.remove('typing'); }, 60));
+/* los chips de nota se quedan visibles un momento al salir del campo, para poder tocarlos */
+document.addEventListener('focusout', e => { const n = e.target.closest?.('.ex-note'); if(!n) return; n.classList.add('keep'); setTimeout(() => n.classList.remove('keep'), 500); });
 /* el nombre del ejercicio crece en varias líneas si es largo */
 const fit = el => { if(el.classList?.contains('ex-name') && !CSS.supports('field-sizing', 'content')){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } };
 document.addEventListener('input', e => fit(e.target));
@@ -1573,49 +2413,66 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const all = [...document.querySelectorAll(`[data-exid="${e.target.dataset.ex}"] .set-row:not(.head) .inp:not(:disabled)`)];
     const nx = all[all.indexOf(e.target) + 1];
-    if(nx) nx.focus(); else e.target.blur();
+    if(nx){ nx.focus({preventScroll:true}); scrollToEl(nx.closest('.set-row'), {instant:true}); } else e.target.blur();
     return;
   }
   if(e.key === 'Enter' && e.target.classList.contains('ex-name')){ e.preventDefault(); e.target.blur(); return; }
   if(e.key === 'Enter' && e.target.id === 'new-ex'){ e.preventDefault(); addExercise(); }
   if(e.key === 'Enter' && e.target.id === 'welcome-name'){ e.preventDefault(); $('[data-act="save-name"]').click(); }
+  if(e.key === 'Enter' && e.target.id === 'bw'){ e.preventDefault(); $('[data-act="bw-save"]').click(); }
+});
+/* tocar el cronómetro de la barra lleva al ejercicio que sigue */
+document.addEventListener('click', e => {
+  if(!e.target.closest('#livebar .tm, #livebar .pg')) return;
+  const s = activeS(); const nx = s && s.exercises.find(x => !x.done && !x.skip);
+  scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`));
 });
 function handleImportText(txt){
   try{
-    let list;
-    if(/^\s*\{/.test(txt)){ const j = JSON.parse(txt); list = j.sessions || []; }
+    const snap = JSON.stringify(db);
+    let list, full = null;
+    if(/^\s*\{/.test(txt)){ const j = JSON.parse(txt); list = (j.sessions || []).filter(s => s.finished !== false); if(j.profile || j.routines) full = j; }
     else list = fromHiks(txt);
-    if(!list.length) return toast('No encontré sesiones ni rutinas. Revisa que haya ejercicios y series como "8 x 60 kg".');
+    if(full){
+      for(const r of full.routines || []) importRoutine(r);
+      for(const b of full.body || []) if(b && b.date && !db.body.some(x => x.date === b.date)) db.body.push(b);
+      if(!db.profile.name && full.profile?.name) db.profile.name = full.profile.name;
+    }
+    if(!list.length && !full) return toast('No encontré sesiones ni rutinas. Revisa que haya ejercicios y series como "8 x 60 kg".');
     const r = importSessions(list);
     const parts = [];
     if(r.added) parts.push(`${r.added} sesiones nuevas`);
     if(r.updated) parts.push(`${r.updated} actualizadas`);
-    if(r.routines) parts.push(`${r.routines} rutina${r.routines > 1 ? 's' : ''}`);
-    toast(`Importado: ${parts.join(', ')}`);
+    if(r.routines || full?.routines?.length) parts.push(`${r.routines || full.routines.length} rutinas`);
+    saveNow(); applyTheme();
+    toastUndo(`Importado: ${parts.join(', ') || 'nada nuevo'}`, snap);
     if(list.length === 1 && list[0].isRoutine){ const rr = db.routines.find(x => norm(x.name) === norm(list[0].name)); if(rr) return go('rutina', rr.id); }
-    if(list.length === 1){ const s = db.sessions.find(x => x.date === list[0].date && (x.id === list[0].id || x.start === list[0].start)); if(s) return go('sesion', s.id); }
+    if(list.length === 1 && !full){ const s = db.sessions.find(x => x.date === list[0].date && (x.id === list[0].id || x.start === list[0].start)); if(s) return go('sesion', s.id); }
     go(r.routines && !r.added && !r.updated ? 'hoy' : 'historial');
   }catch(err){ toast('No se pudo leer: revisa el formato'); }
 }
 function showImport(){
-  const wrap = document.createElement('div');
-  wrap.className = 'sheet-wrap';
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Importar">
-    <div class="row"><h2 class="h-sec">Importar</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    <button class="btn primary" data-act="pick-file">${ICON.imp} Elegir archivo .hiks</button>
+  const w = sheet(`<div class="row"><h2 class="h-sec">Importar</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <button class="btn primary" data-act="pick-file" data-close>${ICON.imp} Elegir archivo .hiks o .json</button>
     <div class="field"><label for="paste-text">O pega aquí una sesión o rutina (formato .hiks o tu lista de notas)</label>
       <textarea class="inp num" id="paste-text" rows="9" placeholder="~> FullBody <~ RIR2\n\n• Matt Lats UNI\n6PLb x 8\n\n• Kelsos\n143Lb x 8"></textarea></div>
-    <p class="muted" style="margin:0;font-size:12.5px">Cada "• Ejercicio" empieza un ejercicio; marcas como UNI o H12 pasan a sus notas. Sin "fecha:" se guarda como rutina base.</p>
-    <button class="btn" data-act="paste-import">Importar texto</button>
-  </div>`;
-  wrap.addEventListener('click', e => { if(e.target === wrap || e.target.closest('[data-close]') || e.target.closest('[data-act="pick-file"]')) setTimeout(() => wrap.remove()); });
-  document.body.appendChild(wrap);
+    <p class="muted" style="margin:0;font-size:12.5px">Cada "• Ejercicio" empieza un ejercicio; marcas como UNI o H12 pasan a sus notas. Sin "fecha:" se guarda como rutina base. Todo se puede deshacer.</p>
+    <button class="btn" data-act="paste-import">Importar texto</button>`, null, 'Importar');
+  return w;
 }
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
   try{ handleImportText(await f.text()); }catch(err){ toast('No se pudo leer el archivo'); }
 });
-setInterval(() => { const s = activeS(); if(!s) return; document.querySelectorAll('[data-timer]').forEach(t => t.textContent = clock(duration(s))); }, 1000);
+setInterval(() => {
+  const s = activeS(); if(!s) return;
+  document.querySelectorAll('[data-timer]').forEach(t => t.textContent = clock(duration(s)));
+  if(rest){
+    const left = restLeft();
+    document.querySelectorAll('[data-rest]').forEach(t => t.textContent = fmtSec(left));
+    if(left <= 0){ rest = null; buzz([250, 120, 250]); toast('Descanso terminado: a la siguiente serie'); renderLivebar(); }
+  }
+}, 500);
 
 /* ================= Sonido de entrada =================
    Sintetizado en el momento (sin archivos): un soplo que crece mientras se forma la nebulosa,
@@ -1674,7 +2531,12 @@ function playIntro(force){
 
 /* ================= Inicio ================= */
 applyTheme();
+try{ history.replaceState({v:'hoy'}, ''); }catch(e){}
 render();
+recover();
+/* novedades: solo a quien ya usaba la app */
+if(db.seenVersion !== APP_VERSION){ const old = hasContent(db) && bootState === 'ok'; db.seenVersion = APP_VERSION; saveNow(); if(old) setTimeout(showNews, 1300); }
+addEventListener('resize', () => document.documentElement.style.setProperty('--toph', ($('.top')?.offsetHeight || 57) + 'px'));
 (() => {
   const sp = $('#splash'); if(!sp) return;
   playIntro(false);
