@@ -153,7 +153,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:12px;pa
 .key{border-left:4px solid var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,var(--surface));border-radius:0 10px 10px 0;padding:8px 12px;font-weight:650}
 .key span{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf)}
 .tw{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch}
-table.tb{width:100%;border-collapse:collapse;font-size:14px;min-width:min(100%,420px)}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px;min-width:min(100%,420px)}
 table.tb th{text-align:left;font-size:12.5px;overflow-wrap:anywhere;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 6px}
 table.tb td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
 table.tb tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
@@ -176,7 +176,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script src="engine.js?v=1"></script>
 <script>
 'use strict';
@@ -191,13 +191,13 @@ async function copy(text, label){ try{ await navigator.clipboard.writeText(text)
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 const SECTIONS = [
-  ['inicio', 'Inicio'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'],
+  ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
   ['programa', 'Frutos · tu rutina'], ['calculadoras', 'Calculadoras'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
-const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCD]$/.test(c) ? evBadge(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCD]$/.test(c) ? `<span class="ev ${c}" title="${esc(S.LEVELS[c].name)}">${c}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const keyBox = k => k ? `<div class="key"><span>La clave</span>${esc(k)}</div>` : '';
 function itemCard(it){
   return `<article class="card" id="${it.id}">
@@ -226,7 +226,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -265,16 +265,24 @@ V.claves = () => {
     ['Haz cardio: no te quita músculo y mejora tu recuperación.', 'tronco', 'cardio'],
     ['Anota todo y ajusta cada 4–8 semanas según lo que progresa.', 'raiz', 'individual'],
   ];
-  const group = (title, sec, list, name) => `<section class="card"><h2>${esc(title)}</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>La clave</th><th>Nivel</th></tr></thead><tbody>${list.map(i => `<tr><td><a href="#${sec}/${i.id}">${esc(name ? name(i) : i.title)}</a></td><td>${esc(i.key)}</td><td>${i.ev ? evBadge(i.ev) : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  const group = (title, sec, list, name) => `<section class="card"><h2>${esc(title)}</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>La clave</th><th>Nivel</th></tr></thead><tbody>${list.map(i => `<tr><td><a href="#${sec}/${i.id}">${esc(name ? name(i) : i.title)}</a></td><td>${esc(i.key)}</td><td>${i.ev ? `<span class="ev ${i.ev}">${i.ev}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
   return `<h1>Claves de todo</h1><p class="muted">Primero las 20 que más importan; después, la clave de cada tema del árbol.</p>
     <ol class="keys card">${K.map(([t, sec, id]) => `<li><a href="#${sec}/${id}" style="color:var(--fg);text-decoration:none">${esc(t)}</a></li>`).join('')}</ol>
-    ${group('Raíz · principios', 'raiz', S.ROOTS)}${group('Tronco · variables', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Ramas · músculos', 'musculos', S.MUSCLES, m => m.name)}`;
+    ${group('Raíz · principios', 'raiz', S.ROOTS)}${group('Tronco · variables', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Recuperación', 'recuperacion', S.RECOVERY)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Ramas · músculos', 'musculos', S.MUSCLES, m => m.name)}`;
 };
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
 V.tronco = () => `<h1>Tronco · variables</h1><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
 V.nutricion = () => `<h1>Nutrición y recuperación</h1><p class="muted">Sin esto, el mejor programa rinde a medias.</p>${S.FUEL.map(itemCard).join('')}`;
+V.recuperacion = () => `<h1>Recuperación</h1><p class="muted">Lo que de verdad ayuda a recuperar y lo que estorba tus ganancias.</p>${tbl({h: S.TABLES.find(t => t.id === 't-estorba').h, r: S.TABLES.find(t => t.id === 't-estorba').r})}${S.RECOVERY.map(itemCard).join('')}`;
+V.recientes = () => {
+  const t = S.TABLES.find(x => x.id === 't-recientes');
+  const recent = Object.values(S.SOURCES).filter(s => s.y >= 2024).sort((a, b) => b.y - a.y || a.a.localeCompare(b.a));
+  return `<h1>Lo más reciente</h1><p class="muted">El radar de evidencia: lo que publicaron los metaanálisis y estudios de 2024 a 2026, y qué significa para tu entrenamiento.</p>
+    <section class="card"><h2>${esc(t.title)}</h2>${tbl(t)}</section>
+    <section class="card"><h2>${recent.length} fuentes de 2024–2026</h2><div class="srcs" style="gap:8px;font-size:14px">${recent.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${s.y}</b> · ${esc(s.t)}. <i>${esc(s.j)}</i></a>`).join('')}</div></section>`;
+};
 V.fuerza = () => `<h1>Fuerza</h1><p class="muted">La fuerza máxima es músculo + habilidad. Lo específico de entrenar para levantar más.</p>${S.STRENGTH.map(itemCard).join('')}`;
 const TAGN = {s: 'estirado', c: 'compuesto', i: 'aislado'};
 V.musculos = () => `<h1>Ramas · músculos</h1><p class="muted">Qué hacer con cada músculo. <span class="tag s">estirado</span> carga el músculo en estiramiento · <span class="tag c">compuesto</span> · <span class="tag i">aislado</span></p>
@@ -318,7 +326,7 @@ V.domina = () => `<h1>Domina el entreno</h1><p class="muted">El orden para apren
   ${S.LEARN.map(l => `<section class="card"><div class="row"><span class="ev A">Nivel ${l.lvl}</span><h2 style="flex:1;min-width:0">${esc(l.title)}</h2></div>
     <ul class="apply">${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
     <div class="key"><span>Para pasar de nivel</span>${esc(l.check)}</div></section>`).join('')}
-  <section class="card"><h2>Lo que hay que saber, por tema</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>Resumen</th></tr></thead><tbody>${[...S.TRUNK, ...S.FUEL].map(i => `<tr><td><a href="#${S.TRUNK.includes(i) ? 'tronco' : 'nutricion'}/${i.id}">${esc(i.title)}</a></td><td>${esc(i.sum)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  <section class="card"><h2>Lo que hay que saber, por tema</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>Resumen</th></tr></thead><tbody>${[...S.TRUNK, ...S.FUEL, ...S.RECOVERY].map(i => `<tr><td><a href="#${S.TRUNK.includes(i) ? 'tronco' : S.FUEL.includes(i) ? 'nutricion' : 'recuperacion'}/${i.id}">${esc(i.title)}</a></td><td>${esc(i.sum)}</td></tr>`).join('')}</tbody></table></div></section>`;
 
 /* ---- Frutos: rutina individual con el motor SBL ---- */
 const E = window.SBLEngine;
@@ -421,7 +429,7 @@ Datos del usuario: [edad, sexo, peso, estatura, años entrenando, días disponib
 V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un archivo que cualquier IA puede leer, más un prompt maestro para que diseñe, revise o invente rutinas con estas reglas.</p>
   <section class="card"><h2>1. Prompt maestro</h2><pre class="code" id="prompt">${esc(masterPrompt())}</pre>
     <div class="row"><button class="btn primary" data-act="copy-prompt">Copiar prompt</button></div></section>
-  <section class="card"><h2>2. Base de conocimiento (JSON)</h2><p class="muted">${S.TRUNK.length + S.FUEL.length + S.STRENGTH.length + S.ROOTS.length} variables y principios, ${S.MUSCLES.length} músculos, ${S.GLOSSARY.length} términos, ${S.MYTHS.length} mitos y ${Object.keys(S.SOURCES).length} fuentes.</p>
+  <section class="card"><h2>2. Base de conocimiento (JSON)</h2><p class="muted">${S.TRUNK.length + S.FUEL.length + S.STRENGTH.length + S.RECOVERY.length + S.ROOTS.length} variables y principios, ${S.MUSCLES.length} músculos, ${S.GLOSSARY.length} términos, ${S.MYTHS.length} mitos y ${Object.keys(S.SOURCES).length} fuentes.</p>
     <div class="row"><button class="btn primary" data-act="dl-json">Descargar sbl-tree.json</button><button class="btn" data-act="copy-json">Copiar JSON</button></div></section>
   <section class="card"><h2>3. Cómo usarlo</h2><ul class="apply">
     <li>Pega el prompt, adjunta el JSON y completa tus datos al final.</li>
@@ -434,7 +442,7 @@ function index(){
   const add = (sec, id, title, text, ev) => out.push({sec, id, title, text, ev, k: norm(title + ' ' + text)});
   S.ROOTS.forEach(r => add('raiz', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
   const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
-  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)}`, i.ev)));
+  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
