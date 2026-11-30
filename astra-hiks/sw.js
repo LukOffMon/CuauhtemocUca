@@ -3,14 +3,15 @@
 // Cuando hay internet, el navegador revisa si hay una versión nueva de este archivo; si la hay,
 // la descarga completa en segundo plano y la app avisa para aplicarla (o se aplica sola al reabrir).
 // Cambia VERSION en cada actualización para que los teléfonos la reciban.
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const CACHE = 'astra-hiks-' + VERSION;
 const CORE = [
     './', 'index.html', 'manifest.webmanifest',
     'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
     'vendor/jspdf.umd.min.js',
     'fonts/display-800.woff2', 'fonts/archivo-400.woff2', 'fonts/archivo-500.woff2',
-    'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2', 'fonts/mono-500.woff2', 'fonts/mono-700.woff2'
+    'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2', 'fonts/mono-500.woff2', 'fonts/mono-700.woff2',
+    '../sbl-tree/engine.js' // motor SBL compartido con SBL~Tree (rutinas a tu medida sin internet)
 ];
 
 self.addEventListener('install', e => {
@@ -30,7 +31,7 @@ self.addEventListener('fetch', e => {
     const req = e.request;
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
-    if (url.origin !== location.origin || !url.pathname.includes('/astra-hiks/')) return;
+    if (url.origin !== location.origin || !(url.pathname.includes('/astra-hiks/') || url.pathname.endsWith('/sbl-tree/engine.js'))) return;
     // Primero la copia guardada (carga instantánea); si no está, la red, y se guarda para la próxima.
     e.respondWith(caches.open(CACHE).then(async c => {
         const hit = await c.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await c.match('index.html') : null);

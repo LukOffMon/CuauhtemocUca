@@ -1,7 +1,7 @@
 /* SBL~Tree · base de conocimiento de science based lifting.
    Todo el contenido del sitio sale de aquí. Cada afirmación lleva un nivel de evidencia (ev) y sus fuentes (src → SOURCES).
    Niveles: A = fuerte (varios metaanálisis coinciden) · B = moderada (metaanálisis con pocos estudios o varios ensayos) ·
-            C = emergente (1–3 estudios, a veces en no entrenados) · D = teoría, mecanismo o práctica de la comunidad (sin ensayos).
+            C = emergente (1–3 estudios, a veces en no entrenados) · D = teoría, mecanismo o práctica de entrenadores (sin ensayos).
    Para actualizar: cambia el texto, agrega la fuente en SOURCES y sube UPDATED. */
 'use strict';
 window.SBL = (() => {
@@ -12,7 +12,7 @@ const LEVELS = {
   A: {name: 'Fuerte', desc: 'Varios metaanálisis o ensayos grandes apuntan a lo mismo. Aplícalo sin dudar.'},
   B: {name: 'Moderada', desc: 'Metaanálisis con pocos estudios o ensayos que coinciden. Muy probable; los números exactos pueden moverse.'},
   C: {name: 'Emergente', desc: 'Pocos estudios, a veces en principiantes o en un solo músculo. Prometedor; úsalo como ajuste fino.'},
-  D: {name: 'Teoría / comunidad', desc: 'Mecanismo plausible o práctica de coaches y creadores, sin ensayos que lo comparen. Pruébalo y mide.'},
+  D: {name: 'Teoría / comunidad', desc: 'Mecanismo plausible o práctica de entrenadores, sin ensayos que lo comparen. Pruébalo y mide.'},
 };
 
 const SOURCES = {
@@ -320,7 +320,7 @@ const MUSCLES = [
 
 /* HOJAS: glosario (conceptos, técnicas y ejercicios de nicho) */
 const GLOSSARY = [
-  ['Keenan flap', 'ejercicio', 'D', 'Ejercicio de dorsal a un brazo con polea, con un brazalete (cuff) en la parte alta del brazo en vez de una manija. El brazo hace una aducción/extensión de hombro con el codo flexionado (como un pullover de lado). Existe en plano frontal (el brazo baja hacia las costillas, como un jalón de una articulación) y en plano sagital (de adelante hacia atrás). Nombre atribuido al creador Keenan Malloy. Ventaja: quita al bíceps y al agarre como límite y deja al dorsal casi aislado; el redondo mayor también trabaja mucho. No hay estudios que lo comparen: su respaldo es biomecánico (es la función del dorsal) y de la comunidad.', ['keenan', 'keenanyt']],
+  ['Keenan flap', 'ejercicio', 'D', 'Ejercicio de dorsal a un brazo con polea, con un brazalete (cuff) en la parte alta del brazo en vez de una manija. El brazo hace una aducción/extensión de hombro con el codo flexionado (como un pullover de lado). Existe en plano frontal (el brazo baja hacia las costillas, como un jalón de una articulación) y en plano sagital (de adelante hacia atrás). Ventaja: quita al bíceps y al agarre como límite y deja al dorsal casi aislado; el redondo mayor también trabaja mucho. No hay estudios que lo comparen: su respaldo es biomecánico (es la función del dorsal) y de la comunidad.', ['keenan', 'keenanyt']],
   ['Lengthened partials (parciales estirados)', 'técnica', 'B', 'Repeticiones en la mitad del rango donde el músculo está más estirado. Solas o para extender una serie después del fallo en rango completo. Ver Rango de movimiento.', ['pedrosa2022', 'kassiano2023', 'wolf2025']],
   ['Hipertrofia mediada por estiramiento', 'concepto', 'B', 'Idea de que la tensión con el músculo estirado es especialmente buena para crecer (incluido crecimiento en longitud, más sarcómeros en serie). Respaldada en varios músculos; el mecanismo exacto sigue en estudio.', ['lmlreview2025', 'maeo2023']],
   ['RIR (reps en reserva)', 'concepto', 'A', 'Cuántas repeticiones más podrías hacer con buena técnica al terminar la serie. RIR 0 = fallo. Para hipertrofia, 0–3.', ['helms2016rpe', 'robinson2024']],
@@ -329,7 +329,7 @@ const GLOSSARY = [
   ['Series fraccionales', 'concepto', 'B', 'Forma de contar volumen: un ejercicio cuenta 1 serie para el músculo principal y 0.5 para los que ayudan. Es el método que mejor predijo resultados en Pelland 2025.', ['pelland2025']],
   ['Serie efectiva / serie dura', 'concepto', 'B', 'Serie llevada a 0–3 RIR. Las de calentamiento o muy lejos del fallo no cuentan para el volumen.', ['robinson2024']],
   ['Reps efectivas (teoría)', 'concepto', 'D', 'Idea de que solo las últimas ~5 reps antes del fallo estimulan de verdad el crecimiento. Útil como intuición; no está demostrada y la evidencia de cargas ligeras al fallo la complica.', []],
-  ['MEV / MAV / MRV', 'concepto', 'D', 'Volumen mínimo efectivo, máximo adaptativo y máximo recuperable (marco de Renaissance Periodization). Útil para pensar el volumen como un rango individual; los números no salen de ensayos directos.', []],
+  ['MEV / MAV / MRV', 'concepto', 'D', 'Volumen mínimo efectivo, máximo adaptativo y máximo recuperable. Útil para pensar el volumen como un rango individual; los números no salen de ensayos directos.', []],
   ['SFR (relación estímulo/fatiga)', 'concepto', 'D', 'Cuánto crecimiento te da un ejercicio comparado con cuánta fatiga y desgaste te cuesta. Las máquinas estables suelen tener buen SFR.', []],
   ['Curva de resistencia', 'concepto', 'D', 'En qué parte del rango un ejercicio es más pesado. Poleas, máquinas con levas y bandas cambian la curva. Para hipertrofia conviene que sea exigente donde el músculo está estirado.', []],
   ['Insuficiencia activa', 'concepto', 'D', 'Un músculo que cruza dos articulaciones genera menos fuerza cuando está muy acortado en ambas (ej. isquios al hacer curl con la cadera extendida). Por eso el curl sentado y el estiramiento del músculo biarticular importan.', ['maeo2021']],
@@ -343,10 +343,10 @@ const GLOSSARY = [
   ['Deload', 'técnica', 'C', 'Semana de menos volumen o intensidad para disipar fatiga. No es obligatorio para crecer.', ['coleman2024']],
   ['Recomposición', 'concepto', 'C', 'Ganar músculo y perder grasa al mismo tiempo. Más fácil en principiantes y regresos.', ['barakat2020']],
   ['Hipertrofia regional', 'concepto', 'B', 'Partes distintas de un mismo músculo crecen distinto según el ejercicio y la posición.', ['maeo2023', 'kassiano2022var']],
-  ['Kelso shrug', 'ejercicio', 'D', 'Encogimiento en posición de remo (pecho apoyado en banco inclinado): se juntan las escápulas en vez de subirlas. Sesga trapecio medio, romboides y trapecio inferior. Viene de Paul Kelso.', []],
-  ['JM press', 'ejercicio', 'D', 'Híbrido entre press cerrado y rompecráneos: la barra baja hacia la barbilla/cuello con los codos al frente. Permite cargar mucho al tríceps. Popularizado por JM Blakley.', []],
+  ['Kelso shrug', 'ejercicio', 'D', 'Encogimiento en posición de remo (pecho apoyado en banco inclinado): se juntan las escápulas en vez de subirlas. Sesga trapecio medio, romboides y trapecio inferior.', []],
+  ['JM press', 'ejercicio', 'D', 'Híbrido entre press cerrado y rompecráneos: la barra baja hacia la barbilla/cuello con los codos al frente. Permite cargar mucho al tríceps.', []],
   ['Katana extension', 'ejercicio', 'D', 'Extensión de tríceps a un brazo con polea, por encima de la cabeza y cruzando el cuerpo: cabeza larga muy estirada.', ['maeo2023']],
-  ['Bayesian curl', 'ejercicio', 'C', 'Curl a un brazo con polea detrás del cuerpo (de espaldas a la polea): el bíceps trabaja estirado con el hombro en extensión. El nombre viene de Bayesian Bodybuilding (Menno Henselmans).', []],
+  ['Bayesian curl', 'ejercicio', 'C', 'Curl a un brazo con polea detrás del cuerpo (de espaldas a la polea): el bíceps trabaja estirado con el hombro en extensión.', []],
   ['Curl inclinado', 'ejercicio', 'C', 'Curl con mancuernas en banco inclinado, brazos colgando detrás del torso: estira la cabeza larga del bíceps.', []],
   ['Pullover', 'ejercicio', 'D', 'Extensión de hombro con brazos casi rectos (polea, máquina o mancuerna): dorsal con gran estiramiento.', []],
   ['Sentadilla péndulo', 'ejercicio', 'D', 'Máquina de sentadilla con arco: mucha flexión de rodilla, espalda apoyada, curva pesada abajo. Favorita para cuádriceps.', []],
@@ -358,8 +358,8 @@ const GLOSSARY = [
   ['Hip thrust', 'ejercicio', 'B', 'Extensión de cadera con la espalda en un banco y carga sobre la cadera. Glúteo similar a la sentadilla (Plotkin 2023).', ['plotkin2023']],
   ['Y-raise', 'ejercicio', 'D', 'Elevación con los brazos en "Y" (en banco inclinado boca abajo o con cable): deltoide lateral y trapecio inferior, cómoda para el hombro.', []],
   ['Elevación lateral con cuff', 'ejercicio', 'D', 'Elevación lateral con un brazalete en la muñeca o el antebrazo en vez de manija: menos agarre y antebrazo, más deltoide. Misma lógica que el Keenan flap.', []],
-  ['Remo Kroc', 'ejercicio', 'D', 'Remo a una mano con mancuerna pesada, muchas reps y algo de impulso controlado. Popularizado por Matt Kroczaleski.', []],
-  ['Remo Meadows', 'ejercicio', 'D', 'Remo a una mano con barra anclada en una esquina, de lado: espalda alta y dorsal. Creado por John Meadows.', []],
+  ['Remo Kroc', 'ejercicio', 'D', 'Remo a una mano con mancuerna pesada, muchas reps y algo de impulso controlado.', []],
+  ['Remo Meadows', 'ejercicio', 'D', 'Remo a una mano con barra anclada en una esquina, de lado: espalda alta y dorsal.', []],
   ['Elevación de tibial', 'ejercicio', 'D', 'Dorsiflexión del tobillo contra la pared o con máquina: tibial anterior.', []],
   ['Copenhagen plank', 'ejercicio', 'C', 'Plancha lateral con la pierna de arriba apoyada en un banco: aductores. Usado para prevenir lesiones de ingle.', []],
   ['Pre-agotamiento', 'técnica', 'D', 'Hacer un aislamiento antes del compuesto del mismo músculo. No aumenta la activación como se creía; úsalo si te ayuda a sentir el músculo.', []],
@@ -393,20 +393,181 @@ const MYTHS = [
   ['Hay que "confundir al músculo" cambiando de rutina seguido', 'falso', 'Cambiar demasiado impide progresar. Algo de variedad ayuda al crecimiento regional.', ['kassiano2022var']],
 ];
 
-/* Creadores y fuentes de la comunidad (para seguir aprendiendo). Solo datos básicos y públicos. */
-const CREATORS = [
-  ['Jeff Nippard', 'Divulgador de science based lifting (YouTube/TikTok); programas basados en evidencia.'],
-  ['Stronger By Science (Greg Nuckols y equipo)', 'Análisis profundos de investigación, incluido el debate de rango de movimiento.'],
-  ['Brad Schoenfeld', 'Investigador central de hipertrofia: volumen, carga, frecuencia, descansos.'],
-  ['Eric Helms (3DMJ)', 'Investigador y coach: escala RIR, preparación natural de competencia.'],
-  ['Mike Israetel (Renaissance Periodization)', 'Marco de volumen MEV/MAV/MRV, SFR.'],
-  ['Menno Henselmans', 'Bayesian Bodybuilding; Bayesian curl; revisiones críticas de estudios.'],
-  ['Milo Wolf', 'Investigador de rango de movimiento y parciales estirados.'],
-  ['Laboratorio de Mike Zourdos (Pelland, Remmert, Robinson)', 'Metarregresiones de volumen, frecuencia y cercanía al fallo.'],
-  ['Keenan Malloy', 'Creador al que se atribuye el Keenan flap.'],
-  ['TNF', 'Creador de TikTok de science based lifting. Por confirmar el perfil exacto (algunas fuentes lo asocian con Joel Twinem).'],
-  ['BigPro · Yotalks', 'Creadores de TikTok mencionados como referencia. No se encontraron fuentes públicas: agrega su perfil para incluir sus ideas.'],
+
+/* ======================= AMPLIACIÓN 2 =======================
+   Cada tema gana: key (la clave en una línea), sum (resumen para aprender) y table (tabla de aplicación). */
+Object.assign(SOURCES, {
+  larsen2025: {t: 'Dumbbell versus cable lateral raises for lateral deltoid hypertrophy: an experimental study', a: 'varios autores', y: 2025, j: 'Frontiers in Physiology', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12277279/'},
+  dequeiros2024: {t: 'Low-load blood flow restriction training vs high-load resistance training on muscle hypertrophy: a systematic review and meta-analysis', a: 'de Queiros, et al.', y: 2024, j: 'PeerJ', url: 'https://peerj.com/articles/17195'},
+  halperin2022: {t: 'Accuracy in predicting repetitions to task failure in resistance exercise: a scoping review and exploratory meta-analysis', a: 'Halperin, Malleron, Horowitz, et al.', y: 2022, j: 'Sports Medicine (preprint SportRxiv)', url: 'https://sportrxiv.org/index.php/server/preprint/view/67'},
+  roberts2020: {t: 'Sex differences in resistance training: a systematic review and meta-analysis', a: 'Roberts, Nuckols, Krieger', y: 2020, j: 'Journal of Strength and Conditioning Research', url: 'https://pubmed.ncbi.nlm.nih.gov/32218059/'},
+  refalo2025sex: {t: 'Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults: a systematic review with Bayesian meta-analysis', a: 'Refalo, et al.', y: 2025, j: 'PeerJ', url: 'https://peerj.com/articles/19042'},
+  older2024: {t: 'Dose–response of resistance training volume in healthy older adults: a network meta-analysis', a: 'varios autores', y: 2024, j: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/39405023/'},
+  periodic2024: {t: 'Does taking a break matter? Adaptations in muscle strength and size between continuous and periodic resistance training', a: 'varios autores', y: 2024, j: 'Scandinavian Journal of Medicine & Science in Sports', url: 'https://pubmed.ncbi.nlm.nih.gov/39364857/'},
+  psilander2019: {t: 'Effects of training, detraining, and retraining on strength, hypertrophy, and myonuclear number in human skeletal muscle', a: 'Psilander, Eftestøl, Cumming, et al.', y: 2019, j: 'Journal of Applied Physiology', url: 'https://www.diva-portal.org/smash/get/diva2%3A1336656/FULLTEXT01.pdf'},
+  iversen2021: {t: 'No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review', a: 'Iversen, Norum, Schoenfeld, Fimland', y: 2021, j: 'Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/34125411/'},
+  hipflex2024: {t: 'The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise', a: 'varios autores', y: 2024, j: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/39699974/'},
+  lsuperset2024: {t: 'Lengthened supersets: partial repetitions at long muscle lengths after full-ROM failure (calf raises)', a: 'van den Tillaar, Wolf', y: 2024, j: 'SportRxiv (preprint)', url: 'https://sportrxiv.org/index.php/server/preprint/view/414'},
+  oranchuk2019: {t: 'Isometric training and long-term adaptations: effects of muscle length, intensity, and intent: a systematic review', a: 'Oranchuk, Storey, Nelson, Cronin', y: 2019, j: 'Scandinavian Journal of Medicine & Science in Sports', url: 'https://pubmed.ncbi.nlm.nih.gov/30580468/'},
+  unibil2026: {t: 'Comparison of muscle growth and dynamic strength adaptations induced by unilateral and bilateral resistance training: a systematic review and meta-analysis', a: 'varios autores', y: 2026, j: 'Edith Cowan University (publicación)', url: 'https://ro.ecu.edu.au/ecuworks2022-2026/5806/'},
+  crossedu2026: {t: 'Cross-education of upper-limb strength and muscle thickness following unilateral resistance training: a systematic review and meta-analysis', a: 'varios autores', y: 2026, j: 'PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/42323824/'},
+  lees2026: {t: 'Resistance training load does not determine resistance training-induced hypertrophy (variabilidad individual)', a: 'Lees, et al.', y: 2026, j: 'The Journal of Physiology', url: 'https://www.fisiologiadelejercicio.com/wp-content/uploads/2026/01/The-Journal-of-Physiology-2026-Lees-Resistance-training-load-does-not-determine-resistance-training%E2%80%90induced.pdf'},
+});
+const T = (h, ...r) => ({h, r});
+const EXTRA = {
+  /* raíz */
+  tension: {key: 'Crece lo que soporta tensión alta: series duras con cualquier carga razonable.', table: T(['Estímulo', '¿Hace crecer?', 'Nivel'], ['Tensión mecánica (series duras)', 'Sí, es el motor principal', 'A'], ['Estrés metabólico / pump', 'Acompaña; no probado por sí solo', 'D'], ['Daño muscular / agujetas', 'No es necesario; en exceso estorba', 'B'])},
+  overload: {key: 'Cada semana intenta ganar una rep o un poco de peso con la misma técnica.', table: T(['Forma de progresar', 'Cuándo usarla'], ['+ reps con el mismo peso', 'Siempre primero (doble progresión)'], ['+ peso (2.5–5 %)', 'Al llegar al tope del rango en todas las series'], ['+ 1 serie', 'Si el músculo no progresa y recuperas bien'], ['Mejor rango o técnica', 'Cuando la carga ya no sube con buena forma'])},
+  specific: {key: 'Para levantar más, practica pesado el levantamiento que quieres mejorar.', table: T(['Quieres', 'Haz'], ['Más músculo', 'Volumen duro en ejercicios estables'], ['Más 1RM', 'Series de 1–6 en ese levantamiento, 2–3×/sem'], ['Las dos', 'Levantamiento principal pesado + accesorios de hipertrofia'])},
+  regional: {key: 'Un músculo, varias posiciones: 2–3 ejercicios distintos por músculo a la semana.', table: T(['Músculo', 'Región que cambia según el ejercicio'], ['Tríceps', 'Cabeza larga: brazo arriba (sobre la cabeza)'], ['Cuádriceps', 'Recto femoral: extensión de rodilla reclinado; vastos: sentadillas'], ['Isquios', 'Curl sentado > acostado'], ['Pecho', 'Porción clavicular: inclinado 15–30°'])},
+  length: {key: 'Busca la tensión en el estiramiento: baja completo, pausa abajo, termina con parciales estirados.', table: T(['Músculo', 'Estudio', 'Hallazgo'], ['Tríceps', 'Maeo 2023', 'Sobre la cabeza ≫ pushdown'], ['Isquios', 'Maeo 2021', 'Curl sentado > acostado'], ['Cuádriceps', 'Pedrosa 2022; estudio de 2024', 'Parciales estirados y respaldo reclinado ayudan'], ['Gemelo', 'Kassiano 2023; preprint 2024', 'Parciales estirados > rango completo'], ['Entrenados (general)', 'Wolf 2025', 'Parciales estirados ≈ rango completo'])},
+  individual: {key: 'Los rangos son el punto de partida: tu bitácora decide.', table: T(['Señal (4–8 semanas)', 'Qué hacer'], ['Progresas y recuperas', 'Sigue igual o suma 1–2 series'], ['Estancado, recuperas bien', '+2 series o cambia el ejercicio'], ['Estancado y cansado', 'Baja volumen 20–30 % o descarga'], ['Te duele una articulación', 'Cambia el ejercicio, no lo fuerces'])},
+  /* tronco */
+  volumen: {key: '10–20 series duras por músculo a la semana; sube de 2 en 2 si recuperas.', sum: 'Volumen es el número de series duras que hace cada músculo por semana. Es la variable con la relación dosis-respuesta más clara: más series, más crecimiento, pero cada serie extra rinde menos. Cuenta en series fraccionales (los compuestos dan media serie a los músculos que ayudan). Empieza en tu rango según experiencia y súbelo poco a poco mientras sigas progresando y recuperando.',
+    table: T(['Nivel', 'Inicio (series/sem)', 'Máximo útil', 'Mantener'], ['Principiante', '8', '12', '3'], ['Novato', '12', '18', '4'], ['Intermedio', '15', '22', '5'], ['Avanzado', '18', '27+', '6'])},
+  sesion: {key: 'No más de ~11 series fraccionales por músculo en una sesión: reparte.', sum: 'Meter todo el volumen en un día tiene rendimientos decrecientes. Si quieres más series, súbele frecuencia.', table: T(['Series/semana del músculo', 'Sesiones mínimas'], ['≤ 10', '1–2'], ['11–20', '2'], ['21–30', '3'], ['30+', '3–4'])},
+  frecuencia: {key: 'Entrena cada músculo 2+ veces por semana para repartir volumen.', sum: 'Con el volumen igualado, la frecuencia casi no cambia la hipertrofia. Su valor es práctico: permite más series de calidad sin sesiones eternas. En fuerza, practicar el levantamiento más seguido sí ayuda.', table: T(['Días/semana', 'Split sugerido', 'Frecuencia por músculo'], ['2', 'Full body ×2', '2'], ['3', 'Full body ×3', '3'], ['4', 'Torso/Pierna ×2', '2'], ['5', 'Torso/Pierna + Empuje/Jalón/Pierna', '~2'], ['6', 'Empuje/Jalón/Pierna ×2 o Torso/Pierna ×3', '2–3'])},
+  fallo: {key: '0–3 reps en reserva; máquinas y aislamientos al fallo, compuestos a 1–2.', sum: 'RIR son las reps que te quedan. Para crecer, termina cerca del fallo; para fuerza importa menos. Llegar al fallo en compuestos pesados cuesta mucha fatiga por poco beneficio extra.', table: T(['Ejercicio', 'RIR principiante', 'RIR intermedio/avanzado'], ['Sentadilla, peso muerto, press con barra', '2–3', '1–3'], ['Máquinas compuestas (prensa, hack, press)', '1–2', '0–2'], ['Aislamientos (curl, laterales, extensiones)', '1–2', '0–1'], ['Última serie de un aislamiento', '1', '0 (+ parciales)'])},
+  carga: {key: '6–15 reps es lo más eficiente; 5–30 también hace crecer si llegas cerca del fallo.', sum: 'La carga casi no importa para crecer si el esfuerzo es alto. Sí importa para la fuerza máxima, que necesita peso pesado. Usa reps más bajas en compuestos y más altas en aislamientos y músculos chicos.', table: T(['Tipo', 'Reps hipertrofia', 'Reps fuerza'], ['Compuesto pesado', '5–10', '1–6'], ['Máquina compuesta', '6–12', '4–8'], ['Aislamiento', '8–15', '6–10'], ['Deltoide lateral, pantorrillas, abdomen', '12–25', '—'])},
+  rom: {key: 'Rango completo con énfasis abajo; al fallo, sigue con parciales en la mitad estirada.', sum: 'La parte del rango donde el músculo está estirado da el mejor estímulo. Los parciales en esa zona igualan o superan al rango completo; los parciales en la zona acortada rinden menos.', table: T(['Variante', 'Resultado', 'Nivel'], ['Rango completo', 'Base sólida', 'A'], ['Parcial estirado', 'Igual o mejor que completo', 'B'], ['Parcial acortado (arriba)', 'Peor que completo', 'B'], ['Completo + parciales estirados (superserie estirada)', 'Prometedor en gemelo', 'C'])},
+  descanso: {key: '2–3 min en compuestos, 1.5–2 en aislamientos; nunca menos de 1 min por prisa.', table: T(['Ejercicio', 'Hipertrofia', 'Fuerza'], ['Compuesto pesado', '2–3 min', '3–5 min'], ['Máquina / aislamiento', '1.5–2 min', '2 min'], ['Superserie antagonista', '~1–1.5 min entre parejas', '—'])},
+  tempo: {key: 'Sube con intención, baja en 1–3 s y no rebotes en el estiramiento.', table: T(['Fase', 'Recomendación'], ['Concéntrica (subir)', 'Rápida e intencional'], ['Excéntrica (bajar)', '1–3 s controlada'], ['Estiramiento', 'Pausa breve en aislamientos'], ['Evitar', '> 10 s por rep'])},
+  seleccion: {key: 'Ejercicios estables, sin dolor, con tensión en el estiramiento y fáciles de progresar.', sum: 'Elige ejercicios por su capacidad de cargar el músculo objetivo con poca fatiga y riesgo. Las máquinas y poleas permiten llegar al fallo con seguridad. Mantenlos semanas para poder medir.', table: T(['Criterio', 'Pregunta'], ['Estabilidad', '¿Puedo llegar cerca del fallo sin que me limite el equilibrio?'], ['Estiramiento', '¿Es pesado cuando el músculo está estirado?'], ['Progresión', '¿Puedo subir de poco en poco?'], ['Articulaciones', '¿Me duele? Si sí, cámbialo'], ['Fatiga', '¿Me deja molido para lo demás? (SFR)'])},
+  orden: {key: 'Lo prioritario va primero.', table: T(['Posición', 'Qué poner'], ['1.º', 'Levantamiento principal o músculo atrasado'], ['2.º–4.º', 'Compuestos y estirados'], ['Final', 'Aislamientos con técnicas de intensidad'])},
+  tecnicas: {key: 'Drop sets, myo-reps y superseries ahorran tiempo; no son más efectivas.', table: T(['Técnica', 'Cómo', 'Ahorro', 'Nivel'], ['Superserie antagonista', 'Bíceps + tríceps sin descanso', '~40–50 %', 'B'], ['Drop set', 'Al fallo, −20–30 % y sigue', 'Alto', 'B'], ['Myo-reps', '12–20 + mini series de 3–5', 'Alto', 'C'], ['Rest-pause', '10–20 s y más reps', 'Medio', 'C'], ['Superserie estirada', 'Al fallo completo, parciales abajo', 'Extiende la serie', 'C'])},
+  periodizacion: {key: 'Simple y constante gana: misma rutina semanas, progresando reps y carga.', table: T(['Modelo', 'Para quién', 'Cómo'], ['Doble progresión', 'Todos', 'Rango de reps; al tope, sube peso'], ['Lineal', 'Principiantes en fuerza', '+2.5 kg por sesión mientras se pueda'], ['Ondulante diario', 'Fuerza intermedia', 'Pesado / medio / ligero en la semana'], ['Bloques', 'Fuerza avanzada', 'Acumulación → intensificación → prueba'])},
+  deload: {key: 'Descarga cuando la fatiga lo pida: mitad de series, misma carga, 1 semana.', table: T(['Señal', '¿Descargar?'], ['Rendimiento baja 2+ sesiones seguidas', 'Sí'], ['Dolor articular persistente', 'Sí, y cambia el ejercicio'], ['Sueño y motivación por los suelos', 'Sí'], ['Solo un mal día', 'No, ajusta el RIR ese día'])},
+  mmc: {key: 'En aislamientos siente el músculo; en compuestos, empuja el peso.'},
+  cardio: {key: 'Haz cardio: 2–3 sesiones de 20–40 min, mejor bici o caminar inclinado.'},
+  estiramiento: {key: 'Pausa cargada en el estiramiento al terminar la última serie; estirar aparte es opcional.'},
+  /* nutrición */
+  proteina: {key: '1.6–2.2 g/kg de peso al día.', table: T(['Peso', '1.6 g/kg', '2.2 g/kg'], ['60 kg', '96 g', '132 g'], ['70 kg', '112 g', '154 g'], ['80 kg', '128 g', '176 g'], ['90 kg', '144 g', '198 g'], ['100 kg', '160 g', '220 g'])},
+  distribucion: {key: 'El total del día manda; 3–5 comidas con 25–45 g es lo práctico.'},
+  superavit: {key: 'Superávit pequeño: +5–15 % y 0.25–0.5 % de peso por semana.', table: T(['Nivel', 'Ganancia de peso/mes sugerida'], ['Principiante', '1–1.5 % del peso'], ['Intermedio', '0.5–1 %'], ['Avanzado', '0.25–0.5 %'])},
+  deficit: {key: 'Déficit ≤ 500 kcal/día, proteína alta y entrenamiento pesado.'},
+  recomp: {key: 'Proteína alta + calorías de mantenimiento + progresión = recomposición.'},
+  creatina: {key: '3–5 g de creatina monohidratada todos los días.', table: T(['Suplemento', 'Evidencia', 'Dosis'], ['Creatina monohidratada', 'A', '3–5 g/día'], ['Cafeína', 'A', '3–6 mg/kg antes'], ['Proteína en polvo', 'A (como comida)', 'Para completar el total'], ['Beta-alanina', 'B (series largas)', '3–6 g/día'], ['BCAA / EAA con proteína suficiente', 'No aportan', '—'], ['"Pre-entrenos" con mezcla', 'Lo que funcione es la cafeína', '—'])},
+  cafeina: {key: 'Cafeína 3–6 mg/kg, 30–60 min antes, nunca tarde.'},
+  sueno: {key: '7–9 h; si dormiste mal, entrena con 1–2 RIR más.'},
+  alcohol: {key: 'Evita beber mucho justo después de entrenar.'},
+  /* fuerza */
+  'f-carga': {key: 'Fuerza = practicar pesado (≥ 80 %) el levantamiento.'},
+  'f-dosis': {key: 'Para fuerza bastan pocas series de calidad, varias veces por semana.'},
+  'f-auto': {key: 'Ajusta la carga del día con RPE/RIR, no con porcentajes ciegos.', table: T(['RPE', 'RIR', 'Sensación'], ['10', '0', 'No sale otra'], ['9', '1', 'Quedaba una'], ['8', '2', 'Quedaban dos'], ['7', '3', 'Rápido y firme'], ['6', '4+', 'Calentamiento pesado'])},
+  'f-descanso': {key: '3–5 min entre series pesadas.'},
+};
+/* temas nuevos del tronco */
+TRUNK.push(
+  {id: 'rir-precision', title: 'Qué tan bien calculas tu RIR', ev: 'B', src: ['halperin2022'],
+    key: 'Casi todos subestiman: si crees que te quedan 2, probablemente te quedan 3.',
+    rec: 'En promedio la gente se equivoca por ~1 rep, y calcula mejor cuanto más cerca está del fallo. Calibra llevando de vez en cuando una serie de máquina al fallo real.',
+    nums: [['Error promedio', '~1 rep (subestimando)'], ['Mejor precisión', 'cerca del fallo y en series cortas']],
+    why: 'Metaanálisis de Halperin 2022: error medio ~0.95 reps; más preciso al acercarse al fallo; la experiencia no lo cambió de forma clara.',
+    apply: ['Una vez por semana, lleva la última serie de una máquina al fallo y compara con tu estimación.', 'En series largas (15+ reps) el error crece: ve más cerca del fallo de lo que crees.'],
+    table: T(['Situación', 'Ajuste'], ['Series de 15+ reps', 'Asume 1–2 RIR menos de lo que sientes'], ['Ejercicios nuevos', 'Calibra con una serie al fallo en máquina'], ['Compuestos pesados', 'Deja el margen: el fallo técnico llega antes'])},
+  {id: 'calentamiento', title: 'Calentamiento', ev: 'C', src: ['iversen2021'],
+    key: 'Calienta con series del mismo ejercicio, no con 20 minutos de otra cosa.',
+    rec: 'Un calentamiento corto y específico: 2–4 series de aproximación del primer ejercicio de cada zona. Estirar antes no hace falta.',
+    nums: [['Primer compuesto', '2–4 series de aproximación'], ['Siguientes ejercicios', '0–1 serie ligera']],
+    why: 'La revisión de Iversen 2021 recomienda limitar el calentamiento a series específicas para ahorrar tiempo.',
+    apply: ['Ejemplo para 100 kg × 8: 40 × 8, 60 × 5, 80 × 3, 90 × 1 y empieza.', 'Las series de calentamiento no cuentan como volumen.'],
+    table: T(['Carga de trabajo', 'Series de aproximación'], ['Ligera / aislamiento', '0–1'], ['Media', '2'], ['Pesada (fuerza)', '3–5'])},
+  {id: 'unilateral', title: 'Unilateral vs bilateral', ev: 'B', src: ['unibil2026', 'crossedu2026'],
+    key: 'Para crecer da igual; para fuerza, entrena como vas a probarla.',
+    rec: 'Unilateral y bilateral dan hipertrofia similar. El bilateral mejora más la fuerza bilateral y el unilateral la de una pierna o brazo. Entrenar un lado da algo de fuerza al otro (efecto cruzado), sobre todo por vía nerviosa.',
+    nums: [['Hipertrofia', 'similar'], ['Fuerza', 'específica de la modalidad']],
+    why: 'Metaanálisis 2026 de unilateral vs bilateral; metaanálisis 2026 de educación cruzada: mejora de fuerza en el lado no entrenado, sin crecimiento.',
+    apply: ['Usa unilaterales para corregir desbalances y cuando el equilibrio o la espalda limitan.', 'Si te lesionas un brazo o pierna, entrena el otro: conserva algo de fuerza.'],
+    table: T(['Usa unilateral si…', 'Usa bilateral si…'], ['Hay desbalance entre lados', 'Quieres más 1RM en el levantamiento'], ['Te limita la espalda baja', 'Buscas cargas altas eficientes'], ['Quieres más rango (búlgara, jalón a una mano)', 'Tienes poco tiempo'])},
+  {id: 'bfr', title: 'Restricción del flujo sanguíneo (BFR)', ev: 'B', src: ['dequeiros2024'],
+    key: 'Con bandas, 20–30 % del 1RM hace crecer casi como pesado: útil con lesiones o poco equipo.',
+    rec: 'Cargas muy ligeras con oclusión parcial (bandas en la parte alta del brazo o muslo) dan hipertrofia parecida a cargas altas. La fuerza máxima sigue siendo mejor con cargas pesadas.',
+    nums: [['Carga', '20–30 % 1RM'], ['Esquema clásico', '30-15-15-15 reps, 30–60 s de descanso'], ['Presión', 'moderada (no debe dormirse el brazo)']],
+    why: 'de Queiros 2024 (23 estudios): hipertrofia similar entre BFR con carga baja y entrenamiento pesado.',
+    apply: ['Úsalo para brazos y piernas, nunca en el cuello o tronco.', 'Consulta a un médico si tienes problemas circulatorios, de coagulación o presión alta.'],
+    table: T(['Cuándo sirve', 'Cuándo no'], ['Volver de una lesión', 'Buscar 1RM'], ['Entrenar en casa con poco peso', 'Problemas de circulación o coagulación'], ['Bombeo final en brazos', 'Músculos del tronco'])},
+  {id: 'isometricos', title: 'Isométricos (sostener sin moverse)', ev: 'C', src: ['oranchuk2019'],
+    key: 'Si haces isométricos, hazlos con el músculo largo (estirado).',
+    rec: 'Los isométricos también hacen crecer; en posición estirada dieron más hipertrofia que en posición corta. Útiles si un rango duele o para tendones.',
+    nums: [['Posición', 'músculo largo'], ['Intensidad para tendón', '≥ 70 % del máximo']],
+    why: 'Oranchuk 2019: isométricos en longitudes largas dieron más hipertrofia que en cortas con el mismo volumen.',
+    apply: ['Ejemplo: sostener abajo una elevación de talones o un curl inclinado 20–30 s al terminar la serie.'],
+    table: T(['Uso', 'Ejemplo'], ['Final de serie', 'Sostén 10–30 s en el estiramiento'], ['Dolor en un rango', 'Isométrico en el rango que no duele'], ['Tendón', 'Sostenes de 30–45 s al 70 %+'])},
+  {id: 'sesion-corta', title: 'Poco tiempo para entrenar', ev: 'B', src: ['iversen2021'],
+    key: 'Con 4+ series duras por músculo a la semana ya progresas; superseries para ahorrar tiempo.',
+    rec: 'El mínimo para progresar es bajo. Prioriza compuestos estables, superseries antagonistas y drop sets en aislamientos; recorta el calentamiento a series específicas.',
+    nums: [['Mínimo', '4 series/músculo/semana (6–15 RM)'], ['Ahorro con superseries / drop sets', '~la mitad del tiempo']],
+    why: 'Revisión de Iversen 2021: el volumen semanal importa más que la frecuencia; las técnicas avanzadas reducen el tiempo a la mitad manteniendo el volumen.',
+    apply: ['2 × 45 min full body con superseries cubre a casi todos los músculos.', 'Si sobra un día, súmalo antes que alargar sesiones.'],
+    table: T(['Tiempo/semana', 'Plan'], ['90 min', 'Full body ×2 con superseries'], ['2.5 h', 'Full body ×3'], ['4–5 h', 'Torso/Pierna ×2'], ['6 h+', '5–6 días'])},
+  {id: 'sexo', title: 'Mujeres y hombres', ev: 'B', src: ['roberts2020', 'refalo2025sex'],
+    key: 'Mismo método para todos: las mujeres ganan igual en proporción.',
+    rec: 'Hombres y mujeres crecen en proporción parecida. En términos absolutos los hombres suelen ganar más; en relativos las mujeres ganan igual o más fuerza de tren superior.',
+    nums: [['Hipertrofia relativa', 'similar'], ['Fuerza relativa tren superior', 'a favor de mujeres']],
+    why: 'Roberts 2020: efectos similares en hipertrofia y fuerza de pierna; mayor fuerza relativa de brazo en mujeres. Refalo 2025: fibras tipo II crecen parecido entre sexos.',
+    apply: ['No hace falta un "entrenamiento para mujeres": aplica las mismas reglas.', 'Muchas mujeres toleran algo más de volumen y se recuperan rápido entre series.'],
+    table: T(['Medida', 'Diferencia'], ['Crecimiento relativo', 'Similar'], ['Crecimiento absoluto', 'Mayor en hombres'], ['Fuerza relativa superior', 'Mayor en mujeres'], ['Fuerza de pierna', 'Similar'])},
+  {id: 'edad', title: 'Entrenar después de los 50', ev: 'B', src: ['older2024'],
+    key: 'Con poco volumen ya se gana músculo y función; más volumen da más fuerza.',
+    rec: 'En adultos mayores sanos, un volumen bajo mejora la función y la masa muscular; un volumen mayor hace falta para más fuerza. 2–3 sesiones por semana bastan.',
+    nums: [['Frecuencia', '2–3 sesiones/sem'], ['Proteína', '≥ 1.2–1.6 g/kg'], ['Volumen', 'empieza bajo, sube según tolerancia']],
+    why: 'Metaanálisis en red 2024 (151 ensayos en mayores): el volumen bajo ya beneficia masa y función; el alto, la fuerza.',
+    apply: ['Prioriza máquinas y ejercicios estables; progresa despacio.', 'La fuerza de piernas y el equilibrio previenen caídas: no los saltes.'],
+    table: T(['Edad', 'Ajuste de volumen inicial (motor SBL)'], ['< 50', '100 %'], ['50–64', '90 %'], ['65+', '75 %'])},
+  {id: 'desentreno', title: 'Pausas, vacaciones y memoria muscular', ev: 'B', src: ['periodic2024', 'psilander2019'],
+    key: 'Unas semanas sin entrenar no arruinan nada: lo perdido regresa rápido.',
+    rec: 'Tras una pausa corta se pierde algo de tamaño, pero la fuerza aguanta y al volver se recupera rápido. Programas con pausas terminan parecido a los continuos.',
+    nums: [['2–3 semanas sin entrenar', 'pérdida pequeña, se recupera rápido'], ['Al volver', '−30–50 % del volumen la primera semana']],
+    why: 'Ensayo 2024 de entrenamiento continuo vs con pausas: resultados finales similares. Psilander 2019 estudió entreno, desentreno y re-entreno.',
+    apply: ['Regresa con menos volumen y RIR 3 la primera semana para evitar agujetas fuertes.'],
+    table: T(['Pausa', 'Al volver'], ['1 semana', 'Retoma normal'], ['2–4 semanas', '1 semana al 50–70 % de series'], ['1–3 meses', '2 semanas progresivas'], ['6+ meses', 'Empieza como novato, recupera rápido'])},
+  {id: 'variabilidad', title: 'Por qué a ti te funciona distinto', ev: 'B', src: ['hubal2005', 'lees2026'],
+    key: 'La respuesta individual varía muchísimo; mide y ajusta en vez de copiar.',
+    rec: 'Con el mismo programa, la ganancia de músculo va de casi nada a mucho. La carga explica poco de esa diferencia: importan genética, sueño, comida, estrés y adherencia.',
+    nums: [['Respuesta', 'muy variable entre personas']],
+    why: 'Hubal 2005 y Lees 2026 (Journal of Physiology): gran variabilidad interindividual; la carga contribuye poco.',
+    apply: ['Cambia una variable a la vez durante 6–8 semanas y mide (reps, cargas, medidas, fotos).'],
+    table: T(['Variable a probar', 'Cómo medir'], ['+ volumen en un músculo', 'Reps con la misma carga, medida, fotos'], ['Nuevo ejercicio', 'Progreso de carga en 6 semanas'], ['Más cerca del fallo', 'Rendimiento y recuperación'])},
+);
+TRUNK.find(t => t.id === 'rom').src.push('lsuperset2024', 'hipflex2024');
+/* hombros: nuevo estudio de laterales */
+const delt = MUSCLES.find(m => m.id === 'deltoides');
+delt.src.push('larsen2025');
+delt.keys.push('Elevación lateral con cable y con mancuerna dieron crecimiento similar (estudio de 2025): usa la que te deje progresar y llegar al fallo.');
+MUSCLES.find(m => m.id === 'cuadriceps').keys.push('Extensión de rodilla reclinada (~40° de cadera) hizo crecer más el recto femoral que sentado derecho (estudio de 2024).');
+MUSCLES.find(m => m.id === 'cuadriceps').src.push('hipflex2024');
+MUSCLES.find(m => m.id === 'pantorrillas').keys.push('Superserie estirada: al fallo en rango completo, sigue con parciales abajo (preprint 2024 con más crecimiento de gemelo).');
+MUSCLES.find(m => m.id === 'pantorrillas').src.push('lsuperset2024');
+const MKEY = {pecho: 'Baja profundo y combina un press con una apertura que cargue el estiramiento.', dorsales: 'Lleva el codo a la cadera y estira arriba; aísla con pullover o Keenan flap.', 'espalda-media': 'Remos con codos abiertos y escápulas que se juntan.', deltoides: 'El lateral da la anchura: 10–25 series directas a la semana.', biceps: 'Curl con el brazo detrás del cuerpo para estirar la cabeza larga.', triceps: 'Extensión sobre la cabeza: la cabeza larga crece mucho más.', antebrazo: 'Curls de muñeca con rango completo y martillo/invertido.', cuadriceps: 'Profundidad y rodillas adelante; extensión de rodilla reclinado para el recto femoral.', isquios: 'Curl femoral sentado + peso muerto rumano.', gluteos: 'Sentadilla profunda o hip thrust, más abducción.', aductores: 'Sentadillas profundas y máquina de aductores con rango amplio.', pantorrillas: 'Pausa abajo, sin rebote, y parciales estirados al final.', abdomen: 'Crunch con carga y rango completo, como cualquier músculo.', cuello: 'Ligero, controlado y progresivo.'};
+for(const m of MUSCLES) m.key = MKEY[m.id];
+for(const list of [ROOTS, TRUNK, FUEL, STRENGTH]) for(const it of list) Object.assign(it, EXTRA[it.id] || {});
+/* resumen por defecto: si un tema no trae resumen propio, usa su recomendación */
+for(const list of [TRUNK, FUEL, STRENGTH]) for(const it of list) it.sum = it.sum || it.rec;
+for(const r of ROOTS) r.key = r.key || r.sum;
+
+/* TABLAS MAESTRAS: lo esencial de todo el árbol, para consultar en el gimnasio */
+const TABLES = [
+  {id: 't-dosis', title: 'Dosis por nivel', sum: 'Series semanales por músculo grande, RIR y frecuencia según experiencia.', src: ['pelland2025', 'robinson2024'], ...T(['Nivel', 'Series/sem (inicio → máx)', 'RIR compuestos', 'RIR aislamiento', 'Frecuencia'], ['Principiante (< 6 m)', '8 → 12', '2–3', '1–2', '2–3×'], ['Novato (6 m–2 a)', '12 → 18', '1–3', '0–2', '2–3×'], ['Intermedio (2–5 a)', '15 → 22', '1–2', '0–1', '2×+'], ['Avanzado (5+ a)', '18 → 27', '1–2', '0–1', '2–3×'])},
+  {id: 't-musculos', title: 'Volumen y reps por músculo', sum: 'Rango semanal sugerido y reps más útiles para cada músculo.', src: ['pelland2025'], ...T(['Músculo', 'Series/sem', 'Reps', 'Ejercicio clave'], ['Pecho', '10–20', '6–12', 'Press inclinado + aperturas'], ['Dorsales', '10–20', '6–12', 'Jalón + pullover'], ['Espalda media', '8–16', '8–12', 'Remo codos abiertos'], ['Deltoide lateral', '10–25', '12–25', 'Elevación lateral'], ['Deltoide posterior', '8–16', '12–20', 'Pájaros en máquina'], ['Bíceps', '8–16', '8–15', 'Curl inclinado'], ['Tríceps', '8–16', '8–15', 'Extensión sobre la cabeza'], ['Cuádriceps', '10–20', '6–15', 'Hack + extensión reclinado'], ['Isquios', '8–16', '6–12', 'Curl sentado + RDL'], ['Glúteos', '8–16', '6–12', 'Sentadilla profunda / hip thrust'], ['Pantorrillas', '8–16', '10–20', 'De pie con pausa abajo'], ['Abdomen', '6–12', '10–20', 'Crunch en polea'])},
+  {id: 't-splits', title: 'Splits comparados', sum: 'Qué estructura elegir según tus días.', src: ['schoenfeld2019freq', 'remmert2025'], h: ['Split', 'Días', 'Frecuencia', 'Para quién'], r: []},
+  {id: 't-estirado', title: 'Ejercicios con tensión en estiramiento', sum: 'La mejor opción por músculo para aprovechar la hipertrofia en longitud larga.', src: ['maeo2023', 'maeo2021', 'kassiano2023', 'pedrosa2022'], ...T(['Músculo', 'Ejercicio', 'Nivel'], ['Tríceps', 'Extensión sobre la cabeza', 'B'], ['Isquios', 'Curl femoral sentado', 'B'], ['Gemelo', 'Elevación de talones con parciales abajo', 'B'], ['Cuádriceps', 'Extensión reclinado, parciales en flexión', 'B'], ['Bíceps', 'Curl inclinado / Bayesian', 'C'], ['Pecho', 'Aperturas profundas en máquina o cable', 'C'], ['Dorsales', 'Pullover, Keenan flap, jalón a una mano', 'D'], ['Deltoide lateral', 'Elevación con cable desde atrás', 'C'], ['Glúteos', 'Sentadilla profunda, RDL', 'B'])},
+  {id: 't-descanso', title: 'Descansos', sum: 'Tiempo entre series según ejercicio y objetivo.', src: ['singer2024', 'grgic2017rest'], ...T(['Ejercicio', 'Hipertrofia', 'Fuerza'], ['Compuesto pesado', '2–3 min', '3–5 min'], ['Máquina compuesta', '2 min', '2–3 min'], ['Aislamiento', '1.5–2 min', '—'], ['Superserie antagonista', '1–1.5 min', '—'])},
+  {id: 't-rir', title: 'Escala RIR / RPE', sum: 'Cómo leer el esfuerzo de una serie.', src: ['helms2016rpe', 'halperin2022'], ...T(['RPE', 'RIR', 'Sensación', 'Uso'], ['10', '0', 'No sale otra', 'Última serie de aislamientos'], ['9', '1', 'Quedaba una', 'Máquinas'], ['8', '2', 'Quedaban dos', 'Compuestos'], ['7', '3', 'Firme', 'Principiantes, días malos'], ['≤ 6', '4+', 'Fácil', 'Calentamiento, descarga'])},
+  {id: 't-tecnicas', title: 'Técnicas avanzadas', sum: 'Cuándo usar cada técnica de intensidad.', src: ['havers2026', 'krzysztofik2019', 'lsuperset2024'], ...T(['Técnica', 'Cómo', 'Mejor en', 'Nivel'], ['Drop set', 'Al fallo, −20–30 % y sigue', 'Máquinas y mancuernas', 'B'], ['Superserie antagonista', 'Dos músculos opuestos seguidos', 'Brazos, pecho/espalda', 'B'], ['Myo-reps', 'Activación + mini series', 'Aislamientos', 'C'], ['Rest-pause', '10–20 s y más reps', 'Máquinas', 'C'], ['Parciales estirados', 'Después del fallo, mitad estirada', 'Pantorrillas, curl, laterales', 'B'], ['BFR', 'Bandas, 20–30 % 1RM', 'Brazos y piernas', 'B'])},
+  {id: 't-fatiga', title: 'Señales de fatiga', sum: 'Qué hacer según lo que notas.', src: ['coleman2024'], ...T(['Señal', 'Acción'], ['Rindes igual o mejor', 'Sigue o suma una serie'], ['Rindes menos 1 sesión', 'Normal; ajusta RIR'], ['Rindes menos 2–3 sesiones', 'Baja volumen 20–30 %'], ['Dolor articular', 'Cambia el ejercicio'], ['Todo te cuesta, duermes mal', 'Semana de descarga'])},
+  {id: 't-dieta', title: 'Nutrición por fase', sum: 'Calorías, proteína y ritmo de cambio.', src: ['iraki2019', 'helms2014', 'murphy2022', 'morton2018'], ...T(['Fase', 'Calorías', 'Proteína', 'Cambio de peso'], ['Volumen', '+5–15 %', '1.6–2.2 g/kg', '+0.25–0.5 %/sem'], ['Mantenimiento / recomposición', '± 0', '1.8–2.2 g/kg', '≈ 0'], ['Definición', '−300 a −500 kcal', '2.0–2.4 g/kg magra', '−0.5–1 %/sem'])},
+  {id: 't-suple', title: 'Suplementos', sum: 'Lo que funciona y lo que no.', src: ['burke2023', 'kreider2017', 'guest2021'], ...T(['Suplemento', 'Nivel', 'Dosis', 'Para qué'], ['Creatina monohidratada', 'A', '3–5 g/día', 'Rendimiento y algo de músculo'], ['Cafeína', 'A', '3–6 mg/kg', 'Rendimiento'], ['Proteína en polvo', 'A', 'según faltante', 'Completar proteína'], ['Beta-alanina', 'B', '3–6 g/día', 'Series largas'], ['BCAA', '—', '—', 'No aporta si comes suficiente proteína'], ['Glutamina', '—', '—', 'Sin efecto en hipertrofia'])},
+  {id: 't-ajustes', title: 'Ajustes del volumen según tu vida', sum: 'Cómo el motor SBL baja o sube tu volumen inicial.', src: ['lamon2021', 'murphy2022', 'older2024'], ...T(['Factor', 'Ajuste'], ['Duermes < 6 h', '−15 %'], ['Duermes 6–7 h', '−7 %'], ['Estrés alto', '−15 %'], ['Déficit calórico', '−10 %'], ['Superávit', '+5 %'], ['50–64 años', '−10 %'], ['65+ años', '−25 %'], ['Llegas adolorido', '−15 %'], ['Objetivo fuerza', '−20 % (más carga, menos series)'], ['Músculo prioritario', '+35 %'])},
+  {id: 't-fraccional', title: 'Cómo contar series fraccionales', sum: 'Cuánto cuenta cada ejercicio para cada músculo.', src: ['pelland2025'], ...T(['Ejercicio (1 serie)', 'Principal', 'Media serie a'], ['Press de banca', 'Pecho 1', 'Tríceps, deltoides'], ['Jalón / dominada', 'Dorsales 1', 'Bíceps, espalda media'], ['Remo', 'Dorsales o espalda media 1', 'Bíceps'], ['Sentadilla / prensa', 'Cuádriceps 1', 'Glúteos, aductores'], ['Peso muerto rumano', 'Isquios 1', 'Glúteos, espalda'], ['Press militar', 'Deltoides 1', 'Tríceps'], ['Curl / extensión', 'Bíceps o tríceps 1', '—'])},
+  {id: 't-meso', title: 'Mesociclo tipo (7 semanas)', sum: 'Cómo subir el volumen y cuándo descargar.', src: ['coleman2024', 'pelland2025'], ...T(['Semana', 'Series', 'RIR', 'Nota'], ['1–2', '100 % del inicio', 'del plan + 1', 'Aprende cargas'], ['3–4', '110 %', 'del plan', 'Suma series a lo que progresa'], ['5', '120 %', 'del plan', 'Empuja'], ['6', '125 %', 'del plan − 1', 'Semana más dura'], ['7', '50 %', '3–4', 'Descarga'])},
+];
+const LEARN = [
+  {lvl: 1, title: 'Fundamentos (semanas 1–8)', goals: ['Aprende la técnica de 1 empuje, 1 jalón, 1 sentadilla y 1 bisagra.', 'Entrena 2–3 días full body.', 'Anota todo y usa doble progresión.', 'Proteína 1.6 g/kg y 7+ h de sueño.'], check: 'Subiste reps o peso en casi todos los ejercicios.'},
+  {lvl: 2, title: 'Esfuerzo y volumen (meses 2–6)', goals: ['Aprende a estimar RIR; calibra con series al fallo en máquinas.', 'Llega a 10–12 series por músculo por semana.', 'Agrega ejercicios con tensión en el estiramiento.'], check: 'Sabes cuántas reps te quedan con error de ±1.'},
+  {lvl: 3, title: 'Estructura (meses 6–24)', goals: ['Elige un split de 3–5 días.', 'Cuenta series fraccionales.', 'Usa parciales estirados y drop sets en aislamientos.', 'Descarga cuando lo pidan las señales.'], check: 'Volumen y split estables, progreso mes a mes.'},
+  {lvl: 4, title: 'Individualizar (2–5 años)', goals: ['Ajusta el volumen por músculo según respuesta.', 'Bloques de especialización para músculos atrasados.', 'Ciclos de volumen y definición con ritmos correctos.'], check: 'Tienes tu propio rango de volumen por músculo.'},
+  {lvl: 5, title: 'Dominio (5+ años)', goals: ['Cambia una variable a la vez y mide 6–8 semanas.', 'Lee estudios nuevos y clasifícalos por nivel de evidencia.', 'Diseña ejercicios con la mejor curva de resistencia para cada músculo.'], check: 'Tus decisiones se basan en tus datos y en evidencia A/B.'},
 ];
 
-return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, MUSCLES, GLOSSARY, MYTHS, CREATORS};
+return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN};
 })();

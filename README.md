@@ -49,6 +49,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - Récords personales en la retro y en el PDF; pestaña *Progreso* con la evolución de cada ejercicio.
 - En el celular, el PDF y los `.hiks` se abren en *Compartir* (Archivos, WhatsApp, Drive…). Borrar se puede deshacer.
 - Animación de entrada (nebulosa) solo al abrir la app.
+- **3.1 · Rutina SBL**: asistente que usa el motor de SBL~Tree (`sbl-tree/engine.js`, también guardado para usarse sin internet) para calcular el volumen por músculo y el RIR según experiencia, edad, sueño, estrés y dieta, y crear las rutinas de un split ya hecho (2 a 6 días). Se agregan aparte de la rutina base full Body, que no se toca. La semana muestra el volumen por músculo contra tu objetivo.
 - **3.0**: lo que cambias en una sesión (orden, nombres, notas, ejercicios nuevos o quitados) se guarda en su rutina al terminar; "Saltar hoy" deja el ejercicio en la rutina. Las ventanas abiertas ya no se pisan entre sí, hay una segunda copia en IndexedDB con copias diarias, papelera de 30 días y respaldo completo `.json`. Además: descanso automático, tipos de serie (`[c]`, `[d]`, `[f]` en el `.hiks`), 1RM, detalle y récords por ejercicio, CSV, meta semanal y racha, peso corporal, tema automático, y un parche de interfaz (desplazamiento exacto al siguiente ejercicio, botón Atrás del teléfono, hojas que se cierran deslizando). La lista completa está en Perfil → *Novedades* (`NEWS` en `index.html`).
 - Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - `vendor/jspdf.umd.min.js` es jsPDF 2.5.1 (MIT). `fonts/` son Big Shoulders Display, Archivo y JetBrains Mono (OFL), guardadas localmente.
@@ -58,6 +59,8 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 `sbl-tree/`: guía de *science based lifting* (hipertrofia y fuerza) ordenada como un árbol: raíz (principios), tronco (variables: volumen, fallo, carga, rango de movimiento, descanso…), nutrición, fuerza, ramas (guía por músculo), hojas (glosario de nicho, como la Keenan flap), mitos y frutos (generador de rutina). Mobile first.
 **https://lukoffmon.github.io/CuauhtemocUca/sbl-tree/**
 
+- `sbl-tree/engine.js` es el motor SBL compartido con Astra Hik's: biblioteca de ejercicios, 10 splits, cálculo individual de volumen y RIR, y el generador de rutinas.
+- Secciones de *Claves de todo*, *Tablas maestras* y *Domina el entreno*; cada tema trae su clave, su resumen y su tabla.
 - Todo el contenido está en `sbl-tree/data.js`: cada afirmación lleva su nivel de evidencia (A fuerte · B moderada · C emergente · D teoría/comunidad) y sus fuentes en `SOURCES`. Para actualizar, edita el texto, agrega la fuente y sube `UPDATED`.
 - El generador de rutina exporta `.hiks` para importarlo en Astra Hik's como rutinas base.
 - Sección *Para IA*: descarga toda la base como `sbl-tree.json` y un prompt maestro para que una IA diseñe o revise rutinas con esas reglas.

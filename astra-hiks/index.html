@@ -384,6 +384,20 @@ body.has-sheet{overflow:hidden}
 body.typing .tabs,body.typing .livebar{display:none}
 body.typing main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 html.big main{zoom:1.1}
+.nums2{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.nums2 div{background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.nums2 span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.tw{overflow-x:auto}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tb th{text-align:left;font-size:11.5px;color:var(--muted);border-bottom:2px solid var(--line);padding:5px 6px}
+table.tb td{border-bottom:1px solid var(--line);padding:6px}
+table.tb td.low{color:var(--bad);font-weight:800}
+.vol-list{display:flex;flex-direction:column;gap:6px;padding-top:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.vrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.vrow b{font-size:13px}.vrow small{color:var(--muted);font-weight:500}
 input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){#app.enter>*,.toast,.sheet,.sheet-wrap,.ex.just-done,.pr.pop,.pr-burst,.done-btn svg{animation:none!important}}
 
@@ -445,6 +459,7 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden>
 
+<script src="../sbl-tree/engine.js?v=1"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -464,7 +479,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -1282,7 +1297,7 @@ function routinesHTML(){
     </article>`;
   }).join('');
   return `<section class="stack">
-    <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span><button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
+    <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span>${SBLE ? `<button class="btn sm" data-act="sbl">${ICON.sort} SBL</button>` : ''}<button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
     <div class="routines">${list || '<div class="card empty">Sin rutinas. Crea una o guarda una sesión como rutina.</div>'}</div>
   </section>`;
 }
@@ -1324,6 +1339,7 @@ function viewHoy(){
       <button class="btn ghost" data-act="import">${ICON.imp} Importar o pegar (.hiks / texto)</button>
     </section>
     ${routinesHTML()}
+    ${sblCard()}
     ${backupCard()}
     ${lastSessionCard(last)}
     ${weekCard(w)}
@@ -1356,6 +1372,7 @@ function weekCard(w){
         <div class="stat"><div class="k">Volumen</div><div class="v">${w.cur.vol ? fw(w.cur.vol) : '—'}</div><div class="c ${t3[0]}">${w.prev.vol ? fw(w.prev.vol) : '—'} la pasada</div></div>
       </div>
       ${ex ? `<div class="retro-list">${ex}</div>` : '<p class="muted" style="margin:0">Cuando registres ejercicios aquí verás qué mejoró y qué sigue igual comparado con la semana pasada.</p>'}
+      ${sblVolumeHTML(w)}
     </section>`;
 }
 
@@ -1855,6 +1872,7 @@ function viewAjustes(){
         <span class="muted" style="font-size:12.5px">Si el teléfono está en silencio o el navegador bloquea el audio, la app sigue sin sonido. No corta tu música.</span>
       </div>
     </section>
+    ${sblProfileCard()}
     <section class="card stack">
       <h2 class="h-sec">Tema de color</h2>
       <div class="themes">${themes}</div>
@@ -1946,7 +1964,7 @@ function newSession(from, routine, opts = {}){
     /* la nota más reciente gana: la de tu última sesión, salvo que hayas editado la rutina después */
     const prevAt = prev ? (prev.s.finishedAt || pdate(prev.s.date).getTime() + 864e5 - 1) : 0;
     const note = routine ? (((from.editedAt || 0) > prevAt ? e.note : (prev ? prev.ex.note : e.note)) ?? e.note ?? '') : (e.note || '');
-    return {id:uid(), rx: routine ? e.id : (e.rx || ''), name:e.name, note: note || '', sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
+    return {id:uid(), rx: routine ? e.id : (e.rx || ''), name:e.name, note: note || '', ...(e.m ? {m: e.m} : {}), sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
   });
   db.sessions.push(s);
   if(past){ saveNow(); go('sesion', s.id); toast('Sesión registrada: ajusta horas y números'); return s; }
@@ -2178,6 +2196,13 @@ const NEWS = [
     'Chips rápidos para la nota de la sesión', 'Récord en el momento en que lo rompes', 'Tarjeta con tu última sesión',
     'Deshacer una importación', 'Versión de la app y "Buscar actualización"',
   ]],
+  ['SBL: rutinas a tu medida', [
+    'Asistente "Rutina SBL": eliges días, split ya hecho, objetivo, tiempo y equipo',
+    'Calcula tu volumen por músculo (inicio, máximo y mantenimiento) y tu RIR según experiencia, edad, sueño, estrés y dieta',
+    'Crea las rutinas del split sin tocar tu rutina base full Body (y puede reemplazar las SBL anteriores)',
+    'Volumen por músculo de la semana contra tu objetivo, reconociendo tus ejercicios por su nombre',
+    'Tu perfil SBL en Perfil, y enlace directo desde SBL~Tree',
+  ]],
   ['Interfaz (parche de experiencia)', [
     'Al marcar un ejercicio como hecho, el siguiente queda completo debajo del encabezado (ya no se corta)',
     'Agregar ejercicio, abrir uno hecho o saltar desde la barra usan el mismo desplazamiento exacto',
@@ -2322,6 +2347,7 @@ document.addEventListener('click', e => {
     case 'sound-test': playIntro(true); break;
     case 'unit-pref': db.profile.unit = b.dataset.u; saveNow(); render(); break;
     case 'news': showNews(); break;
+    case 'sbl': showSBL(); break;
     case 'check-update': navigator.serviceWorker?.getRegistration?.().then(r => r ? r.update() : null).then(() => toast(navigator.onLine ? 'Revisé: si hay una versión nueva te aviso aquí abajo' : 'Sin conexión: lo reviso cuando vuelva el internet'), () => toast('No se pudo revisar ahora')); break;
     case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = seedRoutines(blankDB()); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
   }
@@ -2474,6 +2500,109 @@ setInterval(() => {
   }
 }, 500);
 
+/* ================= SBL: rutinas a tu medida con el motor de SBL~Tree =================
+   El motor (../sbl-tree/engine.js) calcula volumen por músculo, RIR y arma la rutina con un split ya hecho.
+   Las rutinas SBL se agregan aparte (llevan "sbl"); la rutina base full Body nunca se toca. */
+const SBLE = window.SBLEngine || null;
+const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress'];
+function sblClean(p){
+  const d = SBLE.DEFAULT_PROFILE, out = {};
+  for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
+  return Object.assign({}, d, out);
+}
+function sblProfile(){ return sblClean(db.profile.sbl || {}); }
+function sblSel(k, label, list, P){ return `<div class="field"${k === 'level' || k === 'split' ? ' style="grid-column:1/-1"' : ''}><label for="sbl-${k}">${label}</label><select class="inp" id="sbl-${k}" data-sbl="${k}">${list.map(([v, l]) => `<option value="${esc(v)}" ${String(P[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`; }
+function sblDoseHTML(I, planned){
+  const rows = Object.entries(SBLE.MUSCLES).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
+    return `<tr><td>${esc(n)}${m === I.p.prio ? ' ★' : ''}</td><td class="num">${v.start}</td><td class="num">${v.max}</td>${planned ? `<td class="num ${pl < v.min ? 'low' : ''}">${pl}</td>` : `<td class="num">${v.maint}</td>`}</tr>`; }).join('');
+  return `<div class="nums2"><div><span>RIR compuestos</span><b class="num">${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b class="num">${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Ajuste por tu vida</span><b class="num">${Math.round(I.mult * 100)} %</b></div></div>
+    ${I.factors.length ? `<p class="muted" style="margin:0;font-size:12.5px">${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}</p>` : ''}
+    <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>${planned ? 'Plan' : 'Mantener'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted" style="margin:0;font-size:12px">Series fraccionales por semana (los compuestos dan media serie a los músculos que ayudan). Empieza en "Inicio" y sube hacia "Máximo" mientras progreses y recuperes.</p>`;
+}
+function showSBL(pre){
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  const P = Object.assign(sblProfile(), pre ? sblClean(pre) : {});
+  const hasOld = db.routines.some(r => r.sbl);
+  const w = sheet(`<div class="row"><h2 class="h-sec">Rutina SBL a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tu rutina base no se toca.</p>
+    <div id="sbl-body" class="stack"></div>`, null, 'Rutina SBL');
+  const body = w.querySelector('#sbl-body');
+  const draw = () => {
+    const splits = SBLE.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
+    const g = SBLE.generate(P), sp = g.split;
+    body.innerHTML = `<div class="grid-2">
+      ${sblSel('level', 'Experiencia', SBLE.LEVELS.map(l => [l.id, l.name]), P)}
+      ${sblSel('days', 'Días por semana', [2,3,4,5,6].map(d => [d, `${d} días`]), P)}
+      ${sblSel('split', 'Split', splits.map(x => [x.id, x.name]), P)}
+      ${sblSel('goal', 'Objetivo', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']], P)}
+      ${sblSel('minutes', 'Minutos por sesión', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']], P)}
+      ${sblSel('prio', 'Músculo prioritario', [['','Ninguno'], ...Object.entries(SBLE.MUSCLES)], P)}
+      ${sblSel('equip', 'Equipo', [['gym','Gimnasio completo'],['casa','Casa']], P)}
+      ${sblSel('age', 'Edad', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']], P)}
+      ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
+      ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
+      ${sblSel('phase', 'Fase de dieta', [['mantener','Mantenimiento'],['superavit','Superávit'],['deficit','Déficit']], P)}
+      ${sblSel('sore', '¿Llegas adolorido?', [['no','No'],['si','Sí, seguido']], P)}
+    </div>
+    <div class="note-ok" style="display:block"><b>${esc(sp.name)}</b> · <span class="muted">${esc(sp.why)}</span></div>
+    ${sblDoseHTML(g.ind, g.planned)}
+    <div class="stack" style="gap:8px">${g.days.map((d, i) => `<details class="retro-group"${i === 0 ? ' open' : ''}><summary><b>SBL ${i + 1} · ${esc(d.name)}</b><span class="muted num" style="font-size:12.5px">${d.ex.length} ej · ${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></summary>
+      <div class="names">${d.ex.map(e => `<div><b style="color:var(--fg)">${esc(e.n)}</b> <span class="num">${e.sets}×${esc(e.reps)}</span> · ${esc(e.rir)} · ${esc(e.rest)}</div>`).join('')}</div></details>`).join('')}</div>
+    ${hasOld ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbl-replace" checked style="width:20px;height:20px"> Reemplazar mis rutinas SBL anteriores</label>' : ''}
+    <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
+    <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en SBL~Tree</a>`;
+  };
+  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days') P.split = ''; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
+  w.addEventListener('click', e => { if(e.target.closest('[data-sbl-create]')) createSBL(P, !!w.querySelector('#sbl-replace')?.checked); });
+  draw();
+}
+function createSBL(P, replace){
+  const g = SBLE.generate(P), snap = JSON.stringify(db), plan = uid();
+  if(replace) db.routines = db.routines.filter(r => !r.sbl);
+  const made = g.days.map((d, i) => ({id: uid(), sbl: plan, name: `SBL ${i + 1} · ${d.name}`, note: `${g.split.name} · RIR ${g.ind.rir[0]}–${g.ind.rir[1]}`, editedAt: Date.now(),
+    exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t,
+      sets: Array.from({length: e.sets}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
+  db.routines.push(...made); db.profile.sbl = {...P};
+  saveNow(); closeSheets(); setTimeout(() => { go('hoy'); toastUndo(`${made.length} rutinas SBL creadas`, snap); }, 200);
+}
+/* volumen fraccional hecho esta semana por músculo (reconoce los ejercicios por su nombre) */
+function sblWeekVolume(monStr){
+  if(!SBLE) return {};
+  const mon = pdate(monStr), next = addDays(mon, 7), vol = {};
+  for(const s of db.sessions){ const d = pdate(s.date); if(d < mon || d >= next) continue;
+    for(const e of s.exercises){ if(e.skip) continue; const m = e.m || SBLE.guessMuscle(e.name); if(!m) continue;
+      const n = validSets(e).filter(st => st.t !== 'c').length; if(!n) continue;
+      vol[m] = (vol[m] || 0) + n; for(const h of SBLE.helpersOf(e.name)) vol[h] = (vol[h] || 0) + n * .5; } }
+  return vol;
+}
+function sblVolumeHTML(w){
+  const vol = sblWeekVolume(w.mon); if(!Object.keys(vol).length) return '';
+  const tgt = db.profile.sbl ? SBLE.individual(db.profile.sbl).vol : null;
+  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || tgt).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, t = tgt ? tgt[m].start : null;
+    return `<div class="vrow"><span>${esc(n)}</span><div class="bar"><i style="width:${t ? Math.min(100, v / t * 100) : Math.min(100, v / 20 * 100)}%"></i></div><b class="num">${v}${t ? `<small>/${t}</small>` : ''}</b></div>`; }).join('');
+  return `<details class="retro-group"><summary><b>Volumen por músculo</b><span class="muted" style="font-size:12.5px">${tgt ? 'series hechas / tu objetivo' : 'series esta semana'}</span></summary><div class="vol-list">${rows}</div>
+    ${tgt ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Crea tu perfil SBL para ver tu objetivo por músculo.</p>`}</details>`;
+}
+function sblCard(){
+  if(!SBLE) return '';
+  const has = db.routines.some(r => r.sbl);
+  if(has) return '';
+  return `<section class="card row" style="flex-wrap:nowrap;border-color:color-mix(in srgb,var(--accent-2) 45%,var(--line))">
+    <div style="min-width:0;flex:1"><b>Rutina SBL a tu medida</b><div class="muted" style="font-size:13px">Elige días y split; se calcula tu volumen y RIR según tu experiencia, sueño y estrés.</div></div>
+    <button class="btn primary sm" data-act="sbl">Crear</button></section>`;
+}
+function sblProfileCard(){
+  if(!SBLE) return '';
+  const P = db.profile.sbl;
+  if(!P) return `<section class="card stack"><h2 class="h-sec">Tu perfil SBL</h2><p class="muted" style="margin:0">Calcula tu volumen ideal por músculo y tu RIR según tu experiencia, edad, sueño, estrés y dieta, y crea rutinas con un split ya hecho.</p><button class="btn primary" data-act="sbl">Calcular y crear rutinas</button></section>`;
+  const I = SBLE.individual(P), sp = SBLE.SPLITS.find(x => x.id === P.split);
+  return `<section class="card stack"><h2 class="h-sec">Tu perfil SBL</h2>
+    <div class="muted" style="font-size:13.5px">${esc(I.level.name)} · ${P.days} días · ${esc(sp ? sp.name : '')} · ${esc(P.goal)}</div>
+    ${sblDoseHTML(I)}
+    <button class="btn" data-act="sbl">Ajustar perfil y rutinas</button></section>`;
+}
+
 /* ================= Sonido de entrada =================
    Sintetizado en el momento (sin archivos): un soplo que crece mientras se forma la nebulosa,
    un acorde suave de fondo y un destello de campanitas cuando aparece el logo. Dura ~1.6 s. */
@@ -2534,6 +2663,9 @@ applyTheme();
 try{ history.replaceState({v:'hoy'}, ''); }catch(e){}
 render();
 recover();
+/* llegar desde SBL~Tree con un perfil listo: abre el asistente SBL con esos datos */
+try{ const q = new URLSearchParams(location.search).get('sbl');
+  if(q){ const pre = JSON.parse(decodeURIComponent(escape(atob(q)))); history.replaceState(history.state, '', location.pathname); setTimeout(() => showSBL(pre), 1300); } }catch(e){}
 /* novedades: solo a quien ya usaba la app */
 if(db.seenVersion !== APP_VERSION){ const old = hasContent(db) && bootState === 'ok'; db.seenVersion = APP_VERSION; saveNow(); if(old) setTimeout(showNews, 1300); }
 addEventListener('resize', () => document.documentElement.style.setProperty('--toph', ($('.top')?.offsetHeight || 57) + 'px'));

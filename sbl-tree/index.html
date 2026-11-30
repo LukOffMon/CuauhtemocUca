@@ -150,6 +150,15 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:12px;pa
 #view{animation:fade .2s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){#view,.toast{animation:none}}
+.key{border-left:4px solid var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,var(--surface));border-radius:0 10px 10px 0;padding:8px 12px;font-weight:650}
+.key span{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf)}
+.tw{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;min-width:min(100%,420px)}
+table.tb th{text-align:left;font-size:12.5px;overflow-wrap:anywhere;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 6px}
+table.tb td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+table.tb tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+table.tb td.low{color:var(--fruit);font-weight:800}
+table.tb a{color:var(--fg);font-weight:650}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--muted)}
 @media print{header,nav,footer,.no-print{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc}}
 </style>
@@ -167,7 +176,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="engine.js?v=1"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -181,18 +191,23 @@ async function copy(text, label){ try{ await navigator.clipboard.writeText(text)
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 const SECTIONS = [
-  ['inicio', 'Inicio'], ['claves', '20 claves'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'],
+  ['inicio', 'Inicio'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
   ['programa', 'Frutos · tu rutina'], ['calculadoras', 'Calculadoras'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
+const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCD]$/.test(c) ? evBadge(c) : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+const keyBox = k => k ? `<div class="key"><span>La clave</span>${esc(k)}</div>` : '';
 function itemCard(it){
   return `<article class="card" id="${it.id}">
     <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(it.title)}</h3>${evBadge(it.ev)}</div>
+    ${keyBox(it.key)}
     <p class="rec">${esc(it.rec)}</p>
+    ${tbl(it.table)}
     ${it.nums ? `<div class="nums">${it.nums.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
-    <details class="more"><summary>Por qué y cómo aplicarlo</summary>
+    <details class="more"><summary>Resumen, por qué y cómo aplicarlo</summary>
+      ${it.sum && it.sum !== it.rec ? `<p style="margin:6px 0"><b>Resumen.</b> ${esc(it.sum)}</p>` : ''}
       <p class="muted" style="margin:6px 0">${esc(it.why)}</p>
       ${it.apply ? `<ul class="apply">${it.apply.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       ${srcLinks(it.src)}
@@ -211,7 +226,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {claves: 'La versión corta para aplicar hoy.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -250,12 +265,14 @@ V.claves = () => {
     ['Haz cardio: no te quita músculo y mejora tu recuperación.', 'tronco', 'cardio'],
     ['Anota todo y ajusta cada 4–8 semanas según lo que progresa.', 'raiz', 'individual'],
   ];
-  return `<h1>Las 20 claves</h1><p class="muted">La versión corta. Toca cada una para ver la evidencia.</p>
-    <ol class="keys card">${K.map(([t, sec, id]) => `<li><a href="#${sec}/${id}" style="color:var(--fg);text-decoration:none">${esc(t)}</a></li>`).join('')}</ol>`;
+  const group = (title, sec, list, name) => `<section class="card"><h2>${esc(title)}</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>La clave</th><th>Nivel</th></tr></thead><tbody>${list.map(i => `<tr><td><a href="#${sec}/${i.id}">${esc(name ? name(i) : i.title)}</a></td><td>${esc(i.key)}</td><td>${i.ev ? evBadge(i.ev) : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return `<h1>Claves de todo</h1><p class="muted">Primero las 20 que más importan; después, la clave de cada tema del árbol.</p>
+    <ol class="keys card">${K.map(([t, sec, id]) => `<li><a href="#${sec}/${id}" style="color:var(--fg);text-decoration:none">${esc(t)}</a></li>`).join('')}</ol>
+    ${group('Raíz · principios', 'raiz', S.ROOTS)}${group('Tronco · variables', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Ramas · músculos', 'musculos', S.MUSCLES, m => m.name)}`;
 };
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
-    <p class="rec">${esc(r.sum)}</p><ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
+    ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
 V.tronco = () => `<h1>Tronco · variables</h1><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
 V.nutricion = () => `<h1>Nutrición y recuperación</h1><p class="muted">Sin esto, el mejor programa rinde a medias.</p>${S.FUEL.map(itemCard).join('')}`;
 V.fuerza = () => `<h1>Fuerza</h1><p class="muted">La fuerza máxima es músculo + habilidad. Lo específico de entrenar para levantar más.</p>${S.STRENGTH.map(itemCard).join('')}`;
@@ -264,6 +281,7 @@ V.musculos = () => `<h1>Ramas · músculos</h1><p class="muted">Qué hacer con c
   <div class="chips">${S.MUSCLES.map(m => `<a class="chip" href="#musculos/${m.id}" style="text-decoration:none;color:inherit">${esc(m.name)}</a>`).join('')}</div>
   ${S.MUSCLES.map(m => `<article class="card" id="${m.id}">
     <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(m.name)}</h2>${evBadge(m.ev)}</div>
+    ${keyBox(m.key)}
     <p class="muted">${esc(m.fn)}</p>
     <div class="nums"><div><span>Series por semana</span><b>${esc(m.sets)}</b></div></div>
     <ul class="apply">${m.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
@@ -284,124 +302,67 @@ V.fuentes = () => {
   const all = Object.entries(S.SOURCES).sort((a, b) => b[1].y - a[1].y || a[1].a.localeCompare(b[1].a));
   return `<h1>Fuentes</h1><p class="muted">${all.length} referencias. Los enlaces llevan al artículo, a su preprint o a la búsqueda en PubMed. Los preprints aún no tienen revisión por pares y sus números pueden cambiar.</p>
     <div class="card srcs" style="gap:8px;font-size:14px">${all.map(([, s]) => `<a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.a)} (${s.y}).</b> ${esc(s.t)}. <i>${esc(s.j)}</i></a>`).join('')}</div>
-    <section class="card"><h2>Creadores y fuentes para seguir</h2><div class="srcs" style="font-size:14px">${S.CREATORS.map(([n, d]) => `<div style="border-left:2px solid var(--line);padding-left:8px"><b>${esc(n)}</b> · <span class="muted">${esc(d)}</span></div>`).join('')}</div></section>`;
+`;
 };
 
-/* ---- Frutos: generador de rutina ---- */
-const P = Object.assign({days: 4, goal: 'hipertrofia', level: 'intermedio', minutes: 75, prio: '', equip: 'gym'}, store.get('plan', {}));
-/* cada día: lista de [músculo, tipo de hueco] → tipos: c = compuesto, s = estirado, i = aislado */
-const SPLITS = {
-  2: [['Full body A', [['cuadriceps','c'],['pecho','c'],['dorsales','c'],['isquios','s'],['deltoides','i'],['triceps','s'],['biceps','s'],['pantorrillas','s']]],
-      ['Full body B', [['gluteos','c'],['dorsales','c'],['pecho','s'],['cuadriceps','s'],['deltoides','i'],['biceps','i'],['triceps','c'],['abdomen','s']]]],
-  3: [['Full body A', [['cuadriceps','c'],['pecho','c'],['dorsales','c'],['isquios','s'],['deltoides','i'],['triceps','s'],['pantorrillas','s']]],
-      ['Full body B', [['gluteos','c'],['dorsales','c'],['pecho','s'],['espalda-media','c'],['deltoides','i'],['biceps','s'],['abdomen','s']]],
-      ['Full body C', [['cuadriceps','s'],['pecho','c'],['dorsales','s'],['isquios','s'],['deltoides','i'],['triceps','c'],['biceps','i'],['pantorrillas','s']]]],
-  4: [['Torso A', [['pecho','c'],['dorsales','c'],['deltoides','c'],['espalda-media','c'],['deltoides','i'],['triceps','s'],['biceps','s']]],
-      ['Pierna A', [['cuadriceps','c'],['isquios','s'],['gluteos','c'],['cuadriceps','s'],['pantorrillas','s'],['abdomen','s']]],
-      ['Torso B', [['dorsales','c'],['pecho','c'],['pecho','s'],['dorsales','s'],['deltoides','i'],['biceps','i'],['triceps','c']]],
-      ['Pierna B', [['gluteos','c'],['cuadriceps','c'],['isquios','s'],['aductores','s'],['pantorrillas','s'],['abdomen','i']]]],
-  5: [['Torso', [['pecho','c'],['dorsales','c'],['espalda-media','c'],['deltoides','i'],['triceps','s'],['biceps','s']]],
-      ['Pierna', [['cuadriceps','c'],['isquios','s'],['gluteos','c'],['pantorrillas','s'],['abdomen','s']]],
-      ['Empuje', [['pecho','c'],['deltoides','c'],['pecho','s'],['deltoides','i'],['triceps','s'],['triceps','i']]],
-      ['Jalón', [['dorsales','c'],['dorsales','s'],['espalda-media','c'],['deltoides','i'],['biceps','s'],['biceps','i'],['antebrazo','i']]],
-      ['Pierna B', [['gluteos','c'],['cuadriceps','s'],['isquios','s'],['aductores','s'],['pantorrillas','s'],['abdomen','i']]]],
-  6: [['Empuje A', [['pecho','c'],['deltoides','c'],['pecho','s'],['deltoides','i'],['triceps','s']]],
-      ['Jalón A', [['dorsales','c'],['espalda-media','c'],['dorsales','s'],['deltoides','i'],['biceps','s']]],
-      ['Pierna A', [['cuadriceps','c'],['isquios','s'],['gluteos','c'],['pantorrillas','s'],['abdomen','s']]],
-      ['Empuje B', [['pecho','c'],['pecho','s'],['deltoides','i'],['triceps','c'],['triceps','i']]],
-      ['Jalón B', [['dorsales','s'],['dorsales','c'],['espalda-media','i'],['deltoides','i'],['biceps','i'],['antebrazo','i']]],
-      ['Pierna B', [['gluteos','c'],['cuadriceps','s'],['isquios','s'],['aductores','s'],['pantorrillas','s'],['abdomen','i']]]],
+/* ---- Tablas maestras ---- */
+V.tablas = () => {
+  const E = window.SBLEngine;
+  const rows = id => id === 't-splits' && E ? E.SPLITS.map(sp => { const f = {}; sp.d.forEach(d => new Set(d.slots.map(x => x[0])).forEach(m => f[m] = (f[m] || 0) + 1)); const fr = Object.values(f); return [sp.name, String(sp.days), `${Math.min(...fr)}–${Math.max(...fr)}× por músculo`, sp.why]; }) : null;
+  return `<h1>Tablas maestras</h1><p class="muted">Lo esencial de todo el árbol en ${S.TABLES.length} tablas. Ideal para tener abierto en el gimnasio.</p>
+    <div class="chips">${S.TABLES.map(t => `<a class="chip" href="#tablas/${t.id}" style="text-decoration:none;color:inherit">${esc(t.title)}</a>`).join('')}</div>
+    ${S.TABLES.map(t => `<section class="card" id="${t.id}"><h2>${esc(t.title)}</h2><p class="muted">${esc(t.sum)}</p>${tbl({h: t.h, r: rows(t.id) || t.r})}${srcLinks(t.src)}</section>`).join('')}`;
 };
-const MAIN_LIFT = {pecho: 'Press de banca o en máquina', cuadriceps: 'Sentadilla con barra', gluteos: 'Hip thrust', dorsales: 'Dominadas', deltoides: 'Press militar o en máquina', isquios: 'Peso muerto rumano'};
-const HOME = {pecho: ['Lagartijas con déficit', 'Press con mancuernas en el piso', 'Aperturas con mancuernas'], dorsales: ['Dominadas', 'Remo con mancuerna a una mano', 'Pullover con mancuerna'], 'espalda-media': ['Remo con mancuerna a una mano', 'Encogimientos con mancuerna'], deltoides: ['Press con mancuernas', 'Elevación lateral con mancuerna inclinado (Y-raise)', 'Pájaros con mancuerna'], biceps: ['Curl inclinado con mancuernas', 'Curl martillo'], triceps: ['Extensión sobre la cabeza con mancuerna', 'Fondos entre bancos'], antebrazo: ['Curl de muñeca (flexión)', 'Curl invertido / martillo'], cuadriceps: ['Sentadilla búlgara', 'Sentadilla goblet profunda', 'Sissy squat / reverse nordic'], isquios: ['Peso muerto rumano', 'Nordic curl'], gluteos: ['Hip thrust', 'Zancadas caminando'], aductores: ['Copenhagen plank', 'Sentadilla sumo / profunda'], pantorrillas: ['Elevación de talones de pie / en prensa', 'Parciales estirados al final'], abdomen: ['Elevación de piernas colgado', 'Ab wheel'], cuello: ['Elevación de tibial (tibialis raise)']};
-function pickExercise(mid, tag, n, used){
-  const m = S.MUSCLES.find(x => x.id === mid);
-  /* "Parciales estirados" es una técnica, no un ejercicio: no se elige como ejercicio */
-  const real = list => list.filter(e => !/^parciales/i.test(e[0]));
-  let pool = real(P.equip === 'casa' ? (HOME[mid] || []).map(e => [e, tag]) : m.ex.filter(e => e[1] === tag));
-  if(!pool.length) pool = real(P.equip === 'casa' ? (HOME[mid] || []).map(e => [e, tag]) : m.ex);
-  if(P.goal !== 'hipertrofia' && tag === 'c' && MAIN_LIFT[mid] && P.equip !== 'casa' && !used.has(MAIN_LIFT[mid]) && n === 0) return MAIN_LIFT[mid];
-  const fresh = pool.filter(e => !used.has(e[0]));
-  const e = (fresh.length ? fresh : pool)[n % (fresh.length || pool.length)];
-  return e ? e[0] : m.ex[0][0];
-}
-function buildPlan(){
-  const days = SPLITS[P.days] || SPLITS[4];
-  const base = {principiante: 10, intermedio: 14, avanzado: 18}[P.level] || 14;
-  const target = mid => mid === P.prio ? base + 6 : ['antebrazo', 'aductores', 'abdomen', 'espalda-media'].includes(mid) ? Math.round(base * .55) : base;
-  /* huecos por músculo en la semana */
-  const slots = {}; days.forEach(([, list]) => list.forEach(([m]) => slots[m] = (slots[m] || 0) + 1));
-  const used = new Set(), seen = {};
-  const cap = Math.max(10, Math.floor(P.minutes / 3.2)); /* ~3 min por serie con descanso */
-  const out = days.map(([name, list]) => {
-    let ex = list.map(([m, t]) => {
-      const n = seen[m + t] = (seen[m + t] || 0) + 1;
-      const name = pickExercise(m, t, n - 1, used); used.add(name);
-      let sets = Math.max(2, Math.min(5, Math.round(target(m) / slots[m])));
-      const strengthMain = P.goal !== 'hipertrofia' && t === 'c' && MAIN_LIFT[m] && name === MAIN_LIFT[m];
-      const reps = strengthMain ? (P.goal === 'fuerza' ? '3–5' : '4–6') : t === 'c' ? '6–10' : ['pantorrillas', 'deltoides', 'abdomen', 'antebrazo'].includes(m) ? '10–20' : '8–15';
-      const rir = strengthMain ? 'RIR 2–3' : t === 'c' ? 'RIR 1–2' : 'RIR 0–1';
-      const rest = strengthMain ? '3–5 min' : t === 'c' ? '2–3 min' : '1–2 min';
-      const tip = t === 's' ? 'Énfasis en el estiramiento; parciales estirados al final de la última serie.' : t === 'i' ? 'Última serie al fallo; puedes usar drop set o myo-reps.' : strengthMain ? 'Top set pesado + series de apoyo con −10 % de carga.' : 'Rango completo, baja controlado.';
-      return {m, t, name, sets, reps, rir, rest, tip};
-    });
-    /* recorta si la sesión no cabe en el tiempo: quita series primero a los aislamientos */
-    let total = ex.reduce((a, e) => a + e.sets, 0);
-    for(let guard = 0; total > cap && guard < 60; guard++){ const e = [...ex].reverse().find(e => e.sets > 2 && e.t !== 'c') || [...ex].reverse().find(e => e.sets > 2); if(!e) break; e.sets--; total--; }
-    if(total > cap) ex = ex.slice(0, Math.max(4, ex.length - Math.ceil((total - cap) / 2)));
-    return {name, ex};
-  });
-  /* volumen fraccional semanal: compuestos suman 0.5 a los que ayudan */
-  const HELP = {pecho: ['triceps', 'deltoides'], dorsales: ['biceps', 'espalda-media'], 'espalda-media': ['biceps', 'deltoides'], cuadriceps: ['gluteos', 'aductores'], gluteos: ['isquios', 'aductores'], isquios: ['gluteos'], deltoides: ['triceps']};
-  const vol = {};
-  out.forEach(d => d.ex.forEach(e => { vol[e.m] = (vol[e.m] || 0) + e.sets; if(e.t === 'c') (HELP[e.m] || []).forEach(h => vol[h] = (vol[h] || 0) + e.sets * .5); }));
-  return {days: out, vol};
-}
-function planText(plan){
-  return plan.days.map((d, i) => `Día ${i + 1} · ${d.name}\n` + d.ex.map(e => `- ${e.name}: ${e.sets} × ${e.reps} · ${e.rir} · descanso ${e.rest}`).join('\n')).join('\n\n')
-    + '\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube el peso (2.5–5 %) y vuelve al mínimo de reps.';
-}
-/* formato .hiks: se importa como rutinas base en Astra Hik's */
-function planHiks(plan){
-  const L = ['#ASTRA-HIKS 1', '# Rutina generada en SBL~Tree. Ajusta el peso de cada serie en la app.', ''];
-  plan.days.forEach((d, i) => {
-    if(i) L.push('---', '');
-    L.push(`rutina: SBL ${i + 1} · ${d.name}`, `nota: ${P.goal} · ${P.days} días · ${P.level}`, '');
-    d.ex.forEach(e => { L.push(`## ${e.name}`, `> ${e.reps} reps · ${e.rir} · ${e.rest}`); const r = parseInt(e.reps, 10) || 8; for(let s = 1; s <= e.sets; s++) L.push(`${s}. ${r} x indf`); L.push(''); });
-  });
-  return L.join('\n');
-}
+/* ---- Domina: camino de aprendizaje ---- */
+V.domina = () => `<h1>Domina el entreno</h1><p class="muted">El orden para aprender. Cada nivel tiene su meta para pasar al siguiente.</p>
+  ${S.LEARN.map(l => `<section class="card"><div class="row"><span class="ev A">Nivel ${l.lvl}</span><h2 style="flex:1;min-width:0">${esc(l.title)}</h2></div>
+    <ul class="apply">${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    <div class="key"><span>Para pasar de nivel</span>${esc(l.check)}</div></section>`).join('')}
+  <section class="card"><h2>Lo que hay que saber, por tema</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>Resumen</th></tr></thead><tbody>${[...S.TRUNK, ...S.FUEL].map(i => `<tr><td><a href="#${S.TRUNK.includes(i) ? 'tronco' : 'nutricion'}/${i.id}">${esc(i.title)}</a></td><td>${esc(i.sum)}</td></tr>`).join('')}</tbody></table></div></section>`;
+
+/* ---- Frutos: rutina individual con el motor SBL ---- */
+const E = window.SBLEngine;
+const P = Object.assign({}, E.DEFAULT_PROFILE, store.get('profile', {}));
 V.programa = () => {
-  const opt = (k, list) => list.map(([v, l]) => `<option value="${v}" ${String(P[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('');
-  const plan = buildPlan();
-  const MN = Object.fromEntries(S.MUSCLES.map(m => [m.id, m.name]));
-  return `<h1>Frutos · tu rutina</h1><p class="muted">Elige y la rutina se arma sola con todo lo del árbol: volumen por músculo, repartido en la semana, con el RIR, las reps y los descansos que recomienda la evidencia.</p>
-  <section class="card no-print"><div class="form">
-    <div class="field"><label for="p-days">Días por semana</label><select class="inp" id="p-days" data-p="days">${opt('days', [[2,'2 días'],[3,'3 días'],[4,'4 días'],[5,'5 días'],[6,'6 días']])}</select></div>
-    <div class="field"><label for="p-goal">Objetivo</label><select class="inp" id="p-goal" data-p="goal">${opt('goal', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']])}</select></div>
-    <div class="field"><label for="p-level">Nivel</label><select class="inp" id="p-level" data-p="level">${opt('level', [['principiante','Principiante (< 1 año)'],['intermedio','Intermedio (1–3 años)'],['avanzado','Avanzado (3+ años)']])}</select></div>
-    <div class="field"><label for="p-min">Minutos por sesión</label><select class="inp" id="p-min" data-p="minutes">${opt('minutes', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']])}</select></div>
-    <div class="field"><label for="p-prio">Músculo prioritario</label><select class="inp" id="p-prio" data-p="prio">${opt('prio', [['','Ninguno'], ...S.MUSCLES.filter(m => m.id !== 'cuello').map(m => [m.id, m.name])])}</select></div>
-    <div class="field"><label for="p-equip">Equipo</label><select class="inp" id="p-equip" data-p="equip">${opt('equip', [['gym','Gimnasio completo'],['casa','Casa (mancuernas y barra)']])}</select></div>
+  const opt = (k, list) => list.map(([v, l]) => `<option value="${v}" ${String(P[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const splits = E.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
+  const g = E.generate(P), I = g.ind, MN = E.MUSCLES;
+  const sel = (id, label, k, list) => `<div class="field"><label for="${id}">${label}</label><select class="inp" id="${id}" data-p="${k}">${opt(k, list)}</select></div>`;
+  const astraLink = '../astra-hiks/?sbl=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(P)))));
+  return `<h1>Frutos · tu rutina</h1><p class="muted">Contesta tu perfil: el motor SBL calcula tu volumen, tu RIR y arma la rutina con un split ya hecho. Puedes llevarla directo a Astra Hik's.</p>
+  <section class="card no-print"><h3>Tu perfil</h3><div class="form">
+    ${sel('p-level', 'Experiencia', 'level', E.LEVELS.map(l => [l.id, l.name]))}
+    ${sel('p-days', 'Días por semana', 'days', [2,3,4,5,6].map(d => [d, d + ' días']))}
+    ${sel('p-split', 'Split', 'split', splits.map(x => [x.id, x.name]))}
+    ${sel('p-goal', 'Objetivo', 'goal', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']])}
+    ${sel('p-min', 'Minutos por sesión', 'minutes', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']])}
+    ${sel('p-prio', 'Músculo prioritario', 'prio', [['','Ninguno'], ...Object.entries(MN)])}
+    ${sel('p-equip', 'Equipo', 'equip', [['gym','Gimnasio completo'],['casa','Casa (mancuernas y barra)']])}
+    ${sel('p-age', 'Edad', 'age', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']])}
+    ${sel('p-sleep', 'Sueño', 'sleep', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']])}
+    ${sel('p-stress', 'Estrés', 'stress', [[1,'Bajo'],[2,'Medio'],[3,'Alto']])}
+    ${sel('p-phase', 'Fase de dieta', 'phase', [['mantener','Mantenimiento'],['superavit','Superávit (volumen)'],['deficit','Déficit (definición)']])}
+    ${sel('p-sore', '¿Llegas adolorido a la siguiente sesión?', 'sore', [['no','No'],['si','Sí, seguido']])}
   </div></section>
-  ${plan.days.map((d, i) => `<section class="card day"><div class="row"><span class="eyebrow">Día ${i + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></div>
-    ${d.ex.map(e => `<div class="ex"><b>${esc(e.name)}</b><span class="rx">${e.sets} × ${e.reps}</span><small>${esc(MN[e.m])} · ${e.rir} · descanso ${e.rest} · ${esc(e.tip)}</small></div>`).join('')}</section>`).join('')}
-  <section class="card"><h3>Volumen semanal (series fraccionales)</h3>
-    <table class="vol"><tr><th>Músculo</th><th>Series</th></tr>${Object.entries(plan.vol).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<tr><td>${esc(MN[m] || m)}</td><td>${Math.round(v * 2) / 2}</td></tr>`).join('')}</table>
-    <p class="muted" style="font-size:13px">Los compuestos suman media serie a los músculos que ayudan. Rango objetivo: 10–20 por músculo grande.</p></section>
-  <section class="card"><h3>Cómo progresar</h3><ul class="apply">
-    <li>Doble progresión: cuando todas las series lleguen al tope del rango con el RIR indicado, sube 2.5–5 % el peso y vuelve al mínimo.</li>
-    <li>Cada 2–4 semanas, si recuperas bien, suma 1–2 series a los músculos que quieres mejorar.</li>
-    <li>Mantén los mismos ejercicios 6–12 semanas para poder medir. Cambia los que se estanquen o molesten.</li>
-    <li>Si el rendimiento baja varias sesiones seguidas: una semana con −50 % de series (deload) y retoma.</li>
-    <li>Anota cada serie: peso, reps y RIR. Sin registro no hay progresión.</li></ul></section>
+  <section class="card"><h3>Tu dosis individual</h3>
+    <div class="nums"><div><span>RIR compuestos</span><b>${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b>${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Tope por sesión</span><b>${I.sessionCap} series fraccionales/músculo</b></div><div><span>Ajuste por tu vida</span><b>${Math.round(I.mult * 100)} %</b></div></div>
+    ${I.factors.length ? `<p class="muted" style="font-size:13.5px">Ajustes: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}.</p>` : ''}
+    <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>Mínimo</th><th>Mantener</th><th>Plan</th></tr></thead><tbody>
+      ${Object.entries(MN).map(([m, n]) => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(n)}${m === P.prio ? ' ★' : ''}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 2) / 2}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <p class="muted" style="font-size:13px">Series fraccionales por semana. "Plan" es lo que da la rutina de abajo; si queda bajo el mínimo (en rojo), sube los minutos por sesión o los días. "Máximo" es hasta donde conviene subir si sigues progresando y recuperando.</p></section>
+  ${g.days.map((d, i) => `<section class="card day"><div class="row"><span class="eyebrow">Día ${i + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></div>
+    ${d.ex.map(e => `<div class="ex"><b>${esc(e.n)}</b><span class="rx">${e.sets} × ${e.reps}</span><small>${esc(MN[e.m])} · ${e.rir} · descanso ${e.rest} · ${esc(e.tip)}</small></div>`).join('')}</section>`).join('')}
+  <section class="card"><h3>Tu mesociclo</h3>${tbl({h: ['Semana', 'Series', 'Nota'], r: g.meso.map(w => [String(w.week), Math.round(w.factor * 100) + ' %', w.note])})}</section>
   <section class="row no-print">
-    <button class="btn primary" data-act="plan-hiks">Descargar para Astra Hik's (.hiks)</button>
+    <a class="btn primary" href="${astraLink}">Crear estas rutinas en Astra Hik's</a>
+    <button class="btn" data-act="plan-hiks">Descargar .hiks</button>
     <button class="btn" data-act="plan-copy">Copiar como texto</button>
     <button class="btn" data-act="print">Imprimir / PDF</button>
   </section>
-  <p class="muted" style="font-size:13px">El archivo .hiks se importa en Astra Hik's (Entrenar → Importar) como rutinas base; ahí pones tu peso de cada serie.</p>`;
+  <p class="muted" style="font-size:13px">"Crear en Astra" abre la app con tu perfil listo; ahí se agregan como rutinas nuevas y tu rutina base no se toca.</p>`;
 };
+function planText(){ const g = E.generate(P); return `${g.split.name}\n\n` + g.days.map((d, i) => `Día ${i + 1} · ${d.name}\n` + d.ex.map(e => `- ${e.n}: ${e.sets} × ${e.reps} · ${e.rir} · descanso ${e.rest}`).join('\n')).join('\n\n') + '\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube el peso (2.5–5 %) y vuelve al mínimo de reps.'; }
 
 /* ---- Calculadoras ---- */
 const C = Object.assign({w: 80, r: 8, kg: 75, pg: 'ganar', sex: 'h', age: 25, cm: 175, act: 1.55}, store.get('calc', {}));
@@ -472,7 +433,9 @@ function index(){
   const out = [];
   const add = (sec, id, title, text, ev) => out.push({sec, id, title, text, ev, k: norm(title + ' ' + text)});
   S.ROOTS.forEach(r => add('raiz', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
-  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.rec} ${i.why} ${(i.apply || []).join(' ')}`, i.ev)));
+  const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
+  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)}`, i.ev)));
+  S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
   S.MYTHS.forEach((m, i) => add('mitos', '', m[0], m[2], null));
@@ -514,15 +477,15 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-gl]'); if(g){ glKind = g.dataset.gl; $('#view').innerHTML = V.glosario(); return; }
   const b = e.target.closest('[data-act]'); if(!b) return;
   const act = b.dataset.act;
-  if(act === 'plan-hiks'){ download(`sbl-tree_${P.days}dias_${P.goal}.hiks`, planHiks(buildPlan()), 'text/plain'); toast('Archivo .hiks descargado'); }
-  if(act === 'plan-copy') copy(planText(buildPlan()), 'Rutina');
+  if(act === 'plan-hiks'){ download(`sbl_${P.days}dias_${P.goal}.hiks`, E.toHiks(E.generate(P)), 'text/plain'); toast('Archivo .hiks descargado'); }
+  if(act === 'plan-copy') copy(planText(), 'Rutina');
   if(act === 'print') print();
   if(act === 'copy-prompt') copy(masterPrompt(), 'Prompt');
   if(act === 'dl-json'){ download('sbl-tree.json', JSON.stringify(S, null, 1), 'application/json'); toast('sbl-tree.json descargado'); }
   if(act === 'copy-json') copy(JSON.stringify(S), 'JSON');
 });
 document.addEventListener('change', e => {
-  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes'].includes(p) ? +e.target.value : e.target.value; store.set('plan', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); }
+  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes', 'level', 'age', 'sleep', 'stress'].includes(p) ? +e.target.value : e.target.value; if(p === 'days') P.split = ''; store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); }
 });
 document.addEventListener('input', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });
@@ -533,7 +496,7 @@ $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   const t = dark ? 'light' : 'dark'; applyTheme(t); store.set('theme', t);
 });
-$('#foot').innerHTML = `SBL~Tree · actualizado ${S.UPDATED} · ${Object.keys(S.SOURCES).length} fuentes. Información educativa: no sustituye la valoración de un profesional de la salud, sobre todo con lesiones o enfermedades. Los niveles de evidencia resumen la investigación disponible y pueden cambiar con estudios nuevos.`;
+$('#foot').innerHTML = `SBL~Tree · AstraTree (SBL) · actualizado ${S.UPDATED} · ${Object.keys(S.SOURCES).length} fuentes. Información educativa: no sustituye la valoración de un profesional de la salud, sobre todo con lesiones o enfermedades. Los niveles de evidencia resumen la investigación disponible y pueden cambiar con estudios nuevos.`;
 route();
 </script>
 </body>
