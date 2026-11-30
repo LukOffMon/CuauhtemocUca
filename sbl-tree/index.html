@@ -6,6 +6,7 @@
 <title>SBL~Tree</title>
 <meta name="description" content="Science based lifting ordenado y listo para aplicar: volumen, fallo, rango de movimiento, nutrición, guía por músculo, glosario de nicho y generador de rutinas. Con nivel de evidencia y fuentes.">
 <meta name="theme-color" content="#0b1410">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1410'/%3E%3Cpath d='M32 54V30M32 38l-10-8M32 34l11-9M32 44l-8 6M32 44l8 6' stroke='%23c9a86a' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='20' r='11' fill='%2367d18d'/%3E%3Ccircle cx='19' cy='27' r='7' fill='%2367d18d' opacity='.75'/%3E%3Ccircle cx='45' cy='24' r='7' fill='%2367d18d' opacity='.75'/%3E%3C/svg%3E">
 <style>
 /* Tema: bosque oscuro por defecto, claro si el teléfono lo pide. Columna única, mobile first. */
@@ -159,6 +160,24 @@ table.tb td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:t
 table.tb tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
 table.tb td.low{color:var(--fruit);font-weight:800}
 table.tb a{color:var(--fg);font-weight:650}
+.fav{border:0;background:none;font-size:17px;line-height:1;padding:4px;color:var(--bark);flex:none}
+.csv{align-self:flex-end;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--muted)}
+th[data-dir="asc"]::after{content:" ▲"} th[data-dir="desc"]::after{content:" ▼"} table.tb th{cursor:pointer}
+html.evf [data-ev="C"],html.evf [data-ev="D"]{display:none}
+.readbar{position:fixed;top:0;left:0;height:3px;background:var(--leaf);z-index:40;width:0;pointer-events:none}
+.totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.totop.on{opacity:1;pointer-events:auto}
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 12px 9px 38px;position:relative;min-height:44px}
+.chk::before{content:"";position:absolute;left:12px;top:12px;width:16px;height:16px;border-radius:5px;border:2px solid var(--muted)}
+.chk[aria-pressed="true"]{border-color:var(--leaf)} .chk[aria-pressed="true"]::before{background:var(--leaf);border-color:var(--leaf)}
+.stack-q{display:flex;flex-direction:column;gap:8px}
+.btn.qz{justify-content:flex-start;text-align:left}
+.btn.qz.ok{background:color-mix(in srgb,var(--leaf) 25%,var(--surface));border-color:var(--leaf)}
+.btn.qz.no{background:color-mix(in srgb,var(--fruit) 20%,var(--surface));border-color:var(--fruit)}
+.swap{grid-column:1/-1;min-height:38px;font-size:14px;padding:4px 8px}
+ul.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+ul.road li{color:var(--muted)} ul.road li.done{color:var(--fg)}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--muted)}
 @media print{header,nav,footer,.no-print{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc}}
 </style>
@@ -176,8 +195,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=3"></script>
-<script src="engine.js?v=1"></script>
+<script src="data.js?v=4"></script>
+<script src="engine.js?v=2"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -193,14 +212,14 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 const SECTIONS = [
   ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
-  ['programa', 'Frutos · tu rutina'], ['calculadoras', 'Calculadoras'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'],
+  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
 const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCD]$/.test(c) ? `<span class="ev ${c}" title="${esc(S.LEVELS[c].name)}">${c}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const keyBox = k => k ? `<div class="key"><span>La clave</span>${esc(k)}</div>` : '';
 function itemCard(it){
-  return `<article class="card" id="${it.id}">
+  return `<article class="card" id="${it.id}" data-ev="${it.ev}">
     <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(it.title)}</h3>${evBadge(it.ev)}</div>
     ${keyBox(it.key)}
     <p class="rec">${esc(it.rec)}</p>
@@ -226,7 +245,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -273,7 +292,7 @@ V.claves = () => {
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
-V.tronco = () => `<h1>Tronco · variables</h1><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
+V.tronco = () => `<h1>Tronco · variables</h1><p class="row no-print"><button class="chip" data-act="evf">Solo evidencia A/B</button></p><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
 V.nutricion = () => `<h1>Nutrición y recuperación</h1><p class="muted">Sin esto, el mejor programa rinde a medias.</p>${S.FUEL.map(itemCard).join('')}`;
 V.recuperacion = () => `<h1>Recuperación</h1><p class="muted">Lo que de verdad ayuda a recuperar y lo que estorba tus ganancias.</p>${tbl({h: S.TABLES.find(t => t.id === 't-estorba').h, r: S.TABLES.find(t => t.id === 't-estorba').r})}${S.RECOVERY.map(itemCard).join('')}`;
 V.recientes = () => {
@@ -302,6 +321,7 @@ V.glosario = () => {
   const list = S.GLOSSARY.filter(g => glKind === 'todos' || g[1] === glKind).sort((a, b) => a[0].localeCompare(b[0], 'es'));
   return `<h1>Hojas · glosario</h1><p class="muted">${S.GLOSSARY.length} términos: lo que se dice en TikTok, explicado y con su nivel de evidencia.</p>
     <div class="chips">${kinds.map(k => `<button class="chip" data-gl="${k}" aria-pressed="${glKind === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+    <div class="chips no-print">${[...new Set(list.map(g => norm(g[0])[0].toUpperCase()))].map(L => `<a class="chip" style="text-decoration:none;color:inherit;min-height:32px;padding:4px 10px" href="#glosario/t-${slug(list.find(g => norm(g[0])[0].toUpperCase() === L)[0])}">${L}</a>`).join('')}</div>
     <div class="gl">${list.map(([t, k, ev, d, src]) => `<article class="card term" id="t-${slug(t)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="kind">${esc(k)}</div><h3>${esc(t)}</h3></div>${evBadge(ev)}</div><p>${esc(d)}</p>${srcLinks(src)}</article>`).join('')}</div>`;
 };
 V.mitos = () => `<h1>Mitos</h1><p class="muted">Lo que repite el gimnasio y lo que dice la evidencia.</p>
@@ -324,7 +344,7 @@ V.tablas = () => {
 /* ---- Domina: camino de aprendizaje ---- */
 V.domina = () => `<h1>Domina el entreno</h1><p class="muted">El orden para aprender. Cada nivel tiene su meta para pasar al siguiente.</p>
   ${S.LEARN.map(l => `<section class="card"><div class="row"><span class="ev A">Nivel ${l.lvl}</span><h2 style="flex:1;min-width:0">${esc(l.title)}</h2></div>
-    <ul class="apply">${l.goals.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    <div class="checks">${l.goals.map((g, i) => `<button class="chk" data-act="domina-chk" data-k="${l.lvl}-${i}" aria-pressed="${store.get(`dom-${l.lvl}-${i}`, false)}">${esc(g)}</button>`).join('')}</div>
     <div class="key"><span>Para pasar de nivel</span>${esc(l.check)}</div></section>`).join('')}
   <section class="card"><h2>Lo que hay que saber, por tema</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>Resumen</th></tr></thead><tbody>${[...S.TRUNK, ...S.FUEL, ...S.RECOVERY].map(i => `<tr><td><a href="#${S.TRUNK.includes(i) ? 'tronco' : S.FUEL.includes(i) ? 'nutricion' : 'recuperacion'}/${i.id}">${esc(i.title)}</a></td><td>${esc(i.sum)}</td></tr>`).join('')}</tbody></table></div></section>`;
 
@@ -436,6 +456,163 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
     <li>Pide cosas concretas: "revisa mi rutina de Astra (te pego el .hiks) y dime qué cambiar según el nivel A/B".</li>
     <li>Para innovar: "propón 3 ejercicios nuevos para la cabeza larga del tríceps que carguen el estiramiento, explica por qué y cómo los mediría".</li></ul></section>`;
 
+/* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
+const EE = window.SBLEngine;
+const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
+let LIBF = {m: '', t: '', eq: '', q: ''};
+V.biblioteca = () => {
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))));
+  const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${LIBF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios con su músculo, tipo, la clave de técnica y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
+  <section class="card no-print"><div class="form">
+    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
+    <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
+    <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
+    <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
+  </div></section>
+  <p class="muted">${list.length} resultados</p>
+  ${list.map(e => { const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4); return `<article class="card" id="ex-${slug(e.n)}">
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3><span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+    <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
+    ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="muted" style="font-size:13px">Curva: ${esc(CURVE[c.curve] || c.curve)}</div>` : ''}
+    ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
+  </article>`; }).join('')}`;
+};
+/* ---- Evaluador de rutinas ---- */
+let EV = {text: store.get('ev-text', ''), freq: store.get('ev-freq', 2)};
+function parseList(t){ return t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.*?)(?:\s*[-–:x×]\s*|\s+)(\d+)\s*(?:series|sets|s)?\s*$/i.exec(l); return m && m[1].length > 1 ? {name: m[1].replace(/^[•\-*\d.)\s]+/, '').trim(), sets: +m[2]} : {name: l.replace(/^[•\-*\d.)\s]+/, '').trim(), sets: 2}; }); }
+function evalHTML(list, freq){
+  const a = EE.analyze(list, freq), MN = EE.MUSCLES;
+  const rows = Object.keys(MN).map(m => { const v = Math.round((a.week[m] || 0) * 2) / 2, ses = Math.round((a.session[m] || 0) * 2) / 2; const st = v === 0 ? 'falta' : v < 4 ? 'bajo' : v <= 22 ? 'bien' : 'alto'; return [MN[m], String(ses), String(v), st]; });
+  return `<div class="nums"><div><span>Series por sesión</span><b>${a.totalSets}</b></div><div><span>Tiempo estimado</span><b>~${a.minutes} min</b></div><div><span>Ejercicios con tensión estirada</span><b>${a.stretch} de ${a.info.length}</b></div></div>
+    ${a.warn.length ? `<div class="key" style="border-color:var(--fruit)"><span style="color:var(--fruit)">A corregir</span>${a.warn.map(esc).join('<br>')}</div>` : '<div class="key"><span>Veredicto</span>Cubre todos los músculos principales con un volumen razonable.</div>'}
+    <div class="tw"><table class="tb sortable"><thead><tr><th>Músculo</th><th>Por sesión</th><th>Por semana</th><th>Estado</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3] === 'falta' || r[3] === 'bajo' ? 'low' : ''}">${r[3]}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tw"><table class="tb"><thead><tr><th>Ejercicio</th><th>Músculo</th><th>Tipo</th><th>Técnica</th></tr></thead><tbody>${a.info.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(MN[i.m])}</td><td>${i.t ? `<span class="tag ${i.t}">${TAGS[i.t]}</span>` : '—'}</td><td>${esc(i.cue || '—')}</td></tr>`).join('')}</tbody></table></div>
+    ${a.unknown.length ? `<p class="muted" style="font-size:13px">No reconocí: ${a.unknown.map(esc).join(', ')}. Escribe el nombre más común del ejercicio.</p>` : ''}`;
+}
+V.evaluador = () => `<h1>Evalúa una rutina</h1><p class="muted">Pega cualquier rutina (de un video, de un coach o la tuya): una línea por ejercicio, con sus series al final ("Jalón al pecho 3"). El evaluador cuenta el volumen fraccional por músculo y marca lo que falta según la evidencia.</p>
+  <section class="card no-print"><div class="field"><label for="ev-t">Tu rutina (una sesión)</label><textarea class="inp" id="ev-t" rows="8" placeholder="Pec deck 2&#10;Jalón al pecho 2&#10;Extensión de rodilla 2&#10;Curl femoral sentado 2">${esc(EV.text)}</textarea></div>
+    <div class="row"><label for="ev-f" class="muted" style="font-size:13px">Veces por semana</label><select class="inp" id="ev-f" style="width:auto">${[1,2,3,4].map(n => `<option ${+EV.freq === n ? 'selected' : ''}>${n}</option>`).join('')}</select><button class="btn primary" data-act="ev-run">Evaluar</button></div></section>
+  <div id="ev-out">${EV.text.trim() ? `<section class="card">${evalHTML(parseList(EV.text), EV.freq)}</section>` : ''}</div>
+  <h2>Rutinas verificadas</h2>
+  ${S.REFS.map(r => `<section class="card" id="${r.id}"><div class="row"><h3 style="flex:1;min-width:0">${esc(r.name)}</h3><span class="ev B">B</span></div><p class="muted">${esc(r.note)}</p>
+    <div class="key"><span>Verificación</span>${esc(r.verdict)}</div><ul class="apply">${r.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    <details class="more"><summary>Evaluación completa (2 series, 3 veces por semana)</summary>${evalHTML(r.ex.map(n => ({name: n, sets: 2})), 3)}</details>
+    <div class="row no-print"><button class="btn" data-act="ev-load" data-id="${r.id}">Cargar en el evaluador</button><a class="btn" href="../astra-hiks/?tpl=${r.id === 'ref-semimax' ? 'semimax' : 'minimal'}">Crear versión SBL en Astra</a></div></section>`).join('')}`;
+/* ---- Aprende: errores, dolor, estudios ---- */
+V.aprende = () => `<h1>Aprende</h1><p class="muted">Errores comunes, qué hacer si algo duele y cómo leer un estudio.</p>
+  <section class="card" id="errores"><h2>${S.ERRORS.length} errores comunes</h2>${tbl({h: ['Error', 'Por qué y qué hacer', 'Nivel'], r: S.ERRORS})}</section>
+  <section class="card" id="dolor"><h2>Si algo duele</h2>${tbl({h: ['Molestia', 'Ajuste'], r: S.PAIN})}<p class="muted" style="font-size:13px">Información general, no diagnóstico. Si el dolor es fuerte, empeora o no se va, consulta a un profesional.</p></section>
+  <section class="card" id="estudios"><h2>Cómo leer un estudio</h2>${tbl({h: ['Concepto', 'Qué significa'], r: S.STUDYGUIDE})}${tbl({h: ['Nivel', 'Significado'], r: Object.entries(S.LEVELS).map(([k, l]) => [k, l.desc])})}</section>`;
+/* ---- Quiz ---- */
+let QZ = {i: 0, ok: 0, ans: null};
+V.quiz = () => {
+  if(QZ.i >= S.QUIZ.length){ const best = Math.max(store.get('quiz-best', 0), QZ.ok); store.set('quiz-best', best);
+    return `<h1>Quiz</h1><section class="card"><h2>${QZ.ok} de ${S.QUIZ.length}</h2><p class="muted">Tu mejor resultado: ${best}.</p><button class="btn primary" data-act="qz-reset">Otra vez</button></section>`; }
+  const [q, opts, right, topic] = S.QUIZ[QZ.i];
+  const where = [...S.TRUNK.map(t => ['tronco', t]), ...S.FUEL.map(t => ['nutricion', t]), ...S.RECOVERY.map(t => ['recuperacion', t]), ...S.STRENGTH.map(t => ['fuerza', t]), ...S.MUSCLES.map(t => ['musculos', t])].find(([, t]) => t.id === topic);
+  return `<h1>Quiz</h1><p class="muted">Pregunta ${QZ.i + 1} de ${S.QUIZ.length} · aciertos: ${QZ.ok}</p>
+    <section class="card"><h2 style="font-size:19px">${esc(q)}</h2><div class="stack-q">${opts.map((o, k) => `<button class="btn qz ${QZ.ans != null ? (k === right ? 'ok' : k === QZ.ans ? 'no' : '') : ''}" data-act="qz" data-k="${k}" ${QZ.ans != null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+    ${QZ.ans != null ? `<div class="key"><span>${QZ.ans === right ? 'Correcto' : 'No exactamente'}</span>${where ? `${esc(where[1].key || '')} <a href="#${where[0]}/${where[1].id}">Ver el tema</a>` : ''}</div><button class="btn primary" data-act="qz-next">Siguiente</button>` : ''}</section>`;
+};
+/* ---- Favoritos ---- */
+const FAV = new Set(store.get('fav', []));
+V.favoritos = () => { const all = [...S.ROOTS.map(t => ['raiz', t]), ...S.TRUNK.map(t => ['tronco', t]), ...S.FUEL.map(t => ['nutricion', t]), ...S.RECOVERY.map(t => ['recuperacion', t]), ...S.STRENGTH.map(t => ['fuerza', t]), ...S.MUSCLES.map(t => ['musculos', t])].filter(([, t]) => FAV.has(t.id));
+  return `<h1>Favoritos</h1><p class="muted">Toca ☆ en cualquier tema para guardarlo aquí (se guarda en este dispositivo).</p>${all.length ? tbl({h: ['Tema', 'La clave'], r: []}).replace('<tbody></tbody>', `<tbody>${all.map(([sec, t]) => `<tr><td><a href="#${sec}/${t.id}">${esc(t.title || t.name)}</a></td><td>${esc(t.key || '')}</td></tr>`).join('')}</tbody>`) : '<div class="card muted">Aún no tienes favoritos.</div>'}`; };
+/* ---- Hoja de ruta (las 200 mejoras) ---- */
+V.ruta = () => { const groups = {}; S.ROADMAP.forEach(([g, t, d]) => (groups[g] ||= []).push([t, d])); const done = S.ROADMAP.filter(r => r[2]).length;
+  return `<h1>Hoja de ruta</h1><p class="muted">${S.ROADMAP.length} mejoras e ideas para SBL~Tree y Astra Hik's: ${done} ya hechas (✓) y ${S.ROADMAP.length - done} planeadas (○).</p>
+    ${Object.entries(groups).map(([g, l]) => `<section class="card"><h2>${esc(g)} <span class="muted" style="font-size:14px">${l.filter(x => x[1]).length}/${l.length}</span></h2><ul class="road">${l.map(([t, d]) => `<li class="${d ? 'done' : ''}">${d ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul></section>`).join('')}`; };
+/* ---- Calculadoras extra: calentamiento, discos, carga por RIR, tiempo de sesión ---- */
+const C2 = Object.assign({ww: 100, pt: 100, pb: 20, pu: 'kg', rm: 100, rr: 8, ri: 2, ts: 18, tr: 2.5}, store.get('calc2', {}));
+const calcExtra = () => `
+  <section class="card"><h2>Calentamiento</h2><div class="form"><div class="field"><label>Peso de tu primera serie</label><input class="inp" inputmode="decimal" data-c2="ww" value="${C2.ww}"></div></div><div class="out" id="o-wu"></div></section>
+  <section class="card"><h2>Discos por lado</h2><div class="form">
+    <div class="field"><label>Peso total</label><input class="inp" inputmode="decimal" data-c2="pt" value="${C2.pt}"></div>
+    <div class="field"><label>Barra</label><input class="inp" inputmode="decimal" data-c2="pb" value="${C2.pb}"></div>
+    <div class="field"><label>Unidad</label><select class="inp" data-c2="pu"><option ${C2.pu === 'kg' ? 'selected' : ''}>kg</option><option ${C2.pu === 'lb' ? 'selected' : ''}>lb</option></select></div></div><div class="out" id="o-pl"></div></section>
+  <section class="card"><h2>Carga para reps y RIR</h2><div class="form">
+    <div class="field"><label>Tu 1RM</label><input class="inp" inputmode="decimal" data-c2="rm" value="${C2.rm}"></div>
+    <div class="field"><label>Reps objetivo</label><input class="inp" inputmode="numeric" data-c2="rr" value="${C2.rr}"></div>
+    <div class="field"><label>RIR</label><input class="inp" inputmode="numeric" data-c2="ri" value="${C2.ri}"></div></div><div class="out" id="o-rir"></div></section>
+  <section class="card"><h2>Tiempo de sesión</h2><div class="form">
+    <div class="field"><label>Series totales</label><input class="inp" inputmode="numeric" data-c2="ts" value="${C2.ts}"></div>
+    <div class="field"><label>Descanso promedio (min)</label><input class="inp" inputmode="decimal" data-c2="tr" value="${C2.tr}"></div></div><div class="out" id="o-ts"></div></section>`;
+function calc2(){
+  const n = v => parseFloat(String(v).replace(',', '.'));
+  const o1 = $('#o-wu'); if(o1){ const w = EE.warmup(n(C2.ww)); o1.innerHTML = w.length ? `<span class="muted">Series de aproximación</span><b>${w.map(x => `${x.w}×${x.r}`).join(' · ')}</b><span class="muted">Luego tu primera serie. No cuentan como volumen.</span>` : '<span class="muted">Escribe un peso.</span>'; }
+  const o2 = $('#o-pl'); if(o2){ const p = EE.plates(n(C2.pt), n(C2.pb), C2.pu); o2.innerHTML = p.length ? `<span class="muted">Por lado</span><b>${p.join(' + ')} ${C2.pu}</b>` : '<span class="muted">El peso total debe ser mayor que la barra.</span>'; }
+  const o3 = $('#o-rir'); if(o3){ const rm = n(C2.rm), reps = n(C2.rr) + n(C2.ri); o3.innerHTML = rm > 0 && reps >= 1 && reps <= 20 ? `<span class="muted">Carga estimada (Epley)</span><b>${(rm / (1 + reps / 30)).toFixed(1)}</b><span class="muted">${C2.rr} reps dejando ${C2.ri} en reserva ≈ ${reps} reps posibles.</span>` : '<span class="muted">Reps + RIR entre 1 y 20.</span>'; }
+  const o4 = $('#o-ts'); if(o4){ const t = n(C2.ts) * (n(C2.tr) + .7) + 6; o4.innerHTML = t > 0 ? `<span class="muted">Aproximado con calentamiento</span><b>${Math.round(t)} min</b><span class="muted">Con superseries antagonistas: ~${Math.round(t * .6)} min.</span>` : ''; }
+}
+const _calcView = V.calculadoras; V.calculadoras = () => _calcView() + calcExtra();
+document.addEventListener('input', e => { const k = e.target.dataset.c2; if(k){ C2[k] = e.target.value; store.set('calc2', C2); calc2(); } });
+document.addEventListener('change', e => { const k = e.target.dataset.c2; if(k){ C2[k] = e.target.value; store.set('calc2', C2); calc2(); }
+  const l = e.target.dataset.lib; if(l && l !== 'q'){ LIBF[l] = e.target.value; $('#view').innerHTML = V.biblioteca(); } });
+document.addEventListener('input', e => { if(e.target.dataset.lib === 'q'){ LIBF.q = e.target.value; clearTimeout(e.target._t); const pos = e.target.selectionStart; e.target._t = setTimeout(() => { $('#view').innerHTML = V.biblioteca(); const i = $('[data-lib="q"]'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_){} }, 250); }
+  if(e.target.id === 'ev-t'){ EV.text = e.target.value; store.set('ev-text', EV.text); } });
+/* ---- Programa: cambiar ejercicios y plantillas ---- */
+const _progView = V.programa;
+V.programa = () => {
+  let html = _progView();
+  const g = EE.generate(P);
+  /* selector de alternativas por ejercicio */
+  g.days.forEach((d, di) => d.ex.forEach((e, ei) => {
+    const alts = EE.LIB.filter(x => x.m === e.m && (P.equip !== 'casa' || x.eq !== 'gym'));
+    const sel = `<select class="inp swap no-print" data-swap="${di}-${ei}" aria-label="Cambiar ${esc(e.n)}">${alts.map(x => `<option ${x.n === e.n ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select>`;
+    html = html.replace(`<div class="ex"><b>${esc(e.n)}</b>`, `<div class="ex" data-di="${di}" data-ei="${ei}"><b>${esc(e.n)}</b>${sel}`);
+  }));
+  const tpls = EE.TEMPLATES.map(t => { const r = EE.template(t.id, P); return `<section class="card"><div class="row"><h3 style="flex:1;min-width:0">${esc(t.name)}</h3><span class="muted num" style="font-size:13px">~${t.min} min</span></div><p class="muted">${esc(t.why)}</p>
+    ${tbl({h: ['Ejercicio', 'Series', 'Reps', 'RIR'], r: r.ex.map(e => [e.n, String(e.sets), e.reps, e.rir])})}
+    <div class="row no-print"><a class="btn" href="../astra-hiks/?tpl=${t.id}">Crear en Astra Hik's</a><a class="btn ghost" href="#evaluador/${t.id === 'semimax' ? 'ref-semimax' : 'ref-minimal'}">Ver verificación</a></div></section>`; }).join('');
+  return html.replace('<section class="card"><h3>Tu mesociclo</h3>', `<h2>Plantillas verificadas</h2>${tpls}<section class="card"><h3>Tu mesociclo</h3>`);
+};
+document.addEventListener('change', e => { const k = e.target.dataset.swap; if(!k) return; P.swaps = Object.assign({}, P.swaps, {[k]: e.target.value}); store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); toast('Ejercicio cambiado'); });
+
+/* ---- Interfaz: favoritos, tablas ordenables, copiar CSV, enlace por tema, ir arriba, "/" para buscar ---- */
+function enhance(){
+  const v = $('#view');
+  v.querySelectorAll('article.card[id]').forEach(c => { if(c.querySelector('.fav')) return; const h = c.querySelector('h2, h3'); if(!h) return;
+    const b = document.createElement('button'); b.className = 'fav no-print'; b.dataset.fav = c.id; b.setAttribute('aria-label', 'Guardar en favoritos'); b.textContent = FAV.has(c.id) ? '★' : '☆';
+    const l = document.createElement('button'); l.className = 'fav no-print'; l.dataset.link = c.id; l.setAttribute('aria-label', 'Copiar enlace a este tema'); l.textContent = '🔗';
+    h.parentElement.insertBefore(l, h.nextSibling); h.parentElement.insertBefore(b, h.nextSibling); });
+  v.querySelectorAll('table.tb').forEach(t => { if(t.dataset.ready) return; t.dataset.ready = 1;
+    t.querySelectorAll('th').forEach((th, i) => { th.tabIndex = 0; th.title = 'Ordenar'; th.addEventListener('click', () => sortTable(t, i, th)); });
+    const b = document.createElement('button'); b.className = 'csv no-print'; b.textContent = 'Copiar tabla'; b.addEventListener('click', () => copy([...t.rows].map(r => [...r.cells].map(c => `"${c.innerText.replace(/"/g, '""')}"`).join(',')).join('\n'), 'Tabla'));
+    t.closest('.tw')?.after(b); });
+}
+function sortTable(t, i, th){
+  const body = t.tBodies[0], rows = [...body.rows], dir = th.dataset.dir === 'asc' ? 'desc' : 'asc'; t.querySelectorAll('th').forEach(x => delete x.dataset.dir); th.dataset.dir = dir;
+  const val = r => { const s = r.cells[i]?.innerText.trim() || ''; const n = parseFloat(s.replace(',', '.')); return isNaN(n) ? s : n; };
+  rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'es')) * (dir === 'asc' ? 1 : -1); });
+  rows.forEach(r => body.appendChild(r));
+}
+new MutationObserver(() => enhance()).observe($('#view'), {childList: true});
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]'); if(f){ const id = f.dataset.fav; FAV.has(id) ? FAV.delete(id) : FAV.add(id); store.set('fav', [...FAV]); f.textContent = FAV.has(id) ? '★' : '☆'; toast(FAV.has(id) ? 'Guardado en favoritos' : 'Quitado de favoritos'); return; }
+  const l = e.target.closest('[data-link]'); if(l){ const sec = (location.hash.slice(1) || 'inicio').split('/')[0]; copy(`${location.origin}${location.pathname}#${sec}/${l.dataset.link}`, 'Enlace'); return; }
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act;
+  if(a === 'ev-run'){ EV.text = $('#ev-t').value; EV.freq = +$('#ev-f').value; store.set('ev-text', EV.text); store.set('ev-freq', EV.freq); $('#ev-out').innerHTML = EV.text.trim() ? `<section class="card">${evalHTML(parseList(EV.text), EV.freq)}</section>` : ''; enhance(); $('#ev-out').scrollIntoView({block: 'start', behavior: 'smooth'}); }
+  if(a === 'ev-load'){ const r = S.REFS.find(x => x.id === b.dataset.id); EV.text = r.ex.map(n => `${n} 2`).join('\n'); EV.freq = 3; store.set('ev-text', EV.text); $('#view').innerHTML = V.evaluador(); scrollTo(0, 0); }
+  if(a === 'qz'){ QZ.ans = +b.dataset.k; if(QZ.ans === S.QUIZ[QZ.i][2]) QZ.ok++; $('#view').innerHTML = V.quiz(); }
+  if(a === 'qz-next'){ QZ.i++; QZ.ans = null; $('#view').innerHTML = V.quiz(); }
+  if(a === 'qz-reset'){ QZ = {i: 0, ok: 0, ans: null}; $('#view').innerHTML = V.quiz(); }
+  if(a === 'top') scrollTo({top: 0, behavior: 'smooth'});
+  if(a === 'evf'){ document.documentElement.classList.toggle('evf'); store.set('evf', document.documentElement.classList.contains('evf')); toast(document.documentElement.classList.contains('evf') ? 'Mostrando solo evidencia A y B' : 'Mostrando todo'); }
+  if(a === 'domina-chk'){ const k = 'dom-' + b.dataset.k, on = !store.get(k, false); store.set(k, on); b.setAttribute('aria-pressed', on); }
+});
+if(store.get('evf', false)) document.documentElement.classList.add('evf');
+document.addEventListener('keydown', e => { if(e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('#q').focus(); } });
+/* barra de progreso de lectura y botón para subir */
+const prog = document.createElement('div'); prog.className = 'readbar'; document.body.appendChild(prog);
+const topBtn = document.createElement('button'); topBtn.className = 'totop no-print'; topBtn.dataset.act = 'top'; topBtn.setAttribute('aria-label', 'Ir arriba'); topBtn.textContent = '↑'; document.body.appendChild(topBtn);
+addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%'; topBtn.classList.toggle('on', scrollY > 900); }, {passive: true});
+/* búsquedas recientes */
+$('#q').addEventListener('change', e => { const q = e.target.value.trim(); if(q.length < 2) return; const r = [q, ...store.get('recent', []).filter(x => x !== q)].slice(0, 6); store.set('recent', r); });
+/* sin internet: el sitio se guarda en el teléfono */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 /* ---- Búsqueda en todo el árbol ---- */
 function index(){
   const out = [];
@@ -468,7 +645,8 @@ function route(){
   $('#nav').innerHTML = SECTIONS.map(([id, name]) => `<a href="#${id}" ${id === view ? 'aria-current="page"' : ''}>${esc(name)}</a>`).join('');
   const v = $('#view'); v.innerHTML = V[view](); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
   document.title = view === 'inicio' ? 'SBL~Tree' : `${SECTIONS.find(s => s[0] === view)[1]} · SBL~Tree`;
-  if(view === 'calculadoras') calc();
+  if(view === 'calculadoras'){ calc(); calc2(); }
+  enhance();
   $('#nav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'});
   requestAnimationFrame(() => {
     const el = anchor && document.getElementById(anchor);
