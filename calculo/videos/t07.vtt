@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:08.924 --> 00:00:16.702
+La recta tangente toca a la curva en un punto y tiene exactamente la misma inclinación que la curva ahí. Su pendiente es la derivada.
+
+00:00:17.352 --> 00:00:28.986
+La receta tiene cuatro pasos. Uno: el punto, evaluando la función. Dos: derivar. Tres: la pendiente, evaluando la derivada. Cuatro: punto pendiente.
+
+00:00:29.636 --> 00:00:38.047
+Ejemplo: equis al cuadrado en equis igual a 1. El punto es 1, 1. La derivada es 2 equis, así que la pendiente es 2.
+
+00:00:38.697 --> 00:00:44.637
+y menos 1 igual a 2 por equis menos 1. Despejando: y igual a 2 equis menos 1.
+
+00:00:45.287 --> 00:00:53.339
+El error más común: usar la derivada para la y del punto. El punto sale de la función original. La pendiente sale de la derivada.
+
+00:00:53.989 --> 00:01:03.348
+Si la pendiente da cero, la tangente es horizontal. Te pasa en el problema 22. Ahora resuelve los problemas 21, 22 y 23.
+
+00:01:03.998 --> 00:01:10.788
+Ahora ve a los problemas 21, 22 y 23. Intenta resolver cada uno antes de ver la solución.
+

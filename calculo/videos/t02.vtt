@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:11.251 --> 00:00:24.782
+Para cualquier límite en un punto, el método tiene tres pasos. Uno: sustituye. Dos: si sale un número, ya terminaste. Tres: si sale cero entre cero, factoriza, cancela y vuelve a sustituir.
+
+00:00:25.432 --> 00:00:36.941
+Ejemplo directo: límite cuando equis tiende a 3 de equis al cuadrado más 1. Sustituyo: 9 más 1, 10. Listo. Así son los problemas 4, 6 y 8.
+
+00:00:38.691 --> 00:00:49.967
+Ahora un ejemplo con trampa: equis al cuadrado menos 4, entre equis menos 2, cuando equis tiende a 2. Sustituyo y sale cero entre cero. Eso se llama indeterminación.
+
+00:00:50.617 --> 00:00:57.299
+Cero entre cero no es la respuesta. Es una pista: significa que equis menos 2 es factor arriba y abajo.
+
+00:00:57.949 --> 00:01:03.824
+Factorizo el numerador como diferencia de cuadrados: equis menos 2 por equis más 2.
+
+00:01:04.474 --> 00:01:08.968
+Cancelo equis menos 2, sustituyo 2, y el límite es 4.
+
+00:01:09.618 --> 00:01:18.067
+Mira la gráfica: es una recta con un hoyo en 2, 4. La función no existe en 2, pero el límite sí: es la altura del hoyo.
+
+00:01:19.817 --> 00:01:25.821
+Factor común: cuando todos los términos tienen equis. Lo usas en el problema 9.
+
+00:01:26.471 --> 00:01:32.309
+Diferencia de cuadrados: algo al cuadrado menos algo al cuadrado. Problema 5.
+
+00:01:32.959 --> 00:01:40.409
+Trinomio: dos números que multiplicados den el término independiente, y sumados el de en medio. Problema 7.
+
+00:01:41.059 --> 00:01:49.165
+Atajo de oro: si al sustituir a sale cero entre cero, ya sabes que equis menos a es uno de los factores. Así solo buscas el otro.
+
+00:01:49.815 --> 00:01:59.004
+Y cuidado: solo se cancelan cosas que multiplican. Nunca canceles términos que se suman. Ahora resuelve los problemas del 4 al 9.
+
+00:01:59.654 --> 00:02:07.593
+Ahora ve a los problemas 4, 5, 6, 7, 8 y 9. Intenta resolver cada uno antes de ver la solución.
+

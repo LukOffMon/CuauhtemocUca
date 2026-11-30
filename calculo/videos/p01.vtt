@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:12.755 --> 00:00:23.920
+En los problemas de gráficas siempre leemos tres cosas: hacia dónde va la curva por la izquierda, hacia dónde va por la derecha, y dónde está el punto relleno, que es el valor de la función.
+
+00:00:24.570 --> 00:00:38.610
+Nos acercamos a menos 2 desde la izquierda, con valores como menos 2.5, menos 2.1, menos 2.01. La curva baja hacia el círculo abierto, que está a la altura 1. El límite por la izquierda es 1.
+
+00:00:39.260 --> 00:00:50.419
+Ahora desde la derecha, con valores como menos 1.5, menos 1.9, menos 1.99. La curva llega a la altura 3. El límite por la derecha es 3.
+
+00:00:51.069 --> 00:01:01.156
+Como los dos límites laterales son distintos, el límite bilateral en menos 2 no existe. Es un salto. No lo piden, pero en el examen suma puntos decirlo.
+
+00:01:01.806 --> 00:01:13.072
+El valor de la función es el punto relleno. En x igual a menos 2, el punto relleno está a la altura 3. Entonces f de menos 2 es 3. El círculo abierto no cuenta como valor.
+
+00:01:13.722 --> 00:01:22.468
+Para decidir continuidad revisamos tres condiciones: que la función exista en el punto, que el límite exista, y que los dos sean iguales.
+
+00:01:23.118 --> 00:01:30.754
+En x igual a 1 la curva pasa por la altura 2, sin hoyo y sin salto. Por la izquierda llega a 2 y por la derecha sale de 2.
+
+00:01:31.404 --> 00:01:42.195
+Se cumplen las tres condiciones, así que f es continua en x igual a 1. Ojo: ahí hay un pico, pero un pico no rompe la continuidad. Solo hace que no exista la derivada.
+
+00:01:42.845 --> 00:01:48.415
+Ahora pausa el video y resuélvelo tú solo, sin mirar. Si te sale igual, ya lo dominas.
+

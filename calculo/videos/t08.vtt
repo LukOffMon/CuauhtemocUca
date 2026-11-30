@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:12.437 --> 00:00:25.772
+Antes de derivar, pregúntate qué forma tiene la función. Si son dos funciones multiplicándose, regla del producto. Si se dividen, regla del cociente. Si hay una función dentro de otra, regla de la cadena.
+
+00:00:26.422 --> 00:00:34.489
+Y memoriza la tabla básica: seno da coseno. Coseno da menos seno. e a la equis da lo mismo. Logaritmo natural da uno entre equis.
+
+00:00:36.239 --> 00:00:41.903
+Producto: derivo la primera y dejo la segunda, más dejo la primera y derivo la segunda.
+
+00:00:42.553 --> 00:00:51.147
+Equis al cuadrado por seno: 2 equis por seno, más equis al cuadrado por coseno. Problemas 24, 27 y 30.
+
+00:00:52.897 --> 00:01:01.416
+Cociente: derivada de arriba por abajo, menos arriba por derivada de abajo, entre abajo al cuadrado. Aquí el orden sí importa, por la resta.
+
+00:01:02.066 --> 00:01:15.061
+Por ejemplo, equis entre equis más 1: 1 por equis más 1, menos equis por 1, entre equis más 1 al cuadrado. Queda uno entre equis más 1 al cuadrado. Problemas 25, 28 y 31.
+
+00:01:15.711 --> 00:01:22.498
+Truco: encierra el segundo producto entre paréntesis, porque el signo menos afecta a todos sus términos.
+
+00:01:24.248 --> 00:01:30.622
+Cadena: derivas la de afuera dejando lo de adentro igual, y multiplicas por la derivada de lo de adentro.
+
+00:01:31.272 --> 00:01:39.680
+Por ejemplo, 5 t más 2 al cubo: baja el 3, queda al cuadrado, y multiplicas por 5. Problema 29.
+
+00:01:40.330 --> 00:01:45.759
+e a la 5 u más 4: se queda igual, por 5. Problema 26.
+
+00:01:46.409 --> 00:01:53.646
+Raíz de 4 equis más 9: la derivada de adentro, 4, entre 2 por la raíz. Problema 32.
+
+00:01:54.296 --> 00:02:03.547
+Antes de pasar al siguiente, pregúntate siempre: ¿multipliqué por la derivada de adentro? Ahora resuelve los problemas del 24 al 32.
+
+00:02:04.197 --> 00:02:16.159
+Ahora ve a los problemas 24, 25, 26, 27, 28, 29, 30, 31 y 32. Intenta resolver cada uno antes de ver la solución.
+

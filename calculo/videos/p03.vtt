@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:12.087 --> 00:00:23.036
+Recorremos la gráfica de menos 4 a 4 buscando hoyos o saltos. Hay un hoyo en x igual a menos 1, y un salto en x igual a 2. Esos son los dos puntos de discontinuidad.
+
+00:00:23.686 --> 00:00:33.036
+En menos 1, por la izquierda y por la derecha la curva llega a la misma altura, 2. Como los laterales coinciden, el límite bilateral existe y vale 2.
+
+00:00:33.686 --> 00:00:39.104
+En 2, por la izquierda la curva sube hasta 4. Por la derecha sale desde 1.
+
+00:00:39.754 --> 00:00:46.256
+Como 4 es distinto de 1, el límite bilateral en 2 no existe. Es una discontinuidad de salto.
+
+00:00:46.906 --> 00:00:53.767
+En menos 1 solo hay un círculo abierto y ningún punto relleno arriba ni abajo. Entonces f de menos 1 no está definida.
+
+00:00:54.417 --> 00:01:02.416
+En 2 sí hay un punto relleno, a la altura 1. Entonces f de 2 está definida y vale 1. El círculo abierto en 4 no cuenta.
+
+00:01:03.066 --> 00:01:08.636
+Ahora pausa el video y resuélvelo tú solo, sin mirar. Si te sale igual, ya lo dominas.
+

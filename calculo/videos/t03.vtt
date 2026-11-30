@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:10.262 --> 00:00:21.081
+Cuando equis va a infinito, imagina equis igual a un millón. Un millón al cuadrado es un billón, y ahí 2 equis o 5 no significan nada. Solo importa el término de mayor grado.
+
+00:00:21.731 --> 00:00:35.514
+Por ejemplo, 3 equis al cuadrado más 2 equis, entre 2 equis al cuadrado más 5. Me quedo con los dominantes: 3 equis al cuadrado entre 2 equis al cuadrado. Las equis se cancelan: 3 medios.
+
+00:00:37.264 --> 00:00:44.214
+Primer caso: el grado de arriba es menor. El de abajo crece más rápido y el límite es cero. Problema 11.
+
+00:00:44.864 --> 00:00:52.465
+Segundo caso: grados iguales. El límite es el cociente de los coeficientes principales. Problema 10.
+
+00:00:53.115 --> 00:01:01.490
+Tercer caso: el de arriba es mayor. El límite es infinito. Simplifica los dominantes para saber el signo. Problema 12.
+
+00:01:03.240 --> 00:01:08.586
+Para justificar, divide cada término entre la mayor potencia de equis del denominador.
+
+00:01:09.236 --> 00:01:14.527
+Cada fracción con equis abajo tiende a cero. Solo quedan los coeficientes.
+
+00:01:15.177 --> 00:01:27.721
+Cuidado con menos infinito. Si el resultado es infinito, revisa el signo: menos infinito al cubo es menos infinito, pero al cuadrado es más infinito. Ahora resuelve los problemas 10, 11 y 12.
+
+00:01:28.371 --> 00:01:34.455
+Ahora ve a los problemas 10, 11 y 12. Intenta resolver cada uno antes de ver la solución.
+

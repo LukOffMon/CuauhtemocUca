@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:10.776 --> 00:00:20.680
+La regla de L Hôpital dice que si al sustituir sale cero entre cero, o infinito entre infinito, puedes derivar el numerador y el denominador por separado, y el límite es el mismo.
+
+00:00:21.330 --> 00:00:33.650
+Ejemplo clásico: seno de equis entre equis cuando equis tiende a cero. Sustituyo: cero entre cero. Derivo arriba: coseno. Abajo: 1. Sustituyo: coseno de cero es 1.
+
+00:00:35.400 --> 00:00:49.749
+Para que te den todos los puntos: uno, sustituye y escribe que es forma cero entre cero. Dos, deriva arriba y abajo por separado. Tres, sustituye. Cuatro, si vuelve a dar cero entre cero, justifícalo y aplica otra vez.
+
+00:00:50.399 --> 00:00:59.039
+El error más grave: usar la regla del cociente. En L Hôpital no hay fórmula u prima v menos u v prima. Solo derivas cada parte por separado.
+
+00:00:59.689 --> 00:01:07.800
+Y antes de cada aplicación comprueba la indeterminación. Si aplicas L Hôpital cuando no es cero entre cero, el resultado sale mal.
+
+00:01:08.450 --> 00:01:19.229
+En esta guía, los problemas 43, 44 y 45 necesitan dos aplicaciones. Ahora resuelve los problemas del 42 al 45.
+
+00:01:19.879 --> 00:01:28.839
+Ahora ve a los problemas 42, 43, 44 y 45. Intenta resolver cada uno antes de ver la solución.
+

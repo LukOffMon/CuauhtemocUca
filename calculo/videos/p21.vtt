@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:09.878 --> 00:00:19.350
+Para la recta tangente necesitamos dos cosas: el punto de tangencia y la pendiente, que es la derivada evaluada en ese punto. Luego usamos punto pendiente.
+
+00:00:20.000 --> 00:00:31.729
+Abscisa significa el valor de equis. Sustituimos menos 2 en la función original: 2 por 4 es 8, más 2, más 3: 13. El punto es menos 2, 13.
+
+00:00:32.379 --> 00:00:35.263
+Derivamos: 4 equis menos 1.
+
+00:00:35.913 --> 00:00:42.533
+Evaluamos la derivada en menos 2: menos 8 menos 1, menos 9. La pendiente es menos 9.
+
+00:00:43.183 --> 00:00:48.003
+En punto pendiente: y menos 13 igual a menos 9 por equis más 2.
+
+00:00:48.653 --> 00:00:56.437
+Despejamos: menos 9 equis menos 18 más 13. La recta tangente es y igual a menos 9 equis menos 5.
+
+00:00:57.087 --> 00:01:02.657
+Ahora pausa el video y resuélvelo tú solo, sin mirar. Si te sale igual, ya lo dominas.
+

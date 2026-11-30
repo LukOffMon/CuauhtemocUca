@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:10.631 --> 00:00:19.000
+Sustituimos cero: arriba seno de cero menos cero, cero. Abajo, cero. Forma cero entre cero. Aplicamos L Hôpital.
+
+00:00:19.650 --> 00:00:24.466
+Derivamos arriba: coseno de equis menos 1. Abajo: 2 equis.
+
+00:00:25.116 --> 00:00:35.120
+Sustituimos otra vez: coseno de cero menos 1 es cero, y 2 por cero es cero. Sigue siendo cero entre cero, así que se justifica aplicar la regla otra vez.
+
+00:00:35.770 --> 00:00:39.839
+Derivamos de nuevo: arriba menos seno de equis, abajo 2.
+
+00:00:40.489 --> 00:00:45.638
+Sustituimos: menos seno de cero entre 2, cero. El límite es cero.
+
+00:00:46.288 --> 00:00:51.858
+Ahora pausa el video y resuélvelo tú solo, sin mirar. Si te sale igual, ya lo dominas.
+
