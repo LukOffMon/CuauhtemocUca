@@ -49,6 +49,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - Récords personales en la retro y en el PDF; pestaña *Progreso* con la evolución de cada ejercicio.
 - En el celular, el PDF y los `.hiks` se abren en *Compartir* (Archivos, WhatsApp, Drive…). Borrar se puede deshacer.
 - Animación de entrada (nebulosa) solo al abrir la app.
+- **3.0**: lo que cambias en una sesión (orden, nombres, notas, ejercicios nuevos o quitados) se guarda en su rutina al terminar; "Saltar hoy" deja el ejercicio en la rutina. Las ventanas abiertas ya no se pisan entre sí, hay una segunda copia en IndexedDB con copias diarias, papelera de 30 días y respaldo completo `.json`. Además: descanso automático, tipos de serie (`[c]`, `[d]`, `[f]` en el `.hiks`), 1RM, detalle y récords por ejercicio, CSV, meta semanal y racha, peso corporal, tema automático, y un parche de interfaz (desplazamiento exacto al siguiente ejercicio, botón Atrás del teléfono, hojas que se cierran deslizando). La lista completa está en Perfil → *Novedades* (`NEWS` en `index.html`).
 - Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - `vendor/jspdf.umd.min.js` es jsPDF 2.5.1 (MIT). `fonts/` son Big Shoulders Display, Archivo y JetBrains Mono (OFL), guardadas localmente.
 
