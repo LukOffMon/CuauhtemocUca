@@ -53,6 +53,16 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - `vendor/jspdf.umd.min.js` es jsPDF 2.5.1 (MIT). `fonts/` son Big Shoulders Display, Archivo y JetBrains Mono (OFL), guardadas localmente.
 
+## SBL~Tree
+
+`sbl-tree/`: guía de *science based lifting* (hipertrofia y fuerza) ordenada como un árbol: raíz (principios), tronco (variables: volumen, fallo, carga, rango de movimiento, descanso…), nutrición, fuerza, ramas (guía por músculo), hojas (glosario de nicho, como la Keenan flap), mitos y frutos (generador de rutina). Mobile first.
+**https://lukoffmon.github.io/CuauhtemocUca/sbl-tree/**
+
+- Todo el contenido está en `sbl-tree/data.js`: cada afirmación lleva su nivel de evidencia (A fuerte · B moderada · C emergente · D teoría/comunidad) y sus fuentes en `SOURCES`. Para actualizar, edita el texto, agrega la fuente y sube `UPDATED`.
+- El generador de rutina exporta `.hiks` para importarlo en Astra Hik's como rutinas base.
+- Sección *Para IA*: descarga toda la base como `sbl-tree.json` y un prompt maestro para que una IA diseñe o revise rutinas con esas reglas.
+- Calculadoras: 1RM, proteína y calorías. Búsqueda en todo el árbol.
+
 ## Grey~Spell
 
 `grey-spell/`: cursos de **francés, portugués (Brasil), sueco, ruso, alemán e inglés (EE. UU.)** para quien habla español de México, del cero a C2 en 4 años. La mascota es Grisou.
