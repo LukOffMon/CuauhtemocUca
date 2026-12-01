@@ -429,8 +429,9 @@ input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
 @keyframes rise{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .ring{animation:none}}
-.figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
+.figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new);--fig-bg:var(--surface)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}.photos figure{margin:0;position:relative}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--surface-2)}.photos figcaption{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
+.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -451,6 +452,7 @@ window.__t0 = performance.now();</script>
     <b>Astra Hik's</b>
   </div>
   <div class="hello" id="hello"></div>
+  <a class="xlink" href="../sbl-tree/" title="Abrir SBL~Tree: la ciencia, los ejercicios y las cadenas">SBL~Tree</a>
   <span class="saved" id="saved" aria-hidden="true">✓ Guardado</span>
   <span class="netpill" id="net" hidden>Sin conexión</span>
 </div></header>
@@ -466,8 +468,8 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=6"></script>
-<script src="../sbl-tree/figures.js?v=1"></script>
+<script src="../sbl-tree/engine.js?v=7"></script>
+<script src="../sbl-tree/figures.js?v=2"></script>
 <script src="../sbl-tree/photos.js?v=1"></script>
 <script>
 'use strict';
@@ -488,7 +490,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.5.1';
+const APP_VERSION = '3.6.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2059,6 +2061,16 @@ function addExercise(){
   const el = document.querySelector(`[data-exid="${ex.id}"] ${name ? '[data-f="reps"]' : '.ex-name'}`);
   el?.focus({preventScroll:true}); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
 }
+/* agregar un ejercicio por nombre (desde SBL~Tree: ?add=Nombre). Si no hay sesión en curso, empieza una sesión libre. */
+function addByName(name){
+  name = String(name || '').trim().slice(0, 80); if(!name) return;
+  const s = activeS() || newSession(null);
+  const prev = prevExercise(s, name), L = SBLE && SBLE.libOf(name);
+  const u = prev ? (validSets(prev.ex).slice(-1)[0]?.u || dispUnit()) : dispUnit();
+  const ex = {id: uid(), name: L ? L.n : name, note: prev?.ex.note || (L && SBLE.cue(L.n) ? SBLE.cue(L.n).cue : ''), sets: prev ? validSets(prev.ex).map(st => ({...st})) : [{reps: '', w: '', u}]};
+  if(L){ ex.m = L.m; ex.t = L.t; }
+  s.exercises.push(ex); touch(s); saveNow(); go('hoy'); render(); toast(`${ex.name} agregado a tu sesión`);
+}
 function armConfirm(btn){
   if(btn.classList.contains('armed')) return true;
   btn.classList.add('armed'); btn.dataset.label = btn.innerHTML; btn.innerHTML = 'Toca otra vez para confirmar'; buzz(10);
@@ -2726,6 +2738,7 @@ function exTools(s, ex, live){
   if(stalled(s, ex.name)) bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> sube 1 serie, cambia el rango de reps o prueba una alternativa.</div>`);
   const btns = [];
   if(window.SBLFigures || window.SBLPhotos) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
+  if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
   if(live && lib && lib.t === 'c' && top && !ex.sets.some(st => st.t === 'c')) btns.push(`<button class="link" data-act="warmup" data-ex="${ex.id}">+ Calentamiento</button>`);
   if(top && top.w > 20) btns.push(`<button class="link" data-act="plates" data-ex="${ex.id}">Discos</button>`);
@@ -2881,6 +2894,8 @@ recover();
 /* llegar desde SBL~Tree con un perfil listo: abre el asistente SBL con esos datos */
 try{ const q = new URLSearchParams(location.search).get('sbl');
   if(q){ const pre = JSON.parse(decodeURIComponent(escape(atob(q)))); history.replaceState(history.state, '', location.pathname); setTimeout(() => showSBL(pre), 1300); }
+  const aq = new URLSearchParams(location.search).get('add');
+  if(aq){ history.replaceState(history.state, '', location.pathname); setTimeout(() => addByName(aq), 1300); }
   const tq = new URLSearchParams(location.search).get('tpl');
   if(tq && /^[a-z]+$/.test(tq)){ history.replaceState(history.state, '', location.pathname); setTimeout(showTemplates, 1300); } }catch(e){}
 /* novedades: solo a quien ya usaba la app */

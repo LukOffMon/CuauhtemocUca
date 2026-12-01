@@ -67,6 +67,13 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const img = document.querySelector('.photos img'); const out = [img?.getAttribute('src'), !!document.querySelector('.sheet .figbox, [role=dialog] .figbox')]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
   check('Kelsos con foto real (sin figura)', /Middle_Back_Shrug-0\.webp$/.test(r7[0] || '') && !r7[1], r7[0]);
 
+  // 8. llegar desde SBL~Tree con ?add= agrega el ejercicio a la sesión
+  const p3 = await ctx.newPage(); p3.on('pageerror', e => errs.push(e.message));
+  await p3.goto(U + '?add=' + encodeURIComponent('Curl femoral sentado')); await p3.waitForTimeout(2200);
+  const r8 = await p3.evaluate(() => { const s = activeS(); const ex = s && s.exercises.slice(-1)[0]; const out = [ex && ex.name, ex && ex.m, location.search, !!document.querySelector('a.xlink[href="../sbl-tree/"]')]; if(s){ db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); } return out; });
+  check('?add= desde SBL~Tree y enlace de vuelta', r8[0] === 'Curl femoral sentado' && r8[1] === 'isquios' && r8[2] === '' && r8[3], r8.join(' / '));
+  await p3.close();
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

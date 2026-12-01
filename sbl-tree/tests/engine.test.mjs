@@ -91,7 +91,7 @@ test('figuras, gráficas y plan: todo ejercicio tiene figura, toda fuente existe
   for(const p of S.PLAN){ assert.ok(p.t && p.obj && p.como && p.met && p.tool && 'ABCD'.includes(p.ev), p.t); for(const s of p.src) assert.ok(ids.has(s), p.t + ':' + s); }
 });
 test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () => {
-  const fs = await import('node:fs'); require('../photos.js');
+  const fs = await import('node:fs'); require('../photos.js'); require('../ideas.js');
   const P = globalThis.SBLPhotos, src = fs.readFileSync(new URL('../photos.js', import.meta.url), 'utf8');
   const map = JSON.parse(src.slice(src.indexOf('const MAP = ') + 12, src.indexOf('};', src.indexOf('const MAP = ')) + 1));
   const astra = fs.readFileSync(new URL('../../astra-hiks/index.html', import.meta.url), 'utf8');
@@ -112,4 +112,8 @@ test('SBL prioriza máquinas y poleas: en gimnasio la rutina no lleva peso libre
   assert.ok(free.days.flatMap(d => d.ex).some(e => !E.isMachine(e)));
   const casa = E.generate({days: 3, level: 2, minutes: 75, equip: 'casa'});
   assert.ok(casa.days.flatMap(d => d.ex).every(e => E.libOf(e.n).eq !== 'gym'));
+});
+test('450 ideas: 225 por producto, sin repetidas', async () => {
+  if(!S.IDEAS) require('../ideas.js');
+  for(const k of ['sbl', 'astra']){ const l = S.IDEAS[k]; assert.equal(l.length, 225, k); assert.equal(new Set(l.map(x => x.t)).size, 225, k); assert.ok(l.every(x => x.area && x.t)); }
 });
