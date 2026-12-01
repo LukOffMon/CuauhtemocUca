@@ -236,9 +236,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=6"></script>
-<script src="engine.js?v=5"></script>
-<script src="visual.js?v=1"></script>
+<script src="data.js?v=7"></script>
+<script src="engine.js?v=6"></script>
+<script src="visual.js?v=2"></script>
 <script src="figures.js?v=1"></script>
 <script src="photos.js?v=1"></script>
 <script>
@@ -432,6 +432,7 @@ V.programa = () => {
     ${sel('p-min', 'Minutos por sesión', 'minutes', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']])}
     ${sel('p-prio', 'Músculo prioritario', 'prio', [['','Ninguno'], ...Object.entries(MN)])}
     ${sel('p-equip', 'Equipo', 'equip', [['gym','Gimnasio completo'],['casa','Casa (mancuernas y barra)']])}
+    ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas','Máquinas y poleas (SBL)'],['libre','Peso libre']])}
     ${sel('p-age', 'Edad', 'age', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']])}
     ${sel('p-sleep', 'Sueño', 'sleep', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']])}
     ${sel('p-stress', 'Estrés', 'stress', [[1,'Bajo'],[2,'Medio'],[3,'Alto']])}
@@ -768,9 +769,9 @@ V.cadenas = () => {
   return `<h1>Cadenas de ejercicios · de mejor a peor</h1>
   <p class="muted">Para cada músculo, los ejercicios ordenados por su estímulo. Elige el primero que tengas disponible; si no puedes, baja al siguiente. Las variantes del mismo movimiento van agrupadas bajo el principal.</p>
   <section class="card"><h2>Cómo se calcula el puntaje</h2>
-    <div class="nums"><div><span>Tipo</span><b>estirado 30 · compuesto 24 · aislado 16</b></div><div><span>Curva</span><b>pesado abajo 20 · constante 15 · medio 12 · arriba 6</b></div><div><span>Estabilidad</span><b>máquina/polea 18 · mancuerna 12 · barra 10 · peso corporal 8</b></div><div><span>Estudios directos</span><b>−10 a +25</b></div></div>
-    <p class="muted" style="font-size:13px">La suma se escala a 100. El ajuste por estudios sale de ensayos que compararon ejercicios entre sí (Maeo 2021 y 2023, Kinoshita 2023, Kubo 2019, Larsen 2025, Kikuchi 2017 y otros). Es una guía de prioridad, no una ley: dos ejercicios a menos de 5 puntos son equivalentes en la práctica.</p>
-    ${srcLinks(['maeo2023', 'maeo2021', 'kinoshita2023', 'kubo2019', 'kikuchi2017', 'larsen2025'])}</section>
+    <div class="nums"><div><span>Tipo</span><b>estirado 30 · compuesto 24 · aislado 16</b></div><div><span>Curva</span><b>pesado abajo 20 · constante 15 · medio 12 · arriba 6</b></div><div><span>Estabilidad (SBL: máquinas primero)</span><b>máquina/polea 28 · mancuerna 8 · barra o peso corporal 6</b></div><div><span>Estudios directos</span><b>−10 a +25</b></div></div>
+    <p class="muted" style="font-size:13px">SBL entrena casi todo en máquinas y poleas, así que la estabilidad pesa mucho: un ejercicio en máquina gana a su versión libre (la hipertrofia es similar, Haugen 2023; la máquina gana en estabilidad, fallo seguro y curva). La suma se escala a 100. El ajuste por estudios sale de ensayos que compararon ejercicios entre sí (Maeo 2021 y 2023, Kinoshita 2023, Kubo 2019, Larsen 2025, Kikuchi 2017 y otros). Es una guía de prioridad, no una ley: dos ejercicios a menos de 5 puntos son equivalentes en la práctica.</p>
+    ${srcLinks(['haugen2023', 'maeo2023', 'maeo2021', 'kinoshita2023', 'kubo2019', 'kikuchi2017', 'larsen2025'])}</section>
   <nav class="chips no-print">${ms.map(m => `<a class="chip" href="#cadenas/ch-${m}">${esc(EE.MUSCLES[m])}</a>`).join('')}</nav>
   ${ms.map(m => { const ch = EE.chain(m); return `<section class="card" id="ch-${m}"><h2>${esc(EE.MUSCLES[m])}</h2><ol class="chain">${ch.map((f, i) => `<li>
       <div class="chainhead">${figBox(f, 'mini')}<div style="flex:1;min-width:0"><div class="row" style="flex-wrap:nowrap"><span class="rk">${i + 1}</span><a href="#biblioteca/ex-${slug(f.n)}" style="flex:1;min-width:0"><b>${esc(f.n)}</b></a><span class="tag ${f.t}">${TAGS[f.t]}</span></div>

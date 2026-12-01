@@ -102,3 +102,14 @@ test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () =
   }
   assert.equal(P.photoOf('Keenan flap (cuff, a un brazo)'), null);
 });
+test('SBL prioriza máquinas y poleas: en gimnasio la rutina no lleva peso libre si hay máquina', () => {
+  for(const sp of E.SPLITS){
+    for(const level of [1, 2, 3]){ const g = E.generate({days: sp.days, split: sp.id, level, minutes: 75, equip: 'gym'});
+    for(const d of g.days) for(const e of d.ex){ const hasMachine = E.LIB.some(x => x.m === e.m && E.isMachine(x)); if(hasMachine) assert.ok(E.isMachine(e), `${sp.id}: ${e.n}`); } }
+  }
+  assert.ok(E.score(E.libOf('Press en máquina (pecho)')).score > E.score(E.libOf('Press de banca')).score);
+  const free = E.generate({days: 3, level: 2, minutes: 75, equip: 'gym', prefer: 'libre'});
+  assert.ok(free.days.flatMap(d => d.ex).some(e => !E.isMachine(e)));
+  const casa = E.generate({days: 3, level: 2, minutes: 75, equip: 'casa'});
+  assert.ok(casa.days.flatMap(d => d.ex).every(e => E.libOf(e.n).eq !== 'gym'));
+});
