@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
-require('../engine.js'); require('../data.js');
+require('../engine.js'); require('../data.js'); require('../visual.js'); require('../figures.js');
 const E = globalThis.SBLEngine, S = globalThis.SBL;
 
 test('cada split genera días con ejercicios válidos y sin pasar el tope por sesión', () => {
@@ -72,4 +72,44 @@ test('datos: toda fuente citada existe y todo tema tiene clave y nivel', () => {
 test('el quiz apunta a temas que existen', () => {
   const all = new Set([...S.TRUNK, ...S.FUEL, ...S.RECOVERY, ...S.STRENGTH, ...S.MUSCLES].map(t => t.id));
   for(const q of S.QUIZ){ assert.ok(all.has(q[3]), q[3]); assert.ok(q[2] < q[1].length); }
+});
+test('cadenas: orden de mejor a peor, cubre la biblioteca y respeta los estudios', () => {
+  let n = 0;
+  for(const m of Object.keys(E.MUSCLES)){ const ch = E.chain(m); for(let i = 1; i < ch.length; i++) assert.ok(ch[i - 1].score >= ch[i].score, m); n += ch.reduce((t, f) => t + 1 + f.variants.length, 0); }
+  assert.equal(n, E.LIB.length);
+  const pos = (m, name) => E.chain(m).flatMap(f => [f, ...f.variants]).findIndex(x => x.n === name);
+  assert.ok(pos('isquios', 'Curl femoral sentado') < pos('isquios', 'Curl femoral acostado'));
+  assert.ok(pos('pantorrillas', 'Elevación de talones de pie') < pos('pantorrillas', 'Elevación de talones sentado'));
+  assert.equal(E.chain('triceps')[0].n, 'Extensión de tríceps sobre la cabeza (cable)');
+});
+test('figuras, gráficas y plan: todo ejercicio tiene figura, toda fuente existe, 34 pasos', () => {
+  const F = globalThis.SBLFigures;
+  for(const e of E.LIB) assert.ok(F.PATTERNS.includes(F.patternOf(e.n, e.m)), e.n);
+  const ids = new Set(Object.keys(S.SOURCES));
+  for(const c of S.CHARTS) for(const s of c.src) assert.ok(ids.has(s), c.id + ':' + s);
+  assert.equal(S.PLAN.length, 34);
+  for(const p of S.PLAN){ assert.ok(p.t && p.obj && p.como && p.met && p.tool && 'ABCD'.includes(p.ev), p.t); for(const s of p.src) assert.ok(ids.has(s), p.t + ':' + s); }
+});
+test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () => {
+  const fs = await import('node:fs'); require('../photos.js');
+  const P = globalThis.SBLPhotos, src = fs.readFileSync(new URL('../photos.js', import.meta.url), 'utf8');
+  const map = JSON.parse(src.slice(src.indexOf('const MAP = ') + 12, src.indexOf('};', src.indexOf('const MAP = ')) + 1));
+  const astra = fs.readFileSync(new URL('../../astra-hiks/index.html', import.meta.url), 'utf8');
+  for(const [n, id] of Object.entries(map)){
+    assert.ok(E.LIB.some(e => e.n === n) || astra.includes(`['${n}',`), n);
+    for(const i of [0, 1]) assert.ok(fs.existsSync(new URL(`../img/ex/${id}-${i}.webp`, import.meta.url)), id);
+    assert.equal(P.photoOf(n), id);
+  }
+  assert.equal(P.photoOf('Keenan flap (cuff, a un brazo)'), null);
+});
+test('SBL prioriza máquinas y poleas: en gimnasio la rutina no lleva peso libre si hay máquina', () => {
+  for(const sp of E.SPLITS){
+    for(const level of [1, 2, 3]){ const g = E.generate({days: sp.days, split: sp.id, level, minutes: 75, equip: 'gym'});
+    for(const d of g.days) for(const e of d.ex){ const hasMachine = E.LIB.some(x => x.m === e.m && E.isMachine(x)); if(hasMachine) assert.ok(E.isMachine(e), `${sp.id}: ${e.n}`); } }
+  }
+  assert.ok(E.score(E.libOf('Press en máquina (pecho)')).score > E.score(E.libOf('Press de banca')).score);
+  const free = E.generate({days: 3, level: 2, minutes: 75, equip: 'gym', prefer: 'libre'});
+  assert.ok(free.days.flatMap(d => d.ex).some(e => !E.isMachine(e)));
+  const casa = E.generate({days: 3, level: 2, minutes: 75, equip: 'casa'});
+  assert.ok(casa.days.flatMap(d => d.ex).every(e => E.libOf(e.n).eq !== 'gym'));
 });

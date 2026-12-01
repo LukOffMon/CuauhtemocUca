@@ -195,6 +195,31 @@ ul.road{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 ul.road li{color:var(--muted)} ul.road li.done{color:var(--fg)}
 footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--muted)}
 @media print{header,nav,footer,.no-print{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#ccc}}
+.figbox{width:100%;max-width:220px;aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--fruit);--fig-eq:var(--bark);--fig-cable:var(--B)}
+.figbox svg{width:100%;height:100%;display:block}
+.figbox.mini{width:84px;max-width:84px;flex:none;margin:0}
+.excard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:640px){.excard{grid-template-columns:200px minmax(0,1fr);align-items:start}}
+.exgrid{display:grid;gap:12px}
+.scoreline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.meter{display:inline-block;width:110px;height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;vertical-align:middle}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--C),var(--leaf))}
+.curverow{display:flex;gap:10px;align-items:center;font-size:13px}.curverow svg,.curves svg{width:130px;height:auto;color:var(--fg)}
+.curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.curves div{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.chain{list-style:none;padding:0;margin:0;display:grid;gap:10px}.chain li{border-top:1px solid var(--line);padding-top:10px}.chain li:first-child{border-top:0;padding-top:0}
+.chainhead{display:flex;gap:10px;align-items:flex-start}
+.rk{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--surface-2);font-weight:700;font-size:13px;font-family:var(--mono)}
+.chain li:first-child .rk{background:var(--leaf);color:var(--ink)}
+.vars{font-size:13px;color:var(--muted);margin-top:4px}.vars small{font-family:var(--mono);opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{padding:5px 10px;border-radius:999px;background:var(--surface-2);font-size:13px;text-decoration:none}
+.grid2{display:grid;gap:12px}@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.chart{width:100%;height:auto;color:var(--fg);max-width:520px}
+.legend2{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px}.legend2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-top:8px}.phases a{background:var(--surface-2);border-radius:10px;padding:8px 10px;text-decoration:none;display:flex;justify-content:space-between}
+.step.done{opacity:.72}.step.done h3{text-decoration:line-through}.chk{display:flex;gap:6px;align-items:center;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--leaf)}
+.figwrap{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px}.figwrap.mini{flex:none}.probable{font-size:11px;font-weight:600;color:var(--C);background:color-mix(in srgb,var(--C) 14%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap}.figwrap.mini .probable{font-size:9.5px;padding:1px 5px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:420px;margin:0 auto}.photos figure{margin:0;position:relative}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--surface-2);display:block}.photos figcaption{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}.photos.mini{width:84px;max-width:84px;flex:none;gap:3px;margin:0;grid-template-columns:1fr}.photos.mini figcaption{font-size:8.5px;left:3px;bottom:3px;padding:0 3px}
+@media (min-width:640px){.excard .photos{max-width:200px;grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -211,8 +236,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=6"></script>
-<script src="engine.js?v=4"></script>
+<script src="data.js?v=7"></script>
+<script src="engine.js?v=6"></script>
+<script src="visual.js?v=2"></script>
+<script src="figures.js?v=1"></script>
+<script src="photos.js?v=1"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -228,7 +256,7 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 const SECTIONS = [
   ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
-  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
+  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['cadenas', 'Cadenas · mejor a peor'], ['graficas', 'Gráficas'], ['plan', 'Plan 34 pasos'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
@@ -272,7 +300,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -404,6 +432,7 @@ V.programa = () => {
     ${sel('p-min', 'Minutos por sesión', 'minutes', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']])}
     ${sel('p-prio', 'Músculo prioritario', 'prio', [['','Ninguno'], ...Object.entries(MN)])}
     ${sel('p-equip', 'Equipo', 'equip', [['gym','Gimnasio completo'],['casa','Casa (mancuernas y barra)']])}
+    ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas','Máquinas y poleas (SBL)'],['libre','Peso libre']])}
     ${sel('p-age', 'Edad', 'age', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']])}
     ${sel('p-sleep', 'Sueño', 'sleep', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']])}
     ${sel('p-stress', 'Estrés', 'stress', [[1,'Bajo'],[2,'Medio'],[3,'Alto']])}
@@ -497,26 +526,7 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
 /* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
 const EE = window.SBLEngine;
 const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-let LIBF = {m: '', t: '', eq: '', q: '', x: ''};
-V.biblioteca = () => {
-  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))) && (!LIBF.x || e.x));
-  const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${LIBF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios (${EE.LIB.filter(e => e.x).length} SBL dedicados, como la Keenan flap, el lat prayer o la elevación lateral egipcia) con su músculo, tipo, la clave de técnica, la curva y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
-  <section class="card no-print"><div class="form">
-    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
-    <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
-    <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
-    <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
-    <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
-  </div></section>
-  <p class="muted">${list.length} resultados</p>
-  ${list.map(e => { const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4); return `<article class="card" id="ex-${slug(e.n)}">
-    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
-    <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
-    ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="muted" style="font-size:13px">Curva: ${esc(CURVE[c.curve] || c.curve)}</div>` : ''}
-    ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
-  </article>`; }).join('')}`;
-};
+let LIBF = {m: '', t: '', eq: '', q: '', x: '', o: ''};
 /* ---- Evaluador de rutinas ---- */
 let EV = {text: store.get('ev-text', ''), freq: store.get('ev-freq', 2)};
 function parseList(t){ return t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.*?)(?:\s*[-–:x×]\s*|\s+)(\d+)\s*(?:series|sets|s)?\s*$/i.exec(l); return m && m[1].length > 1 ? {name: m[1].replace(/^[•\-*\d.)\s]+/, '').trim(), sets: +m[2]} : {name: l.replace(/^[•\-*\d.)\s]+/, '').trim(), sets: 2}; }); }
@@ -619,8 +629,8 @@ function calc2(){
 const _calcView = V.calculadoras; V.calculadoras = () => _calcView() + calcExtra();
 document.addEventListener('input', e => { const k = e.target.dataset.c2; if(k){ C2[k] = e.target.value; store.set('calc2', C2); calc2(); } });
 document.addEventListener('change', e => { const k = e.target.dataset.c2; if(k){ C2[k] = e.target.value; store.set('calc2', C2); calc2(); }
-  const l = e.target.dataset.lib; if(l && l !== 'q'){ LIBF[l] = e.target.value; $('#view').innerHTML = V.biblioteca(); } });
-document.addEventListener('input', e => { if(e.target.dataset.lib === 'q'){ LIBF.q = e.target.value; clearTimeout(e.target._t); const pos = e.target.selectionStart; e.target._t = setTimeout(() => { $('#view').innerHTML = V.biblioteca(); const i = $('[data-lib="q"]'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_){} }, 250); }
+  const l = e.target.dataset.lib; if(l && l !== 'q'){ LIBF[l] = e.target.value; LIBN = 24; $('#view').innerHTML = V.biblioteca(); window.SBLFigures && SBLFigures.animate($('#view')); } });
+document.addEventListener('input', e => { if(e.target.dataset.lib === 'q'){ LIBF.q = e.target.value; clearTimeout(e.target._t); const pos = e.target.selectionStart; e.target._t = setTimeout(() => { LIBN = 24; $('#view').innerHTML = V.biblioteca(); window.SBLFigures && SBLFigures.animate($('#view')); const i = $('[data-lib="q"]'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_){} }, 250); }
   if(e.target.id === 'ev-t'){ EV.text = e.target.value; store.set('ev-text', EV.text); } });
 /* ---- Programa: cambiar ejercicios y plantillas ---- */
 const _progView = V.programa;
@@ -712,6 +722,120 @@ function searchView(q){
     <div class="results">${res.map(({it}) => `<a class="result" href="#${it.sec}${it.id ? '/' + it.id : ''}"><span>${esc(SN[it.sec])}${it.ev ? ' · ' + it.ev : ''}</span><b>${hl(it.title)}</b><span>${hl(snip(it.text))}</span></a>`).join('') || '<div class="card muted">Nada encontrado. Prueba con otra palabra (ej. "estiramiento", "descanso", "dorsal").</div>'}</div>`;
 }
 
+/* ======================= Parche 5: visual — figuras, cadenas, gráficas, plan ======================= */
+const FG = window.SBLFigures;
+const PH = window.SBLPhotos;
+const figBox = (e, cls = '') => PH && PH.photoOf(e.n) ? PH.photoHTML(e.n, 'img/ex/', cls) : FG ? `<figure class="figwrap ${cls}"><div class="figbox ${cls}" data-fig="${esc(e.n)}" data-m="${esc(e.m)}"></div><figcaption class="probable" title="Figura esquemática generada; puede no coincidir exactamente con la ejecución real">Ilustración probable</figcaption></figure>` : '';
+const meter = (v, max = 100) => `<span class="meter" role="img" aria-label="${v} de ${max}"><i style="width:${Math.max(3, Math.min(100, v / max * 100))}%"></i></span>`;
+const RANK = {}; Object.keys(EE.MUSCLES).forEach(m => { EE.chain(m).forEach((f, i) => { RANK[f.n] = {pos: i + 1, of: 0, m}; f.variants.forEach(v => RANK[v.n] = {pos: i + 1, of: 0, m, variant: f.n}); }); });
+Object.keys(EE.MUSCLES).forEach(m => { const n = EE.chain(m).length; Object.values(RANK).forEach(r => { if(r.m === m) r.of = n; }); });
+function exCard(e){
+  const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4), sc = EE.score(e), r = RANK[e.n];
+  return `<article class="card excard" id="ex-${slug(e.n)}">
+    ${figBox(e)}
+    <div class="exbody">
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+      <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
+      <div class="scoreline"><span>Puntaje SBL <b>${sc.score}</b></span>${meter(sc.score)}${r ? `<a href="#cadenas/ch-${r.m}">#${r.pos} de ${r.of} en ${esc(EE.MUSCLES[r.m])}${r.variant ? ' (variante)' : ''}</a>` : ''}</div>
+      ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="curverow">${FG ? FG.curveSVG(c.curve) : ''}<span class="muted">Curva: ${esc(CURVE[c.curve] || c.curve)}</span></div>` : ''}
+      ${sc.why && sc.why !== '—' ? `<div class="muted" style="font-size:13px">Evidencia: ${esc(sc.why)}</div>` : ''}
+      ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
+    </div>
+  </article>`;
+}
+let LIBN = 24;
+V.biblioteca = () => {
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))) && (!LIBF.x || e.x))
+    .sort((a, b) => LIBF.o === 'score' ? EE.score(b).score - EE.score(a).score : 0);
+  const anchor = decodeURIComponent(location.hash).split('/')[1];
+  if(anchor){ const i = list.findIndex(e => 'ex-' + slug(e.n) === anchor); if(i >= LIBN) LIBN = i + 6; }
+  const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(LIBF[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<h1>Biblioteca visual de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios, ${window.SBLPhotos ? `${EE.LIB.filter(e => SBLPhotos.photoOf(e.n)).length} con fotos reales de inicio y final (<a href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a>) y el resto` : 'cada uno'} con una figura animada <b>probable</b> (esquemática; sombra = inicio, sólido = final, naranja = músculo que trabaja, flecha = dirección), la clave de técnica, la curva de resistencia, su puntaje SBL y su lugar en la <a href="#cadenas">cadena de mejor a peor</a>. ${EE.LIB.filter(e => e.x).length} son SBL dedicados (Keenan flap, lat prayer, egipcia…).</p>
+  <section class="card no-print"><div class="form">
+    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
+    <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
+    <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
+    <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
+    <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
+    <div class="field"><label>Orden</label>${sel('o', [['', 'Por músculo'], ['score', 'Mejor puntaje primero']])}</div>
+  </div></section>
+  <p class="muted">${list.length} resultados</p>
+  <div class="exgrid">${list.slice(0, LIBN).map(exCard).join('')}</div>
+  ${list.length > LIBN ? `<button class="btn" data-act="lib-more" style="margin-top:12px">Ver ${Math.min(24, list.length - LIBN)} más (${list.length - LIBN} restantes)</button>` : ''}`;
+};
+/* ---- Cadenas: de mejor a peor por músculo ---- */
+V.cadenas = () => {
+  const ms = Object.keys(EE.MUSCLES).filter(m => EE.LIB.some(e => e.m === m));
+  return `<h1>Cadenas de ejercicios · de mejor a peor</h1>
+  <p class="muted">Para cada músculo, los ejercicios ordenados por su estímulo. Elige el primero que tengas disponible; si no puedes, baja al siguiente. Las variantes del mismo movimiento van agrupadas bajo el principal.</p>
+  <section class="card"><h2>Cómo se calcula el puntaje</h2>
+    <div class="nums"><div><span>Tipo</span><b>estirado 30 · compuesto 24 · aislado 16</b></div><div><span>Curva</span><b>pesado abajo 20 · constante 15 · medio 12 · arriba 6</b></div><div><span>Estabilidad (SBL: máquinas primero)</span><b>máquina/polea 28 · mancuerna 8 · barra o peso corporal 6</b></div><div><span>Estudios directos</span><b>−10 a +25</b></div></div>
+    <p class="muted" style="font-size:13px">SBL entrena casi todo en máquinas y poleas, así que la estabilidad pesa mucho: un ejercicio en máquina gana a su versión libre (la hipertrofia es similar, Haugen 2023; la máquina gana en estabilidad, fallo seguro y curva). La suma se escala a 100. El ajuste por estudios sale de ensayos que compararon ejercicios entre sí (Maeo 2021 y 2023, Kinoshita 2023, Kubo 2019, Larsen 2025, Kikuchi 2017 y otros). Es una guía de prioridad, no una ley: dos ejercicios a menos de 5 puntos son equivalentes en la práctica.</p>
+    ${srcLinks(['haugen2023', 'maeo2023', 'maeo2021', 'kinoshita2023', 'kubo2019', 'kikuchi2017', 'larsen2025'])}</section>
+  <nav class="chips no-print">${ms.map(m => `<a class="chip" href="#cadenas/ch-${m}">${esc(EE.MUSCLES[m])}</a>`).join('')}</nav>
+  ${ms.map(m => { const ch = EE.chain(m); return `<section class="card" id="ch-${m}"><h2>${esc(EE.MUSCLES[m])}</h2><ol class="chain">${ch.map((f, i) => `<li>
+      <div class="chainhead">${figBox(f, 'mini')}<div style="flex:1;min-width:0"><div class="row" style="flex-wrap:nowrap"><span class="rk">${i + 1}</span><a href="#biblioteca/ex-${slug(f.n)}" style="flex:1;min-width:0"><b>${esc(f.n)}</b></a><span class="tag ${f.t}">${TAGS[f.t]}</span></div>
+      <div class="scoreline"><span><b>${f.score}</b></span>${meter(f.score)}<span class="muted" style="font-size:12.5px">${esc(CURVE[f.curve] || '')}</span></div>
+      ${f.why && f.why !== '—' ? `<div class="muted" style="font-size:12.5px">${esc(f.why)}</div>` : ''}
+      ${f.variants.length ? `<div class="vars">Variantes: ${f.variants.map(v => `<a href="#biblioteca/ex-${slug(v.n)}">${esc(v.n)} <small>${v.score}</small></a>`).join(' → ')}</div>` : ''}</div></div>
+    </li>`).join('')}</ol></section>`; }).join('')}`;
+};
+/* ---- Gráficas con datos de estudios ---- */
+const COLS = ['var(--leaf)', 'var(--B)', 'var(--C)', 'var(--D)'];
+function chartSVG(c){
+  if(c.kind === 'note') return `<div class="nums">${c.data.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  const pairs = c.kind === 'pairs', rows = c.data, max = Math.max(...rows.flatMap(r => r.slice(1))) * 1.12 || 1;
+  const rowH = pairs ? 34 : 24, W = 320, L = 118, H = rows.length * rowH + 16, bw = W - L - 34;
+  const bars = rows.map((r, i) => { const y = 6 + i * rowH; const vals = r.slice(1);
+    return `<text x="${L - 6}" y="${y + (pairs ? 15 : 13)}" text-anchor="end" font-size="10.5" fill="currentColor">${esc(r[0])}</text>` + vals.map((v, j) => { const w = Math.max(1.5, v / max * bw), yy = y + j * 13; return `<rect x="${L}" y="${yy}" width="${w.toFixed(1)}" height="11" rx="3" fill="${COLS[j]}"/><text x="${L + w + 4}" y="${yy + 9.5}" font-size="10" fill="currentColor">${v}${c.kind === 'ratio' ? '×' : c.unit.startsWith('%') ? ' %' : ''}</text>`; }).join(''); }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}: ${rows.map(r => r[0] + ' ' + r.slice(1).join(' vs ')).join('; ')}">${bars}<line x1="${L}" y1="2" x2="${L}" y2="${H - 6}" stroke="var(--line)"/></svg>
+    ${c.legend ? `<div class="legend2">${c.legend.map((l, j) => `<span><i style="background:${COLS[j]}"></i>${esc(l)}</span>`).join('')}</div>` : ''}<div class="muted" style="font-size:12px">${esc(c.unit)}</div>`;
+}
+function donut(parts, label){
+  const tot = parts.reduce((t, p) => t + p[1], 0); let a = -Math.PI / 2;
+  const arcs = parts.map(([k, v, col]) => { const da = v / tot * Math.PI * 2, x1 = 50 + 38 * Math.cos(a), y1 = 50 + 38 * Math.sin(a); a += da; const x2 = 50 + 38 * Math.cos(a), y2 = 50 + 38 * Math.sin(a);
+    return `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} A38 38 0 ${da > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${col}" stroke-width="14"/>`; }).join('');
+  return `<div class="row" style="gap:16px;align-items:center"><svg viewBox="0 0 100 100" width="120" height="120" role="img" aria-label="${esc(label)}">${arcs}<text x="50" y="54" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">${tot}</text></svg>
+    <div class="legend2" style="flex-direction:column;align-items:flex-start">${parts.map(([k, v, col]) => `<span><i style="background:${col}"></i>${esc(k)}: <b>${v}</b> (${Math.round(v / tot * 100)} %)</span>`).join('')}</div></div>`;
+}
+function evCounts(){
+  const n = {A: 0, B: 0, C: 0, D: 0};
+  const walk = o => { if(Array.isArray(o)) o.forEach(walk); else if(o && typeof o === 'object'){ if(/^[ABCD]$/.test(o.ev)) n[o.ev]++; Object.values(o).forEach(v => typeof v === 'object' && walk(v)); } };
+  ['ROOTS', 'TRUNK', 'FUEL', 'STRENGTH', 'RECOVERY', 'FISIO', 'MUSCLES'].forEach(k => walk(S[k]));
+  return n;
+}
+function yearsChart(){
+  const ys = {}; Object.values(S.SOURCES).forEach(s => { const y = +s.y; if(y) ys[y < 2010 ? 'antes de 2010' : y < 2018 ? '2010–2017' : y < 2022 ? '2018–2021' : String(y)] = (ys[y < 2010 ? 'antes de 2010' : y < 2018 ? '2010–2017' : y < 2022 ? '2018–2021' : String(y)] || 0) + 1; });
+  const order = ['antes de 2010', '2010–2017', '2018–2021', '2022', '2023', '2024', '2025', '2026'].filter(k => ys[k]);
+  return chartSVG({kind: 'bars', unit: 'estudios citados', data: order.map(k => [k, ys[k]])}).replace(/ %/g, '');
+}
+V.graficas = () => {
+  const n = evCounts();
+  return `<h1>Gráficas y estadísticas</h1><p class="muted">Los números que publicaron los estudios, en gráficas. Cada una dice el diseño, qué significa y qué hacer. Donde un estudio solo dio la dirección del efecto, se muestra así, sin inventar cifras.</p>
+  <div class="grid2">${S.CHARTS.map(c => `<section class="card" id="${c.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(c.title)}</h3>${evBadge(c.ev)}</div>
+    ${chartSVG(c)}<p style="font-size:14px">${esc(c.read)}</p><div class="key"><span>Qué hacer</span>${esc(c.so)}</div>${srcLinks(c.src)}</section>`).join('')}
+  <section class="card"><h3>Qué tan sólida es la evidencia de SBL~Tree</h3>${donut([['A · fuerte', n.A, 'var(--A)'], ['B · moderada', n.B, 'var(--B)'], ['C · emergente', n.C, 'var(--C)'], ['D · teoría', n.D, 'var(--D)']], 'Recomendaciones por nivel de evidencia')}<p class="muted" style="font-size:13px">Recomendaciones del sitio por nivel. Lo de nivel C y D se marca siempre para que lo pruebes y midas.</p></section>
+  <section class="card"><h3>Qué tan reciente es la evidencia</h3>${yearsChart()}<p class="muted" style="font-size:13px">${Object.keys(S.SOURCES).length} fuentes citadas, por año de publicación.</p></section>
+  <section class="card"><h3>Biblioteca por tipo de ejercicio</h3>${donut([['Estirado', EE.LIB.filter(e => e.t === 's').length, 'var(--leaf)'], ['Compuesto', EE.LIB.filter(e => e.t === 'c').length, 'var(--B)'], ['Aislado', EE.LIB.filter(e => e.t === 'i').length, 'var(--C)']], 'Ejercicios por tipo')}</section>
+  <section class="card"><h3>Curvas de resistencia (ilustrativas)</h3><p class="muted" style="font-size:13px">Forma típica de dónde pesa cada ejercicio a lo largo del rango. No son mediciones de un estudio: sirven para comparar.</p>
+    <div class="curves">${Object.entries(CURVE).map(([k, l]) => `<div>${FG ? FG.curveSVG(k) : ''}<b>${esc(l)}</b></div>`).join('')}</div></section>
+  </div>`;
+};
+/* ---- Plan maestro de 34 pasos ---- */
+let PLANDONE = store.get('plan34', {});
+V.plan = () => {
+  const done = S.PLAN.filter((_, i) => PLANDONE[i]).length, fases = [...new Set(S.PLAN.map(p => p.f))];
+  return `<h1>Plan maestro · 34 pasos</h1><p class="muted">El orden para exprimir al máximo el gimnasio: de la base a los ajustes finos. Cada paso dice el objetivo, cómo hacerlo, cómo medir que lo cumples, la herramienta de Astra o SBL que lo hace por ti y qué tan sólida es la evidencia. Marca los que ya aplicas: se guarda en este dispositivo.</p>
+  <section class="card"><div class="scoreline"><span>Progreso <b>${done} / ${S.PLAN.length}</b></span>${meter(done, S.PLAN.length)}</div>
+    <div class="phases">${fases.map(f => { const its = S.PLAN.map((p, i) => [p, i]).filter(([p]) => p.f === f), d = its.filter(([, i]) => PLANDONE[i]).length; return `<a href="#plan/fase-${slug(f)}"><b>${esc(f)}</b><span>${d}/${its.length}</span></a>`; }).join('')}</div></section>
+  ${fases.map(f => `<h2 id="fase-${slug(f)}">${esc(f)}</h2>${S.PLAN.map((p, i) => p.f !== f ? '' : `<article class="card step ${PLANDONE[i] ? 'done' : ''}" id="paso-${i + 1}">
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><label class="chk"><input type="checkbox" data-plan="${i}" ${PLANDONE[i] ? 'checked' : ''}><span class="rk">${i + 1}</span></label><h3 style="flex:1;min-width:0">${esc(p.t)}</h3>${evBadge(p.ev)}</div>
+    <div class="nums"><div><span>Objetivo</span><b>${esc(p.obj)}</b></div><div><span>Métrica</span><b>${esc(p.met)}</b></div><div><span>Herramienta</span><b>${esc(p.tool)}</b></div></div>
+    <p style="font-size:14.5px">${esc(p.como)}</p>${srcLinks(p.src)}</article>`).join('')}`).join('')}`;
+};
+document.addEventListener('change', e => { const i = e.target.dataset.plan; if(i != null){ PLANDONE[i] = e.target.checked; if(!e.target.checked) delete PLANDONE[i]; store.set('plan34', PLANDONE); const y = scrollY; $('#view').innerHTML = V.plan(); scrollTo(0, y); } });
+document.addEventListener('click', e => { if(e.target.closest('[data-act="lib-more"]')){ LIBN += 24; const y = scrollY; $('#view').innerHTML = V.biblioteca(); scrollTo(0, y); FG && FG.animate($('#view')); } });
+
 /* ---- Navegación por #sección/ancla ---- */
 function route(){
   const [sec, anchor] = decodeURIComponent(location.hash.slice(1) || 'inicio').split('/');
@@ -725,6 +849,7 @@ function route(){
   document.title = view === 'inicio' ? 'SBL~Tree' : `${SECTIONS.find(s => s[0] === view)[1]} · SBL~Tree`;
   if(view === 'calculadoras'){ calc(); calc2(); }
   enhance();
+  window.SBLFigures && SBLFigures.animate(v);
   $('#nav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'});
   requestAnimationFrame(() => {
     const el = anchor && document.getElementById(anchor);

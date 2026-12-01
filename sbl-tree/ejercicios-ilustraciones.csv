@@ -1,0 +1,207 @@
+musculo,ejercicio,tipo,archivo,listo
+"Astra","Matt Lats",,matt-lats,
+"Astra","Sagi Row",,sagi-row,
+"Astra","Kelsos",,kelsos,foto
+"Astra","ZapEChest",,zapechest,
+"Astra","Sagi Pullover",,sagi-pullover,
+"Astra","TNF extension",,tnf-extension,
+"Astra","OVH JM",,ovh-jm,
+"Astra","Reverse Curl",,reverse-curl,foto
+"Astra","Lateral Y rise",,lateral-y-rise,
+"Astra","Lateral Bk rise",,lateral-bk-rise,
+"Astra","SP",,sp,
+"Astra","Bicep Curl",,bicep-curl,foto
+"Astra","Supination Rot",,supination-rot,
+"Astra","Wrist Flexión",,wrist-flexion,
+"Astra","Wrist Extension",,wrist-extension,
+"Astra","Peckfly",,peckfly,foto
+"Astra","OBL rotation",,obl-rotation,
+"Astra","OBL flex",,obl-flex,
+"Astra","Tronco",,tronco,
+"Astra","Extensión de Cuádriceps",,extension-de-cuadriceps,foto
+"Astra","HipExt",,hipext,
+"Astra","Abductor (Fuera)",,abductor-fuera,foto
+"Astra","Aductor (Dentro)",,aductor-dentro,foto
+"Astra","Curl de Isquiotibial acostado",,curl-de-isquiotibial-acostado,foto
+"Astra","LowerInstanceC",,lowerinstancec,
+"Astra","Panto",,panto,
+"Astra","RDLP",,rdlp,
+"Pecho","Press de banca",compuesto,press-de-banca,foto
+"Pecho","Press en máquina (pecho)",compuesto,press-en-maquina-pecho,foto
+"Pecho","Press inclinado con mancuernas",compuesto,press-inclinado-con-mancuernas,foto
+"Pecho","Aperturas en máquina (pec deck)",estirado,aperturas-en-maquina-pec-deck,foto
+"Pecho","Aperturas con cable bajas a altas",estirado,aperturas-con-cable-bajas-a-altas,foto
+"Pecho","Aperturas con mancuernas",estirado,aperturas-con-mancuernas,foto
+"Pecho","Fondos en paralelas",compuesto,fondos-en-paralelas,foto
+"Pecho","Lagartijas con déficit",compuesto,lagartijas-con-deficit,
+"Pecho","Press inclinado en máquina",compuesto,press-inclinado-en-maquina,foto
+"Pecho","Press Larsen / banca con pausa",compuesto,press-larsen-banca-con-pausa,
+"Pecho","Aperturas con cable en banco inclinado",estirado,aperturas-con-cable-en-banco-inclinado,foto
+"Pecho","Cruce de cable a una mano",estirado,cruce-de-cable-a-una-mano,foto
+"Pecho","Pec deck a una mano",estirado,pec-deck-a-una-mano,foto
+"Pecho","Press inclinado bajo (15°) con mancuernas",compuesto,press-inclinado-bajo-15-con-mancuernas,
+"Pecho","Press sagital en máquina (pecho alto)",compuesto,press-sagital-en-maquina-pecho-alto,
+"Pecho","Pullover con mancuerna para pecho (esternal)",estirado,pullover-con-mancuerna-para-pecho-esternal,foto
+"Pecho","Rotación interna con el brazo abducido (pecho)",aislado,rotacion-interna-con-el-brazo-abducido-pecho,
+"Pecho","Cruce de cable de alto a bajo (aducción de hombro)",estirado,cruce-de-cable-de-alto-a-bajo-aduccion-de-hombro,foto
+"Dorsales","Jalón al pecho",compuesto,jalon-al-pecho,foto
+"Dorsales","Dominadas",compuesto,dominadas,foto
+"Dorsales","Jalón a una mano arrodillado",compuesto,jalon-a-una-mano-arrodillado,foto
+"Dorsales","Pullover en polea",estirado,pullover-en-polea,foto
+"Dorsales","Keenan flap (cuff, a un brazo)",estirado,keenan-flap-cuff-a-un-brazo,
+"Dorsales","Pullover con mancuerna",estirado,pullover-con-mancuerna,foto
+"Dorsales","Remo con pecho apoyado",compuesto,remo-con-pecho-apoyado,foto
+"Dorsales","Remo con mancuerna a una mano",compuesto,remo-con-mancuerna-a-una-mano,foto
+"Dorsales","Jalón agarre cerrado",compuesto,jalon-agarre-cerrado,foto
+"Dorsales","Pullover sagital en máquina",estirado,pullover-sagital-en-maquina,
+"Dorsales","Remo sentado en polea",compuesto,remo-sentado-en-polea,foto
+"Dorsales","Keenan flap frontal (cuff)",estirado,keenan-flap-frontal-cuff,
+"Dorsales","Keenan flap sagital (cuff)",estirado,keenan-flap-sagital-cuff,
+"Dorsales","Lat prayer (pullover de rodillas en polea)",estirado,lat-prayer-pullover-de-rodillas-en-polea,
+"Dorsales","Jalón unilateral con cuff",estirado,jalon-unilateral-con-cuff,foto
+"Dorsales","Remo unilateral en polea (codo a la cadera)",estirado,remo-unilateral-en-polea-codo-a-la-cadera,foto
+"Dorsales","Remo Meadows",compuesto,remo-meadows,foto
+"Dorsales","Remo Kroc",compuesto,remo-kroc,
+"Espalda media y trapecio","Remo en máquina codos abiertos",compuesto,remo-en-maquina-codos-abiertos,
+"Espalda media y trapecio","Remo con barra",compuesto,remo-con-barra,foto
+"Espalda media y trapecio","Kelso shrug",aislado,kelso-shrug,foto
+"Espalda media y trapecio","Encogimientos con mancuerna",aislado,encogimientos-con-mancuerna,foto
+"Espalda media y trapecio","Remo T con pecho apoyado (agarre abierto)",compuesto,remo-t-con-pecho-apoyado-agarre-abierto,foto
+"Espalda media y trapecio","Remo Helms (pecho apoyado con mancuernas)",compuesto,remo-helms-pecho-apoyado-con-mancuernas,
+"Espalda media y trapecio","Remo Pendlay",compuesto,remo-pendlay,
+"Espalda media y trapecio","Remo Yates",compuesto,remo-yates,
+"Espalda media y trapecio","Y-raise boca abajo (trapecio inferior)",aislado,y-raise-boca-abajo-trapecio-inferior,
+"Espalda media y trapecio","Encogimiento en polea a una mano",aislado,encogimiento-en-polea-a-una-mano,foto
+"Espalda media y trapecio","Encogimiento con barra",aislado,encogimiento-con-barra,foto
+"Espalda media y trapecio","Depresión escapular (fondos de escápula)",aislado,depresion-escapular-fondos-de-escapula,
+"Espalda media y trapecio","Fondos escapulares sentado (rotación descendente)",aislado,fondos-escapulares-sentado-rotacion-descendente,
+"Hombros","Elevación lateral con cable",estirado,elevacion-lateral-con-cable,foto
+"Hombros","Elevación lateral con mancuerna",aislado,elevacion-lateral-con-mancuerna,foto
+"Hombros","Elevación lateral en máquina",aislado,elevacion-lateral-en-maquina,
+"Hombros","Press militar en máquina",compuesto,press-militar-en-maquina,foto
+"Hombros","Press militar con barra",compuesto,press-militar-con-barra,foto
+"Hombros","Pájaros en máquina (reverse pec deck)",aislado,pajaros-en-maquina-reverse-pec-deck,foto
+"Hombros","Pájaros con mancuerna",aislado,pajaros-con-mancuerna,foto
+"Hombros","Elevación lateral tumbado de lado",estirado,elevacion-lateral-tumbado-de-lado,foto
+"Hombros","Face pull",aislado,face-pull,foto
+"Hombros","Elevación lateral con cuff (polea detrás)",estirado,elevacion-lateral-con-cuff-polea-detras,
+"Hombros","Y-raise en polea",estirado,y-raise-en-polea,
+"Hombros","Elevación lateral egipcia",estirado,elevacion-lateral-egipcia,
+"Hombros","Lu raise",aislado,lu-raise,
+"Hombros","Pájaros en polea cruzados",aislado,pajaros-en-polea-cruzados,foto
+"Hombros","Reverse pec deck a una mano",aislado,reverse-pec-deck-a-una-mano,foto
+"Hombros","Press Z",compuesto,press-z,
+"Hombros","Powell raise",aislado,powell-raise,
+"Hombros","Elevación frontal en banco predicador",aislado,elevacion-frontal-en-banco-predicador,
+"Bíceps","Curl inclinado con mancuernas",estirado,curl-inclinado-con-mancuernas,foto
+"Bíceps","Bayesian curl (polea detrás)",estirado,bayesian-curl-polea-detras,
+"Bíceps","Curl predicador",aislado,curl-predicador,foto
+"Bíceps","Curl martillo",aislado,curl-martillo,foto
+"Bíceps","Curl predicador en máquina",aislado,curl-predicador-en-maquina,foto
+"Bíceps","Curl reclinado con mancuerna",estirado,curl-reclinado-con-mancuerna,
+"Bíceps","Curl araña (spider curl)",aislado,curl-arana-spider-curl,foto
+"Bíceps","Curl waiter",aislado,curl-waiter,
+"Bíceps","Curl de arrastre (drag curl)",aislado,curl-de-arrastre-drag-curl,foto
+"Bíceps","Curl predicador en polea a una mano",estirado,curl-predicador-en-polea-a-una-mano,foto
+"Bíceps","Curl Zottman",aislado,curl-zottman,foto
+"Bíceps","Curl inclinado en polea",estirado,curl-inclinado-en-polea,
+"Bíceps","Curl de concentración",aislado,curl-de-concentracion,foto
+"Bíceps","Curl predicador agarre neutro (braquial)",aislado,curl-predicador-agarre-neutro-braquial,foto
+"Bíceps","Supinación en polea",aislado,supinacion-en-polea,
+"Tríceps","Extensión de tríceps sobre la cabeza (cable)",estirado,extension-de-triceps-sobre-la-cabeza-cable,foto
+"Tríceps","Extensión sobre la cabeza con mancuerna",estirado,extension-sobre-la-cabeza-con-mancuerna,foto
+"Tríceps","Katana extension",estirado,katana-extension,
+"Tríceps","JM press",compuesto,jm-press,foto
+"Tríceps","Press cerrado",compuesto,press-cerrado,foto
+"Tríceps","Pushdown con cuerda",aislado,pushdown-con-cuerda,foto
+"Tríceps","JM press en máquina",compuesto,jm-press-en-maquina,
+"Tríceps","Extensión de tríceps cruzada en polea",estirado,extension-de-triceps-cruzada-en-polea,
+"Tríceps","Extensión de tríceps tumbado en polea",estirado,extension-de-triceps-tumbado-en-polea,foto
+"Tríceps","Rompecráneos inclinado con barra Z",estirado,rompecraneos-inclinado-con-barra-z,foto
+"Tríceps","Press Tate",aislado,press-tate,foto
+"Tríceps","Kickback en polea",aislado,kickback-en-polea,
+"Tríceps","Pushdown con cuff (Quinton press)",aislado,pushdown-con-cuff-quinton-press,
+"Tríceps","Pullover de tríceps (mitad superior)",estirado,pullover-de-triceps-mitad-superior,
+"Tríceps","Extensión de tríceps en polea con cuff",aislado,extension-de-triceps-en-polea-con-cuff,
+"Antebrazos","Curl de muñeca",aislado,curl-de-muneca,foto
+"Antebrazos","Extensión de muñeca",aislado,extension-de-muneca,foto
+"Antebrazos","Curl invertido",aislado,curl-invertido,foto
+"Antebrazos","Curl de muñeca detrás de la espalda",aislado,curl-de-muneca-detras-de-la-espalda,foto
+"Antebrazos","Farmer walk",compuesto,farmer-walk,foto
+"Antebrazos","Pronación y supinación con martillo",aislado,pronacion-y-supinacion-con-martillo,
+"Antebrazos","Curl de dedos en polea",aislado,curl-de-dedos-en-polea,
+"Antebrazos","Extensión de dedos con banda",aislado,extension-de-dedos-con-banda,
+"Antebrazos","Desviación cubital",aislado,desviacion-cubital,
+"Antebrazos","Desviación radial",aislado,desviacion-radial,
+"Antebrazos","Pronación con mancuerna",aislado,pronacion-con-mancuerna,foto
+"Antebrazos","Curl martillo en mitad superior",aislado,curl-martillo-en-mitad-superior,
+"Cuádriceps","Sentadilla con barra",compuesto,sentadilla-con-barra,foto
+"Cuádriceps","Sentadilla hack o péndulo",compuesto,sentadilla-hack-o-pendulo,foto
+"Cuádriceps","Prensa de pierna",compuesto,prensa-de-pierna,foto
+"Cuádriceps","Extensión de rodilla reclinado",estirado,extension-de-rodilla-reclinado,
+"Cuádriceps","Sentadilla búlgara",compuesto,sentadilla-bulgara,foto
+"Cuádriceps","Sentadilla goblet profunda",compuesto,sentadilla-goblet-profunda,foto
+"Cuádriceps","Sissy squat",estirado,sissy-squat,foto
+"Cuádriceps","Sentadilla péndulo",compuesto,sentadilla-pendulo,
+"Cuádriceps","Reverse nordic",estirado,reverse-nordic,
+"Cuádriceps","Sentadilla sissy en máquina",estirado,sentadilla-sissy-en-maquina,
+"Cuádriceps","Sentadilla con talones elevados (ciclista)",compuesto,sentadilla-con-talones-elevados-ciclista,
+"Cuádriceps","Belt squat",compuesto,belt-squat,
+"Cuádriceps","Prensa unilateral",compuesto,prensa-unilateral,
+"Cuádriceps","Spanish squat",compuesto,spanish-squat,
+"Cuádriceps","Extensión de rodilla a una pierna",estirado,extension-de-rodilla-a-una-pierna,foto
+"Isquiotibiales","Curl femoral sentado",estirado,curl-femoral-sentado,foto
+"Isquiotibiales","Peso muerto rumano",estirado,peso-muerto-rumano,foto
+"Isquiotibiales","Curl femoral acostado",aislado,curl-femoral-acostado,foto
+"Isquiotibiales","Nordic curl",estirado,nordic-curl,foto
+"Isquiotibiales","Peso muerto convencional",compuesto,peso-muerto-convencional,foto
+"Isquiotibiales","Peso muerto rumano a una pierna",estirado,peso-muerto-rumano-a-una-pierna,foto
+"Isquiotibiales","Peso muerto piernas rígidas",estirado,peso-muerto-piernas-rigidas,foto
+"Isquiotibiales","Buenos días con barra",estirado,buenos-dias-con-barra,foto
+"Isquiotibiales","Curl femoral sentado a una pierna",estirado,curl-femoral-sentado-a-una-pierna,foto
+"Isquiotibiales","Curl femoral con deslizadores",aislado,curl-femoral-con-deslizadores,foto
+"Glúteos","Hip thrust",compuesto,hip-thrust,foto
+"Glúteos","Zancadas caminando",compuesto,zancadas-caminando,foto
+"Glúteos","Abducción de cadera en máquina",aislado,abduccion-de-cadera-en-maquina,foto
+"Glúteos","Hiperextensión 45° (glúteo)",estirado,hiperextension-45-gluteo,foto
+"Glúteos","Hip thrust en máquina",compuesto,hip-thrust-en-maquina,
+"Glúteos","Zancada inversa en déficit",compuesto,zancada-inversa-en-deficit,foto
+"Glúteos","Pull-through en polea",estirado,pull-through-en-polea,foto
+"Glúteos","Patada de glúteo en polea",aislado,patada-de-gluteo-en-polea,foto
+"Glúteos","Abducción en polea de pie",aislado,abduccion-en-polea-de-pie,
+"Glúteos","Hip thrust a una pierna",compuesto,hip-thrust-a-una-pierna,
+"Glúteos","Step-up alto",compuesto,step-up-alto,foto
+"Aductores","Aducción en máquina",estirado,aduccion-en-maquina,foto
+"Aductores","Copenhagen plank",aislado,copenhagen-plank,
+"Aductores","Aducción en polea de pie",estirado,aduccion-en-polea-de-pie,foto
+"Aductores","Sentadilla cosaca",estirado,sentadilla-cosaca,
+"Pantorrillas","Elevación de talones de pie",estirado,elevacion-de-talones-de-pie,foto
+"Pantorrillas","Elevación de talones en prensa",estirado,elevacion-de-talones-en-prensa,foto
+"Pantorrillas","Elevación de talones sentado",aislado,elevacion-de-talones-sentado,foto
+"Pantorrillas","Elevación de tibial",aislado,elevacion-de-tibial,
+"Pantorrillas","Elevación de talones a una pierna con mancuerna",estirado,elevacion-de-talones-a-una-pierna-con-mancuerna,foto
+"Pantorrillas","Burro (donkey calf raise)",estirado,burro-donkey-calf-raise,foto
+"Pantorrillas","Elevación de talones en Smith",estirado,elevacion-de-talones-en-smith,foto
+"Abdomen","Crunch en polea",estirado,crunch-en-polea,foto
+"Abdomen","Elevación de piernas colgado",compuesto,elevacion-de-piernas-colgado,foto
+"Abdomen","Ab wheel",estirado,ab-wheel,foto
+"Abdomen","Rotación con cable",aislado,rotacion-con-cable,
+"Abdomen","Crunch con estiramiento en balón",estirado,crunch-con-estiramiento-en-balon,foto
+"Abdomen","Crunch inverso en banco inclinado",aislado,crunch-inverso-en-banco-inclinado,foto
+"Abdomen","Pallof press",aislado,pallof-press,foto
+"Abdomen","Dragon flag",compuesto,dragon-flag,
+"Abdomen","Crunch inverso con inclinación pélvica",aislado,crunch-inverso-con-inclinacion-pelvica,foto
+"Abdomen","Crunch en máquina",estirado,crunch-en-maquina,foto
+"Abdomen","Giro en máquina (oblicuos)",aislado,giro-en-maquina-oblicuos,
+"Abdomen","Flexión lateral con mancuerna",aislado,flexion-lateral-con-mancuerna,foto
+"Manguito rotador","Scaption (elevación en plano escapular)",aislado,scaption-elevacion-en-plano-escapular,foto
+"Manguito rotador","Rotación externa en polea (brazo pegado)",aislado,rotacion-externa-en-polea-brazo-pegado,foto
+"Manguito rotador","Rotación externa con el brazo abducido",aislado,rotacion-externa-con-el-brazo-abducido,
+"Manguito rotador","Rotación interna en polea (brazo pegado)",aislado,rotacion-interna-en-polea-brazo-pegado,foto
+"Serrato anterior","Serratus punch en polea",aislado,serratus-punch-en-polea,
+"Serrato anterior","Lagartija plus",compuesto,lagartija-plus,
+"Serrato anterior","Deslizamiento en pared protraído",aislado,deslizamiento-en-pared-protraido,
+"Cuello","Flexión de cuello con disco",aislado,flexion-de-cuello-con-disco,foto
+"Cuello","Extensión de cuello con arnés",aislado,extension-de-cuello-con-arnes,foto
+"Cuello","Flexión lateral de cuello",aislado,flexion-lateral-de-cuello,
+"Cuello","Rotación isométrica de cuello",aislado,rotacion-isometrica-de-cuello,
