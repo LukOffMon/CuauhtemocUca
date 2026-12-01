@@ -63,6 +63,9 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r6 = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); render(); const ex = activeS().exercises[0]; showExec(ex.id); await new Promise(r => setTimeout(r, 400));
     const box = document.querySelector('.figbox'); const out = [!!box?.querySelector('svg line, svg path'), box?.dataset.fig]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
   check('ver ejecución con figura', r6[0], r6[1]);
+  const r7 = await p.evaluate(async () => { newSession(db.routines[0], true); const ex = activeS().exercises.find(e => e.name === 'Kelsos'); showExec(ex.id); await new Promise(r => setTimeout(r, 300));
+    const img = document.querySelector('.photos img'); const out = [img?.getAttribute('src'), !!document.querySelector('.sheet .figbox, [role=dialog] .figbox')]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
+  check('Kelsos con foto real (sin figura)', /Middle_Back_Shrug-0\.webp$/.test(r7[0] || '') && !r7[1], r7[0]);
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

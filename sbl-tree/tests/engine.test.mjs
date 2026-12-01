@@ -90,3 +90,15 @@ test('figuras, gráficas y plan: todo ejercicio tiene figura, toda fuente existe
   assert.equal(S.PLAN.length, 34);
   for(const p of S.PLAN){ assert.ok(p.t && p.obj && p.como && p.met && p.tool && 'ABCD'.includes(p.ev), p.t); for(const s of p.src) assert.ok(ids.has(s), p.t + ':' + s); }
 });
+test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () => {
+  const fs = await import('node:fs'); require('../photos.js');
+  const P = globalThis.SBLPhotos, src = fs.readFileSync(new URL('../photos.js', import.meta.url), 'utf8');
+  const map = JSON.parse(src.slice(src.indexOf('const MAP = ') + 12, src.indexOf('};', src.indexOf('const MAP = ')) + 1));
+  const astra = fs.readFileSync(new URL('../../astra-hiks/index.html', import.meta.url), 'utf8');
+  for(const [n, id] of Object.entries(map)){
+    assert.ok(E.LIB.some(e => e.n === n) || astra.includes(`['${n}',`), n);
+    for(const i of [0, 1]) assert.ok(fs.existsSync(new URL(`../img/ex/${id}-${i}.webp`, import.meta.url)), id);
+    assert.equal(P.photoOf(n), id);
+  }
+  assert.equal(P.photoOf('Keenan flap (cuff, a un brazo)'), null);
+});
