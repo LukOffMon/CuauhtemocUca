@@ -469,7 +469,7 @@ window.__t0 = performance.now();</script>
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
 <script src="../sbl-tree/engine.js?v=7"></script>
-<script src="../sbl-tree/figures.js?v=2"></script>
+<script src="../sbl-tree/figures.js?v=3"></script>
 <script src="../sbl-tree/photos.js?v=1"></script>
 <script>
 'use strict';
@@ -490,7 +490,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.6.1';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2752,7 +2752,7 @@ function showExec(exId){
   const photo = window.SBLPhotos ? (SBLPhotos.photoHTML(ex.name, '../sbl-tree/img/ex/') || SBLPhotos.photoHTML(n, '../sbl-tree/img/ex/')) : '';
   const CV = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
   const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    ${photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
+    ${!photo && SBLFigures.hidden(n) ? `<p class="muted" style="margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:18px">Sin ilustración fiable todavía. Guíate por la técnica de abajo.</p>` : photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
     <p style="margin:0;text-align:center"><span class="chip" style="color:var(--accent)" title="Figura esquemática; puede no coincidir exactamente con la ejecución real">Ilustración probable</span></p><p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>`}
     ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center"><div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div><span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
     ${sc ? `<div class="muted" style="font-size:13px">Puntaje SBL <b>${sc.score}</b>${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}

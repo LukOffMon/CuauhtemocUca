@@ -26,7 +26,7 @@ Cada figura es un esqueleto 2D (cinemática directa) con una pose de inicio y un
 4. **Músculo resaltado**: si la zona naranja cae sobre el músculo que trabaja y en el lado correcto del segmento.
 5. **Contexto y legibilidad**: asiento, banco, almohadillas, polea; si se distingue el inicio del final.
 
-La nota de cada figura = calidad del patrón (0–10, revisión visual cuadro a cuadro) × asignación (correcto ×1, aproximado ×0,7, equivocado ×0,2). Las hojas de inicio/final revisadas están en `fr0.png` a `fr3.png` en esta carpeta.
+La nota de cada figura = calidad del patrón (0–10, revisión visual cuadro a cuadro) × asignación (correcto ×1, aproximado ×0,7, equivocado ×0,2). Las hojas de inicio/final revisadas están en `antes-0.png` a `antes-3.png` (versión evaluada) y `despues-0.png` a `despues-3.png` (tras las correcciones) en esta carpeta.
 
 ## 1. Proporciones del cuerpo
 
@@ -216,3 +216,89 @@ La marca «Ilustración probable» es honesta para las regulares, pero se queda 
 9. Repetir este estudio después de cada cambio; meta: nota media ≥ 7 y ninguna figura < 5.
 
 *Método reproducible: el cálculo de proporciones y ángulos se hizo sobre el mismo código que dibuja las figuras; la calidad de cada patrón se calificó a mano viendo las poses de inicio y final por separado.*
+
+
+---
+
+# Después de las correcciones (misma medición)
+
+| Medida | Antes | Después |
+|---|---|---|
+| Nota media de las figuras que se ven | 3,5 | **5,8** |
+| Figuras que se ven | 67 | 52 (15 ocultas por no tener un dibujo fiable) |
+| Figuras muy malas (< 3) visibles | 29 | **0** |
+| Figuras buenas (≥ 7) | 7 | 12 |
+| Asignaciones equivocadas visibles | 22 | **0** (27 correctas, 25 aproximadas) |
+| Patrones visibles con ángulos fuera de rango | 21 de 76 (todos los patrones) | **0** de los visibles |
+| Proporciones fuera de ±20 % | 5 de 10 | **0** de 10 (la mano queda en −20 %) |
+
+Qué se hizo:
+1. **Asignación explícita** revisada a mano para los 67 ejercicios sin foto (`MAP` en `figures.js`); las palabras del nombre ya no deciden. Una prueba falla si un ejercicio sin foto no tiene asignación revisada.
+2. **15 ejercicios ocultos** con «Sin ilustración fiable todavía» (supinación, Powell raise, flexión lateral de cuello, deslizamiento en pared, Y boca abajo, Copenhagen, dragon flag, JM press en máquina, giros con cable y en máquina, rotación isométrica de cuello, desviaciones de muñeca, extensión de dedos, pronación/supinación con martillo).
+3. **Ángulos imposibles corregidos**: Keenan sagital (codo hacia atrás al inicio), predicador (ya no se hiperextiende), curl inclinado, fondos (rodilla hacia atrás), curl acostado (ahora boca abajo de verdad), nordic (de rodillas mirando al frente), crunch en polea y en máquina (codos en flexión).
+4. **Brazos relativos al torso** donde importa: en sentadilla, hack y buenos días la mano ya toma la barra o las agarraderas.
+5. **El pie sigue a la tibia**; de rodillas el pie apoya en el piso; flexión plantar real en las elevaciones de talones.
+6. **Proporciones** según Drillis y Contini: tronco −17 %, antebrazo −22 %, pie y mano más largos, hombros más anchos, cadera más estrecha.
+7. **Pierna lejana independiente**: la patada de glúteo ahora mueve la pierna y la búlgara tiene el pie trasero en el banco.
+8. **Patrones nuevos**: elevación de tibial (contra la pared, dorsiflexión), depresión escapular en paralelas, rotación externa e interna con el brazo abducido.
+9. **Manguito rotador** marcado como estructura profunda (contorno punteado detrás del hombro), no sobre el deltoides.
+10. **Prueba anatómica permanente**: el conjunto de pruebas revisa los rangos articulares de cada patrón visible.
+
+Lo que sigue pendiente: una segunda vista (desde arriba) para los movimientos fuera del plano, asientos y respaldos en las máquinas, y dibujos propios para los 15 ocultos y los 25 aproximados.
+
+## Nota por ejercicio después (de peor a mejor)
+
+| Nota | Ejercicio | Patrón (calidad) | Asignación |
+|---|---|---|---|
+| 3.1 | Curl de dedos en polea | wristCurl (4.5/10) | aproximado |
+| 3.8 | Abducción en polea de pie | abduction (5.5/10) | aproximado |
+| 3.8 | Fondos escapulares sentado (rotación descendente) | scapDep (5.5/10) | aproximado |
+| 3.8 | Lagartija plus | pushup (5.5/10) | aproximado |
+| 3.8 | Lu raise | scaption (5.5/10) | aproximado |
+| 3.8 | Press sagital en máquina (pecho alto) | pressMachine (5.5/10) | aproximado |
+| 4.2 | Press Z | pressOver (6/10) | aproximado |
+| 4.5 | Belt squat | squatMachine (6.5/10) | aproximado |
+| 4.5 | Curl inclinado en polea | curlIncline (6.5/10) | aproximado |
+| 4.5 | Lat prayer (pullover de rodillas en polea) | pulloverCable (6.5/10) | aproximado |
+| 4.5 | Sentadilla sissy en máquina | squatMachine (6.5/10) | aproximado |
+| 4.5 | Spanish squat | squatMachine (6.5/10) | aproximado |
+| 4.9 | Hip thrust a una pierna | hipThrust (7/10) | aproximado |
+| 4.9 | Press Larsen / banca con pausa | press (7/10) | aproximado |
+| 5.3 | Curl martillo en mitad superior | hammer (7.5/10) | aproximado |
+| 5.3 | Curl waiter | hammer (7.5/10) | aproximado |
+| 5.3 | Elevación frontal en banco predicador | frontRaise (7.5/10) | aproximado |
+| 5.3 | Elevación lateral egipcia | lateralCable (7.5/10) | aproximado |
+| 5.3 | Extensión de tríceps cruzada en polea | triPush (7.5/10) | aproximado |
+| 5.3 | Katana extension | triOver (7.5/10) | aproximado |
+| 5.3 | Pullover de tríceps (mitad superior) | pullover (7.5/10) | aproximado |
+| 5.3 | Pullover sagital en máquina | pullover (7.5/10) | aproximado |
+| 5.3 | Remo Kroc | rowBent (7.5/10) | aproximado |
+| 5.3 | Remo Yates | rowBent (7.5/10) | aproximado |
+| 5.3 | Sentadilla con talones elevados (ciclista) | squat (7.5/10) | aproximado |
+| 5.5 | Depresión escapular (fondos de escápula) | scapDep (5.5/10) | correcto |
+| 5.5 | Keenan flap frontal (cuff) | keenanFront (5.5/10) | correcto |
+| 5.5 | Lagartijas con déficit | pushup (5.5/10) | correcto |
+| 5.5 | Serratus punch en polea | punch (5.5/10) | correcto |
+| 6.5 | Bayesian curl (polea detrás) | curlCable (6.5/10) | correcto |
+| 6.5 | Curl reclinado con mancuerna | curlIncline (6.5/10) | correcto |
+| 6.5 | Elevación de tibial | tibial (6.5/10) | correcto |
+| 6.5 | Keenan flap (cuff, a un brazo) | keenanSag (6.5/10) | correcto |
+| 6.5 | Keenan flap sagital (cuff) | keenanSag (6.5/10) | correcto |
+| 6.5 | Remo Helms (pecho apoyado con mancuernas) | rowChest (6.5/10) | correcto |
+| 6.5 | Remo en máquina codos abiertos | row (6.5/10) | correcto |
+| 6.5 | Rotación externa con el brazo abducido | extRotAbd (6.5/10) | correcto |
+| 6.5 | Rotación interna con el brazo abducido (pecho) | intRotAbd (6.5/10) | correcto |
+| 6.5 | Sentadilla cosaca | cossack (6.5/10) | correcto |
+| 6.5 | Sentadilla péndulo | squatMachine (6.5/10) | correcto |
+| 7.0 | Hip thrust en máquina | hipThrust (7/10) | correcto |
+| 7.0 | Prensa unilateral | legPress (7/10) | correcto |
+| 7.0 | Press inclinado bajo (15°) con mancuernas | pressIncline (7/10) | correcto |
+| 7.0 | Reverse nordic | revNordic (7/10) | correcto |
+| 7.5 | Elevación lateral con cuff (polea detrás) | lateralCable (7.5/10) | correcto |
+| 7.5 | Extensión de tríceps en polea con cuff | triPush (7.5/10) | correcto |
+| 7.5 | Kickback en polea | triKick (7.5/10) | correcto |
+| 7.5 | Pushdown con cuff (Quinton press) | triPush (7.5/10) | correcto |
+| 7.5 | Remo Pendlay | rowBent (7.5/10) | correcto |
+| 7.5 | Y-raise en polea | yRaise (7.5/10) | correcto |
+| 8.0 | Extensión de rodilla reclinado | legExt (8/10) | correcto |
+| 8.5 | Elevación lateral en máquina | lateral (8.5/10) | correcto |

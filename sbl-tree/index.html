@@ -223,6 +223,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 .xlink{flex:none;padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--leaf);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}
 @media (max-width:420px){.brand b{font-size:17px}.bar{gap:6px}#q{padding-right:6px;font-size:15px}}
 .ideas{margin:0;padding-left:22px;display:grid;gap:4px;font-size:14px}.ideas li.done{color:var(--muted)}.ideas li.done b{color:var(--leaf)}.scoredet summary{list-style:none;cursor:pointer}.scoredet summary::-webkit-details-marker{display:none}
+.nofig{width:100%;max-width:220px;aspect-ratio:200/150;margin:0 auto;display:grid;place-items:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center;padding:10px}.nofig.mini{width:84px;max-width:84px;aspect-ratio:1;font-size:9.5px;padding:4px;margin:0;flex:none}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <script src="data.js?v=7"></script>
 <script src="engine.js?v=7"></script>
 <script src="visual.js?v=2"></script>
-<script src="figures.js?v=2"></script>
+<script src="figures.js?v=3"></script>
 <script src="photos.js?v=1"></script>
 <script src="ideas.js?v=1"></script>
 <script>
@@ -730,7 +731,7 @@ function searchView(q){
 /* ======================= Parche 5: visual — figuras, cadenas, gráficas, plan ======================= */
 const FG = window.SBLFigures;
 const PH = window.SBLPhotos;
-const figBox = (e, cls = '') => PH && PH.photoOf(e.n) ? PH.photoHTML(e.n, 'img/ex/', cls) : FG ? `<figure class="figwrap ${cls}"><div class="figbox ${cls}" data-fig="${esc(e.n)}" data-m="${esc(e.m)}"></div><figcaption class="probable" title="Figura esquemática generada; puede no coincidir exactamente con la ejecución real">Ilustración probable</figcaption></figure>` : '';
+const figBox = (e, cls = '') => PH && PH.photoOf(e.n) ? PH.photoHTML(e.n, 'img/ex/', cls) : FG && FG.hidden(e.n) ? `<div class="nofig ${cls}" role="img" aria-label="Sin ilustración fiable todavía"><span>Sin ilustración fiable todavía</span></div>` : FG ? `<figure class="figwrap ${cls}"><div class="figbox ${cls}" data-fig="${esc(e.n)}" data-m="${esc(e.m)}"></div><figcaption class="probable" title="Figura esquemática generada; puede no coincidir exactamente con la ejecución real">Ilustración probable</figcaption></figure>` : '';
 const meter = (v, max = 100) => `<span class="meter" role="img" aria-label="${v} de ${max}"><i style="width:${Math.max(3, Math.min(100, v / max * 100))}%"></i></span>`;
 const RANK = {}; Object.keys(EE.MUSCLES).forEach(m => { EE.chain(m).forEach((f, i) => { RANK[f.n] = {pos: i + 1, of: 0, m}; f.variants.forEach(v => RANK[v.n] = {pos: i + 1, of: 0, m, variant: f.n}); }); });
 Object.keys(EE.MUSCLES).forEach(m => { const n = EE.chain(m).length; Object.values(RANK).forEach(r => { if(r.m === m) r.of = n; }); });
