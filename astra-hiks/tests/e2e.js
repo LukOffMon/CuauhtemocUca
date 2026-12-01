@@ -59,6 +59,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('caché idéntica a sin caché', r5[0]);
   check('Bitácora con 1 año en < 1 s (sin limitar CPU)', r5[1] < 1000, `${Math.round(r5[1])} ms`);
 
+  // 6. "Ver ejecución" dibuja la figura animada de SBL~Tree
+  const r6 = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); render(); const ex = activeS().exercises[0]; showExec(ex.id); await new Promise(r => setTimeout(r, 400));
+    const box = document.querySelector('.figbox'); const out = [!!box?.querySelector('svg line, svg path'), box?.dataset.fig]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
+  check('ver ejecución con figura', r6[0], r6[1]);
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

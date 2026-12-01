@@ -469,5 +469,36 @@ function plates(total, bar, unit){
   const out = []; for(const p of P){ while(side >= p - 1e-9){ out.push(p); side -= p; } } return out;
 }
 function estimateMinutes(ex){ return Math.round(ex.reduce((a, e) => a + (+e.sets || 0) * (e.t === 'c' ? 3 : 2.2), 0) + 5); }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.3'};
+/* ---- orden de mejor a peor por músculo (cadena) ----
+   puntaje = tipo (estirado 30 · compuesto 24 · aislado 16) + curva (abajo 20 · constante 15 · medio 12 · arriba 6)
+           + estabilidad (máquina/polea 18 · mancuerna 12 · barra 10 · peso corporal 8) + evidencia directa (−10 a +25), normalizado a 100 */
+const EVID = {
+  'Extensión de tríceps sobre la cabeza (cable)': [25, 'Maeo 2023: sobre la cabeza ≫ pushdown'], 'Extensión sobre la cabeza con mancuerna': [20, 'Maeo 2023 (posición sobre la cabeza)'], 'Katana extension': [15, 'Misma posición que Maeo 2023'],
+  'Curl femoral sentado': [25, 'Maeo 2021: sentado > acostado'], 'Curl femoral sentado a una pierna': [20, 'Maeo 2021 (posición sentada)'], 'Curl femoral acostado': [-5, 'Maeo 2021: menos que sentado'],
+  'Elevación de talones de pie': [25, 'Kinoshita 2023: gemelo 9–12 % de pie vs 1–2 % sentado'], 'Elevación de talones a una pierna con mancuerna': [20, 'Rodilla recta (Kinoshita 2023)'], 'Elevación de talones en prensa': [18, 'Rodilla recta'], 'Elevación de talones en Smith': [18, 'Rodilla recta'], 'Burro (donkey calf raise)': [18, 'Rodilla recta, cadera flexionada'], 'Elevación de talones sentado': [-10, 'Kinoshita 2023: casi no hizo crecer el gemelo (útil para sóleo)'],
+  'Extensión de rodilla reclinado': [22, 'Estudio 2024: más recto femoral reclinado; extensión > sentadilla para RF'], 'Extensión de rodilla a una pierna': [16, 'Misma lógica'],
+  'Sentadilla con barra': [12, 'Más vasto lateral, glúteo y aductores con profundidad (Kubo 2019)'], 'Sentadilla hack o péndulo': [12, 'Rodilla profunda, estable'], 'Sentadilla péndulo': [12, 'Rodilla profunda, estable'], 'Prensa de pierna': [8, '—'],
+  'Curl inclinado con mancuernas': [15, 'IJSM 2025: más crecimiento proximal'], 'Curl predicador': [15, 'IJSM 2025 y JHK 2023: más crecimiento distal'], 'Curl predicador en máquina': [14, 'Predicador: distal'], 'Bayesian curl (polea detrás)': [12, 'Posición del curl inclinado con polea'],
+  'Hip thrust': [12, 'Plotkin 2023: glúteo ≈ sentadilla'], 'Sentadilla búlgara': [10, '—'], 'Peso muerto rumano': [12, 'Bisagra cargada en estiramiento'],
+  'Elevación lateral con cable': [12, 'Larsen 2025: cable ≈ mancuerna'], 'Elevación lateral con mancuerna': [12, 'Larsen 2025: cable ≈ mancuerna'], 'Elevación lateral en máquina': [10, '—'],
+  'Jalón al pecho': [12, 'Jalón ≈ dominadas en hipertrofia'], 'Dominadas': [12, 'Jalón ≈ dominadas en hipertrofia'],
+  'Press de banca': [10, 'Base progresable'], 'Lagartijas con déficit': [8, 'Kikuchi 2017: lagartija ≈ banca con carga igualada'], 'Press inclinado con mancuernas': [10, 'Porción clavicular (EMG)'],
+  'Aducción en máquina': [8, 'Kubo 2019: aductores crecen también con sentadilla profunda'],
+};
+const STABLE = /m[aá]quina|polea|cable|prensa|hack|p[eé]ndulo|smith|pec deck|belt squat|jal[oó]n|burro/i;
+function score(e){
+  const c = cue(e.n) || {}, ev = EVID[e.n] || [0, ''];
+  const tipo = {s: 30, c: 24, i: 16}[e.t] || 16, curva = {abajo: 20, constante: 15, medio: 12, arriba: 6}[c.curve] ?? 10;
+  const est = STABLE.test(e.n) ? 18 : /mancuerna|kroc|helms|egipcia/i.test(e.n) ? 12 : /barra|press militar|sentadilla con|peso muerto|rumano|pendlay|yates|meadows/i.test(e.n) ? 10 : 8;
+  const raw = tipo + curva + est + ev[0];
+  return {n: e.n, m: e.m, t: e.t, score: Math.max(5, Math.min(100, Math.round(raw / 93 * 100))), parts: {tipo, curva, est, ev: ev[0]}, why: ev[1], curve: c.curve};
+}
+const famKey = n => n.toLowerCase().replace(/\(.*?\)/g, '').replace(/\b(con|en|de|del|la|el|a|y|una|un)\b/g, ' ').replace(/[^a-záéíóúñ ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
+function chain(m){
+  const list = LIB.filter(e => e.m === m).map(score).sort((a, b) => b.score - a.score || a.n.localeCompare(b.n, 'es'));
+  const fams = [];
+  for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
+  return fams;
+}
+root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.4'};
 })(typeof window !== 'undefined' ? window : globalThis);

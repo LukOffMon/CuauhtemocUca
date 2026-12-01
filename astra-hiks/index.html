@@ -429,6 +429,7 @@ input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
 @keyframes rise{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .ring{animation:none}}
+.figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -464,7 +465,8 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=4"></script>
+<script src="../sbl-tree/engine.js?v=5"></script>
+<script src="../sbl-tree/figures.js?v=1"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -484,7 +486,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.4.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2411,6 +2413,7 @@ document.addEventListener('click', e => {
     case 'templates': closeSheets(); setTimeout(showTemplates, 200); break;
     case 'tpl': createTemplate(b.dataset.id); break;
     case 'swap-ex': showSwap(b.dataset.ex); break;
+    case 'see-ex': showExec(b.dataset.ex); break;
     case 'warmup': addWarmup(b.dataset.ex); break;
     case 'plates': showPlates(b.dataset.ex); break;
     case 'add-muscle': showAddByMuscle(); break;
@@ -2719,11 +2722,26 @@ function exTools(s, ex, live){
   if(c) bits.push(`<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div>`);
   if(stalled(s, ex.name)) bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> sube 1 serie, cambia el rango de reps o prueba una alternativa.</div>`);
   const btns = [];
+  if(window.SBLFigures) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
   if(live && lib && lib.t === 'c' && top && !ex.sets.some(st => st.t === 'c')) btns.push(`<button class="link" data-act="warmup" data-ex="${ex.id}">+ Calentamiento</button>`);
   if(top && top.w > 20) btns.push(`<button class="link" data-act="plates" data-ex="${ex.id}">Discos</button>`);
   if(btns.length) bits.push(`<div class="row" style="gap:12px">${btns.join('')}</div>`);
   return bits.length ? `<div class="ex-sbl">${bits.join('')}</div>` : '';
+}
+function showExec(exId){
+  const [, ex] = findEx(exId); if(!ex || !window.SBLFigures) return;
+  const L = SBLE.libOf(ex.name), n = L ? L.n : ex.name, m = L ? L.m : (ex.m || SBLE.guessMuscle(ex.name)), c = SBLE.cue(n);
+  const sc = L ? SBLE.score(L) : null, ch = L ? SBLE.chain(L.m) : [], pos = ch.findIndex(f => f.n === n || f.variants.some(v => v.n === n));
+  const CV = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
+  const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
+    <p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>
+    ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center"><div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div><span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
+    ${sc ? `<div class="muted" style="font-size:13px">Puntaje SBL <b>${sc.score}</b>${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
+    ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
+    <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en SBL~Tree</a>`, null, 'Ver ejecución');
+  SBLFigures.animate(w);
 }
 function showSwap(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
