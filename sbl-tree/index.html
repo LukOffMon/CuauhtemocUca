@@ -211,8 +211,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=5"></script>
-<script src="engine.js?v=3"></script>
+<script src="data.js?v=6"></script>
+<script src="engine.js?v=4"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -227,7 +227,7 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 
 const SECTIONS = [
   ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
-  ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
+  ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
   ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
@@ -272,7 +272,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -319,6 +319,14 @@ V.claves = () => {
 V.fisiologia = () => `<h1>Fisiología</h1><p class="muted">Los mecanismos detrás de cada recomendación: por qué funciona lo que funciona.</p>
   ${S.FISIO.map(r => `<article class="card" id="${r.id}" data-ev="${r.ev}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     <p class="rec">${esc(r.sum)}</p><ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
+const VERD = {correcto: ['Correcto', 'cierto'], matiz: ['Con matiz', 'matiz'], corregido: ['Corregido', 'falso']};
+V.funciones = () => { const M = S.MAXIMALISM;
+  return `<h1>Mapa de funciones</h1><p class="muted">Cada músculo por sus acciones: qué ejercicio cubre cada una y qué región trabaja. Cada afirmación del enfoque maximalista se verificó contra la anatomía y la evidencia: <span class="verdict cierto">Correcto</span> <span class="verdict matiz">Con matiz</span> <span class="verdict falso">Corregido</span></p>
+  <article class="card" id="maximalismo" data-ev="${M.ev}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(M.title)}</h2>${evBadge(M.ev)}</div>${keyBox(M.key)}<p class="rec">${esc(M.sum)}</p>${tbl(M.table)}<ul class="apply">${M.apply.map(a => `<li>${esc(a)}</li>`).join('')}</ul>${srcLinks(M.src)}</article>
+  <div class="chips no-print">${S.FUNCTIONS.map(f => `<a class="chip" href="#funciones/f-${slug(f.m)}" style="text-decoration:none;color:inherit">${esc(f.m)}</a>`).join('')}</div>
+  ${S.FUNCTIONS.map(f => `<section class="card" id="f-${slug(f.m)}"><h2>${esc(f.m)}</h2>
+    <div class="studies">${f.fn.map(([act, ex, reg, v, ev]) => `<div class="study" style="border-left-color:var(--${ev})"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="flex:1;min-width:0">${esc(act)}</b><span class="verdict ${VERD[v][1]}">${VERD[v][0]}</span><span class="ev ${ev}">${ev}</span></div><div class="n">${esc(ex)}</div><div class="r">${esc(reg)}</div></div>`).join('')}</div>
+    ${f.note ? `<p class="muted" style="font-size:14px">${esc(f.note)}</p>` : ''}${srcLinks(f.src)}</section>`).join('')}`; };
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
@@ -406,7 +414,7 @@ V.programa = () => {
     <div class="nums"><div><span>RIR compuestos</span><b>${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b>${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Tope por sesión</span><b>${I.sessionCap} series fraccionales/músculo</b></div><div><span>Ajuste por tu vida</span><b>${Math.round(I.mult * 100)} %</b></div></div>
     ${I.factors.length ? `<p class="muted" style="font-size:13.5px">Ajustes: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}.</p>` : ''}
     <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>Mínimo</th><th>Mantener</th><th>Plan</th></tr></thead><tbody>
-      ${Object.entries(MN).map(([m, n]) => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(n)}${m === P.prio ? ' ★' : ''}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 2) / 2}</td></tr>`; }).join('')}
+      ${Object.entries(MN).filter(([m]) => !E.EXTRA_MUSCLES.includes(m) || g.planned[m]).map(([m, n]) => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(n)}${m === P.prio ? ' ★' : ''}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 2) / 2}</td></tr>`; }).join('')}
     </tbody></table></div>
     <p class="muted" style="font-size:13px">Series fraccionales por semana. "Plan" es lo que da la rutina de abajo; si queda bajo el mínimo (en rojo), sube los minutos por sesión o los días. "Máximo" es hasta donde conviene subir si sigues progresando y recuperando.</p></section>
   ${g.days.map((d, i) => `<section class="card day"><div class="row"><span class="eyebrow">Día ${i + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></div>
@@ -558,7 +566,31 @@ V.analisis = () => { const A = S.AUDIT; let filt = store.get('au-f', '');
   return `<h1>Análisis técnico</h1><p class="muted">Medido el ${A.measured} en un teléfono emulado con la CPU 4× más lenta y un año de datos simulados. 200 mejoras para cada proyecto, por área y prioridad (P0 crítico · P1 alto · P2 medio · P3 bajo).</p>
     <section class="card"><h2>Hallazgos medidos</h2>${tbl({h: ['Medida', 'Antes', 'Después'], r: [['Astra · Bitácora', '17 092 ms', '~400 ms'], ['Astra · Perfil', '16 559 ms', '~1 000 ms'], ['Astra · Inicio', '1 082 ms', '170 ms'], ['Astra · Sesión en vivo', '389 ms', '247 ms'], ['SBL~Tree · carga', '200 ms', '—'], ['SBL~Tree · Tronco', '195 ms (1 546 nodos)', '—'], ['SBL~Tree · búsqueda', '17 ms', '—']]})}
       <p class="muted" style="font-size:13.5px">Causa del problema de Astra: cada retro volvía a ordenar y recorrer todo el historial por cada ejercicio. Se resolvió ordenando e indexando una sola vez por dibujado; los resultados son idénticos (prueba automática).</p></section>
+    ${contentAudit()}
     ${block("Astra Hik's", A.astra)}${block('SBL~Tree', A.sbl)}`; };
+/* auditoría del contenido: se calcula sola con los datos actuales */
+function contentAudit(){
+  const topics = [...S.TRUNK, ...S.FUEL, ...S.STRENGTH, ...S.RECOVERY], src = Object.values(S.SOURCES);
+  const lv = l => [...topics, ...S.MUSCLES, ...S.FISIO].filter(t => t.ev === l).length;
+  const noTech = topics.filter(t => !t.tech).map(t => t.title);
+  const searchLinks = src.filter(x => /pubmed\.ncbi\.nlm\.nih\.gov\/\?term=/.test(x.url)).length;
+  const pre = src.filter(x => /preprint/i.test(x.j)).length, years = src.map(x => x.y).filter(y => y > 1990);
+  const recent = src.filter(x => x.y >= 2024).length;
+  const glD = S.GLOSSARY.filter(g => g[2] === 'D').length;
+  const libD = window.SBLEngine ? SBLEngine.LIB.filter(e => e.x).length : 0;
+  const rows = [
+    ['Temas con ficha técnica', `${topics.length - noTech.length} de ${topics.length}`],
+    ['Niveles de evidencia (temas, músculos, fisiología)', `A ${lv('A')} · B ${lv('B')} · C ${lv('C')} · D ${lv('D')}`],
+    ['Fuentes', `${src.length} (${recent} de 2024–2026, ${pre} preprints)`],
+    ['Fuentes con enlace de búsqueda en vez de enlace directo', `${searchLinks}`],
+    ['Rango de años de las fuentes', `${Math.min(...years)}–${Math.max(...years)}`],
+    ['Términos del glosario en nivel D', `${glD} de ${S.GLOSSARY.length}`],
+    ['Ejercicios SBL dedicados (sin ensayos propios)', `${libD}`],
+  ];
+  return `<section class="card"><h2>Auditoría del contenido</h2>${tbl({h: ['Indicador', 'Valor'], r: rows})}
+    ${noTech.length ? `<p class="muted" style="font-size:13.5px">Temas sin ficha técnica todavía: ${noTech.map(esc).join(', ')}.</p>` : ''}
+    <h3>Oportunidades de mejora del contenido</h3>${tbl({h: ['Área', 'Prioridad', 'Oportunidad'], r: S.OPPS})}</section>`;
+}
 V.ruta = () => { const groups = {}; S.ROADMAP.forEach(([g, t, d]) => (groups[g] ||= []).push([t, d])); const done = S.ROADMAP.filter(r => r[2]).length;
   return `<h1>Hoja de ruta</h1><p class="muted">${S.ROADMAP.length} mejoras e ideas para SBL~Tree y Astra Hik's: ${done} ya hechas (✓) y ${S.ROADMAP.length - done} planeadas (○).</p>
     ${Object.entries(groups).map(([g, l]) => `<section class="card"><h2>${esc(g)} <span class="muted" style="font-size:14px">${l.filter(x => x[1]).length}/${l.length}</span></h2><ul class="road">${l.map(([t, d]) => `<li class="${d ? 'done' : ''}">${d ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul></section>`).join('')}`; };
@@ -658,6 +690,8 @@ function index(){
   const add = (sec, id, title, text, ev) => out.push({sec, id, title, text, ev, k: norm(title + ' ' + text)});
   S.ROOTS.forEach(r => add('raiz', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
   S.FISIO.forEach(r => add('fisiologia', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
+  S.FUNCTIONS.forEach(f => add('funciones', 'f-' + slug(f.m), f.m, f.fn.map(x => x.join(' ')).join(' ') + ' ' + (f.note || ''), null));
+  add('funciones', 'maximalismo', S.MAXIMALISM.title, S.MAXIMALISM.sum, S.MAXIMALISM.ev);
   const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
   [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)} ${i.tech ? i.tech.mech + ' ' + i.tech.data.map(r => r.join(' ')).join(' ') : ''}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));

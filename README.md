@@ -63,6 +63,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 
 - Herramientas: evaluador de rutinas (pega cualquier rutina y ve volumen por músculo y huecos), biblioteca de ejercicios con técnica y alternativas, quiz, calculadoras (1RM, proteína, calorías, calentamiento, discos, carga por RIR, tiempo de sesión) y una hoja de ruta con 200 mejoras (`ROADMAP` en `data.js`). Funciona sin internet (`sbl-tree/sw.js`).
 - Fisiología (12 mecanismos) y ficha técnica en 21 temas: mecanismo, estudios con diseño, muestra y resultado numérico, limitaciones, protocolo y cómo medirlo.
+- Mapa de funciones: cada músculo por sus acciones (pecho, deltoides, tríceps, bíceps, antebrazo, abdomen, serrato, manguito rotador, trapecio, cuello) con el ejercicio de cada una y un veredicto verificado (correcto, con matiz, corregido), más el análisis del enfoque maximalista. El motor suma manguito rotador, serrato y cuello (el generador no los programa; el evaluador sí los cuenta) y llega a 179 ejercicios.
 - Pruebas: `node --test sbl-tree/tests/engine.test.mjs` (motor y datos, sin dependencias) y `node astra-hiks/tests/e2e.js` (Astra, requiere Playwright).
 - [`ANALISIS-TECNICO.md`](ANALISIS-TECNICO.md): mediciones de rendimiento y 200 mejoras para cada proyecto (también en la sección *Análisis técnico* del sitio).
 - `sbl-tree/engine.js` es el motor SBL compartido con Astra Hik's: biblioteca de ejercicios, 10 splits, cálculo individual de volumen y RIR, y el generador de rutinas.

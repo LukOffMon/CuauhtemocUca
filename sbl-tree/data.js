@@ -1299,6 +1299,153 @@ GLOSSARY.push(["Keenan flap frontal", "ejercicio", "D", "Variante en plano front
   ["Remo Pendlay", "ejercicio", "D", "Remo con barra desde el piso en cada rep, torso paralelo: explosivo y estricto.", []],
   ["Remo Yates", "ejercicio", "D", "Remo con barra más erguido (~45°) y agarre supino: más carga y más dorsal bajo.", []]);
 
+/* ======================= AMPLIACIÓN 6: anatomía funcional, maximalismo y oportunidades ======================= */
+Object.assign(SOURCES, {
+  ekstrom2003: {t: 'Surface electromyographic analysis of exercises for the trapezius and serratus anterior muscles', a: 'Ekstrom, Donatelli, Soderberg', y: 2003, j: 'Journal of Orthopaedic & Sports Physical Therapy', url: 'https://pubmed.ncbi.nlm.nih.gov/12774999/'},
+  shrug2014: {t: 'Modifying a shrug exercise can facilitate the upward rotator muscles of the scapula', a: 'varios autores', y: 2014, j: 'Clinical Biomechanics', url: 'https://pubmed.ncbi.nlm.nih.gov/24342452/'},
+  ludewig2004: {t: 'Relative balance of serratus anterior and upper trapezius muscle activity during push-up exercises', a: 'Ludewig, Hoff, Osowski, et al.', y: 2004, j: 'American Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/14977678/'},
+  castelein2016: {t: 'Serratus anterior or pectoralis minor: which muscle has the upper hand during protraction exercises?', a: 'Castelein, Cagnie, Parlevliet, Cools', y: 2016, j: 'Manual Therapy', url: 'https://pubmed.ncbi.nlm.nih.gov/26749459/'},
+  kang2019: {t: 'Serratus anterior and upper trapezius electromyographic analysis of the push-up plus exercise: a systematic review and meta-analysis', a: 'Kang, et al.', y: 2019, j: 'Journal of Athletic Training', url: 'https://read.qxmd.com/read/31584855/serratus-anterior-and-upper-trapezius-electromyographic-analysis-of-the-push-up-plus-exercise-a-systematic-review-and-meta-analysis'},
+  ra2003: {t: 'Electromyographic comparison of the upper and lower rectus abdominis during abdominal exercises', a: 'varios autores', y: 2003, j: 'PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/12930172/'},
+  escamilla2006: {t: 'An electromyographic analysis of commercial and common abdominal exercises: implications for rehabilitation and training', a: 'Escamilla, et al.', y: 2006, j: 'Journal of Orthopaedic & Sports Physical Therapy', url: 'https://pubmed.ncbi.nlm.nih.gov/16494072/'},
+  conley1997: {t: 'Specificity of resistance training responses in neck muscle size and strength', a: 'Conley, Stone, Nimmons, Dudley', y: 1997, j: 'European Journal of Applied Physiology', url: 'https://pubmed.ncbi.nlm.nih.gov/9189733'},
+  curlgrip2023: {t: 'Biceps brachii and brachioradialis excitation in biceps curl exercise: different handgrips, different synergy', a: 'varios autores', y: 2023, j: 'PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/36976950/'},
+  bazvalle2019: {t: 'The effects of exercise variation in muscle thickness, maximal strength and motivation in resistance trained men', a: 'Baz-Valle, Schoenfeld, Torres-Unda, et al.', y: 2019, j: 'PLoS ONE', url: 'https://pubmed.ncbi.nlm.nih.gov/31881066/'},
+  fonseca2014: {t: 'Changes in exercises are more effective than in loading schemes to improve muscle strength', a: 'Fonseca, Roschel, Tricoli, et al.', y: 2014, j: 'Journal of Strength and Conditioning Research', url: pm('Fonseca 2014 changes in exercises more effective than loading schemes muscle strength regional hypertrophy quadriceps')},
+  pecheads2021: {t: 'Non-uniform excitation of the pectoralis major muscle during flat and inclined bench press exercises', a: 'varios autores', y: 2021, j: 'PubMed', url: 'https://pubmed.ncbi.nlm.nih.gov/34644424/'},
+});
+/* anatomía funcional: cada músculo por sus acciones (lo que el enfoque maximalista intenta cubrir) */
+const FUNCTIONS = [
+  {m: 'Pectoral mayor', fn: [
+    ['Aducción horizontal', 'Pec deck, aperturas', 'Todo el pecho', 'correcto', 'B'],
+    ['Flexión de hombro (empuje sagital, inclinado)', 'Press sagital en máquina, press inclinado 15–30°', 'Porción clavicular (alta)', 'correcto', 'C'],
+    ['Extensión de hombro desde arriba', 'Pullover con mancuerna', 'Porción esternal (media/baja) + dorsal', 'correcto', 'D'],
+    ['Aducción de hombro (plano frontal)', 'Cruce de cable de alto a bajo', 'Porción esternal y abdominal (media/baja)', 'corregido', 'D'],
+    ['Rotación interna con el brazo abducido', 'Rotación interna tumbado o en polea', 'Todo el pecho (función secundaria, carga baja)', 'matiz', 'D'],
+  ], src: ['pecheads2021'], note: 'La imagen original llama "abducción de hombro (rango bajo)" al cruce de cable hacia abajo: el movimiento es aducción. La porción clavicular se activa más en el press inclinado y la esternal en el plano (EMG, 2021).'},
+  {m: 'Deltoides', fn: [
+    ['Abducción', 'Elevación lateral (máquina, cable, mancuerna)', 'Deltoide lateral', 'correcto', 'B'],
+    ['Flexión', 'Elevación frontal en banco predicador', 'Deltoide anterior', 'matiz', 'C'],
+    ['Abducción horizontal / extensión', 'Pájaros en máquina, en polea', 'Deltoide posterior', 'correcto', 'C'],
+    ['Elevación en "Y" en polea', 'Y-raise en polea', 'Sobre todo deltoide lateral y trapecio inferior', 'corregido', 'D'],
+  ], src: ['larsen2025', 'ekstrom2003'], note: 'El deltoide anterior ya recibe mucho trabajo de cualquier press: la elevación frontal es opcional. El Y-raise no es un ejercicio principal de deltoide posterior; para él, los pájaros.'},
+  {m: 'Tríceps', fn: [
+    ['Extensión de codo con el hombro neutro', 'Pushdown, pushdown con cuff (Quinton press)', 'Cabezas lateral y medial', 'correcto', 'C'],
+    ['Extensión de codo con el brazo arriba', 'Extensión sobre la cabeza, Katana', 'Cabeza larga estirada', 'correcto', 'B'],
+    ['Extensión de hombro (la cabeza larga cruza el hombro)', 'Pullover de tríceps en la mitad superior', 'Cabeza larga', 'matiz', 'D'],
+    ['Extensión con cuff en polea', 'Extensión de tríceps con cuff', 'Las tres cabezas', 'correcto', 'D'],
+  ], src: ['maeo2023'], note: 'La única comparación de hipertrofia sólida es sobre la cabeza ≫ pushdown (Maeo 2023). La cabeza larga también extiende el hombro, pero su aporte en el pullover es menor que el del dorsal.'},
+  {m: 'Bíceps, braquial y braquiorradial', fn: [
+    ['Flexión de codo con el brazo atrás', 'Curl inclinado en polea, Bayesian, curl reclinado', 'Bíceps (cabeza larga estirada)', 'correcto', 'C'],
+    ['Supinación', 'Supinación en polea', 'Bíceps (principal supinador)', 'correcto', 'C'],
+    ['Flexión de codo con muñeca neutra', 'Curl predicador neutro', 'Braquial (el bíceps rinde menos)', 'matiz', 'D'],
+    ['Flexión de codo neutra o prona', 'Curl martillo, curl invertido', 'Braquiorradial', 'matiz', 'C'],
+  ], src: ['curlgrip2023'], note: 'El agarre cambia la activación de bíceps y braquiorradial (2023), pero los estudios son chicos y algunos no ven diferencia. "Mitad superior" para el braquiorradial no tiene respaldo claro: lo seguro es agarre neutro o prono.'},
+  {m: 'Antebrazo', fn: [
+    ['Flexión de muñeca', 'Curl de muñeca', 'Flexores de muñeca', 'correcto', 'D'],
+    ['Flexión de dedos', 'Curl de dedos en polea', 'Flexores de los dedos', 'correcto', 'D'],
+    ['Desviación cubital y radial', 'Martillo cargado de un lado', 'Flexores y extensores (cubitales y radiales)', 'correcto', 'D'],
+    ['Extensión de muñeca y dedos', 'Extensión de muñeca, extensión de dedos con banda', 'Extensores', 'correcto', 'D'],
+    ['Pronación', 'Pronación con mancuerna', 'Pronador redondo', 'correcto', 'D'],
+    ['"Curl con barra prono" como flexor', 'Curl invertido', 'Braquiorradial y extensores (no flexores)', 'corregido', 'D'],
+  ], src: [], note: 'La imagen original pone el curl prono en "flexores": trabaja braquiorradial y extensores de muñeca (que estabilizan). Los flexores de muñeca se entrenan con curl de muñeca y de dedos.'},
+  {m: 'Abdomen y oblicuos', fn: [
+    ['Flexión de columna', 'Crunch en máquina o polea', 'Todo el recto abdominal', 'correcto', 'C'],
+    ['Retroversión pélvica', 'Crunch inverso, inclinación pélvica', 'Recto abdominal (sesgo inferior dudoso)', 'matiz', 'C'],
+    ['Rotación', 'Giro en máquina, rotación en polea', 'Oblicuos', 'correcto', 'D'],
+    ['Flexión lateral', 'Flexión lateral con mancuerna', 'Oblicuos y cuadrado lumbar', 'correcto', 'D'],
+  ], src: ['ra2003', 'escamilla2006'], note: 'Un estudio no encontró diferencia entre la parte alta y la baja del recto abdominal en ningún ejercicio (2003). El crunch inverso inclinado y la elevación de piernas colgado estuvieron entre los de mayor activación (2006). "Abdomen bajo" es más marketing que anatomía.'},
+  {m: 'Serrato anterior', fn: [
+    ['Protracción', 'Serratus punch, lagartija plus', 'Serrato', 'correcto', 'C'],
+    ['Protracción + rotación superior', 'Deslizamiento en pared protraído', 'Serrato y trapecio inferior', 'correcto', 'C'],
+  ], src: ['castelein2016', 'ludewig2004', 'kang2019'], note: 'El serratus punch aisló mejor el serrato frente al pectoral menor (2016); la lagartija plus dio la mayor activación con poco trapecio superior (2004).'},
+  {m: 'Manguito rotador', fn: [
+    ['Rotación interna con el brazo pegado', 'Rotación interna en polea', 'Subescapular', 'correcto', 'D'],
+    ['Elevación en el plano escapular', 'Scaption ("lata llena")', 'Supraespinoso', 'correcto', 'D'],
+    ['Rotación externa (pegado y abducido)', 'Rotación externa en polea o con mancuerna', 'Infraespinoso y redondo menor', 'correcto', 'D'],
+  ], src: [], note: 'Estos músculos son pequeños: poco volumen basta (2–6 series/sem). Útiles para la salud del hombro; casi no cambian la estética.'},
+  {m: 'Trapecio y romboides', fn: [
+    ['Elevación', 'Encogimiento con barra', 'Trapecio superior', 'correcto', 'C'],
+    ['Rotación superior + elevación', 'Lu raise, encogimiento con brazos a 30°', 'Trapecio superior e inferior', 'correcto', 'C'],
+    ['Retracción', 'Kelso shrug', 'Trapecio medio y romboides', 'correcto', 'D'],
+    ['Depresión y rotación superior', 'Y-raise boca abajo, depresión escapular', 'Trapecio inferior', 'correcto', 'C'],
+    ['Rotación descendente', 'Fondos escapulares', 'Romboides, elevador de la escápula, pectoral menor', 'correcto', 'D'],
+  ], src: ['ekstrom2003', 'shrug2014'], note: 'El encogimiento a una mano dio la mayor activación del trapecio superior y el Y boca abajo la del inferior (2003). Un encogimiento con los brazos a 30° activó más trapecio superior e inferior que el normal (2014).'},
+  {m: 'Cuello', fn: [
+    ['Extensión', 'Extensión con arnés', 'Extensores (esplenio, semiespinoso, trapecio)', 'correcto', 'B'],
+    ['Flexión', 'Flexión con disco', 'Esternocleidomastoideo, flexores profundos', 'correcto', 'C'],
+    ['Flexión lateral', 'Con disco o banda', 'Esternocleidomastoideo, escalenos', 'correcto', 'D'],
+    ['Rotación isométrica', 'Con toalla o mano', 'Rotadores', 'correcto', 'D'],
+  ], src: ['conley1997'], note: 'El cuello solo creció con trabajo directo: el entrenamiento general no bastó (Conley 1997). Empieza muy ligero y progresa lento.'},
+];
+const MAXIMALISM = {title: 'Maximalismo: entrenar cada músculo por todas sus funciones', ev: 'C', src: ['kassiano2022var', 'fonseca2014', 'bazvalle2019', 'remmert2025', 'pelland2025'],
+  key: 'Cubrir cada función da variedad regional, pero con 80+ ejercicios cada uno recibe muy pocas series: repártelos en la semana y prioriza.',
+  sum: 'El enfoque maximalista busca un ejercicio para cada acción de cada músculo (más de 80 en total). Tiene lógica anatómica: una variación planeada mejora la hipertrofia regional. El riesgo es diluir el esfuerzo: muchas series de poca calidad, sesiones eternas y músculos grandes con poco volumen.',
+  table: {h: ['Aspecto', 'Evidencia', 'Aplicación'], r: [
+    ['Variedad de ejercicios', 'La variación sistemática mejora la hipertrofia regional; la variación aleatoria y excesiva puede estorbar (Kassiano 2022)', '2–4 ejercicios por músculo grande'],
+    ['Rotar cada 2 semanas', 'Más hipertrofia regional del cuádriceps que solo sentadilla (Fonseca 2014)', 'Variación planeada, no al azar'],
+    ['Variar cada sesión al azar', 'Resultados similares y más motivación en entrenados (Baz-Valle 2019)', 'Útil si te aburres; no es superior'],
+    ['Series por sesión', 'Rendimientos decrecientes después de ~11 fraccionales por músculo (Remmert 2025)', 'Reparte 80 ejercicios en 4–6 días'],
+    ['Músculos accesorios', 'Manguito, serrato, cuello, antebrazo: poco volumen basta', '2–6 series/sem, al final'],
+  ]},
+  apply: ['Usa el mapa de funciones para elegir 2–3 funciones por músculo grande, no todas.', 'Reparte el maximalismo en una semana de 4–6 días; cada ejercicio con 1–3 series duras.', 'Ordena de lo más a lo menos importante para ti: los accesorios al final.', 'Mide: si un músculo no progresa, quizá le falta volumen, no más variedad.']};
+MUSCLES.push(
+  {id: 'manguito', name: 'Manguito rotador', fn: 'Supraespinoso, infraespinoso, redondo menor y subescapular: estabilizan y rotan el hombro.', sets: '2–6 (opcional)', ev: 'D', src: [], key: 'Poco volumen y técnica limpia: rotaciones y scaption con cargas ligeras.',
+    keys: ['No limitan la estética: son para la salud del hombro.', 'Rotación externa con el brazo pegado y abducido, rotación interna y scaption.'],
+    ex: [['Rotación externa en polea (brazo pegado)', 'i', 'Infraespinoso y redondo menor.'], ['Rotación externa con el brazo abducido', 'i', 'Posición de lanzamiento.'], ['Rotación interna en polea (brazo pegado)', 'i', 'Subescapular.'], ['Scaption (elevación en plano escapular)', 'i', 'Supraespinoso, "lata llena".']]},
+  {id: 'serrato', name: 'Serrato anterior', fn: 'Protrae y rota hacia arriba la escápula; mantiene la escápula pegada al tórax.', sets: '2–6 (opcional)', ev: 'C', src: ['castelein2016', 'ludewig2004'], key: 'Serratus punch o lagartija plus: empuja con el hombro, no con el codo.',
+    keys: ['El serratus punch lo aísla mejor que el pectoral menor (2016).', 'La lagartija plus da alta activación con poco trapecio superior (2004).'],
+    ex: [['Serratus punch en polea', 'i', 'Mejor aislamiento.'], ['Lagartija plus', 'c', 'Sin equipo.'], ['Deslizamiento en pared protraído', 'i', 'Serrato y trapecio inferior.']]},
+);
+const neck = MUSCLES.find(m => m.id === 'cuello');
+Object.assign(neck, {name: 'Cuello', fn: 'Flexión, extensión, flexión lateral y rotación de la cabeza.', sets: '4–10', ev: 'B', src: ['conley1997'], key: 'El cuello solo crece con trabajo directo; la extensión con arnés tiene la mejor evidencia.',
+  keys: ['Conley 1997: el área del cuello creció solo en el grupo con entrenamiento directo de extensión.', 'Empieza muy ligero (5–10 % de lo que crees) y progresa lento; nada de rebotes.'],
+  ex: [['Extensión de cuello con arnés', 'i', 'Más evidencia de hipertrofia.'], ['Flexión de cuello con disco', 'i', 'Esternocleidomastoideo.'], ['Flexión lateral de cuello', 'i', 'Escalenos y ECM.'], ['Rotación isométrica de cuello', 'i', 'Sin equipo.']]});
+const pecho = MUSCLES.find(m => m.id === 'pecho'); pecho.src.push('pecheads2021');
+pecho.ex.push(['Press sagital en máquina (pecho alto)', 'c', 'Flexión de hombro: porción clavicular.'], ['Cruce de cable de alto a bajo (aducción de hombro)', 's', 'Aducción: porción media y baja.']);
+MUSCLES.find(m => m.id === 'triceps').ex.push(['Pushdown con cuff (Quinton press)', 'i', 'Cabezas lateral y medial sin agarre.']);
+MUSCLES.find(m => m.id === 'biceps').ex.push(['Supinación en polea', 'i', 'El bíceps es el principal supinador.'], ['Curl predicador agarre neutro (braquial)', 'i', 'Más braquial.']);
+MUSCLES.find(m => m.id === 'antebrazo').ex.push(['Curl de dedos en polea', 'i', 'Flexores de los dedos.'], ['Desviación cubital', 'i', 'Hacia el meñique.'], ['Desviación radial', 'i', 'Hacia el pulgar.'], ['Pronación con mancuerna', 'i', 'Pronador redondo.']);
+MUSCLES.find(m => m.id === 'abdomen').src.push('ra2003', 'escamilla2006');
+MUSCLES.find(m => m.id === 'abdomen').keys.push('No hay buena evidencia de "abdomen bajo" separado: la parte alta y baja del recto se activaron igual en varios ejercicios (2003).');
+MUSCLES.find(m => m.id === 'espalda-media').src.push('ekstrom2003', 'shrug2014');
+MUSCLES.find(m => m.id === 'espalda-media').keys.push('Trapecio inferior: Y-raise boca abajo (mayor activación, 2003). Superior: encogimiento, mejor con los brazos a ~30° (2014).');
+MYTHS.push(
+  ['Hay un ejercicio para el "abdomen bajo"', 'matiz', 'El recto abdominal es un solo músculo; las diferencias de activación entre la parte alta y la baja son pequeñas o no aparecen.', ['ra2003']],
+  ['El cuello crece con sentadillas y peso muerto', 'falso', 'Sin trabajo directo de cuello no hubo hipertrofia de cuello (Conley 1997).', ['conley1997']],
+  ['Más ejercicios distintos siempre es mejor', 'matiz', 'La variación planeada ayuda al crecimiento regional; demasiada variación al azar y pocas series por ejercicio pueden estorbar.', ['kassiano2022var', 'bazvalle2019']],
+);
+GLOSSARY.push(
+  ['Maximalismo', 'concepto', 'C', 'Programa que entrena cada músculo por todas sus funciones (80+ ejercicios repartidos en la semana). Útil para variedad regional; exige repartir bien el volumen.', ['kassiano2022var']],
+  ['Acción articular', 'concepto', 'B', 'El movimiento que produce un músculo en una articulación (flexión, extensión, aducción, rotación…). Elegir ejercicios por acción asegura cubrir cada función.', []],
+  ['Quinton press', 'ejercicio', 'D', 'Pushdown a una mano con brazalete en el antebrazo: extensión de codo con el hombro neutro, sesgo a las cabezas lateral y medial del tríceps.', []],
+  ['Press sagital', 'ejercicio', 'D', 'Empuje en máquina en el plano sagital (flexión de hombro con codos cerca del cuerpo): sesga la porción clavicular del pecho.', []],
+  ['Serratus punch', 'ejercicio', 'C', 'Protracción de la escápula empujando al frente sin doblar el codo: el mejor aislamiento del serrato anterior.', ['castelein2016']],
+  ['Scaption', 'ejercicio', 'D', 'Elevación del brazo en el plano escapular (~30° al frente) con pulgar arriba: supraespinoso con menos riesgo de pinzamiento.', []],
+  ['Rotación descendente', 'concepto', 'D', 'Movimiento de la escápula hacia abajo y adentro (romboides, elevador de la escápula, pectoral menor); se entrena con fondos escapulares.', []],
+  ['Depresión escapular', 'concepto', 'C', 'Bajar los hombros alejándolos de las orejas: trapecio inferior y dorsal.', ['ekstrom2003']],
+);
+/* oportunidades: auditoría de la propia documentación (se calcula sola y se complementa con lo detectado a mano) */
+const OPPS = [
+  ['Precisión', 'P1', 'Varias cifras vienen del resumen y no del texto completo: verificarlas contra el artículo (tamaños del efecto, n, semanas).'],
+  ['Precisión', 'P1', 'Casi todo lo de ejercicios de nicho y músculos accesorios es nivel D (EMG o mecanismo): faltan ensayos de hipertrofia; señalarlo en cada ficha.'],
+  ['Precisión', 'P1', 'EMG no es hipertrofia: marcar explícitamente cuando una recomendación se basa solo en activación.'],
+  ['Precisión', 'P2', 'Unificar cómo se citan los preprints (etiqueta visible "preprint").'],
+  ['Precisión', 'P2', 'Agregar el método de medición (ultrasonido, resonancia, DXA) a cada estudio de las fichas.'],
+  ['Cobertura', 'P1', 'Fichas técnicas para cada músculo (estudios regionales por músculo).'],
+  ['Cobertura', 'P1', 'Mapa de funciones con dibujos de líneas de acción por músculo.'],
+  ['Cobertura', 'P2', 'Programa maximalista de ejemplo repartido en 5–6 días con volumen calculado.'],
+  ['Cobertura', 'P2', 'Guía de máquinas: cómo ajustar asiento, respaldo y rango en las más comunes.'],
+  ['Cobertura', 'P2', 'Técnica de los 3 levantamientos de fuerza con errores comunes.'],
+  ['Cobertura', 'P2', 'Nutrición práctica: menús por fase y presupuesto.'],
+  ['Cobertura', 'P3', 'Lesiones frecuentes con evidencia de rehabilitación activa.'],
+  ['Estructura', 'P2', 'Cada tema debería tener: clave, resumen, ficha técnica, tabla y fuentes; completar los que faltan.'],
+  ['Estructura', 'P2', 'Enlazar cada ejercicio de la biblioteca con su función y su ficha muscular.'],
+  ['Estructura', 'P3', 'Glosario enlazado desde cualquier término dentro del texto.'],
+  ['Verificación', 'P1', 'Revisar el contenido de terceros (videos, imágenes) contra la anatomía antes de agregarlo, como en el mapa de funciones.'],
+  ['Verificación', 'P2', 'Fecha de revisión por tema y aviso cuando pase de 12 meses.'],
+];
+
 for(const list of [TRUNK, FUEL, STRENGTH, RECOVERY]) for(const it of list) it.sum = it.sum || it.rec;
-return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP};
+return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, FUNCTIONS, MAXIMALISM, OPPS, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP};
 })();

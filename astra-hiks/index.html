@@ -464,7 +464,7 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=3"></script>
+<script src="../sbl-tree/engine.js?v=4"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -2585,7 +2585,7 @@ function sblClean(p){
 function sblProfile(){ return sblClean(db.profile.sbl || {}); }
 function sblSel(k, label, list, P){ return `<div class="field"${k === 'level' || k === 'split' ? ' style="grid-column:1/-1"' : ''}><label for="sbl-${k}">${label}</label><select class="inp" id="sbl-${k}" data-sbl="${k}">${list.map(([v, l]) => `<option value="${esc(v)}" ${String(P[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`; }
 function sblDoseHTML(I, planned){
-  const rows = Object.entries(SBLE.MUSCLES).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
+  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => !(SBLE.EXTRA_MUSCLES || []).includes(m) || (planned && planned[m])).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
     return `<tr><td>${esc(n)}${m === I.p.prio ? ' ★' : ''}</td><td class="num">${v.start}</td><td class="num">${v.max}</td>${planned ? `<td class="num ${pl < v.min ? 'low' : ''}">${pl}</td>` : `<td class="num">${v.maint}</td>`}</tr>`; }).join('');
   return `<div class="nums2"><div><span>RIR compuestos</span><b class="num">${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b class="num">${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Ajuste por tu vida</span><b class="num">${Math.round(I.mult * 100)} %</b></div></div>
     ${I.factors.length ? `<p class="muted" style="margin:0;font-size:12.5px">${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}</p>` : ''}
@@ -2652,7 +2652,7 @@ function sblWeekVolume(monStr){
 function sblVolumeHTML(w){
   const vol = sblWeekVolume(w.mon); if(!Object.keys(vol).length) return '';
   const tgt = db.profile.sbl ? SBLE.individual(db.profile.sbl).vol : null;
-  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || tgt).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, t = tgt ? tgt[m].start : null;
+  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || (tgt && !(SBLE.EXTRA_MUSCLES || []).includes(m))).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, t = tgt ? tgt[m].start : null;
     return `<div class="vrow"><span>${esc(n)}</span><div class="bar"><i style="width:${t ? Math.min(100, v / t * 100) : Math.min(100, v / 20 * 100)}%"></i></div><b class="num">${v}${t ? `<small>/${t}</small>` : ''}</b></div>`; }).join('');
   return `<details class="retro-group"><summary><b>Volumen por músculo</b><span class="muted" style="font-size:12.5px">${tgt ? 'series hechas / tu objetivo' : 'series esta semana'}</span></summary><div class="vol-list">${rows}</div>
     ${tgt ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Crea tu perfil SBL para ver tu objetivo por músculo.</p>`}</details>`;

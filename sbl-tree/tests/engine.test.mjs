@@ -50,6 +50,14 @@ test('biblioteca: 50+ ejercicios SBL dedicados, todos con técnica y sin nombres
   for(const k of ['Keenan flap (cuff, a un brazo)', 'Keenan flap frontal (cuff)', 'Keenan flap sagital (cuff)']) assert.equal(E.libOf(k).m, 'dorsales');
   assert.equal(E.generate({days: 3, level: 0}).days.flatMap(d => d.ex).filter(e => E.libOf(e.n).x).length, 0);
 });
+test('músculos accesorios: existen, el generador no los programa y el evaluador sí los cuenta', () => {
+  for(const m of ['manguito', 'serrato', 'cuello']) assert.ok(E.MUSCLES[m] && E.LIB.some(e => e.m === m), m);
+  const g = E.generate({days: 4, split: 'ul4', level: 2});
+  assert.equal(g.days.flatMap(d => d.ex).filter(e => E.EXTRA_MUSCLES.includes(e.m)).length, 0);
+  const a = E.analyze([{name: 'Serratus punch en polea', sets: 2}, {name: 'Rotación externa en polea (brazo pegado)', sets: 2}], 2);
+  assert.equal(a.week.serrato, 4); assert.equal(a.week.manguito, 4);
+  for(const f of S.FUNCTIONS) for(const x of f.fn) assert.ok(['correcto', 'matiz', 'corregido'].includes(x[3]) && 'ABCD'.includes(x[4]), f.m);
+});
 test('reconoce nombres comunes', () => {
   for(const [n, m] of [['Matt Lats', 'dorsales'], ['Lateral Y rise', 'deltoides'], ['Peckfly', 'pecho'], ['TNF extension', 'triceps'], ['Panto', 'cuadriceps'], ['Curl de Isquiotibial acostado', 'isquios']]) assert.equal(E.guessMuscle(n), m, n);
 });
