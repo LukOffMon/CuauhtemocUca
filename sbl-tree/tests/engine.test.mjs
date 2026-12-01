@@ -43,6 +43,13 @@ test('calentamiento y discos', () => {
   assert.deepEqual(E.plates(225, 45, 'lb'), [45, 45]);
   assert.equal(E.warmup(100).length, 4);
 });
+test('biblioteca: 50+ ejercicios SBL dedicados, todos con técnica y sin nombres repetidos', () => {
+  assert.ok(E.LIB.filter(e => e.x).length >= 50);
+  assert.deepEqual(E.LIB.filter(e => !E.cue(e.n)).map(e => e.n), []);
+  const n = E.LIB.map(e => e.n); assert.equal(new Set(n).size, n.length);
+  for(const k of ['Keenan flap (cuff, a un brazo)', 'Keenan flap frontal (cuff)', 'Keenan flap sagital (cuff)']) assert.equal(E.libOf(k).m, 'dorsales');
+  assert.equal(E.generate({days: 3, level: 0}).days.flatMap(d => d.ex).filter(e => E.libOf(e.n).x).length, 0);
+});
 test('reconoce nombres comunes', () => {
   for(const [n, m] of [['Matt Lats', 'dorsales'], ['Lateral Y rise', 'deltoides'], ['Peckfly', 'pecho'], ['TNF extension', 'triceps'], ['Panto', 'cuadriceps'], ['Curl de Isquiotibial acostado', 'isquios']]) assert.equal(E.guessMuscle(n), m, n);
 });

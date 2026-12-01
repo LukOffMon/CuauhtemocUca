@@ -108,6 +108,7 @@ ul.apply{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .tag{font:800 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 6px;align-self:start;margin-top:2px}
 .tag.s{background:color-mix(in srgb,var(--leaf) 18%,transparent);color:var(--leaf)}
 .tag.c{background:color-mix(in srgb,var(--bark) 22%,transparent);color:var(--bark)}
+.tag.x{background:color-mix(in srgb,var(--fruit) 20%,transparent);color:var(--fruit)}
 .tag.i{background:color-mix(in srgb,var(--B) 18%,transparent);color:var(--B)}
 .mus-ex small{grid-column:2;color:var(--muted);font-size:13px}
 
@@ -211,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <footer class="wrap" id="foot"></footer>
 
 <script src="data.js?v=5"></script>
-<script src="engine.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -488,20 +489,21 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
 /* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
 const EE = window.SBLEngine;
 const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-let LIBF = {m: '', t: '', eq: '', q: ''};
+let LIBF = {m: '', t: '', eq: '', q: '', x: ''};
 V.biblioteca = () => {
-  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))));
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))) && (!LIBF.x || e.x));
   const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${LIBF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios con su músculo, tipo, la clave de técnica y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
+  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios (${EE.LIB.filter(e => e.x).length} SBL dedicados, como la Keenan flap, el lat prayer o la elevación lateral egipcia) con su músculo, tipo, la clave de técnica, la curva y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
   <section class="card no-print"><div class="form">
     <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
     <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
     <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
     <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
+    <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
   </div></section>
   <p class="muted">${list.length} resultados</p>
   ${list.map(e => { const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4); return `<article class="card" id="ex-${slug(e.n)}">
-    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3><span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
     <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
     ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="muted" style="font-size:13px">Curva: ${esc(CURVE[c.curve] || c.curve)}</div>` : ''}
     ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
