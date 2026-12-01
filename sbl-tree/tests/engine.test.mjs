@@ -1,0 +1,75 @@
+// Pruebas del motor SBL y de la integridad de los datos. Sin dependencias: node --test sbl-tree/tests/engine.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require = createRequire(import.meta.url);
+globalThis.window = globalThis;
+require('../engine.js'); require('../data.js');
+const E = globalThis.SBLEngine, S = globalThis.SBL;
+
+test('cada split genera días con ejercicios válidos y sin pasar el tope por sesión', () => {
+  for(const sp of E.SPLITS){
+    const g = E.generate({days: sp.days, split: sp.id, level: 2, minutes: 75});
+    assert.equal(g.days.length, sp.d.length, sp.id);
+    for(const d of g.days) for(const e of d.ex){
+      assert.ok(E.libOf(e.n), `${sp.id}: ${e.n} no está en la biblioteca`);
+      assert.ok(e.sets >= 1 && e.sets <= 5, `${e.n} series ${e.sets}`);
+    }
+    for(const v of Object.values(g.planned)) assert.ok(v >= 0);
+  }
+});
+test('el volumen individual baja con mal sueño, estrés y edad, y sube con prioridad', () => {
+  const base = E.individual({level: 2}).vol.pecho.start;
+  assert.ok(E.individual({level: 2, sleep: 5.5, stress: 3}).vol.pecho.start < base);
+  assert.ok(E.individual({level: 2, age: 70}).vol.pecho.start < base);
+  assert.ok(E.individual({level: 2, prio: 'pecho'}).vol.pecho.start > base);
+  assert.ok(E.individual({level: 3}).vol.pecho.start > E.individual({level: 0}).vol.pecho.start);
+});
+test('el evaluador detecta huecos', () => {
+  const a = E.analyze([{name: 'Press de banca', sets: 3}, {name: 'Jalón al pecho', sets: 3}], 2);
+  assert.ok(a.warn.some(w => /cuádriceps/i.test(w)));
+  assert.equal(a.week.pecho, 6); assert.equal(a.week.triceps, 3);
+  const ok = E.analyze(E.template('semimax', {}).ex.map(e => ({name: e.n, sets: e.sets})), 3);
+  assert.deepEqual(ok.warn, []);
+});
+test('cambios de ejercicio solo dentro del mismo músculo', () => {
+  const g0 = E.generate({days: 4, split: 'ul4'}); const e = g0.days[0].ex[0];
+  const alt = E.alternatives(e.n)[0].n;
+  assert.equal(E.generate({days: 4, split: 'ul4', swaps: {'0-0': alt}}).days[0].ex[0].n, alt);
+  assert.equal(E.generate({days: 4, split: 'ul4', swaps: {'0-0': 'Curl femoral sentado'}}).days[0].ex[0].n, e.n);
+});
+test('calentamiento y discos', () => {
+  assert.deepEqual(E.plates(100, 20, 'kg'), [25, 15]);
+  assert.deepEqual(E.plates(225, 45, 'lb'), [45, 45]);
+  assert.equal(E.warmup(100).length, 4);
+});
+test('biblioteca: 50+ ejercicios SBL dedicados, todos con técnica y sin nombres repetidos', () => {
+  assert.ok(E.LIB.filter(e => e.x).length >= 50);
+  assert.deepEqual(E.LIB.filter(e => !E.cue(e.n)).map(e => e.n), []);
+  const n = E.LIB.map(e => e.n); assert.equal(new Set(n).size, n.length);
+  for(const k of ['Keenan flap (cuff, a un brazo)', 'Keenan flap frontal (cuff)', 'Keenan flap sagital (cuff)']) assert.equal(E.libOf(k).m, 'dorsales');
+  assert.equal(E.generate({days: 3, level: 0}).days.flatMap(d => d.ex).filter(e => E.libOf(e.n).x).length, 0);
+});
+test('músculos accesorios: existen, el generador no los programa y el evaluador sí los cuenta', () => {
+  for(const m of ['manguito', 'serrato', 'cuello']) assert.ok(E.MUSCLES[m] && E.LIB.some(e => e.m === m), m);
+  const g = E.generate({days: 4, split: 'ul4', level: 2});
+  assert.equal(g.days.flatMap(d => d.ex).filter(e => E.EXTRA_MUSCLES.includes(e.m)).length, 0);
+  const a = E.analyze([{name: 'Serratus punch en polea', sets: 2}, {name: 'Rotación externa en polea (brazo pegado)', sets: 2}], 2);
+  assert.equal(a.week.serrato, 4); assert.equal(a.week.manguito, 4);
+  for(const f of S.FUNCTIONS) for(const x of f.fn) assert.ok(['correcto', 'matiz', 'corregido'].includes(x[3]) && 'ABCD'.includes(x[4]), f.m);
+});
+test('reconoce nombres comunes', () => {
+  for(const [n, m] of [['Matt Lats', 'dorsales'], ['Lateral Y rise', 'deltoides'], ['Peckfly', 'pecho'], ['TNF extension', 'triceps'], ['Panto', 'cuadriceps'], ['Curl de Isquiotibial acostado', 'isquios']]) assert.equal(E.guessMuscle(n), m, n);
+});
+test('datos: toda fuente citada existe y todo tema tiene clave y nivel', () => {
+  const ids = new Set(Object.keys(S.SOURCES)), bad = [];
+  for(const l of [S.ROOTS, S.FISIO, S.TRUNK, S.FUEL, S.STRENGTH, S.RECOVERY, S.MUSCLES, S.TABLES]) for(const i of l) for(const s of i.src || []) if(!ids.has(s)) bad.push(`${i.id}:${s}`);
+  for(const g of S.GLOSSARY) for(const s of g[4]) if(!ids.has(s)) bad.push(`${g[0]}:${s}`);
+  assert.deepEqual(bad, []);
+  for(const i of [...S.TRUNK, ...S.FUEL, ...S.STRENGTH, ...S.RECOVERY]){ assert.ok(i.key, `${i.id} sin clave`); assert.ok('ABCD'.includes(i.ev), `${i.id} nivel`); }
+  for(const s of Object.values(S.SOURCES)) assert.match(s.url, /^https:\/\//);
+});
+test('el quiz apunta a temas que existen', () => {
+  const all = new Set([...S.TRUNK, ...S.FUEL, ...S.RECOVERY, ...S.STRENGTH, ...S.MUSCLES].map(t => t.id));
+  for(const q of S.QUIZ){ assert.ok(all.has(q[3]), q[3]); assert.ok(q[2] < q[1].length); }
+});

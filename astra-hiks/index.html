@@ -52,6 +52,7 @@ button:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 /* Encabezado */
@@ -461,9 +462,9 @@ window.__t0 = performance.now();</script>
   <button class="tab" data-act="nav" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </div></nav>
 
-<input type="file" id="file" hidden>
+<input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=2"></script>
+<script src="../sbl-tree/engine.js?v=4"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -483,7 +484,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -529,6 +530,14 @@ function seedRoutines(d){
   return d;
 }
 /* deja cualquier copia (vieja, importada o de otra ventana) con la forma actual */
+/* revisión de integridad: quita registros rotos y repara ids duplicados sin perder datos válidos */
+function sanitize(d){
+  const seen = new Set(), fix = x => { if(!x.id || seen.has(x.id)) x.id = uid(); seen.add(x.id); };
+  d.sessions = d.sessions.filter(x => x && typeof x === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) && Array.isArray(x.exercises));
+  for(const x of [...d.sessions, ...d.routines]){ fix(x); x.exercises = (x.exercises || []).filter(e => e && typeof e === 'object'); for(const e of x.exercises){ fix(e); e.name = String(e.name ?? ''); e.note = String(e.note ?? ''); e.sets = Array.isArray(e.sets) ? e.sets.filter(st => st && typeof st === 'object') : []; } }
+  if(d.active && !d.sessions.some(x => x.id === d.active)) d.active = null;
+  return d;
+}
 function normalize(d){
   if(!d || !Array.isArray(d.sessions)) return null;
   d.profile = Object.assign(blankDB().profile, d.profile||{});
@@ -537,7 +546,8 @@ function normalize(d){
   d.routines = Array.isArray(d.routines) ? d.routines : []; d.seeded = Array.isArray(d.seeded) ? d.seeded : [];
   d.body = Array.isArray(d.body) ? d.body : [];
   d.trash = (Array.isArray(d.trash) ? d.trash : []).filter(t => t && t.item && Date.now() - (t.at||0) < 30*864e5);
-  return seedRoutines(d);
+  d.measures = Array.isArray(d.measures) ? d.measures : [];
+  return seedRoutines(sanitize(d));
 }
 let bootState = 'ok';
 function load(){
@@ -591,7 +601,10 @@ function saveNow(){
     /* otra ventana guardó algo que esta no vio: esa versión se aparta como copia antes de escribir */
     if(stored && lastRaw && stored !== lastRaw) mirror(stored, `${today()} otra ventana ${nowHM()}`);
     localStorage.setItem(KEY, raw); lastRaw = raw;
-  }catch(e){ toast('No se pudo guardar en este navegador. Exporta un respaldo.'); return false; }
+  }catch(e){
+    const full = e && (e.name === 'QuotaExceededError' || e.code === 22);
+    toast(full ? 'El almacenamiento del navegador está lleno: vacía la Papelera o descarga un respaldo .json' : 'No se pudo guardar en este navegador. Exporta un respaldo.');
+    return false; }
   mirror(raw); flashSaved();
   return true;
 }
@@ -623,6 +636,11 @@ async function recover(){
   }catch(e){}
 }
 
+/* registro de errores: se guarda aparte (no toca tus datos) y se ve en Perfil → Tus datos */
+const ERRKEY = KEY + '-errores';
+function logError(msg){ try{ const l = JSON.parse(localStorage.getItem(ERRKEY) || '[]'); l.push({at: Date.now(), v: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '', msg: String(msg).slice(0, 300)}); localStorage.setItem(ERRKEY, JSON.stringify(l.slice(-20))); }catch(e){} }
+addEventListener('error', e => { logError(`${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}`); if(!logError.shown){ logError.shown = 1; setTimeout(() => typeof toast === 'function' && toast('Algo falló, pero tus datos están a salvo'), 0); } });
+addEventListener('unhandledrejection', e => logError('promesa: ' + (e.reason && e.reason.message || e.reason)));
 /* ================= Utilidades ================= */
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -657,7 +675,14 @@ function duration(s){
   return b >= a ? b - a : b + 1440 - a;
 }
 const sortKey = s => `${s.date} ${s.start||'00:00'}`;
-const sorted = () => [...db.sessions].sort((a,b) => sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0);
+/* caché por dibujado: dentro de un render los datos no cambian, así que ordenar e indexar se hace una sola vez
+   (con 1 año de historial la Bitácora pasaba de ~17 s a < 1 s en un teléfono lento) */
+let RC = null;
+const rc = (k, fn) => { if(!RC) return fn(); if(!RC.has(k)) RC.set(k, fn()); return RC.get(k); };
+const sortedRaw = () => [...db.sessions].sort((a,b) => sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0);
+const sorted = () => RC ? rc('sorted', sortedRaw).slice() : sortedRaw();
+/* índice por ejercicio: nombre normalizado → apariciones en orden cronológico, con sus estadísticas */
+function exIndex(){ return rc('exidx', () => { const m = new Map(); for(const x of sortedRaw()) for(const e of x.exercises){ const k = norm(e.name); if(!k) continue; if(!m.has(k)) m.set(k, []); m.get(k).push({s: x, ex: e, key: sortKey(x), valid: validSets(e).length > 0, st: exStats(e)}); } return m; }); }
 const getS = id => db.sessions.find(s => s.id === id);
 const activeS = () => db.active ? getS(db.active) : null;
 
@@ -720,6 +745,7 @@ const STLABEL = {mejoro:'Mejoró', igual:'Igual', bajo:'Bajó', nuevo:'Nuevo'};
 
 function prevExercise(s, name){
   const k = norm(name), key = sortKey(s);
+  if(RC){ const l = exIndex().get(k) || []; for(let i = l.length - 1; i >= 0; i--){ const it = l[i]; if(it.s.id !== s.id && it.key < key && it.valid) return {s: it.s, ex: it.ex}; } return null; }
   const list = sorted().filter(x => x.id !== s.id && sortKey(x) < key).reverse();
   for(const x of list){ const e = x.exercises.find(e => norm(e.name) === k && validSets(e).length); if(e) return {s:x, ex:e}; }
   return null;
@@ -727,6 +753,8 @@ function prevExercise(s, name){
 /* mejor marca previa de un ejercicio (en kg, y en placas por separado) */
 function priorBest(s, name){
   const k = norm(name), key = sortKey(s); let top = NaN, pl = NaN, reps = 0;
+  if(RC){ for(const it of exIndex().get(k) || []){ if(it.key >= key) break; if(it.s.id === s.id) continue; const st = it.st;
+      if(!isNaN(st.top) && !(st.top <= top)) top = st.top; if(!isNaN(st.pl) && !(st.pl <= pl)) pl = st.pl; reps = Math.max(reps, st.maxReps); } return {top, pl, reps}; }
   for(const x of db.sessions){
     if(x.id === s.id || sortKey(x) >= key) continue;
     for(const e of x.exercises){ if(norm(e.name) !== k) continue; const st = exStats(e);
@@ -734,7 +762,8 @@ function priorBest(s, name){
   }
   return {top, pl, reps};
 }
-function retro(s){
+function retro(s){ return RC ? rc('retro:' + s.id, () => retro0(s)) : retro0(s); }
+function retro0(s){
   const items = [];
   for(const ex of s.exercises){
     if(!ex.name.trim() || !validSets(ex).length) continue;
@@ -772,7 +801,8 @@ function bestOf(list){
   }
   return best;
 }
-function weekSummary(dateStr){
+function weekSummary(dateStr){ const k = dstr(monday(pdate(dateStr))); return RC ? rc('week:' + k, () => weekSummary0(dateStr)) : weekSummary0(dateStr); }
+function weekSummary0(dateStr){
   const mon = monday(pdate(dateStr)), nextMon = addDays(mon, 7), prevMon = addDays(mon, -7);
   const inRange = (a, b) => db.sessions.filter(s => { const d = pdate(s.date); return d >= a && d < b; });
   const cur = inRange(mon, nextMon), prev = inRange(prevMon, mon);
@@ -1186,7 +1216,8 @@ function renderHello(){
   const n = db.profile.name.trim();
   $('#hello').innerHTML = n ? `${greet()}, <strong>${esc(n.split(/\s+/)[0])}</strong>` : '';
 }
-function render(){
+function render(){ RC = new Map(); try{ render0(); } finally{ RC = null; } }
+function render0(){
   pendingRender = false;
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.v === ({sesion:'historial', rutina:'hoy'}[ui.view] || ui.view) ? 'page' : 'false'));
   $('.tab[data-v="hoy"]')?.classList.toggle('live', !!activeS());
@@ -1328,7 +1359,7 @@ function viewHoy(){
       <div class="eyebrow">Bienvenida</div>
       <h2 class="h-sec">¿Cómo te llamas?</h2>
       <p class="muted" style="margin:0">Tu nombre aparece en la app y en tus PDF. Todo se guarda solo en este dispositivo, sin cuentas, y funciona sin internet.</p>
-      <div class="add-ex"><input class="inp" id="welcome-name" placeholder="Tu nombre" autocomplete="given-name"><button class="btn primary" data-act="save-name">Guardar</button></div>
+      <div class="add-ex"><input class="inp" id="welcome-name" placeholder="Tu nombre" autocomplete="given-name" aria-label="Tu nombre"><button class="btn primary" data-act="save-name">Guardar</button></div>
     </section>` : '';
   const goal = db.profile.goal || 3, daysOn = w.days.filter(Boolean).length;
   return `
@@ -1568,6 +1599,7 @@ function editor(s, mode){
       </section>`;
   const nextId = live ? (s.exercises.find(e => !e.done && !e.skip)?.id) : null;
   return `
+    <h1 class="sr-only">${live ? 'Sesión en curso' : routine ? `Rutina ${esc(s.name)}` : `Sesión del ${esc(fdateLong(s.date))}`}</h1>
     ${head}
     ${analysisHTML(s)}
     <datalist id="ex-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
@@ -1711,6 +1743,8 @@ function viewSessions(){
   for(const s of list){ const k = s.date.slice(0, 7); const m = months.get(k) || {n:0, min:0}; m.n++; m.min += duration(s) || 0; months.set(k, m); }
   let html = `<input class="inp" id="q" type="search" placeholder="Buscar por título o ejercicio…" value="${esc(ui.q)}" aria-label="Buscar sesiones" autocomplete="off">${rchips}<div class="hist">`;
   let curM = '';
+  /* con búsqueda se muestran todas; sin búsqueda, de 40 en 40 */
+  const total = list.length; if(!ui.q) list = list.slice(0, ui.histMore || 40);
   for(const s of list){
     const d = pdate(s.date), mk = s.date.slice(0, 7);
     if(mk !== curM){ curM = mk; const t = months.get(mk); html += `<div class="eyebrow month-label">${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${t.n} ${t.n > 1 ? 'sesiones' : 'sesión'} · ${fmtMin(t.min)}</div>`; }
@@ -1726,7 +1760,7 @@ function viewSessions(){
       <div class="r"><span class="num">${fmtMin(duration(s))}</span>${chip}</div>
     </button>`;
   }
-  return html + '<div class="card empty" id="no-results" hidden>Nada coincide con tu búsqueda.</div></div>';
+  return html + `${list.length < total ? `<button class="btn" data-act="hist-more">Mostrar más (${total - list.length} sesiones)</button>` : ''}<div class="card empty" id="no-results" hidden>Nada coincide con tu búsqueda.</div></div>`;
 }
 /* filtra la lista sin redibujar (no se pierde el teclado mientras escribes) */
 function filterList(){
@@ -1908,6 +1942,7 @@ function viewAjustes(){
       <h2 class="h-sec">Tus datos</h2>
       <p class="muted" style="margin:0">No hay cuentas ni servidores: todo vive en este teléfono (con una segunda copia interna y copias diarias). Descarga un respaldo de vez en cuando o para pasarlo a otro dispositivo.${db.lastBackup ? ` Último respaldo: ${fdateShort(dstr(new Date(db.lastBackup)))}.` : ''}</p>
       <div class="muted" id="store-status" style="font-size:13px"></div>
+      <div class="muted" style="font-size:12.5px">Tus datos ocupan ${Math.max(1, Math.round((lastRaw || '').length / 1024))} KB de ~5 000 KB que permite el navegador.${(() => { try{ const n = JSON.parse(localStorage.getItem(ERRKEY) || '[]').length; return n ? ` <button class="link" data-act="errs">${n} error${n > 1 ? 'es' : ''} registrado${n > 1 ? 's' : ''}</button>` : ''; }catch(e){ return ''; } })()}</div>
       <div class="grid-2">
         <button class="btn" data-act="export-all">${ICON.file} Respaldo .hiks</button>
         <button class="btn" data-act="export-json">${ICON.file} Respaldo completo .json</button>
@@ -2303,6 +2338,7 @@ document.addEventListener('click', e => {
     case 'finish-at': finishSession(b.dataset.hm); break;
     case 'still-here': { const cur = activeS(); if(cur){ cur.lastEditAt = Date.now(); saveNow(); render(); } break; }
     case 'hist-tab': ui.histTab = b.dataset.t; render(); break;
+    case 'hist-more': { const y = scrollY; ui.histMore = (ui.histMore || 40) + 40; render(); scrollTo(0, y); break; }
     case 'hist-r': ui.histR = b.dataset.id; render(); break;
     case 'prog-sort': ui.progSort = b.dataset.v; render(); break;
     case 'ex-detail': showExDetail(b.dataset.k); break;
@@ -2370,6 +2406,8 @@ document.addEventListener('click', e => {
     case 'unit-pref': db.profile.unit = b.dataset.u; saveNow(); render(); break;
     case 'news': showNews(); break;
     case 'sbl': showSBL(); break;
+    case 'errs': { let l = []; try{ l = JSON.parse(localStorage.getItem(ERRKEY) || '[]'); }catch(e){} sheet(`<div class="row"><h2 class="h-sec">Errores registrados</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div><p class="muted" style="margin:0;font-size:13px">Sirven para corregir la app. No contienen tus datos de entrenamiento.</p><pre class="format">${esc(l.map(x => `${new Date(x.at).toLocaleString('es-MX')} · ${x.v} · ${x.msg}`).join('\n'))}</pre><button class="btn" data-act="errs-clear" data-close>Borrar registro</button>`, null, 'Errores'); break; }
+    case 'errs-clear': try{ localStorage.removeItem(ERRKEY); }catch(e){} render(); break;
     case 'templates': closeSheets(); setTimeout(showTemplates, 200); break;
     case 'tpl': createTemplate(b.dataset.id); break;
     case 'swap-ex': showSwap(b.dataset.ex); break;
@@ -2421,7 +2459,7 @@ function showReorder(){
 }
 document.addEventListener('input', e => {
   const el = e.target;
-  if(el.id === 'q'){ ui.q = el.value; filterList(); return; }
+  if(el.id === 'q'){ const had = !!ui.q; ui.q = el.value; if(!had && ui.q){ render(); const i = $('#q'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(_){} } filterList(); return; }
   if(el.id === 'pq'){ ui.pq = el.value; filterList(); return; }
   const f = el.dataset.f; if(!f) return;
   if(f.startsWith('p-')){ db.profile.name = el.value; renderHello(); save(); return; }
@@ -2520,6 +2558,7 @@ function showImport(){
 }
 $('#file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  if(f.size > 8 * 1024 * 1024) return toast('El archivo es demasiado grande (máx. 8 MB)');
   try{ handleImportText(await f.text()); }catch(err){ toast('No se pudo leer el archivo'); }
 });
 setInterval(() => {
@@ -2546,7 +2585,7 @@ function sblClean(p){
 function sblProfile(){ return sblClean(db.profile.sbl || {}); }
 function sblSel(k, label, list, P){ return `<div class="field"${k === 'level' || k === 'split' ? ' style="grid-column:1/-1"' : ''}><label for="sbl-${k}">${label}</label><select class="inp" id="sbl-${k}" data-sbl="${k}">${list.map(([v, l]) => `<option value="${esc(v)}" ${String(P[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`; }
 function sblDoseHTML(I, planned){
-  const rows = Object.entries(SBLE.MUSCLES).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
+  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => !(SBLE.EXTRA_MUSCLES || []).includes(m) || (planned && planned[m])).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
     return `<tr><td>${esc(n)}${m === I.p.prio ? ' ★' : ''}</td><td class="num">${v.start}</td><td class="num">${v.max}</td>${planned ? `<td class="num ${pl < v.min ? 'low' : ''}">${pl}</td>` : `<td class="num">${v.maint}</td>`}</tr>`; }).join('');
   return `<div class="nums2"><div><span>RIR compuestos</span><b class="num">${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b class="num">${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Ajuste por tu vida</span><b class="num">${Math.round(I.mult * 100)} %</b></div></div>
     ${I.factors.length ? `<p class="muted" style="margin:0;font-size:12.5px">${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}</p>` : ''}
@@ -2613,7 +2652,7 @@ function sblWeekVolume(monStr){
 function sblVolumeHTML(w){
   const vol = sblWeekVolume(w.mon); if(!Object.keys(vol).length) return '';
   const tgt = db.profile.sbl ? SBLE.individual(db.profile.sbl).vol : null;
-  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || tgt).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, t = tgt ? tgt[m].start : null;
+  const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || (tgt && !(SBLE.EXTRA_MUSCLES || []).includes(m))).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, t = tgt ? tgt[m].start : null;
     return `<div class="vrow"><span>${esc(n)}</span><div class="bar"><i style="width:${t ? Math.min(100, v / t * 100) : Math.min(100, v / 20 * 100)}%"></i></div><b class="num">${v}${t ? `<small>/${t}</small>` : ''}</b></div>`; }).join('');
   return `<details class="retro-group"><summary><b>Volumen por músculo</b><span class="muted" style="font-size:12.5px">${tgt ? 'series hechas / tu objetivo' : 'series esta semana'}</span></summary><div class="vol-list">${rows}</div>
     ${tgt ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Crea tu perfil SBL para ver tu objetivo por músculo.</p>`}</details>`;
@@ -2752,7 +2791,7 @@ function measuresHTML(){
   const list = Array.isArray(db.measures) ? db.measures : [];
   const last = k => list.filter(x => x.k === k).sort((a, b) => a.date.localeCompare(b.date));
   return `<section class="card stack"><h2 class="h-sec">Medidas</h2>
-    <div class="add-ex"><select class="inp" id="ms-k" style="flex:0 0 auto;width:auto">${MEASURES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><input class="inp" id="ms-v" inputmode="decimal" placeholder="cm"><button class="btn primary" data-act="ms-save">Guardar</button></div>
+    <div class="add-ex"><select class="inp" id="ms-k" style="flex:0 0 auto;width:auto" aria-label="Zona a medir">${MEASURES.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><input class="inp" id="ms-v" inputmode="decimal" placeholder="cm" aria-label="Medida en centímetros"><button class="btn primary" data-act="ms-save">Guardar</button></div>
     <div class="retro-list">${MEASURES.map(([k, l]) => { const h = last(k); if(!h.length) return ''; const a = h[0], b = h[h.length - 1], d = b.v - a.v;
       return `<div class="retro-item" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:center"><span>${l}</span><b class="num">${fmtNum(b.v)} cm</b><span class="num ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}" style="font-size:12.5px">${h.length > 1 ? `${d > 0 ? '+' : ''}${fmtNum(d)} desde ${fdateShort(a.date)}` : fdateShort(b.date)}</span></div>`; }).join('') || '<p class="muted" style="margin:0;font-size:13px">Mide cintura y brazo cada 2–4 semanas, a la misma hora.</p>'}</div></section>`;
 }

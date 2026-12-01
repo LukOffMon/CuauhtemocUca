@@ -170,6 +170,7 @@ function pick(m, t, p, used, idx){
   let pool = LIB.filter(e => e.m === m && e.t === t && okEq(e));
   if(!pool.length) pool = LIB.filter(e => e.m === m && okEq(e));
   if(p.goal !== 'hipertrofia' && t === 'c' && idx === 0){ const k = LIB.find(e => e.m === m && e.k && okEq(e) && !used.has(e.n)); if(k) return k; }
+  if(+p.level <= 1){ const basic = pool.filter(e => !e.x); if(basic.length) pool = basic; }
   const fresh = pool.filter(e => !used.has(e.n));
   return (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
 }
@@ -218,6 +219,9 @@ function generate(profile){
 }
 /* adivina el músculo de un ejercicio por su nombre (para contar volumen de cualquier rutina) */
 const KEYS = [
+  [/cuello|neck|esternocleido/i, 'cuello'],
+  [/serrat|protracci|push-?up plus|lagartija plus|punch/i, 'serrato'],
+  [/rotaci[oó]n (externa|interna)|external rot|internal rot|scaption|manguito|rotator/i, 'manguito'],
   [/lateral|militar|ovh press|overhead press|hombro|deltoid|p[aá]jaro|rear delt|face ?pull|y ?rise|y-raise|\bsp\b/i, 'deltoides'],
   [/keenan|jal[oó]n|pulldown|dominad|pull ?up|pullover|\blats?\b|dorsal/i, 'dorsales'],
   [/remo|row|kelso|encogim|shrug|trapecio|sagi/i, 'espalda-media'],
@@ -226,7 +230,7 @@ const KEYS = [
   [/curl de mu[ñn]eca|wrist|mu[ñn]eca|antebrazo|supination|pronaci|supinaci|reverse curl|curl invertido/i, 'antebrazo'],
   [/pec ?d[eé]c/i, 'pecho'],
   [/curl|b[ií]ceps|bicep|toosa/i, 'biceps'],
-  [/tr[ií]ceps|tricep|extensi[oó]n.*(cabeza|tri)|pushdown|jm|katana|tnf extension|rompecr|skull/i, 'triceps'],
+  [/quinton|tr[ií]ceps|tricep|extensi[oó]n.*(cabeza|tri)|pushdown|jm|katana|tnf extension|rompecr|skull/i, 'triceps'],
   [/hip ?thrust|gl[uú]teo|glute|abduc|hipext|patada/i, 'gluteos'],
   [/aduc|aductor|copenhagen/i, 'aductores'],
   [/sentadilla|squat|prensa|leg press|extensi[oó]n de (rodilla|cu[aá]driceps)|cu[aá]driceps|hack|p[eé]ndulo|panto|zancada|lunge|b[uú]lgara/i, 'cuadriceps'],
@@ -297,6 +301,121 @@ const CUES = {
   'Elevación de talones sentado': ['Rodilla a 90° (sóleo); pausa abajo.', 'abajo'],
   'Crunch en polea': ['Redondea la columna llevando las costillas a la cadera; no jales con los brazos.', 'medio'],
 };
+/* ejercicios SBL dedicados: [nombre, músculo, ayudantes, tipo, equipo, técnica, curva] */
+const SBLX = [
+  ['Keenan flap frontal (cuff)', 'dorsales', [], 's', 'gym', 'Cuff arriba del codo, polea alta al lado; con el codo flexionado baja el brazo hacia las costillas en el plano frontal. Arriba deja que el dorsal se estire; no jales con la mano.', 'arriba'],
+  ['Keenan flap sagital (cuff)', 'dorsales', [], 's', 'gym', 'Cuff arriba del codo, de frente a la polea alta; lleva el codo del frente hacia la cadera (como un pullover con el codo doblado). Torso fijo.', 'arriba'],
+  ['Lat prayer (pullover de rodillas en polea)', 'dorsales', [], 's', 'gym', 'De rodillas frente a la polea alta, brazos casi rectos; lleva la barra o cuerda hacia los muslos con la cadera atrás y estira completo arriba.', 'arriba'],
+  ['Jalón unilateral con cuff', 'dorsales', [], 's', 'gym', 'Cuff en el antebrazo o arriba del codo; jala el codo hacia la cadera sin bíceps. Gran estiramiento arriba con el torso un poco inclinado.', 'abajo'],
+  ['Remo unilateral en polea (codo a la cadera)', 'dorsales', ['biceps'], 's', 'gym', 'Polea a media altura, jala el codo pegado hacia la cadera en arco; al regresar deja que el hombro avance para estirar el dorsal.', 'medio'],
+  ['Remo Meadows', 'dorsales', ['espalda-media', 'biceps'], 'c', 'ambos', 'Barra anclada en esquina, de lado; agarre en el extremo, jala el codo hacia atrás y arriba. Estira completo abajo.', 'medio'],
+  ['Remo Kroc', 'dorsales', ['espalda-media', 'biceps'], 'c', 'ambos', 'Mancuerna pesada a una mano, apoyo en banco; muchas reps con algo de impulso controlado y rango completo.', 'medio'],
+  ['Remo Helms (pecho apoyado con mancuernas)', 'espalda-media', ['dorsales', 'deltoides'], 'c', 'ambos', 'De pie con el pecho apoyado en un banco inclinado; rema sin despegar el pecho. Codos abiertos para espalda alta.', 'medio'],
+  ['Remo Pendlay', 'espalda-media', ['dorsales', 'biceps'], 'c', 'ambos', 'Torso paralelo al suelo; cada rep empieza con la barra en el piso, jala explosivo al abdomen bajo.', 'medio'],
+  ['Remo Yates', 'espalda-media', ['dorsales', 'biceps'], 'c', 'ambos', 'Torso a ~45°, agarre supino; jala la barra a la cadera. Permite más carga que el Pendlay.', 'medio'],
+  ['Y-raise boca abajo (trapecio inferior)', 'espalda-media', ['deltoides'], 'i', 'ambos', 'Boca abajo en banco inclinado, brazos en "Y" con pulgares arriba; sube con las escápulas abajo y atrás.', 'arriba'],
+  ['Encogimiento en polea a una mano', 'espalda-media', [], 'i', 'gym', 'Polea baja al lado, inclínate un poco al lado contrario; sube el hombro hacia la oreja y atrás. Gran rango.', 'arriba'],
+  ['Aperturas con cable en banco inclinado', 'pecho', [], 's', 'gym', 'Banco a 30° entre dos poleas bajas; abre hasta un estiramiento profundo y cierra arriba del pecho.', 'constante'],
+  ['Cruce de cable a una mano', 'pecho', [], 's', 'gym', 'Un brazo a la vez, de lado a la polea; lleva la mano cruzando la línea media para acortar al máximo y estira al regresar.', 'constante'],
+  ['Pec deck a una mano', 'pecho', [], 's', 'gym', 'Un brazo a la vez para más rango: abre hasta que el pecho se estire y cierra más allá de la línea media.', 'abajo'],
+  ['Press inclinado bajo (15°) con mancuernas', 'pecho', ['triceps', 'deltoides'], 'c', 'ambos', 'Banco a 15°: sesga la porción clavicular sin cargar tanto el hombro como a 45°. Baja profundo.', 'abajo'],
+  ['Elevación lateral con cuff (polea detrás)', 'deltoides', [], 's', 'gym', 'Cuff en la muñeca, polea baja detrás del cuerpo; abre hacia afuera hasta la altura del hombro. Tensión desde abajo.', 'abajo'],
+  ['Y-raise en polea', 'deltoides', ['espalda-media'], 's', 'gym', 'Poleas bajas cruzadas, sube las manos en diagonal hacia una "Y" por encima de la cabeza; deltoide lateral y trapecio inferior.', 'abajo'],
+  ['Elevación lateral egipcia', 'deltoides', [], 's', 'ambos', 'Agárrate de un poste e inclínate hacia afuera; la mancuerna o cable queda más pesado abajo, donde el deltoide está estirado.', 'abajo'],
+  ['Lu raise', 'deltoides', ['espalda-media'], 'i', 'ambos', 'Mancuernas ligeras, sube en el plano escapular hasta arriba de la cabeza con pulgares arriba; deltoide y trapecio.', 'arriba'],
+  ['Pájaros en polea cruzados', 'deltoides', ['espalda-media'], 'i', 'gym', 'Poleas a la altura del hombro, cables cruzados; abre los brazos hacia atrás con los codos casi rectos.', 'medio'],
+  ['Reverse pec deck a una mano', 'deltoides', [], 'i', 'gym', 'De lado en la máquina para más rango; lleva el brazo hacia atrás sin juntar la escápula al final.', 'arriba'],
+  ['Press Z', 'deltoides', ['triceps'], 'c', 'ambos', 'Sentado en el suelo con piernas estiradas; press sobre la cabeza sin apoyo de espalda: exige al tronco y al deltoide.', 'medio'],
+  ['Powell raise', 'deltoides', [], 'i', 'ambos', 'Tumbado de lado en banco inclinado, eleva la mancuerna hacia atrás y arriba con el brazo casi recto: deltoide posterior.', 'medio'],
+  ['Curl araña (spider curl)', 'biceps', [], 'i', 'ambos', 'Pecho en banco inclinado, brazos colgando al frente; sube y aprieta arriba. Pesado en la parte acortada.', 'arriba'],
+  ['Curl waiter', 'biceps', [], 'i', 'ambos', 'Sostén una mancuerna por la cabeza con las palmas, como bandeja; codos quietos al frente.', 'medio'],
+  ['Curl de arrastre (drag curl)', 'biceps', [], 'i', 'ambos', 'La barra sube rozando el torso mientras los codos van hacia atrás.', 'medio'],
+  ['Curl predicador en polea a una mano', 'biceps', [], 's', 'gym', 'Banco predicador frente a la polea baja; baja casi hasta extender: la polea mantiene tensión donde el bíceps está estirado.', 'abajo'],
+  ['Curl Zottman', 'biceps', ['antebrazo'], 'i', 'ambos', 'Sube con palmas arriba, gira arriba y baja lento con palmas abajo (braquiorradial).', 'medio'],
+  ['Curl inclinado en polea', 'biceps', [], 's', 'gym', 'Banco inclinado de espaldas a una polea baja; brazo detrás del torso, curl sin adelantar el codo.', 'abajo'],
+  ['Curl de concentración', 'biceps', [], 'i', 'ambos', 'Codo apoyado en la cara interna del muslo; sube sin balanceo y baja completo.', 'medio'],
+  ['Extensión de tríceps tumbado en polea', 'triceps', [], 's', 'gym', 'Tumbado con la cabeza hacia la polea baja, codos apuntando atrás de la cabeza; extiende sin mover el hombro.', 'abajo'],
+  ['Rompecráneos inclinado con barra Z', 'triceps', [], 's', 'ambos', 'Banco inclinado, baja la barra detrás de la cabeza con codos fijos: más estiramiento de la cabeza larga.', 'abajo'],
+  ['Press Tate', 'triceps', [], 'i', 'ambos', 'Mancuernas con codos abiertos, baja al pecho girando las muñecas hacia adentro y extiende.', 'medio'],
+  ['Kickback en polea', 'triceps', [], 'i', 'gym', 'Torso inclinado, brazo pegado al cuerpo; extiende el codo completo hacia atrás. Mejor en polea que con mancuerna.', 'arriba'],
+  ['Reverse nordic', 'cuadriceps', [], 's', 'casa', 'De rodillas, cadera extendida, inclínate hacia atrás controlando con los cuádriceps y regresa. Progresión con ayuda de banda.', 'abajo'],
+  ['Sentadilla sissy en máquina', 'cuadriceps', [], 's', 'gym', 'Pies fijos y espinillas apoyadas; rodillas al frente y torso atrás para estirar el cuádriceps entero.', 'abajo'],
+  ['Sentadilla con talones elevados (ciclista)', 'cuadriceps', ['gluteos'], 'c', 'ambos', 'Talones en una cuña, pies juntos, torso recto; baja profundo con las rodillas muy al frente.', 'abajo'],
+  ['Belt squat', 'cuadriceps', ['gluteos', 'aductores'], 'c', 'gym', 'Carga colgada del cinturón: sentadilla profunda sin cargar la espalda.', 'abajo'],
+  ['Prensa unilateral', 'cuadriceps', ['gluteos', 'aductores'], 'c', 'gym', 'Una pierna a la vez, pie a media plataforma; baja profundo sin que la cadera se despegue.', 'abajo'],
+  ['Spanish squat', 'cuadriceps', [], 'c', 'casa', 'Banda gruesa detrás de las rodillas anclada al frente; siéntate atrás con las espinillas verticales. Amable con el tendón rotuliano.', 'abajo'],
+  ['Extensión de rodilla a una pierna', 'cuadriceps', [], 's', 'gym', 'Respaldo reclinado, una pierna; baja hasta 90°+ y termina con parciales en la mitad flexionada.', 'arriba'],
+  ['Zancada inversa en déficit', 'gluteos', ['cuadriceps', 'aductores'], 'c', 'ambos', 'Pie delantero sobre un escalón bajo, paso atrás profundo; torso un poco al frente para más glúteo.', 'abajo'],
+  ['Peso muerto rumano a una pierna', 'isquios', ['gluteos'], 's', 'ambos', 'Cadera atrás sobre una pierna, la otra se extiende atrás; espalda neutra y estiramiento de isquios abajo.', 'abajo'],
+  ['Peso muerto piernas rígidas', 'isquios', ['gluteos', 'espalda-media'], 's', 'ambos', 'Rodillas casi rectas, baja la barra cerca de las piernas hasta el máximo estiramiento que permita la espalda neutra.', 'abajo'],
+  ['Buenos días con barra', 'isquios', ['gluteos'], 's', 'ambos', 'Barra en la espalda, rodillas ligeramente dobladas; cadera atrás hasta el estiramiento y regresa.', 'abajo'],
+  ['Curl femoral sentado a una pierna', 'isquios', [], 's', 'gym', 'Una pierna, torso inclinado al frente para estirar más los isquios; baja completo.', 'medio'],
+  ['Curl femoral con deslizadores', 'isquios', ['gluteos'], 'i', 'casa', 'Puente de glúteo con los talones en deslizadores o toalla; lleva los talones hacia ti sin bajar la cadera.', 'medio'],
+  ['Pull-through en polea', 'gluteos', ['isquios'], 's', 'gym', 'De espaldas a la polea baja, cuerda entre las piernas; bisagra de cadera y extiende apretando glúteos.', 'abajo'],
+  ['Patada de glúteo en polea', 'gluteos', [], 'i', 'gym', 'Cuff en el tobillo, torso inclinado; lleva la pierna atrás desde la cadera sin arquear la espalda.', 'arriba'],
+  ['Abducción en polea de pie', 'gluteos', [], 'i', 'gym', 'Cuff en el tobillo, de lado a la polea; separa la pierna con el torso un poco al frente.', 'arriba'],
+  ['Hip thrust a una pierna', 'gluteos', ['isquios'], 'c', 'ambos', 'Espalda en banco, una pierna; extiende la cadera completa sin rotar la pelvis.', 'arriba'],
+  ['Step-up alto', 'gluteos', ['cuadriceps'], 'c', 'ambos', 'Cajón a la altura de la rodilla; empuja con el talón de arriba, sin impulso de la pierna de abajo.', 'abajo'],
+  ['Aducción en polea de pie', 'aductores', [], 's', 'gym', 'Cuff en el tobillo, de lado a la polea; cruza la pierna por delante desde un estiramiento amplio.', 'abajo'],
+  ['Sentadilla cosaca', 'aductores', ['cuadriceps', 'gluteos'], 's', 'casa', 'Pies muy abiertos, baja hacia un lado con la otra pierna recta: estiramiento de aductores.', 'abajo'],
+  ['Elevación de talones a una pierna con mancuerna', 'pantorrillas', [], 's', 'ambos', 'Antepié en un escalón, pausa 2 s abajo; una pierna a la vez para más carga.', 'abajo'],
+  ['Burro (donkey calf raise)', 'pantorrillas', [], 's', 'gym', 'Cadera flexionada (máquina o compañero): el gemelo queda más estirado; pausa abajo.', 'abajo'],
+  ['Elevación de talones en Smith', 'pantorrillas', [], 's', 'gym', 'Barra en la espalda, antepié en un disco o escalón; rango completo con pausa abajo.', 'abajo'],
+  ['Crunch con estiramiento en balón', 'abdomen', [], 's', 'ambos', 'Espalda sobre un balón, empieza en extensión (estiramiento) y flexiona la columna.', 'abajo'],
+  ['Crunch inverso en banco inclinado', 'abdomen', [], 'i', 'ambos', 'Cabeza arriba en banco declinado; sube la pelvis hacia el pecho redondeando la espalda baja.', 'arriba'],
+  ['Pallof press', 'abdomen', [], 'i', 'gym', 'De lado a la polea, empuja el agarre al frente y resiste la rotación: antirotación del tronco.', 'constante'],
+  ['Dragon flag', 'abdomen', [], 'c', 'casa', 'Tumbado agarrado del banco, eleva el cuerpo recto y bájalo controlado sin arquear.', 'medio'],
+  ['Curl de muñeca detrás de la espalda', 'antebrazo', [], 'i', 'ambos', 'Barra detrás de los glúteos, deja que ruede a los dedos y flexiona la muñeca.', 'medio'],
+  ['Farmer walk', 'antebrazo', ['espalda-media'], 'c', 'ambos', 'Mancuernas pesadas, camina erguido 20–40 m sin soltar.', 'constante'],
+  ['Pronación y supinación con martillo', 'antebrazo', [], 'i', 'casa', 'Sujeta un martillo o barra con peso en un extremo y gira el antebrazo lento a cada lado.', 'medio'],
+];
+/* se agregan a la biblioteca (sin repetir nombres) con su técnica y curva, marcados como dedicados (x) */
+for(const [n, m, h, t, eq, c, cv] of SBLX){ if(!LIB.some(e => e.n === n)) LIB.push({n, m, h, t, eq, k: false, x: true}); if(!CUES[n]) CUES[n] = [c, cv]; }
+LIB.forEach(e => { if(/Keenan|Kelso|JM press|Katana|Bayesian|Pullover sagital|Curl reclinado/.test(e.n)) e.x = true; });
+
+Object.assign(CUES, {"Aperturas con mancuernas": ["Banco plano, codos un poco doblados; baja hasta estirar el pecho sin pasar de la línea del hombro. Arriba la tensión casi desaparece.", "abajo"], "Lagartijas con déficit": ["Manos sobre discos o asas para bajar el pecho más abajo que las manos; cuerpo recto.", "abajo"], "Jalón a una mano arrodillado": ["De rodillas junto a la polea, estira arriba con el torso un poco inclinado al lado contrario y lleva el codo a la cadera.", "abajo"], "Pullover con mancuerna": ["Espalda alta cruzada en el banco, cadera baja; baja la mancuerna detrás de la cabeza con codos un poco doblados.", "abajo"], "Remo con mancuerna a una mano": ["Mano y rodilla en el banco; jala el codo hacia la cadera y estira completo abajo.", "medio"], "Remo en máquina codos abiertos": ["Pecho al respaldo, codos a la altura del pecho; junta las escápulas al final.", "medio"], "Remo con barra": ["Torso a ~45°, espalda neutra; jala la barra al abdomen bajo sin rebotar.", "medio"], "Encogimientos con mancuerna": ["Sube los hombros hacia las orejas, pausa 1 s y baja completo; sin girar los hombros.", "arriba"], "Press militar con barra": ["De pie, glúteos apretados; la barra pasa cerca de la cara y termina sobre la mitad del pie.", "medio"], "Pájaros con mancuerna": ["Torso casi paralelo al suelo, brazos casi rectos; abre hacia los lados sin juntar escápulas.", "medio"], "Extensión sobre la cabeza con mancuerna": ["Mancuerna a dos manos detrás de la cabeza, codos apuntando arriba; baja hasta un estiramiento profundo.", "abajo"], "Press cerrado": ["Agarre a la anchura de los hombros, codos pegados; baja al pecho bajo.", "medio"], "Curl de muñeca": ["Antebrazos apoyados, deja que la barra ruede hasta los dedos y flexiona la muñeca completo.", "medio"], "Extensión de muñeca": ["Palmas abajo, antebrazos apoyados; sube el dorso de la mano con peso ligero y rango completo.", "medio"], "Curl invertido": ["Agarre prono con barra EZ; codos quietos, sube sin balanceo (braquiorradial y braquial).", "medio"], "Sentadilla goblet profunda": ["Mancuerna al pecho, codos entre las rodillas; baja lo más profundo posible con el torso erguido.", "abajo"], "Sissy squat": ["Talones elevados, rodillas al frente y torso atrás; baja hasta donde controles y sube con cuádriceps.", "abajo"], "Nordic curl": ["Tobillos sujetos, cuerpo recto de rodillas a cabeza; baja lo más lento posible y ayúdate con las manos al final.", "abajo"], "Peso muerto convencional": ["Barra sobre la mitad del pie, espalda neutra y bracing; empuja el suelo y extiende cadera y rodilla a la vez.", "abajo"], "Zancadas caminando": ["Pasos largos, rodilla de atrás casi al piso; torso un poco al frente para más glúteo.", "abajo"], "Copenhagen plank": ["Plancha lateral con la pierna de arriba sobre el banco; sostén con la cadera alineada. Empieza con la rodilla apoyada.", "constante"], "Elevación de piernas colgado": ["Colgado sin balanceo, sube las piernas redondeando la pelvis hacia el pecho.", "arriba"], "Ab wheel": ["Desde rodillas, rueda al frente con las costillas abajo y la espalda sin arquear; regresa con el abdomen.", "abajo"], "Rotación con cable": ["De lado a la polea, brazos al frente; gira el tronco desde las costillas, no desde los brazos.", "medio"], "Elevación lateral tumbado de lado": ["Tumbado de lado en banco inclinado, sube la mancuerna desde abajo del cuerpo: tensión con el deltoide estirado.", "abajo"], "Hip thrust en máquina": ["Cinturón sobre la cadera, barbilla abajo; extiende la cadera completa y sostén 1 s.", "arriba"], "Remo sentado en polea": ["Pecho alto, jala el agarre al abdomen y deja que los hombros avancen al regresar para estirar.", "medio"], "Press Larsen / banca con pausa": ["Pausa de 1–2 s en el pecho (o pies en el aire en el Larsen) para quitar el rebote y el impulso de piernas.", "medio"], "Face pull": ["Cuerda a la altura de la cara, jala separando las manos hacia las orejas con rotación externa.", "arriba"], "Elevación de tibial": ["Espalda contra la pared, talones al frente; sube las puntas de los pies lo más posible.", "arriba"]});
+/* músculos accesorios del enfoque maximalista: el generador no los programa por defecto; el evaluador sí los cuenta */
+Object.assign(MUSCLES, {manguito: 'Manguito rotador', serrato: 'Serrato anterior', cuello: 'Cuello'});
+Object.assign(SIZE, {manguito: .35, serrato: .35, cuello: .35});
+const EXTRA_MUSCLES = ['manguito', 'serrato', 'cuello'];
+/* ejercicios por función (enfoque maximalista): [nombre, músculo, ayudantes, tipo, equipo, técnica, curva] */
+const FUNCX = [
+  ['Press sagital en máquina (pecho alto)', 'pecho', ['deltoides', 'triceps'], 'c', 'gym', 'Empuje en el plano sagital (flexión de hombro con los codos cerca del cuerpo, agarres hacia arriba): sesga la porción clavicular. Asiento bajo para que las manos suban en diagonal.', 'medio'],
+  ['Pullover con mancuerna para pecho (esternal)', 'pecho', ['dorsales'], 's', 'ambos', 'Extensión de hombro desde arriba de la cabeza con codos algo doblados: la porción esternal (media/baja) trabaja junto con el dorsal. Baja hasta un estiramiento cómodo.', 'abajo'],
+  ['Rotación interna con el brazo abducido (pecho)', 'pecho', ['manguito'], 'i', 'ambos', 'Tumbado o con polea, brazo a 90° del torso y codo a 90°; gira el antebrazo hacia adelante y abajo. El pectoral mayor es rotador interno; cargas ligeras y control.', 'medio'],
+  ['Cruce de cable de alto a bajo (aducción de hombro)', 'pecho', [], 's', 'gym', 'Poleas altas, brazos casi rectos; baja las manos hacia la cadera en el plano frontal: es aducción de hombro, que sesga la porción esternal y abdominal (media/baja).', 'constante'],
+  ['Elevación frontal en banco predicador', 'deltoides', [], 'i', 'ambos', 'Pecho apoyado en el cojín del predicador, mancuernas colgando; eleva al frente hasta la altura del hombro. Aísla el deltoide anterior sin balanceo.', 'medio'],
+  ['Scaption (elevación en plano escapular)', 'manguito', ['deltoides'], 'i', 'ambos', 'Brazos ~30° al frente del plano lateral, pulgares arriba ("lata llena"); sube hasta la altura del hombro. Supraespinoso con poco pinzamiento.', 'arriba'],
+  ['Rotación externa en polea (brazo pegado)', 'manguito', ['deltoides'], 'i', 'gym', 'Codo pegado al costado (toalla entre brazo y torso), codo a 90°; gira el antebrazo hacia afuera. Infraespinoso y redondo menor.', 'medio'],
+  ['Rotación externa con el brazo abducido', 'manguito', ['deltoides'], 'i', 'ambos', 'Brazo a 90° del torso, codo a 90°; gira el antebrazo hacia arriba y atrás sin mover el codo. Infraespinoso y redondo menor en posición de lanzamiento.', 'medio'],
+  ['Rotación interna en polea (brazo pegado)', 'manguito', ['pecho'], 'i', 'gym', 'Codo pegado al costado; gira el antebrazo hacia el abdomen. Subescapular.', 'medio'],
+  ['Serratus punch en polea', 'serrato', [], 'i', 'gym', 'De espaldas a la polea, brazo al frente; empuja solo con el hombro hacia adelante (protracción) sin doblar el codo. Mejor aislamiento del serrato frente al pectoral menor.', 'arriba'],
+  ['Lagartija plus', 'serrato', ['pecho'], 'c', 'casa', 'Arriba de la lagartija, empuja el suelo para separar las escápulas (protracción) y sostén 1 s.', 'arriba'],
+  ['Deslizamiento en pared protraído', 'serrato', ['espalda-media'], 'i', 'casa', 'Antebrazos en la pared con un rodillo, empuja la pared (protracción) mientras subes los brazos: serrato y trapecio inferior.', 'arriba'],
+  ['Pushdown con cuff (Quinton press)', 'triceps', [], 'i', 'gym', 'Brazalete en el antebrazo cerca de la muñeca, a una mano junto al cuerpo; extiende el codo sin agarre. Con el hombro neutro sesga las cabezas lateral y medial.', 'arriba'],
+  ['Pullover de tríceps (mitad superior)', 'triceps', ['dorsales'], 's', 'gym', 'Máquina o polea de pullover: trabaja solo la mitad de arriba (brazos sobre la cabeza). La cabeza larga extiende el hombro y aquí trabaja estirada.', 'arriba'],
+  ['Extensión de tríceps en polea con cuff', 'triceps', [], 'i', 'gym', 'Cuff en el antebrazo, a una mano; extiende el codo completo sin depender del agarre. Sirve para las tres cabezas.', 'arriba'],
+  ['Curl predicador agarre neutro (braquial)', 'biceps', ['antebrazo'], 'i', 'ambos', 'Predicador con mancuerna en agarre neutro: el bíceps rinde menos con la muñeca neutra y el braquial toma más carga. Baja casi hasta extender.', 'abajo'],
+  ['Supinación en polea', 'biceps', [], 'i', 'gym', 'Codo a 90° y pegado; gira la mano de palma abajo a palma arriba contra la polea. El bíceps es el principal supinador.', 'medio'],
+  ['Curl de dedos en polea', 'antebrazo', [], 'i', 'gym', 'Barra o agarre de polea baja; deja que ruede a las puntas de los dedos y ciérralos completo. Flexores de los dedos.', 'medio'],
+  ['Extensión de dedos con banda', 'antebrazo', [], 'i', 'casa', 'Banda alrededor de los dedos; ábrelos contra la resistencia. Extensores, buen equilibrio para el agarre.', 'arriba'],
+  ['Desviación cubital', 'antebrazo', [], 'i', 'ambos', 'Martillo o mancuerna cargada de un solo lado detrás de ti; mueve la muñeca hacia el meñique.', 'medio'],
+  ['Desviación radial', 'antebrazo', [], 'i', 'ambos', 'Martillo o mancuerna cargada al frente; mueve la muñeca hacia el pulgar.', 'medio'],
+  ['Pronación con mancuerna', 'antebrazo', [], 'i', 'ambos', 'Mancuerna cargada de un lado, antebrazo apoyado; gira la palma hacia abajo. Pronador redondo.', 'medio'],
+  ['Curl martillo en mitad superior', 'antebrazo', ['biceps'], 'i', 'ambos', 'Agarre neutro, rango medio-alto. El braquiorradial trabaja más en agarre neutro o prono; la evidencia sobre el rango exacto es mixta.', 'medio'],
+  ['Crunch inverso con inclinación pélvica', 'abdomen', [], 'i', 'ambos', 'De rodillas o tumbado, lleva la pelvis hacia las costillas (retroversión) redondeando la zona lumbar.', 'arriba'],
+  ['Crunch en máquina', 'abdomen', [], 's', 'gym', 'Flexiona la columna desde las costillas, no desde la cadera; rango completo con estiramiento arriba.', 'medio'],
+  ['Giro en máquina (oblicuos)', 'abdomen', [], 'i', 'gym', 'Sentado con la cadera fija, gira el torso desde las costillas contra la resistencia, controlado en ambos sentidos.', 'medio'],
+  ['Flexión lateral con mancuerna', 'abdomen', [], 'i', 'ambos', 'De pie, mancuerna en una mano; inclínate hacia el lado de la mancuerna y sube con el lado contrario. Oblicuos y cuadrado lumbar.', 'medio'],
+  ['Encogimiento con barra', 'espalda-media', [], 'i', 'ambos', 'Barra al frente, brazos rectos; sube los hombros hacia las orejas y pausa. Un encogimiento con los brazos algo abiertos (~30°) suma rotación superior.', 'arriba'],
+  ['Depresión escapular (fondos de escápula)', 'espalda-media', ['dorsales'], 'i', 'ambos', 'En paralelas o colgado, brazos rectos; baja los hombros alejándolos de las orejas y sube. Trapecio inferior.', 'medio'],
+  ['Fondos escapulares sentado (rotación descendente)', 'espalda-media', [], 'i', 'casa', 'Sentado con manos al lado de la cadera, empuja hacia abajo para levantar el cuerpo con los brazos rectos: rotación descendente (romboides, elevador de la escápula, pectoral menor).', 'medio'],
+  ['Flexión de cuello con disco', 'cuello', [], 'i', 'ambos', 'Tumbado boca arriba con la cabeza fuera del banco y un disco ligero en la frente (con toalla); lleva la barbilla al pecho.', 'medio'],
+  ['Extensión de cuello con arnés', 'cuello', ['espalda-media'], 'i', 'ambos', 'Arnés en la cabeza, torso inclinado; extiende el cuello hacia atrás sin arquear la espalda. Es el movimiento con más evidencia de hipertrofia de cuello.', 'medio'],
+  ['Flexión lateral de cuello', 'cuello', [], 'i', 'ambos', 'Tumbado de lado con disco ligero en la sien, o con banda; lleva la oreja al hombro.', 'medio'],
+  ['Rotación isométrica de cuello', 'cuello', [], 'i', 'casa', 'Con una toalla o la mano, resiste el intento de girar la cabeza 10–20 s por lado. Seguro y sin equipo.', 'constante'],
+];
+for(const [n, m, h, t, eq, c, cv] of FUNCX){ if(!LIB.some(e => e.n === n)) LIB.push({n, m, h, t, eq, k: false, x: true}); if(!CUES[n]) CUES[n] = [c, cv]; }
 function cue(name){ return CUES[name] ? {cue: CUES[name][0], curve: CUES[name][1]} : null; }
 function libOf(name){ const k = String(name).toLowerCase().trim(); return LIB.find(e => e.n.toLowerCase() === k) || null; }
 function alternatives(name, equip){ const m = (libOf(name) || {}).m || guessMuscle(name); if(!m) return []; return LIB.filter(e => e.m === m && e.n.toLowerCase() !== String(name).toLowerCase() && (equip !== 'casa' || e.eq !== 'gym')); }
@@ -350,5 +469,5 @@ function plates(total, bar, unit){
   const out = []; for(const p of P){ while(side >= p - 1e-9){ out.push(p); side -= p; } } return out;
 }
 function estimateMinutes(ex){ return Math.round(ex.reduce((a, e) => a + (+e.sets || 0) * (e.t === 'c' ? 3 : 2.2), 0) + 5); }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, guessMuscle, helpersOf, toHiks, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.1'};
+root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.3'};
 })(typeof window !== 'undefined' ? window : globalThis);

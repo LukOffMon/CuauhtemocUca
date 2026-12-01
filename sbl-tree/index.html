@@ -7,6 +7,11 @@
 <meta name="description" content="Science based lifting ordenado y listo para aplicar: volumen, fallo, rango de movimiento, nutrición, guía por músculo, glosario de nicho y generador de rutinas. Con nivel de evidencia y fuentes.">
 <meta name="theme-color" content="#0b1410">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="SBL~Tree · science based lifting">
+<meta property="og:description" content="Hipertrofia y fuerza según la evidencia más reciente: volumen, fallo, rango de movimiento, nutrición, guía por músculo, evaluador de rutinas y generador. Con nivel de evidencia y fuentes.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1410'/%3E%3Cpath d='M32 54V30M32 38l-10-8M32 34l11-9M32 44l-8 6M32 44l8 6' stroke='%23c9a86a' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='20' r='11' fill='%2367d18d'/%3E%3Ccircle cx='19' cy='27' r='7' fill='%2367d18d' opacity='.75'/%3E%3Ccircle cx='45' cy='24' r='7' fill='%2367d18d' opacity='.75'/%3E%3C/svg%3E">
 <style>
 /* Tema: bosque oscuro por defecto, claro si el teléfono lo pide. Columna única, mobile first. */
@@ -103,6 +108,7 @@ ul.apply{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .tag{font:800 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 6px;align-self:start;margin-top:2px}
 .tag.s{background:color-mix(in srgb,var(--leaf) 18%,transparent);color:var(--leaf)}
 .tag.c{background:color-mix(in srgb,var(--bark) 22%,transparent);color:var(--bark)}
+.tag.x{background:color-mix(in srgb,var(--fruit) 20%,transparent);color:var(--fruit)}
 .tag.i{background:color-mix(in srgb,var(--B) 18%,transparent);color:var(--B)}
 .mus-ex small{grid-column:2;color:var(--muted);font-size:13px}
 
@@ -160,6 +166,15 @@ table.tb td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:t
 table.tb tr:nth-child(even) td{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
 table.tb td.low{color:var(--fruit);font-weight:800}
 table.tb a{color:var(--fg);font-weight:650}
+.tech summary{color:var(--bark)}
+.studies{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.study{border-left:3px solid var(--B);background:var(--surface-2);border-radius:0 10px 10px 0;padding:8px 12px}
+.study .st{font-size:14px}.study .st span{color:var(--muted)}
+.study .n{font:12.5px var(--mono);color:var(--muted);margin-top:2px}
+.study .r{margin-top:4px;font-weight:600;font-size:14.5px}
+.skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--leaf);color:var(--ink);padding:8px 12px;border-radius:10px;font-weight:700}
+.skip:focus{left:12px}
+h1:focus{outline:none}
 .fav{border:0;background:none;font-size:17px;line-height:1;padding:4px;color:var(--bark);flex:none}
 .csv{align-self:flex-end;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--muted)}
 th[data-dir="asc"]::after{content:" ▲"} th[data-dir="desc"]::after{content:" ▼"} table.tb th{cursor:pointer}
@@ -183,6 +198,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 </style>
 </head>
 <body>
+<a class="skip" href="#view">Saltar al contenido</a>
 <header><div class="wrap">
   <div class="bar">
     <a class="brand" href="#inicio" aria-label="SBL~Tree, inicio"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56V30M32 38l-10-8M32 34l11-9M32 46l-9 6M32 46l9 6" stroke="var(--bark)" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="19" r="11" fill="var(--leaf)"/><circle cx="18" cy="27" r="7" fill="var(--leaf)" opacity=".7"/><circle cx="46" cy="24" r="7" fill="var(--leaf)" opacity=".7"/></svg><b>SBL<i>~</i>Tree</b></a>
@@ -192,11 +208,11 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
   </div>
   <nav class="sections" id="nav" aria-label="Secciones"></nav>
 </div></header>
-<main class="wrap" id="view"></main>
+<main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=4"></script>
-<script src="engine.js?v=2"></script>
+<script src="data.js?v=6"></script>
+<script src="engine.js?v=4"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -210,9 +226,9 @@ async function copy(text, label){ try{ await navigator.clipboard.writeText(text)
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 const SECTIONS = [
-  ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
-  ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
-  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'],
+  ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
+  ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
+  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
@@ -231,7 +247,18 @@ function itemCard(it){
       ${it.apply ? `<ul class="apply">${it.apply.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       ${srcLinks(it.src)}
     </details>
+    ${it.tech ? techHTML(it.tech) : ''}
   </article>`;
+}
+/* ficha técnica: mecanismo, estudios con números, limitaciones, protocolo y cómo medir */
+function techHTML(t){
+  return `<details class="more tech"><summary>Ficha técnica</summary>
+    <p style="margin:6px 0"><b>Mecanismo.</b> ${esc(t.mech)}</p>
+    ${t.data && t.data.length ? `<div class="studies">${t.data.map(([st, d, n, r]) => `<div class="study"><div class="st"><b>${esc(st)}</b> · <span>${esc(d)}</span></div>${n && n !== '—' ? `<div class="n">${esc(n)}</div>` : ''}<div class="r">${esc(r)}</div></div>`).join('')}</div>` : ''}
+    ${t.limits && t.limits !== '—' ? `<p class="muted" style="margin:6px 0"><b>Limitaciones.</b> ${esc(t.limits)}</p>` : ''}
+    ${t.protocol ? `<p style="margin:6px 0 2px"><b>Protocolo.</b></p><ol class="apply">${t.protocol.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    ${t.measure && t.measure !== '—' ? `<p class="muted" style="margin:6px 0"><b>Cómo medirlo en ti.</b> ${esc(t.measure)}</p>` : ''}
+  </details>`;
 }
 
 /* ---- Vistas ---- */
@@ -245,7 +272,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Técnica y alternativas de cada ejercicio.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -289,6 +316,17 @@ V.claves = () => {
     <ol class="keys card">${K.map(([t, sec, id]) => `<li><a href="#${sec}/${id}" style="color:var(--fg);text-decoration:none">${esc(t)}</a></li>`).join('')}</ol>
     ${group('Raíz · principios', 'raiz', S.ROOTS)}${group('Tronco · variables', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Recuperación', 'recuperacion', S.RECOVERY)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Ramas · músculos', 'musculos', S.MUSCLES, m => m.name)}`;
 };
+V.fisiologia = () => `<h1>Fisiología</h1><p class="muted">Los mecanismos detrás de cada recomendación: por qué funciona lo que funciona.</p>
+  ${S.FISIO.map(r => `<article class="card" id="${r.id}" data-ev="${r.ev}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
+    <p class="rec">${esc(r.sum)}</p><ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
+const VERD = {correcto: ['Correcto', 'cierto'], matiz: ['Con matiz', 'matiz'], corregido: ['Corregido', 'falso']};
+V.funciones = () => { const M = S.MAXIMALISM;
+  return `<h1>Mapa de funciones</h1><p class="muted">Cada músculo por sus acciones: qué ejercicio cubre cada una y qué región trabaja. Cada afirmación del enfoque maximalista se verificó contra la anatomía y la evidencia: <span class="verdict cierto">Correcto</span> <span class="verdict matiz">Con matiz</span> <span class="verdict falso">Corregido</span></p>
+  <article class="card" id="maximalismo" data-ev="${M.ev}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(M.title)}</h2>${evBadge(M.ev)}</div>${keyBox(M.key)}<p class="rec">${esc(M.sum)}</p>${tbl(M.table)}<ul class="apply">${M.apply.map(a => `<li>${esc(a)}</li>`).join('')}</ul>${srcLinks(M.src)}</article>
+  <div class="chips no-print">${S.FUNCTIONS.map(f => `<a class="chip" href="#funciones/f-${slug(f.m)}" style="text-decoration:none;color:inherit">${esc(f.m)}</a>`).join('')}</div>
+  ${S.FUNCTIONS.map(f => `<section class="card" id="f-${slug(f.m)}"><h2>${esc(f.m)}</h2>
+    <div class="studies">${f.fn.map(([act, ex, reg, v, ev]) => `<div class="study" style="border-left-color:var(--${ev})"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="flex:1;min-width:0">${esc(act)}</b><span class="verdict ${VERD[v][1]}">${VERD[v][0]}</span><span class="ev ${ev}">${ev}</span></div><div class="n">${esc(ex)}</div><div class="r">${esc(reg)}</div></div>`).join('')}</div>
+    ${f.note ? `<p class="muted" style="font-size:14px">${esc(f.note)}</p>` : ''}${srcLinks(f.src)}</section>`).join('')}`; };
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
@@ -376,7 +414,7 @@ V.programa = () => {
     <div class="nums"><div><span>RIR compuestos</span><b>${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b>${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Tope por sesión</span><b>${I.sessionCap} series fraccionales/músculo</b></div><div><span>Ajuste por tu vida</span><b>${Math.round(I.mult * 100)} %</b></div></div>
     ${I.factors.length ? `<p class="muted" style="font-size:13.5px">Ajustes: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}.</p>` : ''}
     <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>Mínimo</th><th>Mantener</th><th>Plan</th></tr></thead><tbody>
-      ${Object.entries(MN).map(([m, n]) => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(n)}${m === P.prio ? ' ★' : ''}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 2) / 2}</td></tr>`; }).join('')}
+      ${Object.entries(MN).filter(([m]) => !E.EXTRA_MUSCLES.includes(m) || g.planned[m]).map(([m, n]) => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(n)}${m === P.prio ? ' ★' : ''}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 2) / 2}</td></tr>`; }).join('')}
     </tbody></table></div>
     <p class="muted" style="font-size:13px">Series fraccionales por semana. "Plan" es lo que da la rutina de abajo; si queda bajo el mínimo (en rojo), sube los minutos por sesión o los días. "Máximo" es hasta donde conviene subir si sigues progresando y recuperando.</p></section>
   ${g.days.map((d, i) => `<section class="card day"><div class="row"><span class="eyebrow">Día ${i + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></div>
@@ -459,20 +497,21 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
 /* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
 const EE = window.SBLEngine;
 const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-let LIBF = {m: '', t: '', eq: '', q: ''};
+let LIBF = {m: '', t: '', eq: '', q: '', x: ''};
 V.biblioteca = () => {
-  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))));
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))) && (!LIBF.x || e.x));
   const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${LIBF[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios con su músculo, tipo, la clave de técnica y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
+  return `<h1>Biblioteca de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios (${EE.LIB.filter(e => e.x).length} SBL dedicados, como la Keenan flap, el lat prayer o la elevación lateral egipcia) con su músculo, tipo, la clave de técnica, la curva y alternativas. Los marcados como <span class="tag s">estirado</span> cargan el músculo en la posición larga.</p>
   <section class="card no-print"><div class="form">
     <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
     <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
     <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
     <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
+    <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
   </div></section>
   <p class="muted">${list.length} resultados</p>
   ${list.map(e => { const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4); return `<article class="card" id="ex-${slug(e.n)}">
-    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3><span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
     <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
     ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="muted" style="font-size:13px">Curva: ${esc(CURVE[c.curve] || c.curve)}</div>` : ''}
     ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
@@ -520,6 +559,38 @@ const FAV = new Set(store.get('fav', []));
 V.favoritos = () => { const all = [...S.ROOTS.map(t => ['raiz', t]), ...S.TRUNK.map(t => ['tronco', t]), ...S.FUEL.map(t => ['nutricion', t]), ...S.RECOVERY.map(t => ['recuperacion', t]), ...S.STRENGTH.map(t => ['fuerza', t]), ...S.MUSCLES.map(t => ['musculos', t])].filter(([, t]) => FAV.has(t.id));
   return `<h1>Favoritos</h1><p class="muted">Toca ☆ en cualquier tema para guardarlo aquí (se guarda en este dispositivo).</p>${all.length ? tbl({h: ['Tema', 'La clave'], r: []}).replace('<tbody></tbody>', `<tbody>${all.map(([sec, t]) => `<tr><td><a href="#${sec}/${t.id}">${esc(t.title || t.name)}</a></td><td>${esc(t.key || '')}</td></tr>`).join('')}</tbody>`) : '<div class="card muted">Aún no tienes favoritos.</div>'}`; };
 /* ---- Hoja de ruta (las 200 mejoras) ---- */
+V.analisis = () => { const A = S.AUDIT; let filt = store.get('au-f', '');
+  const block = (name, rows) => { const done = rows.filter(r => r[3]).length, groups = {}; rows.forEach(r => (groups[r[0]] ||= []).push(r));
+    return `<section class="card"><h2>${esc(name)}</h2><p class="muted">${done} hechas en este parche · ${rows.length - done} planeadas</p>
+      ${Object.entries(groups).map(([g, l]) => `<details class="more"${g === 'Rendimiento' ? ' open' : ''}><summary>${esc(g)} <span class="muted" style="font-weight:500">(${l.filter(r => r[3]).length}/${l.length})</span></summary>${tbl({h: ['Prioridad', 'Mejora', 'Estado'], r: l.sort((a, b) => a[1].localeCompare(b[1])).map(r => [r[1], r[2], r[3] ? '✓ hecha' : 'planeada'])})}</details>`).join('')}</section>`; };
+  return `<h1>Análisis técnico</h1><p class="muted">Medido el ${A.measured} en un teléfono emulado con la CPU 4× más lenta y un año de datos simulados. 200 mejoras para cada proyecto, por área y prioridad (P0 crítico · P1 alto · P2 medio · P3 bajo).</p>
+    <section class="card"><h2>Hallazgos medidos</h2>${tbl({h: ['Medida', 'Antes', 'Después'], r: [['Astra · Bitácora', '17 092 ms', '~400 ms'], ['Astra · Perfil', '16 559 ms', '~1 000 ms'], ['Astra · Inicio', '1 082 ms', '170 ms'], ['Astra · Sesión en vivo', '389 ms', '247 ms'], ['SBL~Tree · carga', '200 ms', '—'], ['SBL~Tree · Tronco', '195 ms (1 546 nodos)', '—'], ['SBL~Tree · búsqueda', '17 ms', '—']]})}
+      <p class="muted" style="font-size:13.5px">Causa del problema de Astra: cada retro volvía a ordenar y recorrer todo el historial por cada ejercicio. Se resolvió ordenando e indexando una sola vez por dibujado; los resultados son idénticos (prueba automática).</p></section>
+    ${contentAudit()}
+    ${block("Astra Hik's", A.astra)}${block('SBL~Tree', A.sbl)}`; };
+/* auditoría del contenido: se calcula sola con los datos actuales */
+function contentAudit(){
+  const topics = [...S.TRUNK, ...S.FUEL, ...S.STRENGTH, ...S.RECOVERY], src = Object.values(S.SOURCES);
+  const lv = l => [...topics, ...S.MUSCLES, ...S.FISIO].filter(t => t.ev === l).length;
+  const noTech = topics.filter(t => !t.tech).map(t => t.title);
+  const searchLinks = src.filter(x => /pubmed\.ncbi\.nlm\.nih\.gov\/\?term=/.test(x.url)).length;
+  const pre = src.filter(x => /preprint/i.test(x.j)).length, years = src.map(x => x.y).filter(y => y > 1990);
+  const recent = src.filter(x => x.y >= 2024).length;
+  const glD = S.GLOSSARY.filter(g => g[2] === 'D').length;
+  const libD = window.SBLEngine ? SBLEngine.LIB.filter(e => e.x).length : 0;
+  const rows = [
+    ['Temas con ficha técnica', `${topics.length - noTech.length} de ${topics.length}`],
+    ['Niveles de evidencia (temas, músculos, fisiología)', `A ${lv('A')} · B ${lv('B')} · C ${lv('C')} · D ${lv('D')}`],
+    ['Fuentes', `${src.length} (${recent} de 2024–2026, ${pre} preprints)`],
+    ['Fuentes con enlace de búsqueda en vez de enlace directo', `${searchLinks}`],
+    ['Rango de años de las fuentes', `${Math.min(...years)}–${Math.max(...years)}`],
+    ['Términos del glosario en nivel D', `${glD} de ${S.GLOSSARY.length}`],
+    ['Ejercicios SBL dedicados (sin ensayos propios)', `${libD}`],
+  ];
+  return `<section class="card"><h2>Auditoría del contenido</h2>${tbl({h: ['Indicador', 'Valor'], r: rows})}
+    ${noTech.length ? `<p class="muted" style="font-size:13.5px">Temas sin ficha técnica todavía: ${noTech.map(esc).join(', ')}.</p>` : ''}
+    <h3>Oportunidades de mejora del contenido</h3>${tbl({h: ['Área', 'Prioridad', 'Oportunidad'], r: S.OPPS})}</section>`;
+}
 V.ruta = () => { const groups = {}; S.ROADMAP.forEach(([g, t, d]) => (groups[g] ||= []).push([t, d])); const done = S.ROADMAP.filter(r => r[2]).length;
   return `<h1>Hoja de ruta</h1><p class="muted">${S.ROADMAP.length} mejoras e ideas para SBL~Tree y Astra Hik's: ${done} ya hechas (✓) y ${S.ROADMAP.length - done} planeadas (○).</p>
     ${Object.entries(groups).map(([g, l]) => `<section class="card"><h2>${esc(g)} <span class="muted" style="font-size:14px">${l.filter(x => x[1]).length}/${l.length}</span></h2><ul class="road">${l.map(([t, d]) => `<li class="${d ? 'done' : ''}">${d ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul></section>`).join('')}`; };
@@ -618,8 +689,11 @@ function index(){
   const out = [];
   const add = (sec, id, title, text, ev) => out.push({sec, id, title, text, ev, k: norm(title + ' ' + text)});
   S.ROOTS.forEach(r => add('raiz', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
+  S.FISIO.forEach(r => add('fisiologia', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
+  S.FUNCTIONS.forEach(f => add('funciones', 'f-' + slug(f.m), f.m, f.fn.map(x => x.join(' ')).join(' ') + ' ' + (f.note || ''), null));
+  add('funciones', 'maximalismo', S.MAXIMALISM.title, S.MAXIMALISM.sum, S.MAXIMALISM.ev);
   const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
-  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)}`, i.ev)));
+  [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)} ${i.tech ? i.tech.mech + ' ' + i.tech.data.map(r => r.join(' ')).join(' ') : ''}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
@@ -643,7 +717,11 @@ function route(){
   const [sec, anchor] = decodeURIComponent(location.hash.slice(1) || 'inicio').split('/');
   const view = V[sec] ? sec : 'inicio';
   $('#nav').innerHTML = SECTIONS.map(([id, name]) => `<a href="#${id}" ${id === view ? 'aria-current="page"' : ''}>${esc(name)}</a>`).join('');
-  const v = $('#view'); v.innerHTML = V[view](); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
+  const v = $('#view');
+  try{ v.innerHTML = V[view](); }
+  catch(err){ v.innerHTML = `<section class="card"><h1>Esta sección no cargó</h1><p class="muted">Recarga la página. Si sigue fallando, prueba otra sección; el resto del sitio funciona.</p><pre class="code">${esc(err && err.message)}</pre></section>`; }
+  v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
+  if(route.moved){ const h = v.querySelector('h1'); if(h){ h.tabIndex = -1; h.focus({preventScroll: true}); } } route.moved = true;
   document.title = view === 'inicio' ? 'SBL~Tree' : `${SECTIONS.find(s => s[0] === view)[1]} · SBL~Tree`;
   if(view === 'calculadoras'){ calc(); calc2(); }
   enhance();
