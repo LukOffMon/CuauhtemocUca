@@ -91,7 +91,7 @@ test('figuras, gráficas y plan: todo ejercicio tiene figura, toda fuente existe
   for(const p of S.PLAN){ assert.ok(p.t && p.obj && p.como && p.met && p.tool && 'ABCD'.includes(p.ev), p.t); for(const s of p.src) assert.ok(ids.has(s), p.t + ':' + s); }
 });
 test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () => {
-  const fs = await import('node:fs'); require('../photos.js');
+  const fs = await import('node:fs'); require('../photos.js'); require('../ideas.js');
   const P = globalThis.SBLPhotos, src = fs.readFileSync(new URL('../photos.js', import.meta.url), 'utf8');
   const map = JSON.parse(src.slice(src.indexOf('const MAP = ') + 12, src.indexOf('};', src.indexOf('const MAP = ')) + 1));
   const astra = fs.readFileSync(new URL('../../astra-hiks/index.html', import.meta.url), 'utf8');
@@ -112,4 +112,25 @@ test('SBL prioriza máquinas y poleas: en gimnasio la rutina no lleva peso libre
   assert.ok(free.days.flatMap(d => d.ex).some(e => !E.isMachine(e)));
   const casa = E.generate({days: 3, level: 2, minutes: 75, equip: 'casa'});
   assert.ok(casa.days.flatMap(d => d.ex).every(e => E.libOf(e.n).eq !== 'gym'));
+});
+test('450 ideas: 225 por producto, sin repetidas', async () => {
+  if(!S.IDEAS) require('../ideas.js');
+  for(const k of ['sbl', 'astra']){ const l = S.IDEAS[k]; assert.equal(l.length, 225, k); assert.equal(new Set(l.map(x => x.t)).size, 225, k); assert.ok(l.every(x => x.area && x.t)); }
+});
+test('figuras: asignación explícita y ángulos articulares dentro de rangos anatómicos', () => {
+  const F = globalThis.SBLFigures, Ph = globalThis.SBLPhotos, {P, solve} = F._test;
+  const visibles = E.LIB.filter(e => !Ph.photoOf(e.n) && !F.hidden(e.n));
+  /* todo ejercicio sin foto tiene un dibujo revisado a mano o se oculta */
+  for(const e of E.LIB.filter(e => !Ph.photoOf(e.n))) assert.ok(F.MAP.includes(e.n) || F.hidden(e.n), `sin asignación revisada: ${e.n}`);
+  const N = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; }, dir = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+  const LIM = {codo: [-8, 150], rodilla: [-5, 150], cadera: [-30, 135], hombro: [-60, 200], tobillo: [-40, 60]};
+  for(const k of new Set(visibles.map(e => F.patternOf(e.n, e.m)))){
+    const [view, A, B] = P[k]; if(view !== 'side') continue;
+    for(const p of [A, B]){
+      const J = solve(p), T = dir(J.hip, J.sh); let hombro = N(T + 180 - dir(J.shoulder, J.elbow)); if(hombro < -60) hombro += 360;
+      const a = {codo: N(dir(J.shoulder, J.elbow) - dir(J.elbow, J.wrist)), rodilla: N(dir(J.knee, J.ankle) - dir(J.hip, J.knee)), cadera: N(T + 180 - dir(J.hip, J.knee)), hombro, tobillo: N(dir(J.ankle, J.toe) - (dir(J.knee, J.ankle) - 90))};
+      if((p.ra ?? 1) < .8){ a.codo = 0; a.hombro = 90; }
+      for(const [j, [lo, hi]] of Object.entries(LIM)) assert.ok(a[j] >= lo && a[j] <= hi, `${k}: ${j} ${Math.round(a[j])}°`);
+    }
+  }
 });
