@@ -219,3 +219,26 @@ Impacto: **A** alto · **M** medio · **B** bajo. Esfuerzo: **S** horas · **M**
 - **Después:** #7, #22–24, #93, #99.
 
 *Mediciones reproducibles: los scripts de auditoría usan Playwright con archivos locales (sin red), así que los tiempos reales en un teléfono con 4G serán mayores; las proporciones entre vistas sí son representativas.*
+
+## Progreso
+
+### Semana 1 · hecho (2 de diciembre de 2026)
+
+| # | Qué se hizo | Antes → después (medido) |
+|---|---|---|
+| 12 | El tope de cada sesión usa los minutos estimados; nunca quita un ejercicio ni rompe la cobertura | Días >10 min sobre lo pedido: 12 % → 4,4 %; rutinas completas: 560/560 |
+| 39 | Marca «sin verificar» / «no corresponde» junto a cada video (respeta lo revisado en «Revisar videos») | 179 videos sin aviso → todos marcados hasta que alguien los revise |
+| 51 | Colores del tema claro oscurecidos | Enlaces 3,85 → 5,24:1 · naranja 3,91 → 5,05:1 · amarillo 3,94 → 5,69:1 |
+| 52 | Encabezado de sección para lectores de pantalla cuando una vista salta de h1 a h3 | 12 saltos → 0 |
+| 53 | Plan maestro y Pendientes con su título como h1 | 2 vistas sin h1 → 0 |
+| 54 | Chips y enlaces de ejercicio con alto mínimo de 36 px | — |
+| 62 | Cadenas: cada músculo se dibuja al abrirlo | Ya no está entre las vistas lentas (antes 606 ms y 8.400 nodos) |
+| 63 | Biblioteca con `content-visibility` | 837 → 190 ms |
+| 64 | Comparar escuelas y plantillas se calculan al abrir su panel | Generador 307 → 163 ms |
+| 72 | Una sola definición de `V.programa` y `planText` | 3 → 1; index.html 178 → 171 KB |
+| 81 | GitHub Actions corre motor, datos y las dos e2e en cada PR y push a main | Sin CI → CI |
+| 86 | Prueba e2e que abre todas las vistas: sin error, un h1 y sin desborde | — |
+| 91 | Íconos PNG 192/512, maskable, apple-touch-icon y og:image | Solo SVG → instalable en iOS y Android |
+| 96 | El asistente de Astra muestra volumen, reps, RIR, técnica, mesociclo y segunda prioridad, y la rutina muestra tempo y técnica | — |
+
+Pendiente de la semana 1: **#31** (verificar videos) necesita a una persona viéndolos; queda la marca «sin verificar» mientras tanto.

@@ -499,7 +499,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.15.1';
+const APP_VERSION = '3.16.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2660,7 +2660,7 @@ setInterval(() => {
    El motor (../sbl-tree/engine.js) calcula volumen por músculo, RIR y arma la rutina con un split ya hecho.
    Las rutinas SBL se agregan aparte (llevan "sbl"); la rutina base full Body nunca se toca. */
 const SBLE = window.SBLEngine || null;
-const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress'];
+const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
   const d = SBLE.DEFAULT_PROFILE, out = {};
   for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
@@ -2697,6 +2697,12 @@ function showSBL(pre){
       ${sblSel('goal', 'Objetivo', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']], P)}
       ${sblSel('minutes', 'Minutos por sesión', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']], P)}
       ${sblSel('prio', 'Músculo prioritario', [['','Ninguno'], ...Object.entries(SBLE.MUSCLES)], P)}
+      ${sblSel('prio2', 'Segunda prioridad', [['','Ninguna'], ...Object.entries(SBLE.MUSCLES)], P)}
+      ${sblSel('vol', 'Volumen semanal', [['mev','Mínimo efectivo (MEV)'],['mav','Adaptativo (MAV)'],['mrv','Alto (MRV)']], P)}
+      ${sblSel('rep', 'Rango de reps', [['sbl','SBL según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)']], P)}
+      ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados']], P)}
+      ${sblSel('tech', 'Técnica de intensidad', [['','Ninguna'],['parciales','Parciales estirados'],['myo','Myo-reps'],['drop','Drop sets']], P)}
+      ${sblSel('meso', 'Mesociclo', [[4,'4 semanas + descarga'],[5,'5 semanas + descarga'],[6,'6 semanas + descarga'],[8,'8 semanas + descarga']], P)}
       ${sblSel('equip', 'Equipo', [['gym','Gimnasio completo'],['casa','Casa']], P)}
       ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas (SBL)'],['libre','Peso libre']], P)}
       ${sblSel('age', 'Edad', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']], P)}
@@ -2708,7 +2714,7 @@ function showSBL(pre){
     <div class="note-ok" style="display:block"><b>${esc(sp.name)}</b> · <span class="muted">${esc(sp.why)}</span></div>
     ${sblDoseHTML(g.ind, g.planned)}
     <div class="stack" style="gap:8px">${g.days.map((d, i) => `<details class="retro-group"${i === 0 ? ' open' : ''}><summary><b>SBL ${i + 1} · ${esc(d.name)}</b><span class="muted num" style="font-size:12.5px">${d.ex.length} ej · ${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></summary>
-      <div class="names">${d.ex.map(e => `<div><b style="color:var(--fg)">${esc(e.n)}</b> <span class="num">${e.sets}×${esc(e.reps)}</span> · ${esc(e.rir)} · ${esc(e.rest)}</div>`).join('')}</div></details>`).join('')}</div>
+      <div class="names">${d.ex.map(e => `<div><b style="color:var(--fg)">${esc(e.n)}</b> <span class="num">${e.sets}×${esc(e.reps)}</span> · ${esc(e.rir)} · tempo ${esc(e.tempo || '')} · ${esc(e.rest)}${e.tech ? `<br><span class="muted" style="font-size:12px">${esc(e.tech)}</span>` : ''}</div>`).join('')}</div></details>`).join('')}</div>
     ${hasOld ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbl-replace" checked style="width:20px;height:20px"> Reemplazar mis rutinas SBL anteriores</label>' : ''}
     <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
     <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en SBL~Tree</a>`;

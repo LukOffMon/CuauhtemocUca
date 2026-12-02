@@ -91,7 +91,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));
     const cards = document.querySelectorAll('.cr').length, links = [...document.querySelectorAll('.cr a[href^="https://www.tiktok.com/@"]')].length;
     location.hash = '#programa'; await new Promise(r => setTimeout(r, 700)); const sel = document.querySelector('[data-p="school"]'); sel.value = 'fbeod'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 500));
-    const out = [cards, links, document.querySelectorAll('.card.day').length, /FBEOD/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
+    const out = [cards, links, document.querySelectorAll('.card.day5').length, /FBEOD/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
     const s2 = document.querySelector('[data-p="school"]'); s2.value = 'sbl'; s2.dispatchEvent(new Event('change', {bubbles: true})); return out; });
   check('creadores SBL con sus perfiles y escuela FBEOD en el generador', r14[0] === 14 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
 
@@ -110,7 +110,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('expedientes completos dentro de SBL~Tree con índice', r16[0] === '#expediente/yo_talks' && /YO/.test(r16[1]) && r16[2] > 10 && r16[3] && r16[4] === '#creadores' && r16[5] >= 14, r16.join(' / '));
 
   // 17. plan maestro dentro de SBL~Tree
-  const r17 = await p.evaluate(async () => { location.hash = '#plan-maestro'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-plan'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('table').length]; });
+  const r17 = await p.evaluate(async () => { location.hash = '#plan-maestro'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-plan'); return [d.querySelector('h1, h2')?.textContent || '', d.querySelectorAll('table').length]; });
   check('plan maestro dentro de SBL~Tree', /Plan maestro/.test(r17[0]) && r17[1] >= 6, r17.join(' / '));
 
   // 18. fase 1: tu gimnasio y molestias en la rutina
@@ -145,7 +145,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     document.querySelector('[data-act="live-apply"]')?.click(); await new Promise(r => setTimeout(r, 400)); const P = JSON.parse(localStorage.getItem('sbl-profile'));
     out.push(Object.keys(P.adj || {}).length + (P.swapsLive || []).length > 0);
     const sel = document.querySelector('[data-p="ss"]'); sel.value = '1'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 400));
-    out.push(document.querySelectorAll('.ss-tag').length > 0 && document.querySelectorAll('.card.day select.swap').length === document.querySelectorAll('.card.day .ex').length, /~\d+ min/.test(document.querySelector('.card.day').textContent));
+    out.push(document.querySelectorAll('.ss-tag').length > 0 && document.querySelectorAll('.card.day5 select.swap').length === document.querySelectorAll('.card.day5 .ex5').length, /~\d+ min/.test(document.querySelector('.card.day5').textContent));
     document.querySelector('[data-act="live-reset"]')?.click(); await new Promise(r => setTimeout(r, 300)); const s2 = document.querySelector('[data-p="ss"]'); s2.value = ''; s2.dispatchEvent(new Event('change', {bubbles: true}));
     localStorage.removeItem('astra-hiks-v1'); return out; });
   check('rutina viva con historial de Astra, aplicar ajustes y superseries con minutos', r20b[0] && r20b[1] >= 10 && r20b[2] && r20b[3] && r20b[4] && r20b[5], r20b.join(' / '));
@@ -154,8 +154,9 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r21 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-kelso-shrug'; await new Promise(r => setTimeout(r, 900));
     const k = document.querySelector('#ex-kelso-shrug'); const out = [/guía de su patrón/.test(k.querySelector('.learn summary')?.textContent || ''), /fatiga/.test(k.textContent)];
     location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900)); out.push(/Otro video/.test(document.querySelector('#ex-jalon-al-pecho').textContent));
-    location.hash = '#programa'; await new Promise(r => setTimeout(r, 900)); out.push(document.querySelectorAll('.cmp-school tbody tr').length, document.querySelectorAll('.why a[href^="http"]').length);
+    location.hash = '#programa'; await new Promise(r => setTimeout(r, 900)); const lz = document.querySelector('[data-lazy="schools"]'); lz.open = true; await new Promise(r => setTimeout(r, 300)); out.push(document.querySelectorAll('.cmp-school tbody tr').length, document.querySelectorAll('.why a[href^="http"]').length);
     document.querySelector('[data-school-pick="antpost"]').click(); await new Promise(r => setTimeout(r, 400)); out.push(JSON.parse(localStorage.getItem('sbl-profile')).school);
+    document.querySelector('[data-lazy="schools"]').open = true; await new Promise(r => setTimeout(r, 300));
     document.querySelector('[data-school-pick="sbl"]').click(); await new Promise(r => setTimeout(r, 300));
     location.hash = '#aprender'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelectorAll('.route').length);
     const cb = document.querySelector('[data-learn="Jalón al pecho"]'); cb.click(); await new Promise(r => setTimeout(r, 300)); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Jalón al pecho'], document.querySelector('#ruta-basicos').textContent.includes('1 / 12'));
@@ -163,8 +164,16 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 3 && r21[7] && r21[8], r21.join(' / '));
 
   // 22. pendientes dentro de SBL~Tree
-  const r22 = await p.evaluate(async () => { location.hash = '#pendientes'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-pend'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('h3').length]; });
+  const r22 = await p.evaluate(async () => { location.hash = '#pendientes'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-pend'); return [d.querySelector('h1, h2')?.textContent || '', d.querySelectorAll('h2').length]; });
   check('pendientes dentro de SBL~Tree', /Pendientes/.test(r22[0]) && r22[1] >= 8, r22.join(' / '));
+
+  // 23. análisis maestro #86: todas las vistas cargan sin error, con un solo h1 y sin desborde horizontal
+  const r23 = await p.evaluate(async () => { const bad = []; const secs = [...document.querySelectorAll('#nav a')].map(a => a.getAttribute('href').slice(1));
+    for(const s of secs){ location.hash = s; await new Promise(r => setTimeout(r, s === 'plan-maestro' || s === 'pendientes' || s === 'expediente' ? 900 : 250)); const v = document.querySelector('#view');
+      if(v.querySelector('section.card > h1 + p.muted + pre.code') && /no cargó/.test(v.textContent)) bad.push(s + ': error'); if(/Esta sección no cargó/.test(v.textContent)) bad.push(s + ': error');
+      if(v.querySelectorAll('h1').length !== 1) bad.push(s + ': ' + v.querySelectorAll('h1').length + ' h1'); if(document.documentElement.scrollWidth > innerWidth + 1) bad.push(s + ': desborde'); }
+    return [secs.length, bad]; });
+  check('todas las vistas: sin error, un h1 y sin desborde', r23[0] >= 30 && !r23[1].length, `${r23[0]} vistas · ${r23[1].join(', ')}`);
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
