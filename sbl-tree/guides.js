@@ -86,14 +86,81 @@ const GUIDES = {
   'Elevación de talones a una pierna con mancuerna': G('Un pie en un escalón, mancuerna en la mano del mismo lado, la otra mano en un soporte.', 'Sube a la punta lo más alto posible.', 'Baja hasta el máximo estiramiento y pausa.', 'Gemelos de una pierna.', 'No rebotas y no te ayudas con la mano.',
     ['Rebotar.', 'Ayudarte mucho con la mano.', 'Rango corto.'], ['La pausa abajo', 'La subida completa', 'El apoyo ligero'], 'Sin mancuerna.', 'Con más peso o pausa de 3 s.'),
 };
+/* guías por patrón (fase 4): para los ejercicios sin guía propia. Se combinan con la clave de técnica de cada ejercicio. */
+const P = (set, up, down, ok, look) => ({set, up, down, ok, look});
+const PAT = {
+  press: P('Escápulas atrás y abajo, pies firmes, agarre o manerales a la altura del pecho.', 'Empuja hasta casi extender los codos, sin chocar ni bloquear de golpe.', 'Regresa controlado hasta sentir el pecho estirado, codos a 45–60° del torso.', 'Los hombros no se van hacia adelante y bajas hasta el estiramiento.', ['La profundidad de la bajada', 'Los codos a 45–60°', 'Las escápulas fijas']),
+  fly: P('Brazos casi rectos con el codo un poco doblado y fijo; escápulas atrás.', 'Cierra los brazos en arco hasta juntar las manos al frente del pecho.', 'Abre en arco hasta sentir el pecho estirado, sin doblar más el codo.', 'El ángulo del codo no cambia en toda la serie.', ['El codo fijo', 'El estiramiento al abrir', 'Las escápulas atrás']),
+  dips: P('Manos en las barras, hombros abajo y lejos de las orejas, cuerpo un poco inclinado adelante para el pecho.', 'Empuja hasta extender los codos sin encoger los hombros.', 'Baja controlado hasta que el hombro quede a la altura del codo o un poco más.', 'No balanceas las piernas y bajas sin dolor de hombro.', ['La profundidad', 'Los hombros abajo', 'El control de la bajada']),
+  pushup: P('Manos un poco más anchas que los hombros, cuerpo en línea, glúteo y abdomen apretados.', 'Empuja el piso hasta extender los codos.', 'Baja hasta que el pecho casi toque el piso (o más con apoyos).', 'La cadera no se cae ni sube en pico.', ['El cuerpo en línea', 'Los codos a 45°', 'La profundidad']),
+  pull: P('Agarre firme, rodillas trabadas o cuerpo colgando, torso casi vertical.', 'Lleva los codos hacia las costillas o la cadera, no jales con las manos.', 'Regresa hasta los brazos rectos y deja subir el hombro para estirar el dorsal.', 'El torso casi no se mueve y arriba estiras del todo.', ['Los codos hacia abajo', 'El estiramiento arriba', 'El torso quieto']),
+  pullover: P('Brazos casi rectos y codos fijos; costillas abajo.', 'Lleva los brazos en arco hacia la cadera.', 'Regresa en arco hasta los brazos por encima de la cabeza y siente el dorsal estirado.', 'Los codos no se doblan y la lumbar no se arquea.', ['El codo fijo', 'El estiramiento arriba', 'Las costillas abajo']),
+  row: P('Pecho apoyado o torso firme, brazos estirados al inicio.', 'Jala llevando los codos atrás; el torso no ayuda.', 'Regresa hasta estirar los brazos y deja que el hombro vaya adelante.', 'El torso queda quieto y al final sientes la espalda estirada.', ['El torso quieto', 'Los codos atrás', 'El estiramiento al regresar']),
+  kelso: P('Pecho apoyado en un banco inclinado, brazos colgando rectos.', 'Junta las escápulas sin doblar los codos.', 'Deja que las escápulas se separen del todo.', 'Los brazos quedan largos: solo se mueven las escápulas.', ['Los codos rectos', 'Las escápulas que se juntan y separan', 'El pecho pegado']),
+  shrug: P('De pie, peso a los lados o polea, brazos largos.', 'Sube los hombros hacia las orejas y pausa.', 'Baja hasta estirar el trapecio.', 'No giras los hombros ni rebotas.', ['La subida completa', 'La pausa arriba', 'Sin impulso']),
+  lateral: P('Hombros abajo, torso quieto, codo un poco doblado.', 'Sube el brazo hacia el lado hasta ~horizontal, piensa en «ancho».', 'Baja controlado: en polea la tensión está abajo.', 'El trapecio no se encoge y el torso no se balancea.', ['El hombro lejos de la oreja', 'El torso quieto', 'La bajada lenta']),
+  pressOver: P('Glúteo y abdomen apretados, manos o manerales a la altura de la barbilla.', 'Empuja hacia arriba cerca de la cara.', 'Baja hasta la barbilla o un poco más.', 'La lumbar no se arquea para empujar.', ['La trayectoria cerca de la cara', 'La profundidad', 'El abdomen firme']),
+  rear: P('Pecho apoyado o torso inclinado, brazos casi rectos.', 'Abre los brazos hacia atrás y afuera.', 'Regresa controlado sin juntar las escápulas.', 'Las escápulas quedan quietas: trabaja el deltoides posterior.', ['Los brazos casi rectos', 'Las escápulas quietas', 'El peso ligero y controlado']),
+  curl: P('Codos fijos a los lados o detrás del torso, muñeca neutra.', 'Flexiona el codo sin mover el hombro.', 'Baja hasta el brazo recto y siente el estiramiento.', 'Los codos no avanzan y abajo llegas con el brazo recto.', ['El codo fijo', 'La bajada completa', 'Sin balancear el torso']),
+  preacher: P('Axila sobre el cojín, codo alineado.', 'Flexiona el codo hasta arriba.', 'Baja lento hasta casi extender, sin rebotar.', 'El brazo no se despega del cojín.', ['El brazo pegado', 'La bajada lenta', 'Sin rebote abajo']),
+  tri: P('Codos fijos apuntando al frente o al techo.', 'Extiende los codos hasta los brazos rectos.', 'Regresa hasta un codo bien doblado y siente el tríceps estirado.', 'Los codos no se abren ni se mueve el hombro.', ['La posición de los codos', 'La profundidad', 'El hombro quieto']),
+  push: P('Codos pegados a los costados, torso quieto.', 'Extiende los codos hasta abajo y aprieta 1 s.', 'Sube controlado hasta ~90° de codo.', 'Solo se mueven los antebrazos.', ['Los codos pegados', 'La extensión completa', 'El torso quieto']),
+  wrist: P('Antebrazo apoyado en el muslo o un banco, solo la muñeca libre.', 'Mueve la muñeca hasta el final del rango.', 'Regresa hasta estirar del todo.', 'El antebrazo no se mueve.', ['El antebrazo apoyado', 'El rango completo', 'Reps controladas']),
+  squat: P('Pies al ancho de hombros, tronco firme (bracing).', 'Sube empujando el piso, rodillas en la línea de los pies.', 'Baja profundo con control, sin perder la posición de la espalda.', 'Los talones no se despegan y la espalda queda neutra.', ['La profundidad', 'Las rodillas en línea', 'El tronco firme']),
+  press_leg: P('Glúteo y espalda pegados al respaldo, pies a la mitad de la plataforma.', 'Empuja con el pie completo hasta casi extender.', 'Baja hasta 90° de rodilla o más, sin que la pelvis gire.', 'La cadera no se despega abajo.', ['La profundidad', 'La pelvis pegada', 'Sin bloquear de golpe']),
+  lunge: P('Paso largo, torso firme.', 'Empuja con la pierna de adelante.', 'Baja hasta que la rodilla de atrás casi toque el piso.', 'La pierna de adelante hace el trabajo.', ['El largo del paso', 'La rodilla de atrás cerca del piso', 'El equilibrio']),
+  legExt: P('Rodilla alineada con el eje, cadera pegada al asiento.', 'Extiende la rodilla y aprieta.', 'Baja controlado hasta la rodilla doblada.', 'La cadera no se levanta.', ['La rodilla en el eje', 'La bajada completa', 'Sin dejar caer el peso']),
+  legCurl: P('Cadera firme contra el banco, rodilla en el eje.', 'Flexiona la rodilla hasta el final.', 'Regresa hasta casi estirar la rodilla.', 'La cadera no sube.', ['La cadera quieta', 'La extensión completa', 'Sin impulso']),
+  hinge: P('Espalda neutra, rodillas suaves y fijas, peso cerca de las piernas.', 'Sube empujando la cadera adelante.', 'Lleva la cadera atrás hasta sentir los isquios estirados.', 'La espalda no se redondea.', ['La cadera atrás', 'La espalda neutra', 'El peso rozando las piernas']),
+  hip: P('Espalda alta apoyada, pies firmes, espinilla vertical arriba.', 'Extiende la cadera empujando con los talones.', 'Baja hasta estirar el glúteo.', 'Arriba la pelvis queda en retroversión, sin arquear la lumbar.', ['La pelvis arriba', 'El empuje con talones', 'La bajada completa']),
+  abd: P('Espalda contra el respaldo o cuerpo estable.', 'Mueve la pierna en todo el rango.', 'Regresa controlado.', 'El torso no se inclina para ayudarte.', ['El rango completo', 'El torso quieto', 'Control en las dos direcciones']),
+  calf: P('Metatarso en el borde, rodillas fijas.', 'Sube a la punta lo más alto posible.', 'Baja al máximo estiramiento y pausa 1–2 s.', 'No rebotas abajo.', ['La pausa abajo', 'La subida completa', 'Las rodillas fijas']),
+  abs: P('Cadera fija, manos quietas.', 'Enrolla la columna llevando las costillas hacia la pelvis.', 'Regresa hasta estirar el abdomen.', 'Se mueve la columna, no la cadera.', ['La columna que se enrolla', 'Sin jalar el cuello', 'El ritmo lento']),
+  twist: P('Cadera quieta, brazos fijos.', 'Gira el torso.', 'Regresa controlado.', 'El giro sale del torso, no de los brazos.', ['La pelvis quieta', 'Los brazos fijos', 'El control']),
+  rot: P('Codo fijo (pegado o a la altura del hombro según la variante).', 'Gira el antebrazo alrededor del codo.', 'Regresa controlado.', 'El codo y el torso no se mueven.', ['El codo fijo', 'El torso quieto', 'Peso ligero']),
+  scap: P('Brazos rectos.', 'Mueve solo las escápulas en todo su rango.', 'Regresa con pausa.', 'Los codos no se doblan.', ['Los brazos rectos', 'El rango de la escápula', 'Sin impulso']),
+  neck: P('Postura estable, carga muy ligera al empezar.', 'Mueve el cuello lento en el rango sin dolor.', 'Regresa lento.', 'Nada de tirones ni dolor.', ['El ritmo lento', 'El rango sin dolor', 'La carga ligera']),
+  carry: P('Torso alto, hombros neutros, agarre firme.', 'Camina lento y estable.', 'Deja el peso con control.', 'Los hombros no se caen ni se encogen.', ['El torso alto', 'Los pasos lentos', 'El agarre']),
+  def: P('Postura estable antes de empezar.', 'Sube en ~1 s con control.', 'Baja en 2–3 s hasta el estiramiento.', 'Controlas la bajada en todas las reps.', ['El rango completo', 'El control', 'El estiramiento']),
+};
 function guide(name){ return GUIDES[name] || null; }
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-/* «Aprende en 5 pasos» (sin los errores: esos ya se muestran aparte) */
-function learnHTML(name, open){ const g = GUIDES[name]; if(!g) return '';
-  return `<details class="learn"${open ? ' open' : ''}><summary>Aprende en 5 pasos</summary><ol class="learn-steps">
+/* guía de cualquier ejercicio: la propia si existe; si no, la de su patrón de movimiento (marcada como general) */
+function guideAny(name){
+  if(GUIDES[name]) return Object.assign({own: true}, GUIDES[name]);
+  const E = root.SBLEngine, X = root.SBLExInfo, L = E && E.libOf(name); if(!L) return null;
+  const g = PAT[(X && X.groupOf ? X.groupOf(L.n, L.m) : 'def')] || PAT.def, c = E.cue(L.n);
+  return Object.assign({own: false, feel: E.MUSCLES[L.m] + (L.h.length ? ' (ayudan: ' + L.h.map(h => E.MUSCLES[h]).join(', ') + ')' : '') + '.', key: c ? c.cue : ''}, g);
+}
+/* más fácil, más difícil y si duele: calculados con la dificultad técnica, el puntaje SBL y las zonas de molestia */
+function variants(name){
+  const E = root.SBLEngine, X = root.SBLExInfo, L = E && E.libOf(name); if(!L || !X || !X.diff) return null;
+  const d = e => X.diff(e.n, e.m).lv, me = d(L), same = E.LIB.filter(e => e.m === L.m && e.n !== L.n);
+  const best = list => list.map(e => ({e, s: E.score(e).score + (e.t === L.t ? 8 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e)[0] || null;
+  const easy = best(same.filter(e => d(e) < me)) || (me > 1 ? null : best(same.filter(e => d(e) === 1 && E.isMachine(e) && !E.isMachine(L))));
+  const hard = best(same.filter(e => d(e) > me)) || best(same.filter(e => d(e) === me && e.x && !L.x));
+  const pain = [];
+  if(E.PAIN) for(const [z, P] of Object.entries(E.PAIN)) if(P.re.test(L.n)){ const alt = best(same.filter(e => !Object.values(E.PAIN).some(Q => Q.re.test(e.n)))); if(alt) pain.push([P.name, alt]); }
+  return {easy, hard, pain};
+}
+/* «Aprende en 5 pasos» (sin los errores: esos ya se muestran aparte). link(n) da el enlace a otro ejercicio (o null) */
+function learnHTML(name, open, link){ const g = guideAny(name); if(!g) return ''; const v = variants(name), a = e => e ? (link ? `<a href="${link(e.n)}">${esc(e.n)}</a>` : esc(e.n)) : '';
+  return `<details class="learn"${open ? ' open' : ''}><summary>Aprende en 5 pasos${g.own ? '' : ' <span class="learn-gen">guía de su patrón</span>'}</summary><ol class="learn-steps">
     <li><b>Montaje.</b> ${esc(g.set)}</li><li><b>Esfuerzo.</b> ${esc(g.up)}</li><li><b>Regreso al estiramiento.</b> ${esc(g.down)}</li><li><b>Dónde sentirlo.</b> ${esc(g.feel)}</li><li><b>Lo haces bien si…</b> ${esc(g.ok)}</li></ol>
-    <p class="learn-var"><b>Más fácil:</b> ${esc(g.easy)}<br><b>Más difícil:</b> ${esc(g.hard)}</p></details>`; }
+    ${!g.own && g.key ? `<p class="learn-var"><b>Clave propia de este ejercicio:</b> ${esc(g.key)}</p>` : ''}
+    <p class="learn-var">${g.own ? `<b>Más fácil:</b> ${esc(g.easy)}${v && v.easy ? ` (o ${a(v.easy)})` : ''}<br><b>Más difícil:</b> ${esc(g.hard)}${v && v.hard ? ` (o ${a(v.hard)})` : ''}` : `${v && v.easy ? `<b>Más fácil:</b> ${a(v.easy)}<br>` : ''}${v && v.hard ? `<b>Más difícil:</b> ${a(v.hard)}` : ''}`}
+    ${v && v.pain.length ? `<br><b>Si te molesta ${v.pain.map(([z, e]) => `${esc(z.toLowerCase())}: ${a(e)}`).join(' · ')}</b>` : ''}</p></details>`; }
 /* qué mirar mientras ves el video */
-function lookHTML(name){ const g = GUIDES[name]; if(!g || !g.look) return ''; return `<div class="look"><b>En el video, fíjate en:</b> ${g.look.map(esc).join(' · ')}</div>`; }
-root.SBLGuides = {guide, learnHTML, lookHTML, count: Object.keys(GUIDES).length, names: Object.keys(GUIDES)};
+function lookHTML(name){ const g = guideAny(name); if(!g || !g.look) return ''; return `<div class="look"><b>En el video, fíjate en:</b> ${g.look.map(esc).join(' · ')}</div>`; }
+/* rutas para aprender (C5): 12 ejercicios por nivel, en el orden en que conviene dominarlos */
+const ROUTES = [
+  {id: 'basicos', name: 'Básicos · para empezar', why: 'Máquinas y poleas guiadas: aprendes el patrón sin pelear con el equilibrio y llegas cerca del fallo con seguridad.', ex: ['Press en máquina (pecho)', 'Jalón al pecho', 'Remo en máquina codos abiertos', 'Press militar en máquina', 'Elevación lateral con cable', 'Curl predicador en máquina', 'Pushdown con cuerda', 'Sentadilla hack o péndulo', 'Curl femoral sentado', 'Extensión de rodilla reclinado', 'Hip thrust en máquina', 'Crunch en polea']},
+  {id: 'intermedios', name: 'Intermedios · peso libre y estiramiento', why: 'Más coordinación y más posición estirada: el siguiente paso cuando los básicos ya salen solos.', ex: ['Press inclinado con mancuernas', 'Dominadas', 'Peso muerto rumano', 'Sentadilla con barra', 'Remo con barra', 'Extensión de tríceps sobre la cabeza (cable)', 'Curl inclinado con mancuernas', 'Aperturas con mancuernas', 'Zancadas caminando', 'Pullover con mancuerna', 'Elevación lateral tumbado de lado', 'Ab wheel']},
+  {id: 'sbl', name: 'SBL avanzados · los de la comunidad', why: 'Los ejercicios que popularizaron los creadores SBL: cuffs, Kelsos, supinaciones y estiramiento extremo. Evidencia D: lógicos, sin ensayos.', ex: ['Keenan flap (cuff, a un brazo)', 'Kelso shrug', 'Lat prayer (pullover de rodillas en polea)', 'Elevación lateral con cuff (polea detrás)', 'Y-raise en polea', 'Supinación en polea', 'Katana extension', 'Pushdown con cuff (Quinton press)', 'Sissy squat', 'Nordic curl', 'Burro (donkey calf raise)', 'Reverse nordic']},
+];
+/* «aprendido»: se comparte entre SBL~Tree y Astra (mismo sitio) */
+const LKEY = 'sbl-learned';
+const learned = () => { try{ return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; }catch(e){ return {}; } };
+function setLearned(n, on){ const L = learned(); if(on) L[n] = new Date().toISOString().slice(0, 10); else delete L[n]; try{ localStorage.setItem(LKEY, JSON.stringify(L)); }catch(e){} return L; }
+root.SBLGuides = {ROUTES, learned, setLearned, guide, guideAny, variants, learnHTML, lookHTML, count: Object.keys(GUIDES).length, names: Object.keys(GUIDES), patterns: Object.keys(PAT)};
 })(typeof window !== 'undefined' ? window : globalThis);

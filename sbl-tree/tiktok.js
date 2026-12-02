@@ -188,6 +188,22 @@ const MAP = {
 "Depresión escapular (fondos de escápula)": ["oneplateclub","7515506524924448006","tutorial de fondos escapulares"],
 "Rotación isométrica de cuello": ["jaimolloyosteo","7611804078473039125","isométricos de cuello en cualquier lugar"]
 };
+/* segundo video (plan maestro C3 · 2 dic 2026): «error común» o corrección para los 12 ejercicios que más usa el generador.
+   Elegidos por título y descripción; pendientes de verificación como los demás. */
+const MAP2 = {
+"Curl inclinado con mancuernas": ["adampfau","7714337049913937183","deja de hacerlo así: corrección"],
+"Sentadilla hack o péndulo": ["jordan_fit_","7678585506761821448","no hay un recorrido mágico (en español)"],
+"Jalón al pecho": ["geek1in","7659818076652817686","el gran error en el jalón"],
+"Extensión de tríceps sobre la cabeza (cable)": ["tylerpath","7399810332857961774","cómo hacerla bien"],
+"Hip thrust en máquina": ["tylerpath","7657353354699377934","el error de la espalda baja"],
+"Remo en máquina codos abiertos": ["jdfcoaching","7657777546582314258","el error más común en el remo en máquina"],
+"Press inclinado con mancuernas": ["cbum","7674666898608491789","un error común"],
+"Dominadas": ["diegodwarka","7634250598677892374","4 claves para hacerlas bien"],
+"Peso muerto rumano": ["ibrashred","7627902022062230805","no redondees la espalda baja"],
+"Extensión sobre la cabeza con mancuerna": ["coachcolebalazsi","7673616455375572245","hecha bien"],
+"Elevación lateral tumbado de lado": ["hyleon99","7297229372258290946","elevación lateral inclinada"],
+"Jalón agarre cerrado": ["trstnn.lifts","7699194949669047566","cómo hacerlo perfecto"]
+};
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const IDX = {}; for(const k in MAP) IDX[norm(k)] = MAP[k];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -215,5 +231,9 @@ if(typeof document !== 'undefined'){
 @media print{.ttk{display:none}}`;
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 }
-root.SBLTikTok = {videoOf, videoHTML, count: Object.keys(MAP).length, credit: 'Videos: creadores de TikTok (se reproducen desde TikTok)'};
+const IDX2 = {}; for(const k in MAP2) IDX2[norm(k)] = MAP2[k];
+function videosOf(name){ const a = videoOf(name), b = IDX2[norm(name)]; return [a, b ? {user: b[0], id: b[1], note: b[2] || '', url: `https://www.tiktok.com/@${b[0]}/video/${b[1]}`} : null].filter(Boolean); }
+/* enlace al segundo video (se abre en TikTok) */
+function extraHTML(name){ const v = videosOf(name)[1]; return v ? `<div class="look"><b>Otro video:</b> <a href="${v.url}" target="_blank" rel="noopener">@${esc(v.user)} · ${esc(v.note)}</a></div>` : ''; }
+root.SBLTikTok = {videoOf, videosOf, extraHTML, videoHTML, count: Object.keys(MAP).length, credit: 'Videos: creadores de TikTok (se reproducen desde TikTok)'};
 })(typeof window !== 'undefined' ? window : globalThis);

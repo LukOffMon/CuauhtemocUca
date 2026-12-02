@@ -99,6 +99,17 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **A4 · superseries y tiempo:** superseries antagonistas opcionales (pecho–espalda, bíceps–tríceps, cuádriceps–isquios…), marcadas A1/A2. Cada día muestra sus minutos estimados (ejemplo: Torso A pasa de ~62 a ~50 min con las mismas series) y avisa si un día se pasa de tus minutos.
 - **D · Astra:** con un ejercicio nuevo sugiere ver el video y los 5 pasos antes de la primera serie; si te estancas, dice cuál es el siguiente de su cadena. Astra acepta los ajustes del bloque al crear las rutinas.
 
+**Fase 4 · terminada (2 de diciembre de 2026):**
+- **B1 · guía para los 179:** 40 con guía propia; los otros 139 con la guía de su patrón de movimiento (33 grupos), marcada como «guía de su patrón», más la clave propia de cada ejercicio. Escribir 139 guías específicas a mano queda como mejora continua.
+- **B3/B4 · variantes y dolor:** versión más fácil (123 ejercicios) y más difícil (124), calculadas con la dificultad técnica y el puntaje SBL. Alternativa si te molesta una zona en los 40 ejercicios que cargan hombro, codo, rodilla o espalda baja.
+- **C3 · segundo video:** «error común» o corrección para los 12 ejercicios más usados.
+- **C5 · rutas para aprender:** básicos, intermedios y SBL avanzados (12 ejercicios cada una) con marca «aprendido» que comparten SBL~Tree y Astra.
+- **A6 · comparador de escuelas:** series, minutos y volumen de pecho, dorsal y cuádriceps de las 7 escuelas con tus días y minutos, y botón para usar una.
+- **A7 · por qué:** 7 reglas de la rutina con su estudio enlazado.
+- **B6 · datos finos:** fatiga general estimada y minutos para preparar cada ejercicio, en la ficha y en Comparar (nivel D). La región que más crece por ejercicio no se agregó porque no hay datos sólidos para todos.
+
+**Lo que sigue (mejora continua):** guías específicas para los 139 restantes, verificar los videos en «Revisar videos», redibujar las 15 figuras sin imagen fiable y un segundo video para más ejercicios.
+
 ## 8. Cómo se mide que es «ideal»
 
 | Métrica | Antes | Tras fase 1 | Meta |
@@ -109,7 +120,7 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 
 | Métrica | Hoy | Meta |
 |---|---|---|
-| Ejercicios con ficha de 5 pasos | 40 (tras fase 2) | 179 |
+| Ejercicios con ficha de 5 pasos | 179 (40 propias + 139 por patrón) | 179 propias |
 | Ejercicios con errores propios (no por patrón) | 40 (tras fase 2) | 179 |
 | Videos verificados | se miden en «Revisar videos» | ≥ 90 % |
 | Músculos dentro de su rango semanal (280 rutinas de prueba) | sin medir | 100 % |

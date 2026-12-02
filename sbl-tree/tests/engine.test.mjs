@@ -233,3 +233,13 @@ test('fase 3: superseries y minutos, rutina viva con historial de Astra y ajuste
   assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: 1}}), 'pecho') >= sum(E.generate({level: 2, days: 4}), 'pecho'));
   assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: -1}}), 'pecho') < sum(E.generate({level: 2, days: 4}), 'pecho'));
 });
+
+test('fase 4: guía para los 179, variantes, rutas, segundo video y datos finos', () => {
+  require('../tiktok.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo, T = globalThis.SBLTikTok;
+  for(const e of E.LIB){ const g = GD.guideAny(e.n); assert.ok(g && g.set && g.up && g.down && g.feel && g.ok && g.look.length >= 2, 'sin guía: ' + e.n); const f = X.fine(e.n, e.m); assert.ok(f && ['baja', 'media', 'alta'].includes(f.fat), e.n); }
+  assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');
+  for(const e of E.LIB){ const v = GD.variants(e.n); for(const x of [v.easy, v.hard].concat(v.pain.map(p => p[1]))) if(x) assert.equal(x.m, e.m, e.n + ' → ' + x.n); }
+  for(const r of GD.ROUTES){ assert.equal(r.ex.length, 12); for(const n of r.ex) assert.equal((E.libOf(n) || {}).n, n, 'ruta con nombre inexistente: ' + n); }
+  assert.equal(T.videosOf('Jalón al pecho').length, 2); assert.match(T.extraHTML('Dominadas'), /Otro video/);
+  assert.equal(X.fine('Sentadilla con barra').fat, 'alta'); assert.equal(X.fine('Curl femoral sentado').fat, 'baja');
+});

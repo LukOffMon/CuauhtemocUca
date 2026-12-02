@@ -150,6 +150,18 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     localStorage.removeItem('astra-hiks-v1'); return out; });
   check('rutina viva con historial de Astra, aplicar ajustes y superseries con minutos', r20b[0] && r20b[1] >= 10 && r20b[2] && r20b[3] && r20b[4] && r20b[5], r20b.join(' / '));
 
+  // 21. fase 4: guía de patrón, comparador de escuelas, «por qué», rutas para aprender y segundo video
+  const r21 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-kelso-shrug'; await new Promise(r => setTimeout(r, 900));
+    const k = document.querySelector('#ex-kelso-shrug'); const out = [/guía de su patrón/.test(k.querySelector('.learn summary')?.textContent || ''), /fatiga/.test(k.textContent)];
+    location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900)); out.push(/Otro video/.test(document.querySelector('#ex-jalon-al-pecho').textContent));
+    location.hash = '#programa'; await new Promise(r => setTimeout(r, 900)); out.push(document.querySelectorAll('.cmp-school tbody tr').length, document.querySelectorAll('.why a[href^="http"]').length);
+    document.querySelector('[data-school-pick="antpost"]').click(); await new Promise(r => setTimeout(r, 400)); out.push(JSON.parse(localStorage.getItem('sbl-profile')).school);
+    document.querySelector('[data-school-pick="sbl"]').click(); await new Promise(r => setTimeout(r, 300));
+    location.hash = '#aprender'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelectorAll('.route').length);
+    const cb = document.querySelector('[data-learn="Jalón al pecho"]'); cb.click(); await new Promise(r => setTimeout(r, 300)); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Jalón al pecho'], document.querySelector('#ruta-basicos').textContent.includes('1 / 12'));
+    document.querySelector('[data-learn="Jalón al pecho"]').click(); return out; });
+  check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 3 && r21[7] && r21[8], r21.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

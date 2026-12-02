@@ -261,5 +261,11 @@ function diff(n, m){ const F = root.SBLFigures; const k = F && F.patternOf ? F.p
   if(/m[aá]quina|smith|prensa|pec deck|hack/i.test(n)) lv = 1;
   if(DIFF_N[n]) lv = DIFF_N[n];
   return {lv, label: DIFF_TXT[lv][0], why: DIFF_TXT[lv][1]}; }
-root.SBLExInfo = {en, aliases, matches, fromAlias, rec, errs, diff, count: Object.keys(NAMES).length};
+/* datos finos (fase 4, nivel D): fatiga general estimada y minutos para preparar el ejercicio */
+function fine(n, m){ const E = root.SBLEngine, L = E && E.libOf(n); if(!L) return null; const d = diff(L.n, L.m).lv, mach = E.isMachine(L), g = E.gearOf ? E.gearOf(L) : '';
+  const fat = L.t === 'c' && !mach && d >= 2 ? 'alta' : L.t === 'c' || (!mach && d === 3) ? 'media' : 'baja';
+  const prep = g === 'b' ? 3 : 'sph'.includes(g || '_') ? 2 : g ? 1 : 0;
+  return {fat, prep, why: fat === 'alta' ? 'Compuesto con peso libre: cansa todo el cuerpo; déjalo al inicio y no lo repitas mucho en la semana.' : fat === 'media' ? 'Fatiga moderada: rinde bien en la primera mitad de la sesión.' : 'Poca fatiga general: puedes llegar al fallo sin afectar al resto de la sesión.'}; }
+function groupOf(n, m){ const F = root.SBLFigures; const k = F && F.patternOf ? F.patternOf(n, m) : null; return PAT_ERR[k] || 'def'; }
+root.SBLExInfo = {en, aliases, matches, fromAlias, rec, errs, diff, groupOf, fine, count: Object.keys(NAMES).length};
 })(typeof window !== 'undefined' ? window : globalThis);
