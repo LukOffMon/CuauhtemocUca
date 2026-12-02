@@ -79,12 +79,25 @@
 
 Cada fase termina con: pruebas automáticas en verde (motor y navegador de las dos apps), capturas en tamaño de teléfono, ideas marcadas en «450 ideas» y un PR.
 
+## 7.1 Estado
+
+**Fase 1 · terminada (1 de diciembre de 2026):**
+- **C1 · videos:** la biblioteca queda con 179 de 179 videos. Se agregaron 25, primero los 21 que usa el generador, elegidos por título y descripción y pendientes de verificar en la Fase 2.
+- **A1 · tu gimnasio:** 13 tipos de equipo para marcar en «Frutos · tu rutina». El generador solo usa lo que marcas; los ejercicios con peso corporal siempre están disponibles.
+- **A2 · molestias:** hombro, codo, rodilla y espalda baja. Se evitan los ejercicios que más cargan esa zona, con un aviso de consultar a un profesional si la molestia sigue.
+- **A3 · balance de volumen:** quita series a los músculos que pasan su máximo semanal y suma a los que quedan bajo su mínimo cuando el tiempo de la sesión lo permite. En 280 rutinas de prueba solo 1 músculo queda sobre su máximo, por el trabajo indirecto de los compuestos.
+- **B5 · imagen:** los ejercicios sin imagen fiable solo salen si no hay otro del mismo músculo. En gimnasio ya no sale ninguno; en «casa» quedan Powell raise y el deslizamiento en pared protraído (14 de 280 rutinas), porque ahí no hay alternativa con imagen. Redibujar esas figuras sigue pendiente.
+
 ## 8. Cómo se mide que es «ideal»
+
+| Métrica | Antes | Tras fase 1 | Meta |
+|---|---|---|---|
+| Ejercicios con video | 154 / 179 | **179 / 179** | 179 |
+| Ejercicios del generador sin imagen fiable (gimnasio) | 7 | **0** | 0 |
+| Músculos sobre su máximo (280 rutinas) | 37 | **1** | 0 |
 
 | Métrica | Hoy | Meta |
 |---|---|---|
-| Ejercicios del generador sin video | 21 | 0 |
-| Ejercicios del generador sin imagen fiable | 7 | 0 |
 | Ejercicios con ficha de 5 pasos | 0 | 179 |
 | Ejercicios con errores propios (no por patrón) | 0 | 179 |
 | Videos verificados | sin medir | ≥ 90 % |

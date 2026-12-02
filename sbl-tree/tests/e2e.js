@@ -113,6 +113,15 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r17 = await p.evaluate(async () => { location.hash = '#plan-maestro'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-plan'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('table').length]; });
   check('plan maestro dentro de SBL~Tree', /Plan maestro/.test(r17[0]) && r17[1] >= 6, r17.join(' / '));
 
+  // 18. fase 1: tu gimnasio y molestias en la rutina
+  const r18 = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 700));
+    const box = document.querySelector('[data-gear="c"]'); const n = document.querySelectorAll('[data-gear]').length; box.click(); await new Promise(r => setTimeout(r, 400));
+    const t1 = document.querySelector('#view').textContent; document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 400));
+    const t2 = document.querySelector('#view').textContent; const gear = SBLEngine && JSON.parse(localStorage.getItem('sbl-profile') || '{}').gear;
+    document.querySelector('[data-gear="c"]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 300));
+    return [n, /de 13 tipos/.test(t1), /Molestias marcadas/.test(t2) && /Hombro/.test(t2), String(gear)]; });
+  check('tu gimnasio y molestias en la rutina', r18[0] === 13 && r18[1] && r18[2], r18.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

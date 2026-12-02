@@ -184,3 +184,21 @@ test('generador v2: escuelas sin ejercicios repetidos, prioridad primero y princ
   assert.ok(E.generate({school: 'minimal', days: 3}).days.every(d => d.ex.every(e => e.sets === 1)));
   assert.ok(E.generate({school: 'natcomp', days: 4}).days[0].ex.some(e => e.m === 'serrato'));
 });
+
+test('fase 1: tu gimnasio, molestias, balance de volumen, imagen y video en todo lo que usa el generador', () => {
+  require('../figures.js'); require('../photos.js'); require('../tiktok.js');
+  const F = globalThis.SBLFigures, P = globalThis.SBLPhotos, T = globalThis.SBLTikTok;
+  assert.equal(E.LIB.filter(e => !T.videoOf(e.n)).length, 0, 'todos los ejercicios con video');
+  for(const school of Object.keys(E.SCHOOLS)) for(const days of [3, 4, 5]) for(const level of [1, 2, 3]){
+    const g = E.generate({school, days, level, gear: 'ckq', pain: 'hl'});
+    for(const d of g.days) for(const e of d.ex){
+      const k = E.gearOf(e); if(k) assert.ok('ckq'.includes(k) || !E.LIB.some(x => x.m === e.m && (!E.gearOf(x) || 'ckq'.includes(E.gearOf(x)))), `${school}: ${e.n} usa equipo desmarcado (${k})`);
+      for(const z of 'hl') assert.ok(!E.PAIN[z].re.test(e.n) || !E.LIB.some(x => x.m === e.m && !E.PAIN[z].re.test(x.n)), `${school}: ${e.n} carga ${E.PAIN[z].name}`);
+    }
+    const gym = E.generate({school, days, level});
+    for(const d of gym.days) for(const e of d.ex) assert.ok(!(F.hidden(e.n) && !P.photoOf(e.n)), `${school}: ${e.n} sin imagen fiable`);
+    const w = {}; gym.days.forEach(d => d.ex.forEach(e => { w[e.m] = (w[e.m] || 0) + e.sets; e.h.forEach(h => w[h] = (w[h] || 0) + e.sets * .5); }));
+    for(const m in w){ const v = gym.ind.vol[m]; if(v) assert.ok(w[m] <= v.max * (gym.school.vol || 1) + 1, `${school} ${days}d: ${m} ${w[m]} > máximo ${v.max}`); }
+  }
+  assert.ok(E.generate({pain: 'h'}).warn.some(w => /Hombro/.test(w)));
+});
