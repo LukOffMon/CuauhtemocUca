@@ -94,6 +94,11 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **C4 · «En el video, fíjate en…»:** 2–3 puntos para mirar en el video de cada uno de esos 40.
 - **C2 · revisión de videos:** en la sección «Revisar videos» y en cada ficha marcas si el video muestra bien el ejercicio («Sí» o «No corresponde»). Puedes copiar la lista de los que no corresponden. La comprobación automática no se pudo hacer: el oEmbed público de TikTok responde igual con un video que no existe.
 
+**Fase 3 · terminada (2 de diciembre de 2026):**
+- **A5 · rutina viva:** «Frutos · tu rutina» lee tus sesiones de Astra (mismo navegador) de las últimas 4 semanas. Por músculo compara las series hechas por semana con el plan y dice si progresa, está estancado o bajó, según el 1RM estimado de sus ejercicios. Propone +1 serie a lo que progresa, −1 a lo que no completas o baja, cambiar los ejercicios estancados por el siguiente de su cadena, y una descarga si la mitad de tus ejercicios se estanca. «Aplicar al plan» lo lleva a la rutina y a Astra.
+- **A4 · superseries y tiempo:** superseries antagonistas opcionales (pecho–espalda, bíceps–tríceps, cuádriceps–isquios…), marcadas A1/A2. Cada día muestra sus minutos estimados (ejemplo: Torso A pasa de ~62 a ~50 min con las mismas series) y avisa si un día se pasa de tus minutos.
+- **D · Astra:** con un ejercicio nuevo sugiere ver el video y los 5 pasos antes de la primera serie; si te estancas, dice cuál es el siguiente de su cadena. Astra acepta los ajustes del bloque al crear las rutinas.
+
 ## 8. Cómo se mide que es «ideal»
 
 | Métrica | Antes | Tras fase 1 | Meta |
@@ -109,7 +114,7 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 | Videos verificados | se miden en «Revisar videos» | ≥ 90 % |
 | Músculos dentro de su rango semanal (280 rutinas de prueba) | sin medir | 100 % |
 | Tiempo para tener tu rutina | ~1 min | < 2 min con equipo y lesiones incluidos |
-| Rutina que se ajusta con tu historial de Astra | no | sí |
+| Rutina que se ajusta con tu historial de Astra | sí (tras fase 3) | sí |
 
 ## 9. Lo que necesito de ti
 

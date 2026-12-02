@@ -131,6 +131,25 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
   check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
 
+  // 20. fase 3: superseries con minutos y rutina viva a partir del historial de Astra
+  const r20 = await p.evaluate(async () => {
+    localStorage.setItem('sbl-profile', JSON.stringify(Object.assign({}, SBLEngine.DEFAULT_PROFILE, {level: 2, days: 4})));
+    const P0 = {level: 2, days: 4}, plan = SBLEngine.generate(P0), ses = [];
+    for(let w = 0; w < 4; w++) plan.days.forEach((d, i) => { const dt = new Date(); dt.setDate(dt.getDate() - 26 + w * 7 + i * 2);
+      ses.push({id: 'x' + w + i, date: dt.toISOString().slice(0, 10), finished: true, exercises: d.ex.map((e, k) => ({name: e.n, sets: Array.from({length: e.sets}, () => ({w: String(50 + (k % 2 ? 0 : w * 3)), u: 'kg', reps: '8'}))}))}); });
+    const old = localStorage.getItem('astra-hiks-v1'); localStorage.setItem('astra-hiks-v1', JSON.stringify({sessions: ses, routines: [], profile: {}}));
+    location.reload(); return old; });
+  await p.waitForTimeout(1500);
+  const r20b = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 800));
+    const box = document.querySelector('#live-block'); const out = [!!box, box ? box.querySelectorAll('tbody tr').length : 0, !!document.querySelector('[data-act="live-apply"]')];
+    document.querySelector('[data-act="live-apply"]')?.click(); await new Promise(r => setTimeout(r, 400)); const P = JSON.parse(localStorage.getItem('sbl-profile'));
+    out.push(Object.keys(P.adj || {}).length + (P.swapsLive || []).length > 0);
+    const sel = document.querySelector('[data-p="ss"]'); sel.value = '1'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 400));
+    out.push(document.querySelectorAll('.ss-tag').length > 0 && document.querySelectorAll('.card.day select.swap').length === document.querySelectorAll('.card.day .ex').length, /~\d+ min/.test(document.querySelector('.card.day').textContent));
+    document.querySelector('[data-act="live-reset"]')?.click(); await new Promise(r => setTimeout(r, 300)); const s2 = document.querySelector('[data-p="ss"]'); s2.value = ''; s2.dispatchEvent(new Event('change', {bubbles: true}));
+    localStorage.removeItem('astra-hiks-v1'); return out; });
+  check('rutina viva con historial de Astra, aplicar ajustes y superseries con minutos', r20b[0] && r20b[1] >= 10 && r20b[2] && r20b[3] && r20b[4] && r20b[5], r20b.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

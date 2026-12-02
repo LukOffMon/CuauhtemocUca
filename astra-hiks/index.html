@@ -474,7 +474,7 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=10"></script>
+<script src="../sbl-tree/engine.js?v=11"></script>
 <script src="../sbl-tree/figures.js?v=5"></script>
 <script src="../sbl-tree/photos.js?v=2"></script>
 <script src="../sbl-tree/tiktok.js?v=2"></script>
@@ -499,7 +499,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.13.0';
+const APP_VERSION = '3.14.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2236,6 +2236,11 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Rutina que aprende de ti', [
+    'SBL~Tree lee tus sesiones de Astra y propone el siguiente bloque: +1 serie a lo que progresa, cambio de ejercicio en lo estancado y descarga cuando toca',
+    'Superseries antagonistas opcionales para ahorrar tiempo, con los minutos estimados de cada día',
+    'Con un ejercicio nuevo, Astra te sugiere ver el video y los 5 pasos; si te estancas, te dice el siguiente de su cadena',
+  ]],
   ['Aprende cada ejercicio', [
     'Ver ejecución trae «Aprende en 5 pasos» (montaje, sube, baja, dónde sentirlo y cómo saber que lo haces bien) para los 40 ejercicios más usados',
     'Qué mirar en el video y 3 errores propios de cada uno de esos ejercicios',
@@ -2654,6 +2659,7 @@ function sblClean(p){
   const d = SBLE.DEFAULT_PROFILE, out = {};
   for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
   if(p && p.swaps && typeof p.swaps === 'object') out.swaps = Object.fromEntries(Object.entries(p.swaps).filter(([k, v]) => /^\d+-\d+$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, v.slice(0, 60)]));
+  if(p && p.adj && typeof p.adj === 'object') out.adj = Object.fromEntries(Object.entries(p.adj).filter(([k, v]) => SBLE.MUSCLES[k] && Math.abs(+v) <= 3).map(([k, v]) => [k, Math.round(+v)]));
   return Object.assign({}, d, out);
 }
 function sblProfile(){ return sblClean(db.profile.sbl || {}); }
@@ -2798,7 +2804,9 @@ function exTools(s, ex, live){
   const tn = techNote(ex.name);
   if(tn) bits.push(`<div class="cue mine"><b>Tu nota:</b> ${esc(tn)}</div>`);
   if(c) bits.push(`<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div>`);
-  if(stalled(s, ex.name)) bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> sube 1 serie, cambia el rango de reps o prueba una alternativa.</div>`);
+  if(stalled(s, ex.name)){ const ch = lib ? SBLE.chain(lib.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]) : [], i = lib ? ch.indexOf(lib.n) : -1, nx = i >= 0 ? ch.slice(i + 1).find(n => n !== lib.n) : null;
+    bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> revisa los errores comunes en «Ver ejecución»; si sigue igual, cambia el ejercicio${nx ? ` (siguiente en su cadena: <b>${esc(nx)}</b>)` : ''} o el rango de reps.</div>`); }
+  else if(live && !prevExercise(s, ex.name) && (window.SBLTikTok || window.SBLGuides)) bits.push(`<div class="cue"><b>Primera vez con este ejercicio:</b> mira «Ver ejecución» (video y cómo hacerlo en 5 pasos) antes de la primera serie, y usa un peso con el que te sobren 3–4 reps.</div>`);
   const btns = [];
   if(window.SBLFigures || window.SBLPhotos || window.SBLTikTok) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);

@@ -109,6 +109,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const out = [document.querySelectorAll('.sheet .learn-steps li').length, !!document.querySelector('.sheet .look')]; closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
   check('aprende en 5 pasos en Ver ejecución', r7f[0] === 5 && r7f[1], r7f.join(' / '));
 
+  // 7g. ejercicio nuevo: sugiere ver el video y los 5 pasos
+  const r7g = await p.evaluate(async () => { newSession(db.routines[0], true); go('hoy'); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Curl de concentración';
+    const html = exTools(s, ex, true); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return /Primera vez con este ejercicio/.test(html); });
+  check('ejercicio nuevo: sugiere video y 5 pasos', r7g);
+
   // 8. llegar desde SBL~Tree con ?add= agrega el ejercicio a la sesión
   const p3 = await ctx.newPage(); p3.on('pageerror', e => errs.push(e.message));
   await p3.goto(U + '?add=' + encodeURIComponent('Curl femoral sentado')); await p3.waitForTimeout(2200);

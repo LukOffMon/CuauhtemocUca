@@ -132,7 +132,7 @@ const LEVELS = [
   {id: 2, name: 'Intermedio (2 – 5 años)', base: 15, rir: [1, 2], rirIso: [0, 1]},
   {id: 3, name: 'Avanzado (5+ años)', base: 18, rir: [1, 2], rirIso: [0, 1]},
 ];
-const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: ''};
+const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: '', ss: ''};
 function factors(p){
   const f = [];
   const sl = +p.sleep;
@@ -307,8 +307,13 @@ function generate(profile){
     }
     if(!changed) break;
   }
+  /* ajustes del siguiente bloque (rutina viva): ±series por músculo según tu historial en Astra */
+  if(p.adj && typeof p.adj === 'object') for(const [m, n] of Object.entries(p.adj)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)); if(!own.length) continue;
+    for(let k = 0; k < Math.abs(+n || 0) && k < 3; k++){ if(n > 0){ const e = own.slice().sort((x, y) => x.sets - y.sets)[0]; if(e.sets < perExMax + 1) e.sets++; } else { const e = own.slice().sort((x, y) => y.sets - x.sets)[0]; if(e.sets > 1) e.sets--; } } }
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
   if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m){ e.n = L.n; e.h = L.h; e.t = L.t; } }
+  if(p.ss === '1') days.forEach(d => pairSupersets(d.ex));
+  days.forEach(d => { d.min = dayMinutes(d.ex); });
   const planned = {};
   days.forEach(d => { const perDay = {};
     d.ex.forEach(e => { perDay[e.m] = (perDay[e.m] || 0) + e.sets; e.h.forEach(h => perDay[h] = (perDay[h] || 0) + e.sets * .5); });
@@ -319,10 +324,74 @@ function generate(profile){
   const meso = [1, 1, 1.1, 1.1, 1.2, 1.25, .5].map((x, i) => ({week: i + 1, factor: x, note: i === 6 ? 'Descarga: mitad de series, misma carga, RIR 3–4' : i < 2 ? 'Aprende las cargas; RIR del plan' : 'Suma 1 serie a los músculos que progresan y recuperan'}));
   const warn = [];
   if(sc.sets) warn.push('Con 1 serie por ejercicio el volumen semanal queda por debajo de lo que maximiza el crecimiento (Pelland 2025). Si te sobra tiempo, sube a 2 series en tus músculos prioritarios.');
+  const longDays = days.filter(d => d.min > +p.minutes + 10); if(longDays.length) warn.push(`${longDays.map(d => d.name).join(', ')}: ~${Math.max(...longDays.map(d => d.min))} min, más que tus ${p.minutes}. ${p.ss === '1' ? 'Sube los minutos o baja un día de series.' : 'Activa las superseries para ahorrar tiempo o sube los minutos.'}`);
   if(p.pain) warn.push(`Molestias marcadas (${[...String(p.pain)].map(z => PAIN[z] && PAIN[z].name).filter(Boolean).join(', ')}): se evitan los ejercicios que más cargan esa zona. Entrena en rangos sin dolor; si la molestia sigue o empeora, consulta a un profesional.`);
   if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
   return {split, days, planned, ind: I, meso, profile: p, school: sc, warn};
 }
+/* ---- rutina viva (plan maestro, fase 3): lee el historial de Astra y propone el siguiente bloque ----
+   sessions: [{date: 'AAAA-MM-DD', finished, exercises: [{name, sets: [{w, u, reps, t}]}]}] (formato de Astra).
+   Devuelve por músculo: series hechas por semana frente al plan y su estado; ejercicios estancados con su reemplazo; si toca descarga. */
+const LB = 0.45359237;
+const numOf = v => parseFloat(String(v ?? '').replace(',', '.'));
+function e1rmOf(st){ const r = numOf(st.reps); if(!(r > 0)) return NaN; let w = numOf(st.w); if(st.u === 'lb') w *= LB; if(st.u === 'indf' || st.u === 'pl' || !(w > 0)) return r; return w * (1 + Math.min(r, 15) / 30); }
+function adapt(profile, sessions, today){
+  const plan = generate(profile), day0 = today ? new Date(today) : new Date(), DAY = 864e5;
+  const ds = s => new Date(String(s.date) + 'T12:00:00');
+  const recent = (sessions || []).filter(s => s && s.finished !== false && s.date && (day0 - ds(s)) / DAY <= 28 && (day0 - ds(s)) >= -DAY).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const out = {sessions: recent.length, weeks: 0, muscles: [], swaps: [], adj: {}, deload: false, notes: []};
+  if(!recent.length){ out.notes.push('Todavía no hay sesiones terminadas en Astra en las últimas 4 semanas: entrena 2–3 semanas con el plan y vuelve.'); return out; }
+  const span = Math.max(1, Math.min(4, Math.ceil(((day0 - ds(recent[0])) / DAY + 1) / 7))); out.weeks = span;
+  /* series hechas por músculo (fraccionales) y mejor e1RM por ejercicio en cada sesión */
+  const done = {}, hist = {};
+  for(const s of recent) for(const ex of s.exercises || []){
+    const L = libOf(ex.name); if(!L) continue;
+    const valid = (ex.sets || []).filter(st => st && st.t !== 'c' && numOf(st.reps) > 0); if(!valid.length) continue;
+    done[L.m] = (done[L.m] || 0) + valid.length; L.h.forEach(h => done[h] = (done[h] || 0) + valid.length * .5);
+    const best = Math.max(...valid.map(e1rmOf).filter(x => !isNaN(x))); if(isFinite(best)) (hist[L.n] = hist[L.n] || []).push(best);
+  }
+  /* estado de cada ejercicio: sube, estancado (3+ sesiones sin mejorar) o baja */
+  const exState = {};
+  for(const [n, v] of Object.entries(hist)){ if(v.length < 3){ exState[n] = 'pocos datos'; continue; }
+    const last3 = v.slice(-3), best = Math.max(...v.slice(0, -2));
+    exState[n] = last3[2] > last3[0] * 1.01 && last3[2] >= best ? 'sube' : last3[2] < last3[0] * .95 ? 'baja' : 'estancado'; }
+  /* series planeadas por músculo */
+  const planned = plan.planned, used = new Set(plan.days.flatMap(d => d.ex.map(e => e.n)));
+  for(const m of Object.keys(planned)){ const v = plan.ind.vol[m]; if(!v) continue;
+    const perWeek = (done[m] || 0) / span, pl = planned[m];
+    const exs = Object.keys(exState).filter(n => libOf(n).m === m), st = exs.map(n => exState[n]);
+    const status = !exs.length ? 'sin datos' : st.includes('sube') ? 'progresa' : st.every(x => x === 'pocos datos') ? 'pocos datos' : st.includes('baja') ? 'baja' : 'estancado';
+    let adj = 0, why = '';
+    if(perWeek < pl * .6 && pl >= 3){ adj = -1; why = `Haces ~${Math.round(perWeek)} de ${Math.round(pl)} series por semana: el plan no cabe en tu semana real; baja 1 serie o revisa los minutos.`; }
+    else if(status === 'progresa' && perWeek >= pl * .8 && pl + 1 <= v.max * (plan.school.vol || 1)){ adj = 1; why = 'Progresas y completas el plan: suma 1 serie semanal (sobrecarga de volumen).'; }
+    else if(status === 'baja'){ adj = -1; why = 'Tu fuerza bajó en las últimas sesiones: quita 1 serie para recuperar.'; }
+    else if(status === 'estancado') why = 'Estancado: cambia el ejercicio por el siguiente de su cadena antes de subir volumen.';
+    if(adj) out.adj[m] = adj;
+    out.muscles.push({m, planned: Math.round(pl * 2) / 2, done: Math.round(perWeek * 2) / 2, status, adj, why});
+  }
+  /* ejercicios estancados → el siguiente de su cadena que no esté en el plan */
+  for(const [n, s] of Object.entries(exState)) if(s === 'estancado' && used.has(n)){
+    const L = libOf(n), ch = chain(L.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]), i = ch.indexOf(n);
+    const cand = ch.slice(i + 1).concat(ch.slice(0, Math.max(0, i))).filter(x => !used.has(x) && (profile.equip !== 'casa' || (libOf(x) || {}).eq !== 'gym')), to = cand.find(x => libOf(x).t === L.t) || cand[0];
+    if(to) out.swaps.push({from: n, to, why: '3 sesiones o más sin mejorar su 1RM estimado.'});
+  }
+  const stalled = Object.values(exState).filter(x => x === 'estancado' || x === 'baja').length, tracked = Object.values(exState).filter(x => x !== 'pocos datos').length;
+  if(tracked >= 4 && stalled / tracked >= .5){ out.deload = true; for(const k of Object.keys(out.adj)) if(out.adj[k] > 0){ delete out.adj[k]; } out.muscles.forEach(x => { if(x.adj > 0){ x.adj = 0; x.why = 'Progresa, pero primero toca descarga; después sube 1 serie.'; } }); out.notes.push('La mitad o más de tus ejercicios se estancó o bajó: haz 1 semana de descarga (mitad de series, misma carga, RIR 3–4) antes del siguiente bloque.'); }
+  return out;
+}
+/* ---- superseries antagonistas y tiempo estimado por día (plan maestro, fase 3) ---- */
+const ANTAG = {pecho: ['dorsales', 'espalda-media'], dorsales: ['pecho', 'deltoides'], 'espalda-media': ['pecho', 'deltoides'], biceps: ['triceps'], triceps: ['biceps'], deltoides: ['dorsales', 'espalda-media'], cuadriceps: ['isquios'], isquios: ['cuadriceps'], pantorrillas: ['abdomen'], abdomen: ['pantorrillas']};
+const REST_S = {c: 150, s: 120, i: 90};
+function pairSupersets(ex){ let g = 0; const free = ex.map(() => true);
+  for(let i = 0; i < ex.length; i++){ if(!free[i]) continue;
+    const j = ex.findIndex((e, k) => k > i && free[k] && (ANTAG[ex[i].m] || []).includes(e.m)); if(j < 0) continue;
+    const tag = String.fromCharCode(65 + g++); ex[i].ss = tag + '1'; ex[j].ss = tag + '2'; free[i] = free[j] = false;
+    ex.splice(i + 1, 0, ex.splice(j, 1)[0]); free.splice(i + 1, 0, free.splice(j, 1)[0]); } }
+function dayMinutes(ex){ let sec = 300; /* 5 min de calentamiento general */
+  for(let i = 0; i < ex.length; i++){ const e = ex[i], n = ex[i + 1];
+    if(e.ss && n && n.ss && e.ss[0] === n.ss[0]){ const sets = Math.max(e.sets, n.sets); sec += sets * (40 + 40 + Math.max(REST_S[e.t] || 90, REST_S[n.t] || 90) * .6) + 60; i++; continue; }
+    sec += e.sets * (40 + (REST_S[e.t] || 90)) + 60; }
+  return Math.round(sec / 60); }
 /* adivina el músculo de un ejercicio por su nombre (para contar volumen de cualquier rutina) */
 const KEYS = [
   [/cuello|neck|esternocleido/i, 'cuello'],
@@ -610,5 +679,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.6'};
+root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.7'};
 })(typeof window !== 'undefined' ? window : globalThis);
