@@ -102,6 +102,26 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const noUrl = Object.values(SBL.SOURCES).filter(x => !x.url).length; document.querySelector('[data-enl=""]').click(); return [all, vids, profs, vol, noUrl]; });
   check('enlaces con estudios, perfiles y videos', r15[0] >= 40 && r15[1] >= 150 && r15[2] >= 60 && r15[3] >= 10 && r15[3] < r15[0] && r15[4] === 0, r15.join(' / '));
 
+  // 16. expedientes de creadores: se leen dentro de SBL~Tree (no como archivo suelto)
+  await p.evaluate(() => { location.hash = '#creadores'; }); await p.waitForTimeout(700);
+  await p.click('#cr-yo-talks a[href="#expediente/yo_talks"]'); await p.waitForTimeout(1200);
+  const r16 = await p.evaluate(async () => { const d = document.querySelector('#exp-doc'); const out = [location.hash, d.querySelector('h2')?.textContent || '', d.querySelectorAll('table tr').length, !!d.querySelector('a[href^="https://www.tiktok.com/@yo_talks/video/"]'), document.querySelector('#nav [aria-current]')?.getAttribute('href')];
+    location.hash = '#expediente'; await new Promise(r => setTimeout(r, 1200)); out.push(document.querySelectorAll('#exp-doc a[href^="#expediente/"]').length); return out; });
+  check('expedientes completos dentro de SBL~Tree con índice', r16[0] === '#expediente/yo_talks' && /YO/.test(r16[1]) && r16[2] > 10 && r16[3] && r16[4] === '#creadores' && r16[5] >= 14, r16.join(' / '));
+
+  // 17. plan maestro dentro de SBL~Tree
+  const r17 = await p.evaluate(async () => { location.hash = '#plan-maestro'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-plan'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('table').length]; });
+  check('plan maestro dentro de SBL~Tree', /Plan maestro/.test(r17[0]) && r17[1] >= 6, r17.join(' / '));
+
+  // 18. fase 1: tu gimnasio y molestias en la rutina
+  const r18 = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 700));
+    const box = document.querySelector('[data-gear="c"]'); const n = document.querySelectorAll('[data-gear]').length; box.click(); await new Promise(r => setTimeout(r, 400));
+    const t1 = document.querySelector('#view').textContent; document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 400));
+    const t2 = document.querySelector('#view').textContent; const gear = SBLEngine && JSON.parse(localStorage.getItem('sbl-profile') || '{}').gear;
+    document.querySelector('[data-gear="c"]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 300));
+    return [n, /de 13 tipos/.test(t1), /Molestias marcadas/.test(t2) && /Hombro/.test(t2), String(gear)]; });
+  check('tu gimnasio y molestias en la rutina', r18[0] === 13 && r18[1] && r18[2], r18.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

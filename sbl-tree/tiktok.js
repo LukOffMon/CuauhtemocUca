@@ -158,7 +158,35 @@ const MAP = {
 "Fondos escapulares sentado (rotación descendente)": ["keenanrmalloy","7513280845013077253",""],
 "Flexión de cuello con disco": ["braden_whitworth","7662474293569146143",""],
 "Extensión de cuello con arnés": ["domsanderson","7476441938481188118",""],
-"Flexión lateral de cuello": ["intisaar.lifts","7597990350203997448",""]
+"Flexión lateral de cuello": ["intisaar.lifts","7597990350203997448",""],
+/* Plan maestro · Fase 1 (1 dic 2026): los 21 ejercicios que usa el generador y no tenían video.
+   Elegidos por título y descripción del video (tutoriales y creadores que ya están en la app); pendientes de verificación (C2). */
+"Sentadilla hack o péndulo": ["thad.lifts","7708569360918482207","cómo hacerla para cuádriceps"],
+"Elevación de talones en prensa": ["thelukeselway","7503006344648101142","montaje en la prensa"],
+"Zancadas caminando": ["allan.coach","7667478658751139090","5 claves de técnica"],
+"Press cerrado": ["ryanpricelifts","7657514415310327062","cómo hacerlo y cómo no"],
+"Ab wheel": ["theiconicjoyce__","7612343991060892949","costillas abajo y pelvis en retro"],
+"Burro (donkey calf raise)": ["motionanatomy_daily","7701867716109454614","mal vs bien"],
+"Remo con barra": ["t_nutrition_fitness","7209018811276660011","tutorial"],
+"Pájaros en máquina (reverse pec deck)": ["tylerpath","7639896083832917262","la mejor forma para el deltoides posterior"],
+"Nordic curl": ["guillemaldoo","7500668043853401366","cómo lo desbloqueó (en español)"],
+"Giro en máquina (oblicuos)": ["victorfit_nutri","7646906415562444045","no lo hagas rápido (en español)"],
+"Press inclinado bajo (15°) con mancuernas": ["malikjuro_","7669813421180800289","montaje y ejecución; ajusta el banco a ~15°"],
+"Reverse pec deck a una mano": ["malikjuro_","7685395268170206496","forma correcta (versión a dos manos)"],
+"Y-raise en polea": ["steffen.bb","7633362323167546657","claves para hacerlo bien"],
+"Remo Yates": ["dynutrition","7407743336095714592","Dorian Yates lo explica"],
+"Pushdown con cuff (Quinton press)": ["pedroperezfit","7587145157963762966","qué es el Quinton press (en español)"],
+"Extensión de tríceps tumbado en polea": ["mitchellpecharich","7566064531273780536","más estable y fácil de cargar"],
+"Hip thrust a una pierna": ["rachelok_fit","7644458386536353042","técnica para el glúteo"],
+"Encogimiento en polea a una mano": ["gabriel_abuaun","7704391256679501070","aislamiento del trapecio superior"],
+"Elevación de piernas colgado": ["tylerpath","7582675393107217719","cómo cargar de verdad el abdomen"],
+"Curl de concentración": ["the.dutchoak","7684192361248804128","mancuerna ligera, brazo colgando"],
+"Extensión de muñeca": ["gridley.ul","7695308310873951506","extensores del antebrazo"],
+/* los 4 restantes: la biblioteca completa queda con video (179/179) */
+"Pullover de tríceps (mitad superior)": ["trainedby_kashi","7505238878920396049","la cabeza larga cruza hombro y codo"],
+"Curl martillo en mitad superior": ["beno_knows","7659439502695386399","la mitad superior sesga el braquiorradial"],
+"Depresión escapular (fondos de escápula)": ["oneplateclub","7515506524924448006","tutorial de fondos escapulares"],
+"Rotación isométrica de cuello": ["jaimolloyosteo","7611804078473039125","isométricos de cuello en cualquier lugar"]
 };
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const IDX = {}; for(const k in MAP) IDX[norm(k)] = MAP[k];

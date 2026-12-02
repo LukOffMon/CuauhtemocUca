@@ -132,7 +132,7 @@ const LEVELS = [
   {id: 2, name: 'Intermedio (2 – 5 años)', base: 15, rir: [1, 2], rirIso: [0, 1]},
   {id: 3, name: 'Avanzado (5+ años)', base: 18, rir: [1, 2], rirIso: [0, 1]},
 ];
-const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl'};
+const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: ''};
 function factors(p){
   const f = [];
   const sl = +p.sleep;
@@ -165,26 +165,58 @@ const REPS = {
 };
 const SMALL = ['deltoides', 'pantorrillas', 'abdomen', 'antebrazo'];
 function splitsFor(days){ return SPLITS.filter(s => s.days === +days); }
+/* ---- tu gimnasio y tus molestias (plan maestro, fase 1) ----
+   GEAR: equipo que pide cada ejercicio (letra), deducido del nombre. Sin perfil de equipo = gimnasio completo.
+   PAIN: zonas con molestia → se evitan los ejercicios que más la cargan y se usan variantes más amables. */
+const GEAR = [
+  ['p', 'Prensa de pierna', /prensa/i], ['h', 'Hack, péndulo o belt squat', /hack|p[eé]ndulo|belt squat/i], ['s', 'Máquina Smith', /smith/i],
+  ['e', 'Extensión de rodilla', /extensi[oó]n de rodilla|sissy en m[aá]quina/i], ['f', 'Curl femoral (máquina)', /curl femoral (sentado|acostado)/i],
+  ['d', 'Pec deck / reverse pec deck', /pec deck|p[aá]jaros en m[aá]quina|aperturas en m[aá]quina/i], ['a', 'Aductores / abductores (máquina)', /(aducci|abducci)[^]*m[aá]quina/i],
+  ['c', 'Poleas y cables', /polea|cable|jal[oó]n|cruce|face pull|pushdown|cuff|bayesian|keenan flap|lat prayer|pallof|kickback|quinton|y-raise en|powell/i],
+  ['m', 'Otras máquinas (press, remo, curl, crunch…)', /m[aá]quina/i],
+  ['q', 'Barra de dominadas y paralelas', /dominadas|fondos|colgado/i],
+  ['b', 'Barra, discos y rack', /barra|press de banca|peso muerto|remo pendlay|remo yates|buenos d[ií]as|press cerrado|rompecr[aá]neos|jm press$|press tate|larsen|^hip thrust$|press z|meadows/i],
+  ['k', 'Mancuernas', /mancuerna|goblet|zancada|b[uú]lgara|kroc|helms|farmer|step-up|lu raise|egipcia|scaption|zottman|curl martillo|concentraci[oó]n|curl inclinado con|spider|ara[ñn]a|waiter|predicador agarre|y-raise boca/i],
+  ['g', 'Banco 45° o GHD', /hiperextensi[oó]n|45°|nordic/i],
+];
+const gearOf = e => { for(const [k, , re] of GEAR) if(re.test(e.n)) return k; return ''; };
+const PAIN = {
+  h: {name: 'Hombro', re: /fondos|press militar con barra|tras nuca|press de banca|dragon|elevaci[oó]n frontal|lagartijas con d[eé]ficit|pullover con mancuerna|press z/i},
+  c: {name: 'Codo', re: /rompecr[aá]neos|jm press|press tate|tumbado en polea|press cerrado|katana|extensi[oó]n sobre la cabeza con mancuerna/i},
+  r: {name: 'Rodilla', re: /sissy|reverse nordic|cosaca|zancada|b[uú]lgara|step-up|talones elevados|d[eé]ficit/i},
+  l: {name: 'Espalda baja', re: /peso muerto|buenos d[ií]as|remo con barra|pendlay|yates|sentadilla con barra|cosaca|remo kroc|meadows|hiperextensi[oó]n/i},
+};
+const hiddenOf = e => { const R = typeof window !== 'undefined' ? window : globalThis; return !!(R.SBLFigures && R.SBLFigures.hidden && R.SBLFigures.hidden(e.n) && !(R.SBLPhotos && R.SBLPhotos.photoOf && R.SBLPhotos.photoOf(e.n))); };
 function pick(m, t, p, used, idx){
-  const okEq = e => p.equip === 'casa' ? e.eq !== 'gym' : true, lvl = +p.level;
-  let pool = LIB.filter(e => e.m === m && e.t === t && okEq(e));
-  if(!pool.length) pool = LIB.filter(e => e.m === m && okEq(e));
+  const lvl = +p.level, gear = String(p.gear || ''), pain = String(p.pain || '');
+  const eqOk = e => p.equip === 'casa' ? e.eq !== 'gym' : true;
+  const gearOk = e => !gear || p.equip === 'casa' || (g => !g || gear.includes(g))(gearOf(e));
+  const painOk = e => ![...pain].some(z => PAIN[z] && PAIN[z].re.test(e.n));
+  /* de lo más estricto a lo más flexible: si nada cumple, se relajan primero las molestias y luego el equipo */
+  const levels = [e => eqOk(e) && gearOk(e) && painOk(e), e => eqOk(e) && gearOk(e), e => eqOk(e)];
+  let okEq = levels[0], pool = [];
+  for(const L of levels){ okEq = L; pool = LIB.filter(e => e.m === m && e.t === t && okEq(e)); if(!pool.length) pool = LIB.filter(e => e.m === m && okEq(e)); if(pool.length) break; }
+  if(!pool.length) pool = LIB.filter(e => e.m === m);
   if(p.goal !== 'hipertrofia' && t === 'c' && idx === 0){ const k = LIB.find(e => e.m === m && e.k && okEq(e) && !used.has(e.n)); if(k) return k; }
   if(lvl <= 1){ const basic = pool.filter(e => !e.x); if(basic.length) pool = basic; }
   /* gimnasio: máquinas y poleas primero (SBL). Con prefer 'libre' se respeta el peso libre.
-     Intermedios y avanzados: los ejercicios SBL dedicados suben un poco; el principiante evita los de técnica alta. */
-  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
+     Intermedios y avanzados: los ejercicios SBL dedicados suben un poco; el principiante evita los de técnica alta;
+     los ejercicios sin imagen fiable bajan para que la rutina se pueda aprender viendo cada ejercicio. */
+  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0) + (hiddenOf(e) ? -40 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
     let mach = pool.filter(isMachine);
-    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : all; }
-    if(mach.length) pool = rank(mach);
+    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e) && okEq(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : all; }
+    if(mach.length) pool = rank(mach); else pool = rank(pool);
   } else pool = rank(pool);
   let fresh = pool.filter(e => !used.has(e.n));
   /* sin repetir en la semana: otra máquina o polea del mismo músculo (de cualquier tipo) y solo después peso libre; el principiante evita las SBL dedicadas hasta el final */
   const machFirst = p.equip !== 'casa' && p.prefer !== 'libre', free = e => e.m === m && okEq(e) && !used.has(e.n);
   const M = e => !machFirst || isMachine(e), steps = lvl >= 2 ? [M, () => true] : lvl === 1 ? [e => M(e) && !e.x, M, () => true] : [e => M(e) && !e.x, e => !e.x, M, () => true];
   for(const ok of steps){ if(fresh.length) break; fresh = rank(LIB.filter(e => free(e) && ok(e))); }
-  return (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
+  let e = (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
+  /* sin imagen fiable: si hay otro ejercicio del mismo músculo que se pueda ver, se usa ese */
+  if(hiddenOf(e)){ const alt = [x => M(x), () => true].map(ok => rank(LIB.filter(x => free(x) && !hiddenOf(x) && ok(x) && (lvl >= 1 || !x.x)))).find(l => l.length); if(alt) e = alt[0]; }
+  return e;
 }
 const diffOf = e => { const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; return X && X.diff ? X.diff(e.n, e.m).lv : 2; };
 /* escuelas: inspiradas en lo que enseñan públicamente los creadores SBL (no son sus programas oficiales) */
@@ -265,6 +297,16 @@ function generate(profile){
     }
     while(total > cap && d.ex.length > 4){ const r = d.ex.pop(); total -= r.sets; }
   }
+  /* balance semanal: quita series a los músculos por encima de su máximo y suma a los que quedan bajo su mínimo (si cabe en el tiempo) */
+  const lim = m => I.vol[m] ? {lo: I.vol[m].min * mult, hi: I.vol[m].max * mult} : null, floor = sc.sets ? 1 : 2;
+  for(let pass = 0; pass < 60; pass++){
+    const w = weekOf(); let changed = false;
+    for(const m of Object.keys(w)){ const L = lim(m); if(!L) continue;
+      if(w[m] > L.hi + .25){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)).filter(e => e.sets > 1).sort((x, y) => (ORDER[y.t] - ORDER[x.t]) || (y.sets - x.sets)); if(own[0]){ own[0].sets--; changed = true; } }
+      else if(!sc.sets && w[m] < L.lo - .25){ for(const d of days){ const tot = d.ex.reduce((x, e) => x + e.sets, 0); const e = d.ex.filter(x => x.m === m && x.sets < perExMax).sort((x, y) => x.sets - y.sets)[0]; if(e && tot < cap){ e.sets++; changed = true; break; } } }
+    }
+    if(!changed) break;
+  }
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
   if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m){ e.n = L.n; e.h = L.h; e.t = L.t; } }
   const planned = {};
@@ -277,6 +319,7 @@ function generate(profile){
   const meso = [1, 1, 1.1, 1.1, 1.2, 1.25, .5].map((x, i) => ({week: i + 1, factor: x, note: i === 6 ? 'Descarga: mitad de series, misma carga, RIR 3–4' : i < 2 ? 'Aprende las cargas; RIR del plan' : 'Suma 1 serie a los músculos que progresan y recuperan'}));
   const warn = [];
   if(sc.sets) warn.push('Con 1 serie por ejercicio el volumen semanal queda por debajo de lo que maximiza el crecimiento (Pelland 2025). Si te sobra tiempo, sube a 2 series en tus músculos prioritarios.');
+  if(p.pain) warn.push(`Molestias marcadas (${[...String(p.pain)].map(z => PAIN[z] && PAIN[z].name).filter(Boolean).join(', ')}): se evitan los ejercicios que más cargan esa zona. Entrena en rangos sin dolor; si la molestia sigue o empeora, consulta a un profesional.`);
   if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
   return {split, days, planned, ind: I, meso, profile: p, school: sc, warn};
 }
@@ -567,5 +610,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.6'};
+root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.6'};
 })(typeof window !== 'undefined' ? window : globalThis);
