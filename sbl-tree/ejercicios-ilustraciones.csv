@@ -1,7 +1,7 @@
 musculo,ejercicio,tipo,archivo,listo
 "Astra","Matt Lats",,matt-lats,
 "Astra","Sagi Row",,sagi-row,
-"Astra","Kelsos",,kelsos,foto
+"Astra","Kelsos",,kelsos,
 "Astra","ZapEChest",,zapechest,
 "Astra","Sagi Pullover",,sagi-pullover,
 "Astra","TNF extension",,tnf-extension,
@@ -38,7 +38,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Pecho","Press Larsen / banca con pausa",compuesto,press-larsen-banca-con-pausa,
 "Pecho","Aperturas con cable en banco inclinado",estirado,aperturas-con-cable-en-banco-inclinado,foto
 "Pecho","Cruce de cable a una mano",estirado,cruce-de-cable-a-una-mano,foto
-"Pecho","Pec deck a una mano",estirado,pec-deck-a-una-mano,foto
+"Pecho","Pec deck a una mano",estirado,pec-deck-a-una-mano,
 "Pecho","Press inclinado bajo (15°) con mancuernas",compuesto,press-inclinado-bajo-15-con-mancuernas,
 "Pecho","Press sagital en máquina (pecho alto)",compuesto,press-sagital-en-maquina-pecho-alto,
 "Pecho","Pullover con mancuerna para pecho (esternal)",estirado,pullover-con-mancuerna-para-pecho-esternal,foto
@@ -58,13 +58,13 @@ musculo,ejercicio,tipo,archivo,listo
 "Dorsales","Keenan flap frontal (cuff)",estirado,keenan-flap-frontal-cuff,
 "Dorsales","Keenan flap sagital (cuff)",estirado,keenan-flap-sagital-cuff,
 "Dorsales","Lat prayer (pullover de rodillas en polea)",estirado,lat-prayer-pullover-de-rodillas-en-polea,
-"Dorsales","Jalón unilateral con cuff",estirado,jalon-unilateral-con-cuff,foto
-"Dorsales","Remo unilateral en polea (codo a la cadera)",estirado,remo-unilateral-en-polea-codo-a-la-cadera,foto
+"Dorsales","Jalón unilateral con cuff",estirado,jalon-unilateral-con-cuff,
+"Dorsales","Remo unilateral en polea (codo a la cadera)",estirado,remo-unilateral-en-polea-codo-a-la-cadera,
 "Dorsales","Remo Meadows",compuesto,remo-meadows,foto
 "Dorsales","Remo Kroc",compuesto,remo-kroc,
 "Espalda media y trapecio","Remo en máquina codos abiertos",compuesto,remo-en-maquina-codos-abiertos,
 "Espalda media y trapecio","Remo con barra",compuesto,remo-con-barra,foto
-"Espalda media y trapecio","Kelso shrug",aislado,kelso-shrug,foto
+"Espalda media y trapecio","Kelso shrug",aislado,kelso-shrug,
 "Espalda media y trapecio","Encogimientos con mancuerna",aislado,encogimientos-con-mancuerna,foto
 "Espalda media y trapecio","Remo T con pecho apoyado (agarre abierto)",compuesto,remo-t-con-pecho-apoyado-agarre-abierto,foto
 "Espalda media y trapecio","Remo Helms (pecho apoyado con mancuernas)",compuesto,remo-helms-pecho-apoyado-con-mancuernas,
@@ -89,7 +89,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Hombros","Elevación lateral egipcia",estirado,elevacion-lateral-egipcia,
 "Hombros","Lu raise",aislado,lu-raise,
 "Hombros","Pájaros en polea cruzados",aislado,pajaros-en-polea-cruzados,foto
-"Hombros","Reverse pec deck a una mano",aislado,reverse-pec-deck-a-una-mano,foto
+"Hombros","Reverse pec deck a una mano",aislado,reverse-pec-deck-a-una-mano,
 "Hombros","Press Z",compuesto,press-z,
 "Hombros","Powell raise",aislado,powell-raise,
 "Hombros","Elevación frontal en banco predicador",aislado,elevacion-frontal-en-banco-predicador,
@@ -102,7 +102,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Bíceps","Curl araña (spider curl)",aislado,curl-arana-spider-curl,foto
 "Bíceps","Curl waiter",aislado,curl-waiter,
 "Bíceps","Curl de arrastre (drag curl)",aislado,curl-de-arrastre-drag-curl,foto
-"Bíceps","Curl predicador en polea a una mano",estirado,curl-predicador-en-polea-a-una-mano,foto
+"Bíceps","Curl predicador en polea a una mano",estirado,curl-predicador-en-polea-a-una-mano,
 "Bíceps","Curl Zottman",aislado,curl-zottman,foto
 "Bíceps","Curl inclinado en polea",estirado,curl-inclinado-en-polea,
 "Bíceps","Curl de concentración",aislado,curl-de-concentracion,foto
@@ -139,7 +139,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Cuádriceps","Sentadilla hack o péndulo",compuesto,sentadilla-hack-o-pendulo,foto
 "Cuádriceps","Prensa de pierna",compuesto,prensa-de-pierna,foto
 "Cuádriceps","Extensión de rodilla reclinado",estirado,extension-de-rodilla-reclinado,
-"Cuádriceps","Sentadilla búlgara",compuesto,sentadilla-bulgara,foto
+"Cuádriceps","Sentadilla búlgara",compuesto,sentadilla-bulgara,
 "Cuádriceps","Sentadilla goblet profunda",compuesto,sentadilla-goblet-profunda,foto
 "Cuádriceps","Sissy squat",estirado,sissy-squat,foto
 "Cuádriceps","Sentadilla péndulo",compuesto,sentadilla-pendulo,
@@ -158,7 +158,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Isquiotibiales","Peso muerto rumano a una pierna",estirado,peso-muerto-rumano-a-una-pierna,foto
 "Isquiotibiales","Peso muerto piernas rígidas",estirado,peso-muerto-piernas-rigidas,foto
 "Isquiotibiales","Buenos días con barra",estirado,buenos-dias-con-barra,foto
-"Isquiotibiales","Curl femoral sentado a una pierna",estirado,curl-femoral-sentado-a-una-pierna,foto
+"Isquiotibiales","Curl femoral sentado a una pierna",estirado,curl-femoral-sentado-a-una-pierna,
 "Isquiotibiales","Curl femoral con deslizadores",aislado,curl-femoral-con-deslizadores,foto
 "Glúteos","Hip thrust",compuesto,hip-thrust,foto
 "Glúteos","Zancadas caminando",compuesto,zancadas-caminando,foto
@@ -179,7 +179,7 @@ musculo,ejercicio,tipo,archivo,listo
 "Pantorrillas","Elevación de talones en prensa",estirado,elevacion-de-talones-en-prensa,foto
 "Pantorrillas","Elevación de talones sentado",aislado,elevacion-de-talones-sentado,foto
 "Pantorrillas","Elevación de tibial",aislado,elevacion-de-tibial,
-"Pantorrillas","Elevación de talones a una pierna con mancuerna",estirado,elevacion-de-talones-a-una-pierna-con-mancuerna,foto
+"Pantorrillas","Elevación de talones a una pierna con mancuerna",estirado,elevacion-de-talones-a-una-pierna-con-mancuerna,
 "Pantorrillas","Burro (donkey calf raise)",estirado,burro-donkey-calf-raise,foto
 "Pantorrillas","Elevación de talones en Smith",estirado,elevacion-de-talones-en-smith,foto
 "Abdomen","Crunch en polea",estirado,crunch-en-polea,foto

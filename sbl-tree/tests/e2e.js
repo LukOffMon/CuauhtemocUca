@@ -1,0 +1,109 @@
+// Pruebas de punta a punta de SBL~Tree (biblioteca, marcas de Astra, comunidad, buscador).
+// Requiere Playwright: `node sbl-tree/tests/e2e.js`. Sirve los archivos del repositorio sin servidor.
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '../..');
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+let failed = 0;
+const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} ${name}${extra ? ' · ' + extra : ''}`); if(!ok) failed++; };
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({viewport: {width: 1100, height: 900}, serviceWorkers: 'block'});
+  await ctx.route('http://app.test/**', r => {
+    let f = decodeURIComponent(new URL(r.request().url()).pathname); if(f.endsWith('/')) f += 'index.html';
+    const fp = path.join(ROOT, f); if(!fs.existsSync(fp)) return r.fulfill({status: 404, body: ''});
+    r.fulfill({status: 200, body: fs.readFileSync(fp), contentType: TYPES[path.extname(fp)]});
+  });
+  await ctx.route('https://www.tiktok.com/**', r => r.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>'}));
+  // bitácora de Astra de ejemplo en el mismo origen: Kelsos (apodo) y Jalón al pecho en lb
+  await ctx.addInitScript(() => { if(!localStorage.getItem('astra-hiks-v1')) localStorage.setItem('astra-hiks-v1', JSON.stringify({sessions: [
+    {id: 'a', date: '2026-11-20', exercises: [{name: 'Kelsos', sets: [{w: '60', u: 'kg', reps: '10'}, {w: '65', u: 'kg', reps: '8'}]}, {name: 'Jalón al pecho', sets: [{w: '120', u: 'lb', reps: '8'}]}]},
+    {id: 'b', date: '2026-11-27', exercises: [{name: 'Kelsos', sets: [{w: '20', u: 'kg', reps: '12', t: 'c'}, {w: '62,5', u: 'kg', reps: '10'}]}]}]})); });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  const U = 'http://app.test/sbl-tree/';
+
+  await p.goto(U + '#biblioteca'); await p.waitForTimeout(1200);
+  const r1 = await p.evaluate(() => ({cards: document.querySelectorAll('.excard').length, en: document.querySelector('.excard .en')?.textContent, rec: document.querySelector('.recdet summary')?.textContent, video: document.querySelectorAll('[data-ttk-play]').length}));
+  check('biblioteca con nombre en inglés, recomendación y videos', r1.cards >= 24 && r1.en === 'Bench Press' && /reps/.test(r1.rec || '') && r1.video > 10, JSON.stringify(r1));
+
+  await p.fill('[data-lib="q"]', 'mariposa'); await p.waitForTimeout(600);
+  const r2 = await p.evaluate(() => [...document.querySelectorAll('.excard h3')].map(h => h.firstChild.textContent));
+  check('buscar por sinónimo (mariposa → pec deck)', r2.includes('Aperturas en máquina (pec deck)'), r2.join(' / '));
+
+  await p.fill('[data-lib="q"]', 'kelso'); await p.waitForTimeout(600);
+  const r3 = await p.evaluate(() => document.querySelector('.astra-mark')?.textContent || '');
+  check('marcas de Astra con apodo (Kelsos → Kelso shrug, sin contar calentamiento)', /2 sesiones/.test(r3) && /65 kg × 8/.test(r3) && /2026-11-27/.test(r3), r3);
+
+  const r4 = await p.evaluate(async () => { const b = document.querySelector('[data-exfav]'); b.click(); await new Promise(r => setTimeout(r, 50)); return [b.textContent, JSON.parse(localStorage.getItem('sbl-exfav') || '[]')]; });
+  check('favorito de ejercicio se guarda', r4[0] === '★' && r4[1].includes('Kelso shrug'), JSON.stringify(r4));
+
+  await p.fill('[data-lib="q"]', ''); await p.waitForTimeout(500);
+  await p.selectOption('[data-lib="f"]', 'astra'); await p.waitForTimeout(300);
+  const r5 = await p.evaluate(() => [...document.querySelectorAll('.excard h3')].map(h => h.firstChild.textContent).sort());
+  check('filtro «ya hechos en Astra»', r5.join('|') === 'Jalón al pecho|Kelso shrug', r5.join(' / '));
+
+  await p.selectOption('[data-lib="f"]', ''); await p.selectOption('[data-lib="v"]', 'c'); await p.waitForTimeout(300);
+  const r6 = await p.evaluate(() => document.querySelectorAll('.exrow').length);
+  check('vista compacta con los 179', r6 === 179, String(r6));
+  await p.click('.exrow >> nth=5'); await p.waitForTimeout(500);
+  const r7 = await p.evaluate(() => [document.querySelectorAll('.exrow').length, location.hash]);
+  check('tocar una fila abre su ficha', r7[0] === 0 && /#biblioteca\/ex-/.test(r7[1]), r7.join(' '));
+
+  await p.goto(U + '#comunidad'); await p.waitForTimeout(800);
+  const r8 = await p.evaluate(() => [document.querySelectorAll('#view article.card').length, document.querySelector('#view h1')?.textContent]);
+  check('sección Comunidad SBL vs evidencia', r8[0] >= 12 && /Comunidad/.test(r8[1]), r8.join(' / '));
+
+  await p.fill('#q', 'lat prayer'); await p.press('#q', 'Enter'); await p.waitForTimeout(800);
+  const r9 = await p.evaluate(() => [...document.querySelectorAll('.result b')].map(b => b.textContent).slice(0, 5));
+  check('buscador global encuentra ejercicios', r9.some(t => /Lat prayer/i.test(t)), r9.join(' / '));
+
+  // 10. errores comunes en la ficha; pausa y velocidad en la figura animada
+  await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(800);
+  const r10 = await p.evaluate(async () => { const card = [...document.querySelectorAll('.excard')].find(c => c.querySelector('.figbox')); const er = card.querySelectorAll('.errs li').length;
+    const fb = card.querySelector('.figbox'); fb.scrollIntoView(); await new Promise(r => setTimeout(r, 300)); const play = fb.querySelector('[data-figctl=play]'), spd = fb.querySelector('[data-figctl=speed]');
+    play.click(); const a = fb.querySelector('.fig-live').innerHTML; await new Promise(r => setTimeout(r, 500)); const b = fb.querySelector('.fig-live').innerHTML;
+    spd.click(); play.click(); await new Promise(r => setTimeout(r, 400)); const c = fb.querySelector('.fig-live').innerHTML;
+    return [er, play.textContent, spd.textContent, a === b, b !== c]; });
+  check('errores comunes y pausa/velocidad en la figura', r10[0] === 3 && r10[1] === '❚❚' && r10[2] === '2×' && r10[3] && r10[4], r10.join(' / '));
+
+  // 11. comparar dos ejercicios: desde la ficha, tabla y veredicto
+  await p.evaluate(() => { location.hash = '#biblioteca/ex-kelso-shrug'; }); await p.waitForTimeout(800);
+  await p.click('#ex-kelso-shrug [data-excmp]'); await p.waitForTimeout(800);
+  const r11 = await p.evaluate(() => [location.hash, document.querySelector('#cmp0')?.value, document.querySelectorAll('.cmp-tb tr.cmp-h').length, document.querySelector('.cmp-figs').parentElement.querySelector('.key')?.textContent || '']);
+  check('comparar dos ejercicios desde la ficha', r11[0] === '#comparar' && r11[1] === 'Kelso shrug' && r11[2] >= 10 && /Veredicto/i.test(r11[3]), r11.join(' / '));
+
+  // 12. dificultad técnica en la ficha y en Comparar; 1RM con 6 fórmulas
+  const r12 = await p.evaluate(async () => { const a = document.querySelectorAll('.cmp-tb .dif').length; location.hash = '#biblioteca/ex-sentadilla-con-barra'; await new Promise(r => setTimeout(r, 800));
+    const card = document.querySelector('#ex-sentadilla-con-barra .dif'); const out = [a, card ? card.getAttribute('aria-label') : ''];
+    location.hash = '#calculadoras'; await new Promise(r => setTimeout(r, 800)); out.push(document.querySelectorAll('#o-1rm .rm-tb tbody tr').length); return out; });
+  check('dificultad técnica y 1RM con varias fórmulas', r12[0] === 2 && /Alta/.test(r12[1]) && r12[2] === 6, r12.join(' / '));
+
+  // 13. biblioteca: filtro por curva y dificultad, galería de figuras
+  const r13 = await p.evaluate(async () => { location.hash = '#biblioteca'; await new Promise(r => setTimeout(r, 700));
+    const setSel = (k, v) => { const el = document.querySelector(`[data-lib="${k}"]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); };
+    setSel('d', '3'); await new Promise(r => setTimeout(r, 300)); const n3 = document.querySelectorAll('.excard').length; setSel('d', ''); setSel('cv', 'arriba'); await new Promise(r => setTimeout(r, 300));
+    const na = document.querySelectorAll('.excard').length; setSel('cv', ''); setSel('v', 'g'); await new Promise(r => setTimeout(r, 400)); const g = document.querySelectorAll('.exgal .gal').length; setSel('v', ''); return [n3, na, g]; });
+  check('filtros por dificultad y curva, galería con todas las figuras', r13[0] === 15 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
+
+  // 14. homenaje a los creadores SBL y escuelas del generador
+  const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));
+    const cards = document.querySelectorAll('.cr').length, links = [...document.querySelectorAll('.cr a[href^="https://www.tiktok.com/@"]')].length;
+    location.hash = '#programa'; await new Promise(r => setTimeout(r, 700)); const sel = document.querySelector('[data-p="school"]'); sel.value = 'fbeod'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 500));
+    const out = [cards, links, document.querySelectorAll('.card.day').length, /FBEOD/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
+    const s2 = document.querySelector('[data-p="school"]'); s2.value = 'sbl'; s2.dispatchEvent(new Event('change', {bubbles: true})); return out; });
+  check('creadores SBL con sus perfiles y escuela FBEOD en el generador', r14[0] === 14 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
+
+  // 15. enlaces: estudios con ficha por tema, perfiles y videos por ejercicio
+  const r15 = await p.evaluate(async () => { location.hash = '#enlaces'; await new Promise(r => setTimeout(r, 700));
+    const all = document.querySelectorAll('.st').length, vids = document.querySelectorAll('.enl-v a[href*="/video/"]').length, profs = document.querySelectorAll('a[href^="https://www.tiktok.com/@"]:not([href*="/video/"])').length;
+    document.querySelector('[data-enl="volumen"]').click(); await new Promise(r => setTimeout(r, 300)); const vol = document.querySelectorAll('.st').length;
+    const noUrl = Object.values(SBL.SOURCES).filter(x => !x.url).length; document.querySelector('[data-enl=""]').click(); return [all, vids, profs, vol, noUrl]; });
+  check('enlaces con estudios, perfiles y videos', r15[0] >= 40 && r15[1] >= 150 && r15[2] >= 60 && r15[3] >= 10 && r15[3] < r15[0] && r15[4] === 0, r15.join(' / '));
+
+  check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
+  await browser.close();
+  console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');
+  process.exit(failed ? 1 : 0);
+})();

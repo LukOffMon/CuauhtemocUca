@@ -145,6 +145,8 @@ textarea.inp{resize:vertical;min-height:64px}
   background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
 .livebar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding-block:8px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rest-next{max-width:760px;margin:-2px auto 0;padding:0 16px 2px;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rest-next b{color:var(--accent)}
+.rest-cue{max-width:760px;margin:-2px auto 0;padding:0 16px 8px;font-size:12.5px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rest-cue b{color:var(--accent)}
 .livebar .tm{font:700 18px var(--mono);font-variant-numeric:tabular-nums}
 .livebar .pg{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600}
 .livebar .bar{height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden}
@@ -349,6 +351,7 @@ button.set-i{background:none;border:1px solid transparent;border-radius:8px;min-
 .pr.pop{animation:prPop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes prPop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .seg.energy button{min-width:44px}
+.seg.rest{display:flex;max-width:100%}.seg.rest button{flex:1 1 auto;padding:9px 6px}
 .card.warn{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
 .goal{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .goal .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
@@ -399,6 +402,8 @@ table.tb td.low{color:var(--bad);font-weight:800}
 .vrow .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
 .ex-sbl{padding:0 14px 8px 44px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.cue.mine{border-left:3px solid var(--accent);padding-left:8px}
+.cue.errs{border-left:3px solid var(--bad);padding-left:8px}.cue.errs ul{margin:4px 0 0;padding-left:18px}.cue.errs li::marker{content:'✗ ';color:var(--bad)}
 .ex-sbl .cue b{color:var(--fg);font-weight:600}
 .ex-sbl .warn-t b{color:var(--bad)}
 .meso{display:flex;flex-direction:column;gap:4px}
@@ -468,9 +473,11 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=7"></script>
-<script src="../sbl-tree/figures.js?v=3"></script>
-<script src="../sbl-tree/photos.js?v=1"></script>
+<script src="../sbl-tree/engine.js?v=9"></script>
+<script src="../sbl-tree/figures.js?v=5"></script>
+<script src="../sbl-tree/photos.js?v=2"></script>
+<script src="../sbl-tree/tiktok.js?v=1"></script>
+<script src="../sbl-tree/exinfo.js?v=3"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -490,7 +497,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.6.1';
+const APP_VERSION = '3.12.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -1262,17 +1269,42 @@ function scheduleBeep(sec){
     restCtx = ctx; setTimeout(() => { if(restCtx === ctx){ ctx.close().catch(() => {}); restCtx = null; } }, (sec + 2)*1000);
   }catch(e){}
 }
+/* descanso: fijo, o "según ejercicio" (-1): compuesto 2:30 · estirado 2:00 · aislado 1:30 (Schoenfeld 2016; tipos SBL) */
+const REST_T = {c: 150, s: 120, i: 90};
+/* aviso del sistema al terminar el descanso si la app está en segundo plano (solo si lo activaste en Perfil) */
+function restNotify(n){ try{ if(!db.profile.restNotif || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const body = n ? `Siguiente: ${n.ex.name} · serie ${n.i + 1}` : 'A la siguiente serie';
+  (navigator.serviceWorker ? navigator.serviceWorker.ready.then(r => r.showNotification('Descanso terminado', {body, tag: 'astra-rest', icon: 'icon-192.png'})) : Promise.reject()).catch(() => new Notification('Descanso terminado', {body})); }catch(e){} }
+async function toggleRestNotif(){ if(db.profile.restNotif){ db.profile.restNotif = false; saveNow(); render(); return toast('Aviso de descanso desactivado'); }
+  if(!('Notification' in window)) return toast('Este navegador no permite notificaciones');
+  const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if(p !== 'granted') return toast('Sin permiso de notificaciones: actívalo en los ajustes del navegador');
+  db.profile.restNotif = true; saveNow(); render(); toast('Te avisaré al terminar el descanso aunque estés en otra app'); }
+let restEx = null, restIdx = -1;
+function restFor(ex){ const p = db.profile.rest ?? 90; if(p !== -1) return p || 90; const L = ex && SBLE.libOf(ex.name); return REST_T[L ? L.t : ex && ex.t] || 90; }
 function startRest(sec){
-  sec = sec || db.profile.rest || 90;
+  sec = sec || restFor(restEx);
   rest = {end: Date.now() + sec*1000};
   scheduleBeep(sec); renderLivebar();
 }
 function addRest(sec){ if(!rest) return startRest(sec); rest.end += sec*1000; scheduleBeep(restLeft()); renderLivebar(); }
 function stopRest(){ rest = null; try{ restCtx?.close(); }catch(e){} restCtx = null; renderLivebar(); }
 function restHTML(){
-  if(!rest) return `<button class="btn sm rest-btn" data-act="rest-start" aria-label="Empezar descanso">${ICON.timer}<span class="num">${fmtSec(db.profile.rest || 90)}</span></button>`;
+  if(!rest) return `<button class="btn sm rest-btn" data-act="rest-start" aria-label="Empezar descanso">${ICON.timer}<span class="num">${fmtSec(restFor(restEx))}</span></button>`;
   return `<div class="rest-run"><button class="btn sm rest-btn on" data-act="rest-add" aria-label="Sumar 15 segundos al descanso"><span class="num" data-rest>${fmtSec(restLeft())}</span><small>+15</small></button><button class="icon-btn" data-act="rest-stop" aria-label="Terminar descanso">${ICON.x}</button></div>`;
 }
+/* durante el descanso: la clave de técnica del ejercicio que estás haciendo */
+function nextSet(s){ if(!s) return null;
+  const cur = restEx && s.exercises.find(e => e.id === restEx.id);
+  if(cur && !cur.done && !cur.skip && restIdx + 1 < cur.sets.length) return {ex: cur, i: restIdx + 1};
+  const from = cur ? s.exercises.indexOf(cur) : -1, rest2 = [...s.exercises.slice(from + 1), ...s.exercises.slice(0, Math.max(from, 0))];
+  const nx = rest2.find(e => !e.done && !e.skip); return nx ? {ex: nx, i: 0} : null; }
+function restCueHTML(){ if(!rest) return ''; const n = nextSet(activeS()); let out = '';
+  if(n){ const st = n.ex.sets[n.i], w = String(st.w ?? '').trim();
+    out += `<div class="rest-next"><b>Siguiente:</b> ${esc(n.ex.name || 'Ejercicio')} · serie ${n.i + 1} de ${n.ex.sets.length}${w && st.u !== 'indf' ? ` · ${esc(w)} ${esc(st.u || '')}` : ''}${techNote(n.ex.name) ? ` · <i>${esc(techNote(n.ex.name))}</i>` : ''}</div>`; }
+  const cueOf = x => { const L = x && SBLE.libOf(x.name); return L && SBLE.cue(L.n); }; let e = n ? n.ex : restEx, c = cueOf(e); if(!c && e !== restEx){ e = restEx; c = cueOf(e); }
+  if(c) out += `<div class="rest-cue"><b>Clave · ${esc(e.name)}:</b> ${esc(c.cue)}</div>`;
+  return out; }
 function renderLivebar(){
   const s = activeS(), show = !!s && ui.view === 'hoy';
   document.body.classList.toggle('is-live', show);
@@ -1284,7 +1316,7 @@ function renderLivebar(){
     <span class="tm" data-timer>${clock(duration(s))}</span>
     <div class="pg"><span>${d} de ${n} hechos</span><div class="bar"><i style="width:${n ? d/n*100 : 0}%"></i></div></div>
     ${restHTML()}
-    <button class="btn primary" data-act="finish" aria-label="Terminar sesión">${ICON.flag}<span class="lbl">Terminar</span></button></div>`;
+    <button class="btn primary" data-act="finish" aria-label="Terminar sesión">${ICON.flag}<span class="lbl">Terminar</span></button></div>${restCueHTML()}`;
   keepAwake(true);
 }
 /* pantalla encendida mientras entrenas (si el teléfono lo permite) */
@@ -1908,8 +1940,8 @@ function viewAjustes(){
     <section class="card stack">
       <h2 class="h-sec">Entrenamiento</h2>
       <div class="field"><label>Meta semanal (días)</label>${seg('goal', [1,2,3,4,5,6,7].map(n => [n, n]), p.goal || 3)}</div>
-      <div class="field"><label>Descanso entre series</label>${seg('rest-pref', [[0,'No'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']], p.rest ?? 90)}
-        <span class="muted" style="font-size:12.5px">Empieza solo cuando escribes las reps de una serie. Al terminar vibra y suena.</span></div>
+      <div class="field"><label>Descanso entre series</label>${seg('rest-pref', [[0,'No'],[-1,'Auto'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']], p.rest ?? 90).replace('class="seg"', 'class="seg rest"')}
+        <span class="muted" style="font-size:12.5px">Empieza solo cuando escribes las reps de una serie. Al terminar vibra y suena. «Auto» según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30.</span><button class="btn sm" data-act="rest-notif" style="margin-top:6px" aria-pressed="${!!p.restNotif}">${p.restNotif ? '✓ Aviso con notificación (toca para quitar)' : 'Avisarme con notificación si estoy en otra app'}</button></div>
       <div class="field"><label>Guardar en la rutina lo que cambies en la sesión</label>${seg('autosync', [['on','Sí'],['off','No']], p.autoSync !== false ? 'on' : 'off')}
         <span class="muted" style="font-size:12.5px">Orden, nombres, notas y ejercicios nuevos o quitados pasan a la rutina al terminar. Lo que saltes hoy se queda.</span></div>
     </section>
@@ -2202,6 +2234,23 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Descanso que te dice qué sigue', [
+    'Mientras descansas, la barra dice la siguiente serie: ejercicio, número de serie, peso y tu nota de técnica',
+    'Aviso con notificación al terminar el descanso aunque estés en otra app (actívalo en Perfil)',
+  ]],
+  ['Tu nota de técnica', [
+    'En Ver ejecución escribes tu nota de técnica (asiento, agarre, pausa): se guarda para ese ejercicio y sale en cada sesión como «Tu nota»',
+    'Ver ejecución muestra la dificultad técnica del ejercicio (fácil, media o alta)',
+  ]],
+  ['Videos SBL y descanso según el ejercicio', [
+    'Ver ejecución muestra un video corto de un creador SBL (se carga solo al tocarlo), el nombre en inglés y reps, descanso y RIR recomendados',
+    'Tres errores comunes por ejercicio dentro de Ver ejecución',
+    'Tus apodos (Kelsos, Peckfly, Supination Rot…) se reconocen como su ejercicio SBL',
+    'Descanso «Auto» en Perfil, según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30',
+    'Pausa y velocidad (0,5×, 1×, 2×) en las figuras animadas',
+    'Mientras corre el descanso, la barra de abajo muestra la clave de técnica del ejercicio',
+    'La tarjeta de volumen por músculo dice qué músculos no tuvieron series en 7 días',
+  ]],
   ['Tus cambios ya no se pierden', [
     'La rutina guarda el orden, los nombres y las notas que cambias durante la sesión (al terminarla, con Deshacer)',
     'Al empezar una rutina gana la nota más reciente de cada ejercicio, no la vieja',
@@ -2413,6 +2462,7 @@ document.addEventListener('click', e => {
     case 'big': db.profile.big = b.dataset.v === '1'; saveNow(); applyTheme(); render(); break;
     case 'goal': db.profile.goal = +b.dataset.v; saveNow(); render(); break;
     case 'rest-pref': db.profile.rest = +b.dataset.v; saveNow(); render(); break;
+    case 'rest-notif': toggleRestNotif(); break;
     case 'autosync': db.profile.autoSync = b.dataset.v === 'on'; saveNow(); render(); break;
     case 'bw-save': { const v = num($('#bw')?.value); if(isNaN(v) || v <= 0) return toast('Escribe tu peso, por ejemplo 72.5'); const kg = dispUnit() === 'lb' ? v*LB : v;
       db.body = db.body.filter(x => x.date !== today()); db.body.push({date: today(), kg}); saveNow(); render(); toast('Peso guardado'); break; }
@@ -2503,7 +2553,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if(el.dataset.f === 'name'){ const [s, ex] = findEx(el.dataset.ex); const h = document.querySelector(`[data-hint="${ex.id}"]`); if(h) h.innerHTML = hintHTML(s, ex); }
-  if(el.dataset.f === 'reps' && el.value.trim() && (db.profile.rest ?? 90) > 0){ const [s] = findEx(el.dataset.ex); if(s && s.id === db.active && ui.view === 'hoy') startRest(); }
+  if(el.dataset.f === 'reps' && el.value.trim() && (db.profile.rest ?? 90) !== 0){ const [s, ex] = findEx(el.dataset.ex); if(s && s.id === db.active && ui.view === 'hoy'){ restEx = ex; restIdx = +el.dataset.i; startRest(restFor(ex)); } }
   if(el.dataset.f === 's-end' || el.dataset.f === 's-start' || el.dataset.f === 's-date'){ if(ui.view === 'sesion') render(); }
 });
 /* al tocar reps o peso se selecciona el número: lo que escribas lo reemplaza */
@@ -2584,7 +2634,7 @@ setInterval(() => {
   if(rest){
     const left = restLeft();
     document.querySelectorAll('[data-rest]').forEach(t => t.textContent = fmtSec(left));
-    if(left <= 0){ rest = null; buzz([250, 120, 250]); toast('Descanso terminado: a la siguiente serie'); renderLivebar(); }
+    if(left <= 0){ const n = nextSet(s); rest = null; buzz([250, 120, 250]); toast('Descanso terminado: a la siguiente serie'); restNotify(n); renderLivebar(); }
   }
 }, 500);
 
@@ -2729,15 +2779,21 @@ function stalled(s, name){
   for(let i = 1; i < pts.length; i++) if(compare(pts[i], pts[i - 1]).st === 'mejoro') return false;
   return true;
 }
+/* nota de técnica personal: una por ejercicio (no por sesión), sale en cada sesión y en Ver ejecución */
+const techKey = name => { const L = SBLE && SBLE.libOf(name); return (L ? L.n : String(name || '').trim()).toLowerCase(); };
+const techNote = name => (db.tech || {})[techKey(name)] || '';
+function setTechNote(name, txt){ db.tech = db.tech || {}; const k = techKey(name); txt = String(txt || '').trim().slice(0, 300); if(txt) db.tech[k] = txt; else delete db.tech[k]; save(); }
 function exTools(s, ex, live){
   if(!SBLE || !ex.name.trim()) return '';
   const lib = SBLE.libOf(ex.name), c = SBLE.cue(lib ? lib.n : ex.name), alts = SBLE.alternatives(ex.name);
   const top = ex.sets.map(st => ({w: num(st.w), u: st.u})).filter(x => !isNaN(x.w) && (x.u === 'kg' || x.u === 'lb')).sort((a, b) => b.w - a.w)[0];
   const bits = [];
+  const tn = techNote(ex.name);
+  if(tn) bits.push(`<div class="cue mine"><b>Tu nota:</b> ${esc(tn)}</div>`);
   if(c) bits.push(`<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div>`);
   if(stalled(s, ex.name)) bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> sube 1 serie, cambia el rango de reps o prueba una alternativa.</div>`);
   const btns = [];
-  if(window.SBLFigures || window.SBLPhotos) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
+  if(window.SBLFigures || window.SBLPhotos || window.SBLTikTok) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
   if(live && lib && lib.t === 'c' && top && !ex.sets.some(st => st.t === 'c')) btns.push(`<button class="link" data-act="warmup" data-ex="${ex.id}">+ Calentamiento</button>`);
@@ -2750,15 +2806,22 @@ function showExec(exId){
   const L = SBLE.libOf(ex.name), n = L ? L.n : ex.name, m = L ? L.m : (ex.m || SBLE.guessMuscle(ex.name)), c = SBLE.cue(n);
   const sc = L ? SBLE.score(L) : null, ch = L ? SBLE.chain(L.m) : [], pos = ch.findIndex(f => f.n === n || f.variants.some(v => v.n === n));
   const photo = window.SBLPhotos ? (SBLPhotos.photoHTML(ex.name, '../sbl-tree/img/ex/') || SBLPhotos.photoHTML(n, '../sbl-tree/img/ex/')) : '';
+  const XI = window.SBLExInfo, rc = XI && L ? XI.rec(L) : null, enN = XI && XI.en(n).toLowerCase() !== String(n).toLowerCase() ? XI.en(n) : '';
+  const vid = window.SBLTikTok ? (SBLTikTok.videoHTML(ex.name) || SBLTikTok.videoHTML(n)) : '';
   const CV = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-  const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+  const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}${enN ? `<small style="display:block;font-size:12.5px;font-weight:500;opacity:.65" lang="en">${esc(enN)}</small>` : ''}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${!photo && SBLFigures.hidden(n) ? `<p class="muted" style="margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:18px">Sin ilustración fiable todavía. Guíate por la técnica de abajo.</p>` : photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
     <p style="margin:0;text-align:center"><span class="chip" style="color:var(--accent)" title="Figura esquemática; puede no coincidir exactamente con la ejecución real">Ilustración probable</span></p><p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>`}
+    ${vid}
+    <label class="cue mine" style="display:block"><b>Tu nota de técnica</b> <span class="muted" style="font-size:12px">(se guarda para este ejercicio y sale en cada sesión)</span><textarea class="inp" data-technote rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre en la marca, pausa abajo" style="width:100%;margin-top:6px;resize:vertical">${esc(techNote(ex.name))}</textarea></label>
+    ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
+    ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center"><div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div><span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
-    ${sc ? `<div class="muted" style="font-size:13px">Puntaje SBL <b>${sc.score}</b>${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
+    ${sc ? `<div class="muted" style="font-size:13px">Puntaje SBL <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
     ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
     <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en SBL~Tree</a>`, null, 'Ver ejecución');
   SBLFigures.animate(w);
+  const ta = w.querySelector('[data-technote]'); ta && ta.addEventListener('input', () => setTechNote(ex.name, ta.value)); ta && ta.addEventListener('change', () => render());
 }
 function showSwap(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
@@ -2818,7 +2881,16 @@ function volume4HTML(){
   const tgt = db.profile.sbl ? SBLE.individual(db.profile.sbl).vol : null;
   return `<section class="card stack"><div class="row"><h2 class="h-sec">Volumen por músculo</h2><span class="spacer"></span><span class="eyebrow">4 semanas</span></div>
     <div class="tw"><table class="tb"><thead><tr><th>Músculo</th>${weeks.map(w => `<th>${pdate(w).getDate()}/${pdate(w).getMonth() + 1}</th>`).join('')}${tgt ? '<th>Objetivo</th>' : ''}</tr></thead><tbody>
-    ${ms.map(m => `<tr><td>${esc(SBLE.MUSCLES[m])}</td>${data.map(d => `<td class="num">${Math.round((d[m] || 0) * 2) / 2}</td>`).join('')}${tgt ? `<td class="num">${tgt[m].start}</td>` : ''}</tr>`).join('')}</tbody></table></div></section>`;
+    ${ms.map(m => `<tr><td>${esc(SBLE.MUSCLES[m])}</td>${data.map(d => `<td class="num">${Math.round((d[m] || 0) * 2) / 2}</td>`).join('')}${tgt ? `<td class="num">${tgt[m].start}</td>` : ''}</tr>`).join('')}</tbody></table></div>${idle7HTML()}</section>`;
+}
+/* músculos sin series directas en los últimos 7 días (solo si entrenaste en ese lapso) */
+function idle7HTML(){
+  const from = dstr(addDays(new Date(), -6)), hit = new Set(); let any = false;
+  for(const ses of db.sessions){ if(String(ses.date) < from) continue;
+    for(const ex of ses.exercises || []){ if(!validSets(ex).some(st => st.t !== 'c')) continue; any = true; const L = SBLE.libOf(ex.name); const m = L ? L.m : (ex.m || SBLE.guessMuscle(ex.name)); if(m) hit.add(m); } }
+  if(!any) return '';
+  const idle = Object.keys(SBLE.MUSCLES).filter(m => !(SBLE.EXTRA_MUSCLES || []).includes(m) && !hit.has(m));
+  return idle.length ? `<div class="muted" style="font-size:13px"><b>Sin series directas en 7 días:</b> ${idle.map(m => `<a href="../sbl-tree/#cadenas/ch-${m}" target="_blank" rel="noopener">${esc(SBLE.MUSCLES[m])}</a>`).join(' · ')}</div>` : '<div class="muted" style="font-size:13px">Todos los músculos principales tuvieron series directas en los últimos 7 días.</div>';
 }
 /* medidas corporales */
 const MEASURES = [['cintura', 'Cintura'], ['brazo', 'Brazo'], ['pecho', 'Pecho'], ['muslo', 'Muslo'], ['cadera', 'Cadera'], ['pantorrilla', 'Pantorrilla']];
