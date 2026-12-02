@@ -162,6 +162,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     document.querySelector('[data-learn="Jalón al pecho"]').click(); return out; });
   check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 3 && r21[7] && r21[8], r21.join(' / '));
 
+  // 22. pendientes dentro de SBL~Tree
+  const r22 = await p.evaluate(async () => { location.hash = '#pendientes'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-pend'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('h3').length]; });
+  check('pendientes dentro de SBL~Tree', /Pendientes/.test(r22[0]) && r22[1] >= 8, r22.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

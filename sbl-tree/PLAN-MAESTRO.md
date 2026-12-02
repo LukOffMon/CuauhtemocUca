@@ -108,7 +108,7 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **A7 · por qué:** 7 reglas de la rutina con su estudio enlazado.
 - **B6 · datos finos:** fatiga general estimada y minutos para preparar cada ejercicio, en la ficha y en Comparar (nivel D). La región que más crece por ejercicio no se agregó porque no hay datos sólidos para todos.
 
-**Lo que sigue (mejora continua):** guías específicas para los 139 restantes, verificar los videos en «Revisar videos», redibujar las 15 figuras sin imagen fiable y un segundo video para más ejercicios.
+**Lo que sigue (mejora continua, detalle en [Pendientes](PENDIENTES.md)):** guías específicas para los 139 restantes, verificar los videos en «Revisar videos», redibujar las 15 figuras sin imagen fiable y un segundo video para más ejercicios.
 
 ## 8. Cómo se mide que es «ideal»
 
