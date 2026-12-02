@@ -243,3 +243,22 @@ test('fase 4: guía para los 179, variantes, rutas, segundo video y datos finos'
   assert.equal(T.videosOf('Jalón al pecho').length, 2); assert.match(T.extraHTML('Dominadas'), /Otro video/);
   assert.equal(X.fine('Sentadilla con barra').fat, 'alta'); assert.equal(X.fine('Curl femoral sentado').fat, 'baja');
 });
+test('fase 5: rutinas siempre completas y filtros técnicos con efecto', () => {
+  const core = Object.keys(E.MUSCLES).filter(m => !E.EXTRA_MUSCLES.includes(m));
+  for(const school of Object.keys(E.SCHOOLS)) for(const sp of E.SPLITS) for(const level of [0, 1, 2, 3]) for(const minutes of [45, 120]) for(const equip of ['gym', 'casa']){
+    const g = E.generate({school, days: sp.days, split: sp.id, level, minutes, equip});
+    assert.ok(g.summary.complete, `${school} ${sp.id} nivel ${level} ${minutes} min ${equip}: incompleta`);
+    for(const m of core) assert.ok(g.coverage[m], m);
+    for(const e of g.days.flatMap(d => d.ex)) assert.ok(e.tempo && e.rest && e.rir && e.reps, e.n);
+  }
+  const base = {days: 4, level: 2, minutes: 90};
+  const mev = E.generate({...base, vol: 'mev'}).summary.sets, mrv = E.generate({...base, vol: 'mrv'}).summary.sets;
+  assert.ok(mev < mrv, `MEV ${mev} < MRV ${mrv}`);
+  assert.ok(E.generate({...base, rep: 'alto'}).days.flatMap(d => d.ex).every(e => /^(1[0-9]|[4-9])/.test(e.reps)));
+  assert.ok(E.generate({...base, rirm: 'cons'}).ind.rir[0] > E.generate(base).ind.rir[0]);
+  assert.ok(E.generate({...base, tech: 'myo'}).days.flatMap(d => d.ex).some(e => /myo/i.test(e.tech)));
+  assert.equal(E.generate({...base, tech: 'myo', level: 0}).days.flatMap(d => d.ex).filter(e => e.tech).length, 0, 'principiante sin técnicas de intensidad');
+  assert.equal(E.generate({...base, meso: 4}).meso.length, 5);
+  assert.ok(E.generate(base).days.every(d => d.ex.filter(e => e.warm).length <= 1 && d.warm));
+  assert.ok(E.generate({...base, warm: ''}).days.every(d => !d.warm && !d.ex.some(e => e.warm)));
+});

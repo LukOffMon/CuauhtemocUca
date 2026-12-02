@@ -233,6 +233,26 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 .exlist{display:flex;flex-direction:column;gap:4px}.exrow{display:grid;grid-template-columns:1fr auto auto 34px 16px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line,#8884);border-radius:10px;color:inherit;text-decoration:none}.exrow:hover{border-color:var(--accent,#f60)}.exrow .muted{font-size:12.5px}
 .exgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.exgal .exrow.gal{display:flex;flex-direction:column;gap:4px;padding:6px}.exgal .gal .figwrap,.exgal .gal .figbox{margin:0;width:100%}.exgal .gal svg,.exgal .gal img{width:100%;height:auto;max-height:150px;object-fit:contain}.exgal .gal .probable{display:none}.exgal .gn{font-size:13px;font-weight:700;line-height:1.25}.exgal .dif{font-size:12px}
 @media (max-width:560px){.exrow{grid-template-columns:1fr auto 30px 14px}.exrow .muted{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,46%),1fr));gap:8px}
+.kpi{background:var(--surface-2);border-radius:10px;padding:8px 10px;min-width:0}.kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}.kpi b{font-size:15px;overflow-wrap:anywhere}
+.kpi.good b{color:var(--leaf)}.kpi.bad b{color:var(--fruit)}
+.prof .fg{border-top:1px solid var(--line);padding:8px 0}.prof .fg:first-of-type{border-top:0}.fg>summary{cursor:pointer;list-style:none;padding:4px 0}.fg>summary::-webkit-details-marker{display:none}.fg>summary::before{content:'▸ ';color:var(--leaf)}.fg[open]>summary::before{content:'▾ '}
+.field .help{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.35}
+.warn5 p{margin:0 0 6px;font-size:14px}.warn5 p:last-child{margin:0}
+.cov .cbar{display:inline-block;width:60px;height:7px;border-radius:5px;background:var(--surface-2);margin-right:6px;vertical-align:middle;overflow:hidden}.cov .cbar i{display:block;height:100%;background:var(--leaf)}
+.st5{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--surface-2)}.st5.ok{color:var(--leaf)}.st5.low{color:var(--fruit)}.st5.high{color:var(--C)}.st5.ind{color:var(--B)}
+.warm5{font-size:13.5px;background:var(--surface-2);border-radius:10px;padding:8px 10px;margin:8px 0}
+.ex5-list{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:ex}
+.ex5{border:1px solid var(--line);border-radius:12px;padding:10px;counter-increment:ex}
+.ex5-h{display:flex;gap:10px;align-items:center}.ex5-img{width:64px;height:43px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface-2)}.ex5-img.ph{display:grid;place-items:center;font-size:10.5px;color:var(--muted)}
+.ex5-n{flex:1;min-width:0}.ex5-n a{text-decoration:none;color:inherit}.ex5-n b::before{content:counter(ex) '. ';color:var(--muted)}.ex5-n small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.ex5-rx{text-align:right;flex:none}.ex5-rx b{display:block;font-family:var(--mono);font-size:15px}.ex5-rx small{color:var(--muted);font-size:12px}
+.ex5-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0}.ex5-p div{background:var(--surface-2);border-radius:8px;padding:4px 6px;min-width:0}.ex5-p dt{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase}.ex5-p dd{margin:0;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.ex5-d{margin-top:6px;font-size:13.5px}.ex5-d summary{cursor:pointer;color:var(--leaf);font-weight:600}.ex5-d p{margin:6px 0}.swap-l{display:flex;gap:6px;align-items:center;font-size:13px;flex-wrap:wrap}.swap-l select{flex:1;min-width:0}
+.exlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.exlinks a{font-size:12.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--fg);background:var(--surface)}.exlinks a:first-child{color:var(--leaf);font-weight:700}
+@media (max-width:420px){.ex5-p{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.exlinks,.ex5-d summary{display:none}.ex5-d{display:block}.ex5{break-inside:avoid}}
+.libf>summary{cursor:pointer}.lf{border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;grid-column:1/-1}.lf legend{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--leaf);padding:0 4px}
 </style>
 </head>
 <body>
@@ -251,14 +271,14 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <footer class="wrap" id="foot"></footer>
 
 <script src="data.js?v=9"></script>
-<script src="engine.js?v=11"></script>
+<script src="engine.js?v=12"></script>
 <script src="visual.js?v=2"></script>
 <script src="figures.js?v=5"></script>
 <script src="photos.js?v=2"></script>
 <script src="tiktok.js?v=3"></script>
 <script src="creators.js?v=1"></script>
 <script src="studies.js?v=1"></script>
-<script src="guides.js?v=2"></script>
+<script src="guides.js?v=3"></script>
 <script src="exinfo.js?v=5"></script>
 <script src="ideas.js?v=4"></script>
 <script>
@@ -529,7 +549,7 @@ V.programa = () => {
   </section>
   <p class="muted" style="font-size:13px">"Crear en Astra" abre la app con tu perfil listo; ahí se agregan como rutinas nuevas y tu rutina base no se toca.</p>`;
 };
-function planText(){ const g = E.generate(P); return `${g.split.name}\n\n` + g.days.map((d, i) => `Día ${i + 1} · ${d.name}\n` + d.ex.map(e => `- ${e.n}: ${e.sets} × ${e.reps} · ${e.rir} · descanso ${e.rest}`).join('\n')).join('\n\n') + '\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube el peso (2.5–5 %) y vuelve al mínimo de reps.'; }
+let planText = function(){ const g = E.generate(P); return `${g.split.name}\n\n` + g.days.map((d, i) => `Día ${i + 1} · ${d.name}\n` + d.ex.map(e => `- ${e.n}: ${e.sets} × ${e.reps} · ${e.rir} · descanso ${e.rest}`).join('\n')).join('\n\n') + '\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube el peso (2.5–5 %) y vuelve al mínimo de reps.'; }
 
 /* ---- Calculadoras ---- */
 const C = Object.assign({w: 80, r: 8, kg: 75, pg: 'ganar', sex: 'h', age: 25, cm: 175, act: 1.55}, store.get('calc', {}));
@@ -603,7 +623,10 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
 /* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
 const EE = window.SBLEngine;
 const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-let LIBF = {m: '', t: '', eq: '', q: '', x: '', o: '', mq: '', f: '', cv: '', d: '', v: store.get('lib-v', '')};
+let LIBF = {m: '', t: '', eq: '', q: '', x: '', o: '', mq: '', f: '', cv: '', d: '', v: store.get('lib-v', ''), pt: '', h: '', pn: '', vd: '', sc: ''};
+/* patrón de movimiento (biomecánica) a partir del dibujo de cada ejercicio */
+const MOVE = {'Empuje horizontal': ['press', 'pressIncline', 'pressMachine', 'pushup', 'dips', 'triLying'], 'Empuje vertical': ['pressOver'], 'Tracción vertical': ['pulldown', 'pullup', 'keenanFront', 'keenanSag'], 'Tracción horizontal': ['row', 'rowChest', 'rowBent', 'facePull'], 'Extensión de hombro (pullover)': ['pullover', 'pulloverCable'], 'Aducción horizontal': ['fly', 'flyCable', 'flyLow'], 'Abducción de hombro': ['lateral', 'lateralCable', 'yRaise', 'scaption', 'frontRaise'], 'Abducción horizontal (deltoide posterior)': ['reverseFly'], 'Rotación de hombro': ['extRot', 'intRot', 'extRotAbd', 'intRotAbd'], 'Escápula': ['shrug', 'kelso', 'punch', 'scapDep'], 'Flexión de codo': ['curl', 'curlIncline', 'curlPreacher', 'curlCable', 'curlSpider', 'hammer', 'supination'], 'Extensión de codo': ['triOver', 'triPush', 'triKick'], 'Dominante de rodilla': ['squat', 'squatMachine', 'legPress', 'lunge', 'stepUp', 'cossack'], 'Extensión de rodilla': ['legExt', 'revNordic'], 'Flexión de rodilla': ['legCurlSeat', 'legCurlLie', 'nordic'], 'Bisagra de cadera': ['rdl', 'goodMorning', 'hyperext', 'pullThrough', 'hipThrust', 'glKick'], 'Abducción y aducción de cadera': ['abduction', 'adduction'], 'Tobillo': ['calf', 'calfSeated', 'tibial'], 'Tronco y core': ['crunch', 'crunchMachine', 'legRaise', 'revCrunch', 'abWheel', 'twist', 'sideBend', 'plank'], 'Cuello': ['neckFlex', 'neckExt', 'neckSide'], 'Muñeca y agarre': ['wristCurl', 'wristExt', 'farmer']};
+const moveOf = e => { const k = FG ? FG.patternOf(e.n, e.m) : ''; for(const [n, l] of Object.entries(MOVE)) if(l.includes(k)) return n; return ''; };
 /* ---- Evaluador de rutinas ---- */
 let EV = {text: store.get('ev-text', ''), freq: store.get('ev-freq', 2)};
 function parseList(t){ return t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.*?)(?:\s*[-–:x×]\s*|\s+)(\d+)\s*(?:series|sets|s)?\s*$/i.exec(l); return m && m[1].length > 1 ? {name: m[1].replace(/^[•\-*\d.)\s]+/, '').trim(), sets: +m[2]} : {name: l.replace(/^[•\-*\d.)\s]+/, '').trim(), sets: 2}; }); }
@@ -758,6 +781,7 @@ document.addEventListener('click', e => {
   if(a === 'qz-next'){ QZ.i++; QZ.ans = null; $('#view').innerHTML = V.quiz(); }
   if(a === 'qz-reset'){ QZ = {i: 0, ok: 0, ans: null}; $('#view').innerHTML = V.quiz(); }
   if(a === 'top') scrollTo({top: 0, behavior: 'smooth'});
+  if(a === 'lib-clear'){ for(const k of Object.keys(LIBF)) if(!['v', 'o'].includes(k)) LIBF[k] = ''; LIBN = 24; $('#view').innerHTML = V.biblioteca(); window.SBLFigures && SBLFigures.animate($('#view')); }
   if(a === 'evf'){ document.documentElement.classList.toggle('evf'); store.set('evf', document.documentElement.classList.contains('evf')); toast(document.documentElement.classList.contains('evf') ? 'Mostrando solo evidencia A y B' : 'Mostrando todo'); }
   if(a === 'domina-chk'){ const k = 'dom-' + b.dataset.k, on = !store.get(k, false); store.set(k, on); b.setAttribute('aria-pressed', on); }
 });
@@ -860,31 +884,41 @@ function exCard(e){
       ${sc.why && sc.why !== '—' ? `<div class="muted" style="font-size:13px">Evidencia: ${esc(sc.why)}</div>` : ''}
       ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
       ${e.eq === 'gym' ? (() => { const h = EE.alternatives(e.n, 'casa').filter(a => a.eq !== 'gym').slice(0, 3); return h.length ? `<div class="muted" style="font-size:13px">En casa: ${h.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''; })() : ''}
-      <div class="row no-print" style="gap:8px;margin-top:6px"><a class="btn" href="../astra-hiks/?add=${encodeURIComponent(e.n)}">+ Agregar a mi sesión en Astra</a>${r ? `<a class="btn ghost" href="#cadenas/ch-${r.m}">Ver su cadena</a>` : ''}<button class="btn ghost" data-excmp="${esc(e.n)}">Comparar</button><button class="btn ghost" data-exshare="${slug(e.n)}" data-n="${esc(e.n)}">Compartir</button></div>
+      ${typeof exLinks === "function" ? exLinks(e.n) : ""}<div class="row no-print" style="gap:8px;margin-top:6px"><a class="btn" href="../astra-hiks/?add=${encodeURIComponent(e.n)}">+ Agregar a mi sesión en Astra</a>${r ? `<a class="btn ghost" href="#cadenas/ch-${r.m}">Ver su cadena</a>` : ''}<button class="btn ghost" data-excmp="${esc(e.n)}">Comparar</button><button class="btn ghost" data-exshare="${slug(e.n)}" data-n="${esc(e.n)}">Compartir</button></div>
     </div>
   </article>`;
 }
 let LIBN = 24;
 V.biblioteca = () => {
-  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || (XI ? XI.matches(e.n, LIBF.q) : norm(e.n).includes(norm(LIBF.q)))) && (!LIBF.f || (LIBF.f === 'fav' ? EXFAV.has(e.n) : LIBF.f === 'astra' ? !!astraMarks()[e.n] : !astraMarks()[e.n])) && (!LIBF.x || e.x) && (!LIBF.mq || (LIBF.mq === 'm') === EE.isMachine(e)) && (!LIBF.cv || (EE.cue(e.n) || {}).curve === LIBF.cv) && (!LIBF.d || (XI && XI.diff ? String(XI.diff(e.n, e.m).lv) : '') === LIBF.d))
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || (XI ? XI.matches(e.n, LIBF.q) : norm(e.n).includes(norm(LIBF.q)))) && (!LIBF.f || (LIBF.f === 'fav' ? EXFAV.has(e.n) : LIBF.f === 'astra' ? !!astraMarks()[e.n] : !astraMarks()[e.n])) && (!LIBF.x || e.x) && (!LIBF.mq || (LIBF.mq === 'm') === EE.isMachine(e)) && (!LIBF.cv || (EE.cue(e.n) || {}).curve === LIBF.cv) && (!LIBF.d || (XI && XI.diff ? String(XI.diff(e.n, e.m).lv) : '') === LIBF.d) && (!LIBF.pt || moveOf(e) === LIBF.pt) && (!LIBF.h || e.h.includes(LIBF.h)) && (!LIBF.pn || !(EE.PAIN && EE.PAIN[LIBF.pn] && EE.PAIN[LIBF.pn].re.test(e.n))) && (!LIBF.vd || (LIBF.vd === 'v' ? !!(TT && TT.videoOf(e.n)) : LIBF.vd === 'p' ? !!(PH && PH.photoOf(e.n)) : !(TT && TT.videoOf(e.n)))) && (!LIBF.sc || EE.score(e).score >= +LIBF.sc))
     .sort((a, b) => LIBF.o === 'score' ? EE.score(b).score - EE.score(a).score : 0);
   const anchor = decodeURIComponent(location.hash).split('/')[1];
   if(anchor){ const i = list.findIndex(e => 'ex-' + slug(e.n) === anchor); if(i >= LIBN) LIBN = i + 6; }
   const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(LIBF[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   return `<h1>Biblioteca visual de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios, ${window.SBLPhotos ? `${EE.LIB.filter(e => SBLPhotos.photoOf(e.n)).length} con fotos reales de inicio y final (<a href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a>) y el resto` : 'cada uno'} con una figura animada <b>probable</b> (esquemática; sombra = inicio, sólido = final, naranja = músculo que trabaja, flecha = dirección), la clave de técnica, la curva de resistencia, su puntaje SBL y su lugar en la <a href="#cadenas">cadena de mejor a peor</a>. ${EE.LIB.filter(e => e.x).length} son SBL dedicados (Keenan flap, lat prayer, egipcia…).</p>
-  <section class="card no-print"><div class="form">
-    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, mariposa, lat pulldown…"></div>
-    <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
-    <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
-    <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
-    <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
-    <div class="field"><label>Implemento</label>${sel('mq', [['', 'Todos'], ['m', 'Máquina o polea'], ['l', 'Peso libre o corporal']])}</div>
-    <div class="field"><label>Curva de resistencia</label>${sel('cv', [['', 'Todas'], ['abajo', 'Pesado abajo (estirado)'], ['medio', 'Pesado a la mitad'], ['arriba', 'Pesado arriba (acortado)'], ['constante', 'Tensión constante']])}</div>
-    <div class="field"><label>Dificultad técnica</label>${sel('d', [['', 'Todas'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Alta']])}</div>
-    <div class="field"><label>Mis ejercicios</label>${sel('f', [['', 'Todos'], ['fav', '★ Favoritos'], ['astra', 'Ya hechos en Astra'], ['nuevo', 'Nunca hechos en Astra']])}</div>
-    <div class="field"><label>Orden</label>${sel('o', [['', 'Por músculo'], ['score', 'Mejor puntaje primero']])}</div>
-    <div class="field"><label>Vista</label>${sel('v', [['', 'Fichas'], ['c', 'Compacta (lista)'], ['g', 'Galería de figuras']])}</div>
-  </div></section>
+  <details class="card no-print libf" ${innerWidth >= 700 || Object.entries(LIBF).some(([k, v]) => v && !["v", "o"].includes(k)) ? "open" : ""}><summary><b>Filtros técnicos</b> <span class="muted">· ${Object.entries(LIBF).filter(([k, v]) => v && !["v", "o", "q"].includes(k)).length} activos</span></summary><div class="form" style="margin-top:8px">
+    <div class="field" style="grid-column:1/-1"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, mariposa, lat pulldown…"></div>
+    <fieldset class="lf"><legend>Anatomía</legend>
+      <div class="field"><label>Músculo objetivo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
+      <div class="field"><label>Músculo sinergista</label>${sel('h', [['', 'Cualquiera'], ...Object.entries(EE.MUSCLES)])}</div>
+      <div class="field"><label>Patrón de movimiento</label>${sel('pt', [['', 'Todos'], ...Object.keys(MOVE).map(k => [k, k])])}</div></fieldset>
+    <fieldset class="lf"><legend>Biomecánica</legend>
+      <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado (carga en posición larga)'], ['c', 'Compuesto (multiarticular)'], ['i', 'Aislado (monoarticular)']])}</div>
+      <div class="field"><label>Curva de resistencia</label>${sel('cv', [['', 'Todas'], ['abajo', 'Pesado abajo (estirado)'], ['medio', 'Pesado a la mitad'], ['arriba', 'Pesado arriba (acortado)'], ['constante', 'Tensión constante']])}</div>
+      <div class="field"><label>Dificultad técnica</label>${sel('d', [['', 'Todas'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Alta']])}</div>
+      <div class="field"><label>Puntaje SBL mínimo</label>${sel('sc', [['', 'Cualquiera'], ['50', '50 o más'], ['65', '65 o más'], ['80', '80 o más']])}</div></fieldset>
+    <fieldset class="lf"><legend>Equipo y seguridad</legend>
+      <div class="field"><label>Implemento</label>${sel('mq', [['', 'Todos'], ['m', 'Máquina o polea'], ['l', 'Peso libre o corporal']])}</div>
+      <div class="field"><label>Lugar</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
+      <div class="field"><label>Cuidar articulación</label>${sel('pn', [['', 'Ninguna'], ...Object.entries(EE.PAIN || {}).map(([k, z]) => [k, 'Sin carga alta en ' + z.name.toLowerCase()])])}</div>
+      <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div></fieldset>
+    <fieldset class="lf"><legend>Contenido y vista</legend>
+      <div class="field"><label>Material</label>${sel('vd', [['', 'Todo'], ['v', 'Con video de TikTok'], ['p', 'Con fotos reales'], ['n', 'Sin video todavía']])}</div>
+      <div class="field"><label>Mis ejercicios</label>${sel('f', [['', 'Todos'], ['fav', '★ Favoritos'], ['astra', 'Ya hechos en Astra'], ['nuevo', 'Nunca hechos en Astra']])}</div>
+      <div class="field"><label>Orden</label>${sel('o', [['', 'Por músculo'], ['score', 'Mejor puntaje primero']])}</div>
+      <div class="field"><label>Vista</label>${sel('v', [['', 'Fichas'], ['c', 'Compacta (lista)'], ['g', 'Galería de figuras']])}</div></fieldset>
+    ${Object.entries(LIBF).some(([k, v]) => v && !['v', 'o'].includes(k)) ? '<div class="field" style="grid-column:1/-1"><button class="btn ghost" data-act="lib-clear">Quitar filtros</button></div>' : ''}
+  </div></details>
   <p class="muted">${list.length} resultados</p>
   ${LIBF.v === 'g' ? `<div class="exgal">${list.map(e => `<a class="exrow gal" href="#biblioteca/ex-${slug(e.n)}">${figBox(e, 'mini')}<span class="gn">${esc(e.n)}</span>${difHTML(e.n, e.m)}</a>`).join('')}</div>` : LIBF.v === 'c' ? `<div class="exlist">${list.map(exRow).join('')}</div>` : `<div class="exgrid">${list.slice(0, LIBN).map(exCard).join('')}</div>`}
   ${!LIBF.v && list.length > LIBN ? `<button class="btn" data-act="lib-more" style="margin-top:12px">Ver ${Math.min(24, list.length - LIBN)} más (${list.length - LIBN} restantes)</button>` : ''}`;
@@ -1145,6 +1179,133 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-excm
   else if(b.dataset.cmpTop) CMP = [CMP[0], b.dataset.cmpTop]; else CMP = [CMP[1], CMP[0]];
   store.set('cmp', CMP); cmpShow(); });
 
+/* ======================= Fase 5: generador de rutinas profesional =======================
+   Filtros técnicos agrupados, resumen con indicadores, cobertura semanal por músculo y cada ejercicio con
+   tempo, RIR, descanso, técnica, calentamiento y enlaces: guía, video, explorar en TikTok y expediente del creador. */
+const CRE = Object.fromEntries((window.SBLCreators || []).map(c => [c.h, c]));
+const ttSearch = n => `https://www.tiktok.com/search?q=${encodeURIComponent(((XI && XI.en(n)) || n) + ' form')}`;
+const STATUS5 = {'en rango': ['ok', 'En rango'], bajo: ['low', 'Bajo'], alto: ['high', 'Alto'], indirecto: ['ind', 'Indirecto']};
+function exLinks(n){
+  const v = TT && TT.videoOf(n), cr = v && CRE[v.user];
+  return `<div class="exlinks no-print">
+    <a href="#biblioteca/ex-${slug(n)}" title="Guía, figura o foto, curva y errores">Guía</a>
+    ${v ? `<a href="${esc(v.url)}" target="_blank" rel="noopener" title="Video de este ejercicio">▶ Video · @${esc(v.user)}</a>` : ''}
+    <a href="${ttSearch(n)}" target="_blank" rel="noopener" title="Buscar más videos de este ejercicio en TikTok">Explorar en TikTok</a>
+    ${cr ? `<a href="#expediente/${esc(cr.h)}" title="Qué enseña este creador, contrastado con la evidencia">Expediente de ${esc(cr.n)}</a>` : ''}
+  </div>`;
+}
+function exRow5(e, di, ei){
+  const ph = PH && PH.photoOf(e.n), alts = EE.LIB.filter(x => x.m === e.m && (P.equip !== 'casa' || x.eq !== 'gym'));
+  return `<li class="ex5" data-di="${di}" data-ei="${ei}">
+    <div class="ex5-h">
+      ${ph ? `<img class="ex5-img" src="img/ex/${ph}-0.webp" alt="" loading="lazy" width="64" height="43">` : `<span class="ex5-img ph" aria-hidden="true">${esc(TAGS[e.t] || '')}</span>`}
+      <div class="ex5-n">${e.ss ? `<span class="ss-tag" title="Superserie: haz ${e.ss[0]}1 y ${e.ss[0]}2 seguidos y descansa después">${e.ss}</span> ` : ''}<a href="#biblioteca/ex-${slug(e.n)}"><b>${esc(e.n)}</b></a>${e.added ? ' <span class="tag i" title="Agregado para completar la rutina">completa</span>' : ''}
+        <small>${esc(EE.MUSCLES[e.m])} · <span class="tag ${e.t}">${TAGS[e.t]}</span>${e.score ? ` · puntaje ${e.score}` : ''}</small></div>
+      <div class="ex5-rx"><b>${e.sets} × ${esc(e.reps)}</b><small>${esc(e.rir)}</small></div>
+    </div>
+    <dl class="ex5-p"><div><dt>Tempo</dt><dd title="Bajada – pausa abajo – subida – pausa arriba, en segundos">${esc(e.tempo || '')}</dd></div><div><dt>Descanso</dt><dd>${esc(e.rest)}</dd></div><div><dt>Rango</dt><dd>${esc(e.reps)} reps</dd></div><div><dt>Esfuerzo</dt><dd>${esc(e.rir)}</dd></div></dl>
+    <details class="ex5-d"><summary>Técnica, calentamiento y progresión</summary>
+      ${e.cue ? `<p><b>Clave:</b> ${esc(e.cue)}</p>` : ''}
+      ${e.warm ? `<p><b>Calentamiento:</b> ${esc(e.warm)}</p>` : ''}
+      ${e.tech ? `<p><b>Técnica de intensidad:</b> ${esc(e.tech)}</p>` : ''}
+      <p><b>Nota:</b> ${esc(e.tip)}</p>
+      ${e.prog ? `<p><b>Progresión:</b> ${esc(e.prog)}</p>` : ''}
+      <label class="swap-l no-print">Cambiar por <select class="inp swap" data-swap="${di}-${ei}" aria-label="Cambiar ${esc(e.n)}">${alts.map(x => `<option ${x.n === e.n ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
+    </details>
+    ${exLinks(e.n)}
+  </li>`;
+}
+V.programa = () => {
+  const opt = (k, list) => list.map(([v, l]) => `<option value="${v}" ${String(P[k] ?? '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const splits = E.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
+  const g = E.generate(P), I = g.ind, MN = E.MUSCLES, S5 = g.summary;
+  const sel = (id, label, k, list, help) => `<div class="field"><label for="${id}">${label}</label><select class="inp" id="${id}" data-p="${k}">${opt(k, list)}</select>${help ? `<small class="help">${help}</small>` : ''}</div>`;
+  const group = (t, sub, body, open) => `<details class="fg" ${open ? 'open' : ''}><summary><b>${t}</b><span class="muted">${sub}</span></summary><div class="form">${body}</div></details>`;
+  const astraLink = '../astra-hiks/?sbl=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(P)))));
+  const core = Object.keys(MN).filter(m => !E.EXTRA_MUSCLES.includes(m) || g.coverage[m]);
+  const who = g.school && g.school.who ? (window.SBLCreators || []).find(c => c.n.toLowerCase().includes(g.school.who.toLowerCase().split(' ')[0])) : null;
+  const tpls = EE.TEMPLATES.map(t => { const r = EE.template(t.id, P); return `<details class="card"><summary><b>${esc(t.name)}</b> <span class="muted">· ~${t.min} min · ${esc(t.why)}</span></summary>
+    ${tbl({h: ['Ejercicio', 'Series', 'Reps', 'RIR'], r: r.ex.map(e => [e.n, String(e.sets), e.reps, e.rir])})}
+    <div class="row no-print"><a class="btn" href="../astra-hiks/?tpl=${t.id}">Crear en Astra Hik's</a><a class="btn ghost" href="#evaluador/${t.id === 'semimax' ? 'ref-semimax' : 'ref-minimal'}">Ver verificación</a></div></details>`; }).join('');
+  return `<h1>Frutos · tu rutina</h1>
+  <p class="muted">El motor SBL usa todo el árbol: tu volumen y RIR individual, las cadenas de mejor a peor, máquinas y poleas primero, la posición estirada, tu equipo, tus molestias y tu historial de Astra. Siempre arma una rutina completa: los 13 músculos principales cada semana.</p>
+  <section class="card kpis" aria-label="Resumen de la rutina">
+    <div class="kpi"><span>Split</span><b>${esc(g.split.name)}</b></div>
+    <div class="kpi"><span>Días</span><b>${g.school.fixed === 'fbeod' ? '3–4 (A/B)' : g.days.length}</b></div>
+    <div class="kpi"><span>Series / semana</span><b>${S5.sets}</b></div>
+    <div class="kpi"><span>Min / sesión</span><b>~${S5.minutes}</b></div>
+    <div class="kpi ${S5.complete ? 'good' : 'bad'}"><span>Cobertura</span><b>${S5.complete ? '✓ Completa' : 'Incompleta'}</b></div>
+    <div class="kpi"><span>Músculos en rango</span><b>${S5.inRange} / ${S5.muscles}</b></div>
+    <div class="kpi"><span>Puntaje SBL medio</span><b>${S5.score}</b></div>
+    <div class="kpi"><span>Máquinas y poleas</span><b>${S5.machines} %</b></div>
+  </section>
+  <section class="card no-print prof"><h3>Tu perfil y filtros técnicos</h3>
+    ${group('Objetivo y experiencia', ' · escuela, nivel, prioridades', `
+      ${sel('p-school', 'Escuela', 'school', Object.entries(E.SCHOOLS || {}).map(([k, v]) => [k, v.name + (v.who ? ' · estilo ' + v.who : '')]))}
+      ${sel('p-level', 'Experiencia', 'level', E.LEVELS.map(l => [l.id, l.name]), 'Define volumen base y RIR.')}
+      ${sel('p-goal', 'Objetivo', 'goal', [['hipertrofia', 'Hipertrofia'], ['mixto', 'Hipertrofia + fuerza'], ['fuerza', 'Fuerza']])}
+      ${sel('p-prio', 'Prioridad 1 (+35 % de volumen)', 'prio', [['', 'Ninguna'], ...Object.entries(MN)])}
+      ${sel('p-prio2', 'Prioridad 2 (+20 %)', 'prio2', [['', 'Ninguna'], ...Object.entries(MN)])}`, true)}
+    ${group('Agenda', ' · días, split y tiempo', `
+      ${sel('p-days', 'Días por semana', 'days', [2, 3, 4, 5, 6].map(d => [d, d + ' días']))}
+      ${g.school && (g.school.fixed || g.school.split) ? `<div class="field"><label>Split</label><div class="inp" style="display:flex;align-items:center">${esc(g.split.name)}</div><small class="help">Lo fija la escuela.</small></div>` : sel('p-split', 'Split', 'split', splits.map(x => [x.id, x.name]))}
+      ${sel('p-min', 'Minutos por sesión', 'minutes', [[45, '45 min'], [60, '60 min'], [75, '75 min'], [90, '90 min'], [120, '120 min']], 'Tope de series por sesión ≈ minutos ÷ 3,2.')}
+      ${sel('p-ss', 'Superseries antagonistas', 'ss', [['', 'No'], ['1', 'Sí (ahorra ~35 % del tiempo)']])}`, true)}
+    ${group('Volumen e intensidad', ' · MEV/MAV/MRV, reps, RIR, técnicas', `
+      ${sel('p-vol', 'Volumen semanal', 'vol', [['mev', 'Mínimo efectivo (MEV) · −25 %'], ['mav', 'Adaptativo (MAV) · recomendado'], ['mrv', 'Alto, cerca del máximo recuperable (MRV) · +20 %']], 'Pelland 2025: más series, más crecimiento con rendimientos decrecientes.')}
+      ${sel('p-rep', 'Rango de repeticiones', 'rep', [['sbl', 'SBL: según el tipo de ejercicio'], ['bajo', 'Bajo (5–10)'], ['medio', 'Medio (8–15)'], ['alto', 'Alto (12–25)']], 'Todos dan hipertrofia cerca del fallo (Schoenfeld 2017).')}
+      ${sel('p-rirm', 'Cercanía al fallo', 'rirm', [['cons', 'Conservadora (+1 RIR)'], ['std', 'Estándar según tu nivel'], ['fallo', 'Al fallo en aislados (RIR 0–1)']], 'Robinson 2024: más cerca del fallo, más crecimiento.')}
+      ${sel('p-tech', 'Técnica de intensidad', 'tech', [['', 'Ninguna'], ['parciales', 'Parciales estirados'], ['myo', 'Myo-reps'], ['drop', 'Drop sets']], 'Solo en la última serie de aislados en máquina o polea; no en principiantes.')}
+      ${sel('p-meso', 'Mesociclo', 'meso', [[4, '4 semanas + descarga'], [5, '5 semanas + descarga'], [6, '6 semanas + descarga'], [8, '8 semanas + descarga']])}
+      ${sel('p-warm', 'Calentamiento', 'warm', [['1', 'Incluir (general + aproximación)'], ['', 'No incluir']])}`, true)}
+    ${group('Equipo e implementos', ' · dónde entrenas', `
+      ${sel('p-equip', 'Equipo', 'equip', [['gym', 'Gimnasio completo'], ['casa', 'Casa (mancuernas y barra)']])}
+      ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas', 'Máquinas y poleas (SBL)'], ['libre', 'Peso libre']], 'Hipertrofia similar (Haugen 2023); la máquina da estabilidad y fallo seguro.')}`, false)}
+    ${P.equip !== 'casa' && E.GEAR ? `<details class="gear fg" ${P.gear ? 'open' : ''}><summary><b>Tu gimnasio</b> <span class="muted">· ${P.gear ? `${P.gear.length} de ${E.GEAR.length} tipos de equipo` : 'gimnasio completo'}</span></summary>
+      <p class="muted" style="font-size:13px;margin:6px 0">Desmarca lo que no hay: la rutina solo usa lo que tienes.</p>
+      <div class="gear-grid">${E.GEAR.map(([k, l]) => `<label class="gear-ck"><input type="checkbox" data-gear="${k}" ${!P.gear || P.gear.includes(k) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></details>` : ''}
+    ${group('Recuperación', ' · edad, sueño, estrés, dieta', `
+      ${sel('p-age', 'Edad', 'age', [[18, 'Menos de 30'], [35, '30–49'], [55, '50–64'], [70, '65 o más']])}
+      ${sel('p-sleep', 'Sueño', 'sleep', [[8, '7–9 h'], [6.5, '6–7 h'], [5.5, 'Menos de 6 h']])}
+      ${sel('p-stress', 'Estrés', 'stress', [[1, 'Bajo'], [2, 'Medio'], [3, 'Alto']])}
+      ${sel('p-phase', 'Fase de dieta', 'phase', [['mantener', 'Mantenimiento'], ['superavit', 'Superávit (volumen)'], ['deficit', 'Déficit (definición)']])}
+      ${sel('p-sore', '¿Llegas adolorido a la siguiente sesión?', 'sore', [['no', 'No'], ['si', 'Sí, seguido']])}`, false)}
+    ${E.PAIN ? `<details class="fg" ${P.pain ? 'open' : ''}><summary><b>Molestias</b><span class="muted"> · se evitan los ejercicios que más cargan la zona</span></summary><div class="gear-grid">${Object.entries(E.PAIN).map(([k, z]) => `<label class="gear-ck"><input type="checkbox" data-pain="${k}" ${String(P.pain || '').includes(k) ? 'checked' : ''}> ${esc(z.name)}</label>`).join('')}</div></details>` : ''}
+    ${I.factors.length ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Ajuste de volumen por tu perfil: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')} → <b>${Math.round(I.mult * 100)} %</b>. RIR compuestos ${I.rir[0]}–${I.rir[1]}, aislados ${I.rirIso[0]}–${I.rirIso[1]}.</p>` : ''}
+  </section>
+  ${g.warn.length ? `<section class="card warn5">${g.warn.map(w => `<p>⚠ ${esc(w)}</p>`).join('')}</section>` : ''}
+  ${g.school ? `<section class="card"><h3>Escuela: ${esc(g.school.name)}</h3><p style="margin:0">${esc(g.school.why)}</p>${who ? `<p class="muted" style="font-size:13px;margin:6px 0 0">Inspirada en lo que enseña públicamente ${esc(who.n)}: <a href="#expediente/${esc(who.h)}">leer su expediente</a> · <a href="${esc(who.url)}" target="_blank" rel="noopener">perfil de TikTok</a>. No es su programa oficial.</p>` : ''}</section>` : ''}
+  <section class="card"><h3>Cobertura semanal por músculo</h3>
+    <div class="tw"><table class="tb cov"><thead><tr><th>Músculo</th><th class="num" title="Series fraccionales por semana">Series</th><th class="num" title="Días por semana">Frec.</th><th class="num" title="Tu mínimo–máximo semanal">Rango</th><th>Estado</th></tr></thead><tbody>
+    ${core.map(m => { const c = g.coverage[m]; if(!c) return ''; const [cl, lb] = STATUS5[c.status] || ['', c.status], w = Math.min(100, c.sets / Math.max(1, c.max) * 100);
+      return `<tr><td>${esc(MN[m])}${m === P.prio ? ' ★' : m === P.prio2 ? ' ☆' : ''}</td><td class="num"><span class="cbar"><i style="width:${w}%"></i></span>${c.sets}</td><td class="num">${c.freq}×</td><td class="num">${c.min}–${c.max}</td><td><span class="st5 ${cl}">${lb}</span></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Series fraccionales (los músculos que ayudan cuentan ½). «Bajo»: sube minutos o días; «Indirecto»: lo trabajan otros ejercicios por ahora.</p></section>
+  ${g.days.map((d, di) => `<section class="card day5"><div class="row"><span class="eyebrow">Día ${di + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.length} ejercicios · ${d.ex.reduce((a, e) => a + e.sets, 0)} series · ~${d.min} min</span></div>
+    ${d.warm ? `<p class="warm5"><b>Calentamiento:</b> ${esc(d.warm)}</p>` : ''}
+    <ol class="ex5-list">${d.ex.map((e, ei) => exRow5(e, di, ei)).join('')}</ol>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">Al terminar: 2–3 min de caminata suave. Registra cada serie en Astra para que el siguiente bloque se ajuste solo.</p></section>`).join('')}
+  ${liveBlockHTML()}
+  ${whyHTML(g)}
+  ${schoolsHTML()}
+  <section class="card"><h3>Tu mesociclo · ${g.meso.length - 1} semanas + descarga</h3>${tbl({h: ['Semana', 'Series', 'Nota'], r: g.meso.map(w => [String(w.week), Math.round(w.factor * 100) + ' %', w.note])})}</section>
+  <details class="card"><summary><b>Tu dosis individual por músculo</b> <span class="muted">· inicio, máximo, mínimo y mantenimiento</span></summary>
+    <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>Mínimo</th><th>Mantener</th><th>Plan</th></tr></thead><tbody>
+    ${core.map(m => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(MN[m])}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 10) / 10}</td></tr>`; }).join('')}
+    </tbody></table></div></details>
+  <h2>Plantillas verificadas</h2>${tpls}
+  <section class="row no-print actions5">
+    <a class="btn primary" href="${astraLink}">Crear estas rutinas en Astra Hik's</a>
+    <button class="btn" data-act="plan-hiks">Descargar .hiks</button>
+    <button class="btn" data-act="plan-copy">Copiar como texto</button>
+    <button class="btn" data-act="print">Imprimir / PDF</button>
+  </section>
+  <p class="muted" style="font-size:13px">«Crear en Astra» abre la app con tu perfil listo; se agregan como rutinas nuevas y tu rutina base no se toca.</p>`;
+};
+planText = function(){ const g = E.generate(P);
+  return `${g.split.name} · ${g.school.name}\n${g.summary.sets} series por semana · ~${g.summary.minutes} min por sesión · cobertura ${g.summary.complete ? 'completa' : 'incompleta'}\n\n` +
+    g.days.map((d, i) => `Día ${i + 1} · ${d.name}${d.warm ? `\nCalentamiento: ${d.warm}` : ''}\n` + d.ex.map((e, k) => `${k + 1}. ${e.ss ? `[${e.ss}] ` : ''}${e.n}: ${e.sets} × ${e.reps} · ${e.rir} · tempo ${e.tempo} · descanso ${e.rest}${e.warm ? `\n   Calentamiento: ${e.warm}` : ''}${e.tech ? `\n   ${e.tech}` : ''}${e.cue ? `\n   Clave: ${e.cue}` : ''}`).join('\n')).join('\n\n') +
+    `\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube la carga ~2.5–5 %.\nMesociclo: ${g.meso.length - 1} semanas + 1 de descarga.\n\nHecho con SBL~Tree.`; };
 /* ---- Navegación por #sección/ancla ---- */
 function route(){
   const [sec, anchor] = decodeURIComponent(location.hash.slice(1) || 'inicio').split('/');
@@ -1190,7 +1351,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if(e.target.dataset.gear || e.target.dataset.pain){ const pick = k => [...document.querySelectorAll(`[data-${k}]`)].filter(x => x.checked).map(x => x.dataset[k]).join(''); const g = pick('gear'); P.gear = E.GEAR && g.length === E.GEAR.length ? '' : (g || 'x'); P.pain = pick('pain'); store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); return; }
-  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes', 'level', 'age', 'sleep', 'stress'].includes(p) ? +e.target.value : e.target.value; if(p === 'days') P.split = ''; store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); }
+  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes', 'level', 'age', 'sleep', 'stress', 'meso'].includes(p) ? +e.target.value : e.target.value; if(p === 'days') P.split = ''; store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); }
 });
 document.addEventListener('input', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });
