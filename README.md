@@ -56,6 +56,21 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - `vendor/jspdf.umd.min.js` es jsPDF 2.5.1 (MIT). `fonts/` son Big Shoulders Display, Archivo y JetBrains Mono (OFL), guardadas localmente.
 
+## ArticFit
+
+`articfit/`: calculadora de macros, creador de dietas y biblioteca de recetas y alimentos. Mobile first, funciona sin internet.
+**https://lukoffmon.github.io/CuauhtemocUca/articfit/**
+
+- **Registrar comida** describiéndola en español («2 huevos con 1 tortilla y media taza de frijoles»), con **foto + descripción**, buscando en 170 alimentos, por código de barras (Open Food Facts), con recetas o de forma rápida. Las fotos se guardan solo en el teléfono (≈100 KB).
+- **Calculadora**: Mifflin-St Jeor o Katch-McArdle, gasto con **pasos** (podómetro del teléfono, atajo de iPhone que manda los pasos de Salud con `#pasos=N`, o a mano) y **entrenamientos de Astra** (duración × MET), proteína por kg, dietas balanceada, alta en carbohidratos, baja y cetogénica, y gasto adaptativo con tu peso después de 14 días.
+- **Plan**: dietas de 1 o 7 días con 57 recetas que cuadran tus macros (ajuste medio ≈ 93/100), filtros vegetariana, vegana, sin gluten, sin lactosa, keto y exclusiones, y lista del súper.
+- **100 ideas** (`articfit/ideas.js`) con las que ya están hechas.
+- Motor: `articfit/engine.js` (pruebas: `node --test articfit/tests/engine.test.mjs`), e2e: `node articfit/tests/e2e.js`.
+
+## Cuenta compartida (Astra, SBL~Tree y ArticFit)
+
+`cuenta/cuenta.js`: una cuenta para las tres apps en Supabase, **sin correo**: usuario + contraseña, y recuperación con **3 preguntas de seguridad**. Las contraseñas y respuestas se guardan con bcrypt; las tablas `cu_*` no son accesibles desde el navegador (todo pasa por funciones RPC que validan un token de sesión). Límite de intentos (8 por 15 min al entrar, 5 por hora al recuperar). Los datos de cada app se suben **comprimidos con gzip** (≈ 17 % del tamaño) en una fila por app, solo cuando cambian, y si cambian en dos dispositivos se pregunta cuál conservar.
+
 ## SBL~Tree
 
 `sbl-tree/`: guía de *science based lifting* (hipertrofia y fuerza) ordenada como un árbol: raíz (principios), tronco (variables: volumen, fallo, carga, rango de movimiento, descanso…), nutrición, fuerza, ramas (guía por músculo), hojas (glosario de nicho, como la Keenan flap), mitos y frutos (generador de rutina). Mobile first.
