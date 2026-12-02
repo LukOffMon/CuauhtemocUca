@@ -224,6 +224,15 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 @media (max-width:420px){.brand b{font-size:17px}.bar{gap:6px}#q{padding-right:6px;font-size:15px}}
 .ideas{margin:0;padding-left:22px;display:grid;gap:4px;font-size:14px}.ideas li.done{color:var(--muted)}.ideas li.done b{color:var(--leaf)}.scoredet summary{list-style:none;cursor:pointer}.scoredet summary::-webkit-details-marker{display:none}
 .nofig{width:100%;max-width:220px;aspect-ratio:200/150;margin:0 auto;display:grid;place-items:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12.5px;text-align:center;padding:10px}.nofig.mini{width:84px;max-width:84px;aspect-ratio:1;font-size:9.5px;padding:4px;margin:0;flex:none}
+.en{display:block;font-size:12.5px;font-weight:500;opacity:.65;margin-top:2px}
+.star{background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--accent,#f60);padding:2px 4px}
+.errs{font-size:13px;border-left:3px solid var(--fruit);padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--fruit) 8%,transparent)}.errs summary{cursor:pointer;font-weight:700}.errs ul{margin:4px 0 0;padding-left:18px}.errs li::marker{content:'✗ ';color:var(--fruit)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cmp-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cmp-figs select{width:100%;margin-bottom:6px}.cmp-figs .figbox svg{width:100%;height:auto}.cmp-tb td{vertical-align:top;font-size:13px}.cmp-tb tr.cmp-h th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding-bottom:0;border-bottom:0;text-transform:uppercase;letter-spacing:.04em}.cmp-tb td.win{background:color-mix(in srgb,var(--leaf) 12%,transparent)}.cmp-err{margin:0;padding-left:16px}.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.st{display:flex;flex-direction:column;gap:6px;font-size:14px}.stdl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}.stdl dt{font-weight:700;color:var(--muted)}.stdl dd{margin:0}.enl-v{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}.crgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.cr{display:flex;flex-direction:column;gap:8px}.cr-h{font-weight:700;font-size:14px}.cr-p{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}.cr-p li{display:flex;gap:6px;align-items:baseline}.dif{display:inline-flex;gap:3px;align-items:center;font-weight:700}.dif i{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block;flex:none}.dif i.on{background:var(--leaf)}.rm-tb td,.rm-tb th{font-size:13px}
+.astra-mark{font-size:13px;border-left:3px solid var(--accent,#f60);padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent,#f60) 8%,transparent)}.astra-mark span{font-weight:700;margin-right:6px}
+.recdet summary{cursor:pointer}
+.exlist{display:flex;flex-direction:column;gap:4px}.exrow{display:grid;grid-template-columns:1fr auto auto 34px 16px;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line,#8884);border-radius:10px;color:inherit;text-decoration:none}.exrow:hover{border-color:var(--accent,#f60)}.exrow .muted{font-size:12.5px}
+.exgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.exgal .exrow.gal{display:flex;flex-direction:column;gap:4px;padding:6px}.exgal .gal .figwrap,.exgal .gal .figbox{margin:0;width:100%}.exgal .gal svg,.exgal .gal img{width:100%;height:auto;max-height:150px;object-fit:contain}.exgal .gal .probable{display:none}.exgal .gn{font-size:13px;font-weight:700;line-height:1.25}.exgal .dif{font-size:12px}
+@media (max-width:560px){.exrow{grid-template-columns:1fr auto 30px 14px}.exrow .muted{display:none}}
 </style>
 </head>
 <body>
@@ -241,12 +250,16 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=7"></script>
-<script src="engine.js?v=7"></script>
+<script src="data.js?v=9"></script>
+<script src="engine.js?v=9"></script>
 <script src="visual.js?v=2"></script>
-<script src="figures.js?v=3"></script>
-<script src="photos.js?v=1"></script>
-<script src="ideas.js?v=1"></script>
+<script src="figures.js?v=5"></script>
+<script src="photos.js?v=2"></script>
+<script src="tiktok.js?v=1"></script>
+<script src="creators.js?v=1"></script>
+<script src="studies.js?v=1"></script>
+<script src="exinfo.js?v=3"></script>
+<script src="ideas.js?v=3"></script>
 <script>
 'use strict';
 const S = window.SBL;
@@ -262,7 +275,7 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 const SECTIONS = [
   ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
-  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['cadenas', 'Cadenas · mejor a peor'], ['graficas', 'Gráficas'], ['plan', 'Plan 34 pasos'], ['ideas', '450 ideas'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
+  ['programa', 'Frutos · tu rutina'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['cadenas', 'Cadenas · mejor a peor'], ['comparar', 'Comparar ejercicios'], ['graficas', 'Gráficas'], ['plan', 'Plan 34 pasos'], ['ideas', '450 ideas'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['enlaces', 'Enlaces: estudios y videos'], ['creadores', 'Creadores SBL · homenaje'], ['comunidad', 'Comunidad SBL'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
@@ -306,7 +319,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {ideas: '450 mejoras para SBL~Tree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {enlaces: 'Todos los estudios con su ficha, los videos SBL por ejercicio y los perfiles de TikTok.', creadores: 'Los mayores exponentes del SBL en TikTok: sus perfiles, su escuela y qué dice la evidencia.', ideas: '450 mejoras para SBL~Tree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -431,9 +444,10 @@ V.programa = () => {
   const astraLink = '../astra-hiks/?sbl=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(P)))));
   return `<h1>Frutos · tu rutina</h1><p class="muted">Contesta tu perfil: el motor SBL calcula tu volumen, tu RIR y arma la rutina con un split ya hecho. Puedes llevarla directo a Astra Hik's.</p>
   <section class="card no-print"><h3>Tu perfil</h3><div class="form">
+    ${sel('p-school', 'Escuela', 'school', Object.entries(E.SCHOOLS || {}).map(([k, v]) => [k, v.name + (v.who ? ' · estilo ' + v.who : '')]))}
     ${sel('p-level', 'Experiencia', 'level', E.LEVELS.map(l => [l.id, l.name]))}
     ${sel('p-days', 'Días por semana', 'days', [2,3,4,5,6].map(d => [d, d + ' días']))}
-    ${sel('p-split', 'Split', 'split', splits.map(x => [x.id, x.name]))}
+    ${g.school && (g.school.fixed || g.school.split) ? `<div class="field"><label>Split</label><div class="inp" style="display:flex;align-items:center">${esc(g.split.name)}</div></div>` : sel('p-split', 'Split', 'split', splits.map(x => [x.id, x.name]))}
     ${sel('p-goal', 'Objetivo', 'goal', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']])}
     ${sel('p-min', 'Minutos por sesión', 'minutes', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']])}
     ${sel('p-prio', 'Músculo prioritario', 'prio', [['','Ninguno'], ...Object.entries(MN)])}
@@ -445,6 +459,8 @@ V.programa = () => {
     ${sel('p-phase', 'Fase de dieta', 'phase', [['mantener','Mantenimiento'],['superavit','Superávit (volumen)'],['deficit','Déficit (definición)']])}
     ${sel('p-sore', '¿Llegas adolorido a la siguiente sesión?', 'sore', [['no','No'],['si','Sí, seguido']])}
   </div></section>
+  ${g.school ? `<section class="card"><h3>Escuela: ${esc(g.school.name)}</h3><p style="margin:0">${esc(g.school.why)}</p>${g.school.who ? `<p class="muted" style="font-size:13px;margin:6px 0 0">Inspirada en lo que enseña públicamente ${esc(g.school.who)} (<a href="#creadores">Creadores SBL</a>); no es su programa oficial.</p>` : ''}${(g.warn || []).map(w => `<div class="key" style="margin-top:8px"><span>Ojo</span>${esc(w)}</div>`).join('')}</section>` : ''}
+  <section class="card"><h3>Cómo progresar</h3><p style="margin:0"><b>Doble progresión:</b> cuando llegues al tope del rango de reps en todas las series con el RIR indicado, sube la carga ~2.5–5 % y vuelve al mínimo del rango. Si en 3 sesiones seguidas no subes ni reps ni carga, cambia el ejercicio por el siguiente de su <a href="#cadenas">cadena</a> o quita una serie si llegas cansado.</p></section>
   <section class="card"><h3>Tu dosis individual</h3>
     <div class="nums"><div><span>RIR compuestos</span><b>${I.rir[0]}–${I.rir[1]}</b></div><div><span>RIR aislamientos</span><b>${I.rirIso[0]}–${I.rirIso[1]}</b></div><div><span>Tope por sesión</span><b>${I.sessionCap} series fraccionales/músculo</b></div><div><span>Ajuste por tu vida</span><b>${Math.round(I.mult * 100)} %</b></div></div>
     ${I.factors.length ? `<p class="muted" style="font-size:13.5px">Ajustes: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')}.</p>` : ''}
@@ -490,8 +506,13 @@ function calc(){
   if(o1){
     if(!(w > 0) || !(r >= 1 && r <= 12)) o1.innerHTML = '<span class="muted">Escribe un peso y de 1 a 12 repeticiones.</span>';
     else { const ep = r === 1 ? w : w * (1 + r / 30), br = w * 36 / (37 - r), rm = (ep + br) / 2;
+      const F = r === 1 ? [['Todas', w]] : [['Epley', ep], ['Brzycki', br], ['Lombardi', w * Math.pow(r, .1)], ['Mayhew', 100 * w / (52.2 + 41.9 * Math.exp(-.055 * r))], ["O'Conner", w * (1 + .025 * r)], ['Wathan', 100 * w / (48.8 + 53.8 * Math.exp(-.075 * r))]];
+      const vs = F.map(x => x[1]), lo = Math.min(...vs), hi = Math.max(...vs);
       o1.innerHTML = `<span class="muted">1RM estimado (promedio Epley y Brzycki)</span><b>${rm.toFixed(1)}</b>
-        <span class="muted num" style="font-size:13px">${[[3,93],[5,87],[8,80],[10,75],[12,70]].map(([rr, p]) => `${rr} reps ≈ ${(rm * p / 100).toFixed(1)}`).join(' · ')}</span>`; }
+        <span class="muted num" style="font-size:13px">${[[3,93],[5,87],[8,80],[10,75],[12,70]].map(([rr, p]) => `${rr} reps ≈ ${(rm * p / 100).toFixed(1)}`).join(' · ')}</span>
+        ${r > 1 ? `<details style="width:100%"><summary class="muted" style="font-size:13px">Comparar ${F.length} fórmulas (${lo.toFixed(1)}–${hi.toFixed(1)})</summary>
+        <table class="tb rm-tb"><thead><tr><th>Fórmula</th><th class="num">1RM</th></tr></thead><tbody>${F.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+        <p class="muted" style="font-size:12.5px;margin:4px 0 0">Difieren ${(hi - lo).toFixed(1)} (${Math.round((hi - lo) / rm * 100)} %). Con más de 10 reps se separan más: para estimar tu 1RM usa series de 3 a 8 reps.</p></details>` : ''}`; }
   }
   const kg = n(C.kg), op = $('#o-prot');
   if(op){ if(!(kg > 0)) op.innerHTML = '<span class="muted">Escribe tu peso.</span>'; else {
@@ -532,7 +553,7 @@ V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un ar
 /* ======================= Parche 4: aprender, evaluar, aplicar ======================= */
 const EE = window.SBLEngine;
 const TAGS = {s: 'estirado', c: 'compuesto', i: 'aislado'}, CURVE = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
-let LIBF = {m: '', t: '', eq: '', q: '', x: '', o: '', mq: ''};
+let LIBF = {m: '', t: '', eq: '', q: '', x: '', o: '', mq: '', f: '', cv: '', d: '', v: store.get('lib-v', '')};
 /* ---- Evaluador de rutinas ---- */
 let EV = {text: store.get('ev-text', ''), freq: store.get('ev-freq', 2)};
 function parseList(t){ return t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.*?)(?:\s*[-–:x×]\s*|\s+)(\d+)\s*(?:series|sets|s)?\s*$/i.exec(l); return m && m[1].length > 1 ? {name: m[1].replace(/^[•\-*\d.)\s]+/, '').trim(), sets: +m[2]} : {name: l.replace(/^[•\-*\d.)\s]+/, '').trim(), sets: 2}; }); }
@@ -659,7 +680,7 @@ document.addEventListener('change', e => { const k = e.target.dataset.swap; if(!
 /* ---- Interfaz: favoritos, tablas ordenables, copiar CSV, enlace por tema, ir arriba, "/" para buscar ---- */
 function enhance(){
   const v = $('#view');
-  v.querySelectorAll('article.card[id]').forEach(c => { if(c.querySelector('.fav')) return; const h = c.querySelector('h2, h3'); if(!h) return;
+  v.querySelectorAll('article.card[id]').forEach(c => { if(c.querySelector('.fav') || c.classList.contains('excard')) return; /* los ejercicios traen su propio favorito y Compartir */ const h = c.querySelector('h2, h3'); if(!h) return;
     const b = document.createElement('button'); b.className = 'fav no-print'; b.dataset.fav = c.id; b.setAttribute('aria-label', 'Guardar en favoritos'); b.textContent = FAV.has(c.id) ? '★' : '☆';
     const l = document.createElement('button'); l.className = 'fav no-print'; l.dataset.link = c.id; l.setAttribute('aria-label', 'Copiar enlace a este tema'); l.textContent = '🔗';
     h.parentElement.insertBefore(l, h.nextSibling); h.parentElement.insertBefore(b, h.nextSibling); });
@@ -711,6 +732,8 @@ function index(){
   const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
   [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)} ${i.tech ? i.tech.mech + ' ' + i.tech.data.map(r => r.join(' ')).join(' ') : ''}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
+  if(window.SBLEngine){ const X = window.SBLExInfo; SBLEngine.LIB.forEach(e => { const c = SBLEngine.cue(e.n); add('biblioteca', 'ex-' + slug(e.n), e.n, `${X ? X.aliases(e.n).join(' ') : ''} ${SBLEngine.MUSCLES[e.m] || ''} ${c ? c.cue : ''}`, null); }); }
+  (S.COMMUNITY || []).forEach(c => add('comunidad', 'c-' + slug(c.claim), c.claim, `${c.who} ${c.verdict}`, c.ev));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
   S.MYTHS.forEach((m, i) => add('mitos', '', m[0], m[2], null));
@@ -731,45 +754,88 @@ function searchView(q){
 /* ======================= Parche 5: visual — figuras, cadenas, gráficas, plan ======================= */
 const FG = window.SBLFigures;
 const PH = window.SBLPhotos;
+const TT = window.SBLTikTok;
+const XI = window.SBLExInfo;
+/* Marcas de Astra: Astra guarda su bitácora en este mismo navegador (mismo sitio), así que SBL~Tree la puede leer sin cuentas ni servidor. */
+let ASTRA = null;
+function astraMarks(){
+  if(ASTRA) return ASTRA; ASTRA = {};
+  let db; try{ db = JSON.parse(localStorage.getItem('astra-hiks-v1') || 'null'); }catch(e){ db = null; }
+  if(!db || !Array.isArray(db.sessions)) return ASTRA;
+  const LB = 0.45359237, num = v => parseFloat(String(v ?? '').replace(',', '.'));
+  for(const ses of db.sessions) for(const ex of ses.exercises || []){
+    const L = EE.libOf(ex.name) || (XI && XI.fromAlias(ex.name) ? EE.libOf(XI.fromAlias(ex.name)) : null); if(!L) continue;
+    const m = ASTRA[L.n] ||= {n: 0, last: '', kg: NaN, reps: 0, e1: NaN};
+    let any = false;
+    for(const st of ex.sets || []){ if(st.t === 'c') continue; const r = num(st.reps); if(!(r > 0)) continue; any = true;
+      const kg = st.u === 'lb' ? num(st.w) * LB : st.u === 'kg' || !st.u ? num(st.w) : NaN;
+      if(kg > 0 && (!(kg <= m.kg) || isNaN(m.kg))){ if(isNaN(m.kg) || kg > m.kg || (kg === m.kg && r > m.reps)){ m.kg = kg; m.reps = r; } }
+      if(kg > 0 && r <= 12){ const e1 = r === 1 ? kg : kg * (1 + r / 30); if(isNaN(m.e1) || e1 > m.e1) m.e1 = e1; } }
+    if(any){ m.n++; if(String(ses.date) > m.last) m.last = String(ses.date); }
+  }
+  for(const k in ASTRA) if(!ASTRA[k].n) delete ASTRA[k];
+  return ASTRA;
+}
+addEventListener('storage', e => { if(e.key === 'astra-hiks-v1') ASTRA = null; });
+const EXFAV = new Set(store.get('exfav', []));
+const fmtKg = v => (Math.round(v * 2) / 2).toString().replace('.', ',');
 const figBox = (e, cls = '') => PH && PH.photoOf(e.n) ? PH.photoHTML(e.n, 'img/ex/', cls) : FG && FG.hidden(e.n) ? `<div class="nofig ${cls}" role="img" aria-label="Sin ilustración fiable todavía"><span>Sin ilustración fiable todavía</span></div>` : FG ? `<figure class="figwrap ${cls}"><div class="figbox ${cls}" data-fig="${esc(e.n)}" data-m="${esc(e.m)}"></div><figcaption class="probable" title="Figura esquemática generada; puede no coincidir exactamente con la ejecución real">Ilustración probable</figcaption></figure>` : '';
 const meter = (v, max = 100) => `<span class="meter" role="img" aria-label="${v} de ${max}"><i style="width:${Math.max(3, Math.min(100, v / max * 100))}%"></i></span>`;
 const RANK = {}; Object.keys(EE.MUSCLES).forEach(m => { EE.chain(m).forEach((f, i) => { RANK[f.n] = {pos: i + 1, of: 0, m}; f.variants.forEach(v => RANK[v.n] = {pos: i + 1, of: 0, m, variant: f.n}); }); });
 Object.keys(EE.MUSCLES).forEach(m => { const n = EE.chain(m).length; Object.values(RANK).forEach(r => { if(r.m === m) r.of = n; }); });
+function recLine(e){ const r = XI && XI.rec(e); if(!r) return '';
+  return `<details class="recdet"><summary class="muted" style="font-size:13px"><b>${r.reps}</b> reps · descanso <b>${r.rest}</b> · RIR ${r.rir}${r.cable ? ' · ' + r.cable : ''}</summary><div class="muted" style="font-size:12.5px">${esc(r.why)} Evidencia: ${esc(r.ev)}.</div></details>`; }
+function astraLine(e){ const m = astraMarks()[e.n]; if(!m) return '';
+  return `<div class="astra-mark"><span>En Astra</span>${m.n} ${m.n === 1 ? 'sesión' : 'sesiones'}${!isNaN(m.kg) ? ` · mejor ${fmtKg(m.kg)} kg × ${m.reps}` : ''}${!isNaN(m.e1) ? ` · 1RM est. ${fmtKg(m.e1)} kg` : ''}${m.last ? ` · última ${esc(m.last)}` : ''}</div>`; }
+function exRow(e){ const sc = EE.score(e), m = astraMarks()[e.n];
+  return `<a class="exrow" href="#biblioteca/ex-${slug(e.n)}" data-full="${esc(e.n)}"><b>${esc(e.n)}</b><span class="muted">${esc(EE.MUSCLES[e.m])}${m ? ' · Astra ×' + m.n : ''}</span><span class="tag ${e.t}">${TAGS[e.t]}</span><span>${sc.score}</span>${EXFAV.has(e.n) ? '<span aria-label="favorito">★</span>' : ''}</a>`; }
+/* dificultad técnica 1–3 como puntos */
+const difHTML = (n, m, full) => { const d = XI && XI.diff ? XI.diff(n, m) : null; if(!d) return '';
+  return `<span class="dif" title="${esc(d.why)}" aria-label="Dificultad técnica ${d.label}">${[1, 2, 3].map(k => `<i class="${k <= d.lv ? 'on' : ''}"></i>`).join('')} ${full ? 'Dificultad técnica: ' : ''}${d.label}</span>${full ? `<br><span class="muted">${esc(d.why)}</span>` : ''}`; };
 function exCard(e){
   const c = EE.cue(e.n), alt = EE.alternatives(e.n).slice(0, 4), sc = EE.score(e), r = RANK[e.n];
   return `<article class="card excard" id="ex-${slug(e.n)}">
     ${figBox(e)}
     <div class="exbody">
-      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}</h3>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
-      <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''}</div>
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}${XI && XI.en(e.n) && norm(XI.en(e.n)) !== norm(e.n) ? `<small class="en" lang="en">${esc(XI.en(e.n))}</small>` : ''}</h3><button class="star no-print" data-exfav="${esc(e.n)}" aria-pressed="${EXFAV.has(e.n)}" aria-label="${EXFAV.has(e.n) ? 'Quitar de' : 'Agregar a'} favoritos" title="Favorito">${EXFAV.has(e.n) ? '★' : '☆'}</button>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+      <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''} · ${difHTML(e.n, e.m)}</div>
       <details class="scoredet"><summary class="scoreline"><span>Puntaje SBL <b>${sc.score}</b></span>${meter(sc.score)}</summary><div class="muted" style="font-size:12.5px">Tipo ${sc.parts.tipo} · curva ${sc.parts.curva} · estabilidad ${sc.parts.est}${sc.machine ? ' (máquina/polea)' : ''} · estudios ${sc.parts.ev >= 0 ? '+' : ''}${sc.parts.ev} → escalado a 100</div></details><div class="scoreline">${r ? `<a href="#cadenas/ch-${r.m}">#${r.pos} de ${r.of} en ${esc(EE.MUSCLES[r.m])}${r.variant ? ' (variante)' : ''}</a>` : ''}</div>
+      ${astraLine(e)}
+      ${recLine(e)}
+      ${TT ? TT.videoHTML(e.n) : ''}
       ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="curverow">${FG ? FG.curveSVG(c.curve) : ''}<span class="muted">Curva: ${esc(CURVE[c.curve] || c.curve)}</span></div>` : ''}
+      ${XI && XI.errs ? `<details class="errs"><summary>3 errores comunes</summary><ul>${XI.errs(e.n, e.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
       ${sc.why && sc.why !== '—' ? `<div class="muted" style="font-size:13px">Evidencia: ${esc(sc.why)}</div>` : ''}
       ${alt.length ? `<div class="muted" style="font-size:13px">Alternativas: ${alt.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''}
-      <div class="row no-print" style="gap:8px;margin-top:6px"><a class="btn" href="../astra-hiks/?add=${encodeURIComponent(e.n)}">+ Agregar a mi sesión en Astra</a>${r ? `<a class="btn ghost" href="#cadenas/ch-${r.m}">Ver su cadena</a>` : ''}</div>
+      ${e.eq === 'gym' ? (() => { const h = EE.alternatives(e.n, 'casa').filter(a => a.eq !== 'gym').slice(0, 3); return h.length ? `<div class="muted" style="font-size:13px">En casa: ${h.map(a => `<a href="#biblioteca/ex-${slug(a.n)}">${esc(a.n)}</a>`).join(' · ')}</div>` : ''; })() : ''}
+      <div class="row no-print" style="gap:8px;margin-top:6px"><a class="btn" href="../astra-hiks/?add=${encodeURIComponent(e.n)}">+ Agregar a mi sesión en Astra</a>${r ? `<a class="btn ghost" href="#cadenas/ch-${r.m}">Ver su cadena</a>` : ''}<button class="btn ghost" data-excmp="${esc(e.n)}">Comparar</button><button class="btn ghost" data-exshare="${slug(e.n)}" data-n="${esc(e.n)}">Compartir</button></div>
     </div>
   </article>`;
 }
 let LIBN = 24;
 V.biblioteca = () => {
-  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || norm(e.n).includes(norm(LIBF.q))) && (!LIBF.x || e.x) && (!LIBF.mq || (LIBF.mq === 'm') === EE.isMachine(e)))
+  const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || (XI ? XI.matches(e.n, LIBF.q) : norm(e.n).includes(norm(LIBF.q)))) && (!LIBF.f || (LIBF.f === 'fav' ? EXFAV.has(e.n) : LIBF.f === 'astra' ? !!astraMarks()[e.n] : !astraMarks()[e.n])) && (!LIBF.x || e.x) && (!LIBF.mq || (LIBF.mq === 'm') === EE.isMachine(e)) && (!LIBF.cv || (EE.cue(e.n) || {}).curve === LIBF.cv) && (!LIBF.d || (XI && XI.diff ? String(XI.diff(e.n, e.m).lv) : '') === LIBF.d))
     .sort((a, b) => LIBF.o === 'score' ? EE.score(b).score - EE.score(a).score : 0);
   const anchor = decodeURIComponent(location.hash).split('/')[1];
   if(anchor){ const i = list.findIndex(e => 'ex-' + slug(e.n) === anchor); if(i >= LIBN) LIBN = i + 6; }
   const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(LIBF[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   return `<h1>Biblioteca visual de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios, ${window.SBLPhotos ? `${EE.LIB.filter(e => SBLPhotos.photoOf(e.n)).length} con fotos reales de inicio y final (<a href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a>) y el resto` : 'cada uno'} con una figura animada <b>probable</b> (esquemática; sombra = inicio, sólido = final, naranja = músculo que trabaja, flecha = dirección), la clave de técnica, la curva de resistencia, su puntaje SBL y su lugar en la <a href="#cadenas">cadena de mejor a peor</a>. ${EE.LIB.filter(e => e.x).length} son SBL dedicados (Keenan flap, lat prayer, egipcia…).</p>
   <section class="card no-print"><div class="form">
-    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, pec deck…"></div>
+    <div class="field"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, mariposa, lat pulldown…"></div>
     <div class="field"><label>Músculo</label>${sel('m', [['', 'Todos'], ...Object.entries(EE.MUSCLES)])}</div>
     <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado'], ['c', 'Compuesto'], ['i', 'Aislado']])}</div>
     <div class="field"><label>Equipo</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
     <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div>
     <div class="field"><label>Implemento</label>${sel('mq', [['', 'Todos'], ['m', 'Máquina o polea'], ['l', 'Peso libre o corporal']])}</div>
+    <div class="field"><label>Curva de resistencia</label>${sel('cv', [['', 'Todas'], ['abajo', 'Pesado abajo (estirado)'], ['medio', 'Pesado a la mitad'], ['arriba', 'Pesado arriba (acortado)'], ['constante', 'Tensión constante']])}</div>
+    <div class="field"><label>Dificultad técnica</label>${sel('d', [['', 'Todas'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Alta']])}</div>
+    <div class="field"><label>Mis ejercicios</label>${sel('f', [['', 'Todos'], ['fav', '★ Favoritos'], ['astra', 'Ya hechos en Astra'], ['nuevo', 'Nunca hechos en Astra']])}</div>
     <div class="field"><label>Orden</label>${sel('o', [['', 'Por músculo'], ['score', 'Mejor puntaje primero']])}</div>
+    <div class="field"><label>Vista</label>${sel('v', [['', 'Fichas'], ['c', 'Compacta (lista)'], ['g', 'Galería de figuras']])}</div>
   </div></section>
   <p class="muted">${list.length} resultados</p>
-  <div class="exgrid">${list.slice(0, LIBN).map(exCard).join('')}</div>
-  ${list.length > LIBN ? `<button class="btn" data-act="lib-more" style="margin-top:12px">Ver ${Math.min(24, list.length - LIBN)} más (${list.length - LIBN} restantes)</button>` : ''}`;
+  ${LIBF.v === 'g' ? `<div class="exgal">${list.map(e => `<a class="exrow gal" href="#biblioteca/ex-${slug(e.n)}">${figBox(e, 'mini')}<span class="gn">${esc(e.n)}</span>${difHTML(e.n, e.m)}</a>`).join('')}</div>` : LIBF.v === 'c' ? `<div class="exlist">${list.map(exRow).join('')}</div>` : `<div class="exgrid">${list.slice(0, LIBN).map(exCard).join('')}</div>`}
+  ${!LIBF.v && list.length > LIBN ? `<button class="btn" data-act="lib-more" style="margin-top:12px">Ver ${Math.min(24, list.length - LIBN)} más (${list.length - LIBN} restantes)</button>` : ''}`;
 };
 /* ---- Cadenas: de mejor a peor por músculo ---- */
 V.cadenas = () => {
@@ -842,10 +908,59 @@ V.plan = () => {
     <p style="font-size:14.5px">${esc(p.como)}</p>${srcLinks(p.src)}</article>`).join('')}`).join('')}`;
 };
 document.addEventListener('change', e => { const i = e.target.dataset.plan; if(i != null){ PLANDONE[i] = e.target.checked; if(!e.target.checked) delete PLANDONE[i]; store.set('plan34', PLANDONE); const y = scrollY; $('#view').innerHTML = V.plan(); scrollTo(0, y); } });
+document.addEventListener('click', e => {
+  const st = e.target.closest('[data-exfav]'); if(st){ const n = st.dataset.exfav; EXFAV.has(n) ? EXFAV.delete(n) : EXFAV.add(n); store.set('exfav', [...EXFAV]); const on = EXFAV.has(n); st.textContent = on ? '★' : '☆'; st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', (on ? 'Quitar de' : 'Agregar a') + ' favoritos'); return; }
+  const sh = e.target.closest('[data-exshare]'); if(sh){ const url = location.href.split('#')[0] + '#biblioteca/ex-' + sh.dataset.exshare; const t = sh.dataset.n + ' · SBL~Tree';
+    if(navigator.share) navigator.share({title: t, url}).catch(() => {}); else navigator.clipboard?.writeText(url).then(() => { sh.textContent = 'Enlace copiado'; setTimeout(() => sh.textContent = 'Compartir', 1800); }); return; }
+  const row = e.target.closest('.exrow'); if(row){ e.preventDefault(); LIBF.v = ''; store.set('lib-v', ''); LIBF.q = ''; LIBF.f = ''; LIBN = Math.max(LIBN, EE.LIB.length); location.hash = row.getAttribute('href'); $('#view').innerHTML = V.biblioteca(); FG && FG.animate($('#view')); const t = document.getElementById(row.getAttribute('href').split('/')[1]); t && t.scrollIntoView({block: 'start'}); return; }
+});
+document.addEventListener('change', e => { if(e.target.dataset.lib === 'v') store.set('lib-v', e.target.value); });
 document.addEventListener('click', e => { if(e.target.closest('[data-act="lib-more"]')){ LIBN += 24; const y = scrollY; $('#view').innerHTML = V.biblioteca(); scrollTo(0, y); FG && FG.animate($('#view')); } });
 
 /* ---- 450 ideas ---- */
 let IDF = {p: 'todo', st: 'todo', q: ''};
+/* ---- Enlaces: estudios con ficha, videos SBL por ejercicio y perfiles ---- */
+let ENL = store.get('enl', '');
+V.enlaces = () => {
+  const SRC = Object.entries(S.SOURCES), T = S.STUDY_TOPICS || {}, fich = SRC.filter(([, x]) => x.res && (!ENL || x.tema === ENL)).sort((a, b) => b[1].y - a[1].y);
+  const vids = EE.LIB.map(e => [e, TT && TT.videoOf(e.n)]).filter(([, v]) => v), CR = window.SBLCreators || [], tribute = new Set(CR.map(c => c.h));
+  const others = {}; vids.forEach(([, v]) => { if(!tribute.has(v.user)) others[v.user] = (others[v.user] || 0) + 1; });
+  const byM = {}; vids.forEach(([e, v]) => (byM[e.m] = byM[e.m] || []).push([e, v]));
+  return `<h1>Enlaces: estudios y videos</h1>
+  <p class="muted">Todo en un lugar: ${SRC.length} estudios (${SRC.filter(([, x]) => x.res).length} con ficha), ${vids.length} videos SBL de TikTok enlazados a su ejercicio y ${CR.length + Object.keys(others).length} perfiles de creadores. Los videos se abren en TikTok; nada se descarga.</p>
+  <div class="chips" role="group" aria-label="Tema de los estudios"><button class="chip" data-enl="" aria-pressed="${!ENL}">Todos</button>${Object.entries(T).map(([k, l]) => `<button class="chip" data-enl="${k}" aria-pressed="${ENL === k}">${esc(l)}</button>`).join('')}</div>
+  <h2>Estudios con ficha</h2>
+  <div class="stgrid">${fich.map(([k, x]) => `<article class="card st" id="st-${k}"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b></a>
+    <div class="muted" style="font-size:12.5px">${esc(x.a)} (${x.y}) · <i>${esc(x.j)}</i>${x.tema && T[x.tema] ? ' · ' + esc(T[x.tema]) : ''}</div>
+    <dl class="stdl">${x.pob ? `<dt>Quiénes</dt><dd>${esc(x.pob)}${x.dur && x.dur !== '—' ? ' · ' + esc(x.dur) : ''}</dd>` : ''}<dt>Resultado</dt><dd>${esc(x.res)}</dd>${x.uso ? `<dt>Qué cambia</dt><dd>${esc(x.uso)}</dd>` : ''}</dl></article>`).join('') || '<p class="muted">Sin fichas en este tema.</p>'}</div>
+  <p><a href="#fuentes">Ver las ${SRC.length} referencias completas →</a></p>
+  <h2>Perfiles de creadores SBL</h2>
+  <div class="card"><p style="margin:0 0 6px"><b>Homenaje:</b> ${CR.map(c => `<a href="${c.url}" target="_blank" rel="noopener">@${esc(c.h)}</a>`).join(' · ')} · <a href="#creadores">ver sus fichas</a></p>
+  <p class="muted" style="margin:0;font-size:13.5px"><b>Otros creadores con videos en la biblioteca:</b> ${Object.entries(others).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([h, n]) => `<a href="https://www.tiktok.com/@${esc(h)}" target="_blank" rel="noopener">@${esc(h)}</a>${n > 1 ? ` (${n})` : ''}`).join(' · ')}</p></div>
+  <h2>Videos SBL por ejercicio</h2>
+  ${Object.keys(EE.MUSCLES).filter(m => byM[m]).map(m => `<details class="card enl-m"><summary><b>${esc(EE.MUSCLES[m])}</b> <span class="muted">(${byM[m].length})</span></summary><ul class="enl-v">${byM[m].map(([e, v]) => `<li><a href="#biblioteca/ex-${slug(e.n)}">${esc(e.n)}</a> · <a href="${v.url}" target="_blank" rel="noopener">@${esc(v.user)}${v.note ? ' · ' + esc(v.note) : ''}</a></li>`).join('')}</ul></details>`).join('')}`;
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-enl]'); if(!b) return; ENL = b.dataset.enl; store.set('enl', ENL); const y = scrollY; $('#view').innerHTML = V.enlaces(); scrollTo(0, y); });
+/* ---- Creadores SBL · homenaje ---- */
+V.creadores = () => { const CR = window.SBLCreators || [];
+  return `<h1>Creadores SBL · homenaje</h1>
+  <p class="muted">Los mayores exponentes del SBL (science based lifting) en TikTok, según dos rankings hechos por la propia comunidad. Este es su lugar en SBL~Tree: su perfil, su escuela, lo que enseñan y qué tan sólido es según los estudios (A = muy sólido · D = lógico pero sin ensayos). Datos públicos de diciembre 2026. Las escuelas del <a href="#programa">generador de rutinas</a> se inspiran en lo que enseñan; ninguna es su programa oficial.</p>
+  <section class="card"><h2>La gran división: cuánto volumen</h2><p><b>Minimalistas</b> (YO, Keenan con FBEOD y en parte Mundy): 1 serie dura por ejercicio. <b>Maximalistas</b> (Toosa, Coach Aaron, TNF, Jacob): varios ejercicios y más series. La evidencia (Pelland 2025) dice que el crecimiento sigue subiendo con más series semanales, con rendimientos decrecientes: el minimalismo es lo más eficiente por minuto y el maximalismo da más techo si te recuperas. <b>En lo que todos coinciden:</b> llegar cerca del fallo, ejercicios estables y estirados, rango de reps flexible, estar magro y comer con precisión.</p></section>
+  <div class="crgrid">${CR.map(c => `<article class="card cr" id="cr-${slug(c.h)}">
+    <div class="row" style="align-items:baseline;gap:8px"><h2 style="margin:0">${esc(c.n)}</h2><a class="cr-h" href="${c.url}" target="_blank" rel="noopener">@${esc(c.h)}</a><span class="spacer"></span><span class="muted num" title="Seguidores en TikTok">${esc(c.f)}</span></div>
+    <div class="tag x" style="align-self:flex-start">${esc(c.school)}</div>
+    <p class="muted" style="margin:0;font-size:13px">${esc(c.rank)}</p>
+    <p style="margin:0">${esc(c.focus)}</p>
+    ${c.p.length ? `<ul class="cr-p">${c.p.map(([t, ev]) => `<li>${S.LEVELS[ev] ? `<span class="ev ${ev}" title="${esc(S.LEVELS[ev].desc)}">${ev}</span>` : ""} ${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${c.top.length ? `<div class="muted" style="font-size:13px">Videos: ${c.top.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</div>` : ''}
+    ${c.note ? `<div class="muted" style="font-size:12px">${esc(c.note)}</div>` : ''}
+    <div class="row no-print" style="gap:8px"><a class="btn" href="${c.url}" target="_blank" rel="noopener">Ver perfil en TikTok</a><a class="btn ghost" href="${c.md}" target="_blank" rel="noopener">Expediente completo</a></div>
+  </article>`).join('')}</div>
+  <p class="muted" style="font-size:13px">Lo que dice cada uno, afirmación por afirmación, está en <a href="#comunidad">Comunidad SBL</a>. Los perfiles cambian; las cifras son del 1 de diciembre de 2026.</p>`; };
+V.comunidad = () => { const C = S.COMMUNITY || [], VC = {coincide: 'Coincide con la evidencia', matiz: 'Tiene matices', choca: 'Choca con la evidencia', sin: 'Sin estudios: pruébalo y mide'};
+  const src = c => (c.src || []).map(k => S.SOURCES[k] ? `<a href="${S.SOURCES[k].url}" target="_blank" rel="noopener">${esc(S.SOURCES[k].a.split(',')[0])} ${S.SOURCES[k].y}</a>` : '').filter(Boolean).join(' · ');
+  return `<h1>Comunidad SBL vs evidencia</h1><p class="muted">Lo que repiten los creadores de science based lifting en TikTok (YO Talks, Keenan Malloy, BigPro, TNF y otros), contrastado con los estudios de SBL~Tree. Lo que dicen en video es nivel D hasta que un estudio lo compare. Resumen hecho a partir de los títulos de ~1,800 videos (${esc(S.COMMUNITY_DATE || '')}).</p>
+  ${Object.keys(VC).map(v => { const l = C.filter(c => c.v === v); return l.length ? `<h2>${VC[v]} (${l.length})</h2>${l.map(c => `<article class="card" id="c-${slug(c.claim)}"><h3>«${esc(c.claim)}»</h3><div class="muted" style="font-size:13px">Lo dicen: ${esc(c.who)} · nivel ${esc(c.ev)}</div><p>${esc(c.verdict)}</p>${src(c) ? `<div class="muted" style="font-size:13px">Estudios: ${src(c)}</div>` : ''}</article>`).join('')}` : ''; }).join('')}`; };
 V.ideas = () => {
   const I = S.IDEAS; if(!I) return '<h1>Ideas</h1>';
   const all = [...I.sbl.map(x => ({...x, p: 'sbl'})), ...I.astra.map(x => ({...x, p: 'astra'}))];
@@ -864,6 +979,43 @@ const _inicio = V.inicio;
 V.inicio = () => _inicio().replace('<section class="tiles">', `<section class="card link-card"><h2>SBL~Tree + Astra Hik's</h2><p class="muted">SBL~Tree es la ciencia; Astra es donde entrenas y registras. Están conectados:</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary" href="../astra-hiks/">Abrir Astra</a><a class="btn" href="#programa">Crear rutina y mandarla a Astra</a><a class="btn" href="#biblioteca">Agregar un ejercicio a tu sesión</a><a class="btn" href="#cadenas">Cadenas de mejor a peor</a></div>
   <p class="muted" style="font-size:13px;margin-bottom:0">Desde Astra: «Ver ejecución» y «Cadena» en cada ejercicio, y el botón SBL~Tree arriba.</p></section><section class="tiles">`);
+
+/* ---- Comparar dos ejercicios ---- */
+let CMP = store.get('cmp', ['Press de banca', 'Aperturas en máquina (pec deck)']);
+V.comparar = () => {
+  const L = CMP.map((n, i) => EE.libOf(n) || EE.LIB[i]);
+  const opts = cur => Object.keys(EE.MUSCLES).map(m => { const l = EE.LIB.filter(e => e.m === m); return l.length ? `<optgroup label="${esc(EE.MUSCLES[m])}">${l.map(e => `<option ${e.n === cur ? 'selected' : ''}>${esc(e.n)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  const I = L.map(e => ({sc: EE.score(e), r: RANK[e.n], c: EE.cue(e.n), rc: XI && XI.rec(e), m: astraMarks()[e.n]}));
+  const same = L[0].m === L[1].m, best = I[0].sc.score === I[1].sc.score ? -1 : I[0].sc.score > I[1].sc.score ? 0 : 1;
+  const rows = [
+    ['Músculo', e => esc(EE.MUSCLES[e.m]) + (e.h.length ? `<br><span class="muted">ayuda: ${e.h.map(h => esc(EE.MUSCLES[h])).join(', ')}</span>` : '')],
+    ['Tipo', e => `<span class="tag ${e.t}">${TAGS[e.t]}</span>`],
+    ['Puntaje SBL', (e, i) => `<b>${i.sc.score}</b> ${meter(i.sc.score)}`, true],
+    ['En su cadena', (e, i) => i.r ? `<a href="#cadenas/ch-${i.r.m}">#${i.r.pos} de ${i.r.of}</a>` : '—'],
+    ['Dificultad técnica', e => difHTML(e.n, e.m, true)],
+    ['Curva', (e, i) => i.c ? esc(CURVE[i.c.curve] || i.c.curve) : '—'],
+    ['Equipo', e => e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'],
+    ['Reps · descanso · RIR', (e, i) => i.rc ? `${i.rc.reps} · ${i.rc.rest} · ${i.rc.rir}` : '—'],
+    ['Técnica', (e, i) => i.c ? esc(i.c.cue) : '—'],
+    ['Errores comunes', e => XI && XI.errs ? `<ul class="cmp-err">${XI.errs(e.n, e.m).map(t => `<li>${esc(t.split(':')[0])}</li>`).join('')}</ul>` : '—'],
+    ['Video SBL', e => TT && TT.videoOf(e.n) ? 'sí (en su ficha)' : '—'],
+    ['Tú en Astra', (e, i) => i.m ? `${i.m.n} ${i.m.n === 1 ? 'sesión' : 'sesiones'}${!isNaN(i.m.kg) ? ` · ${fmtKg(i.m.kg)} kg × ${i.m.reps}` : ''}` : '—'],
+  ];
+  const verdict = !same ? 'Trabajan músculos principales distintos: no compiten entre sí; puedes hacer los dos.'
+    : best < 0 ? `Mismo músculo y mismo puntaje: elige el que mejor sientas o el que tengas disponible.`
+    : `Para ${esc(EE.MUSCLES[L[0].m])}, SBL prefiere <b>${esc(L[best].n)}</b> (${I[best].sc.score} contra ${I[1 - best].sc.score}). El otro sirve como variante o reemplazo cuando te estanques.`;
+  return `<h1>Comparar ejercicios</h1><p class="muted">Elige dos ejercicios para verlos animados juntos y comparar su puntaje, su curva y cómo hacerlos. En cada ficha de Ejercicios hay un botón «Comparar».</p>
+  <section class="card"><div class="cmp-figs">${L.map((e, i) => `<div><label class="sr-only" for="cmp${i}">Ejercicio ${i + 1}</label><select id="cmp${i}" data-cmp="${i}">${opts(e.n)}</select>${figBox(e)}<a href="#biblioteca/ex-${slug(e.n)}" style="font-size:13px">Ver ficha</a></div>`).join('')}</div>
+  <div class="key" style="margin-top:10px"><span>Veredicto</span>${verdict}</div>
+  <div class="tw"><table class="tb cmp-tb"><thead><tr>${L.map(e => `<th style="width:50%">${esc(e.n)}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, fn, hi]) => `<tr class="cmp-h"><th colspan="2" scope="colgroup">${h}</th></tr><tr>${L.map((e, i) => `<td${hi && same && best === i ? ' class="win"' : ''}>${fn(e, I[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" data-act="cmp-swap">Intercambiar</button>${(() => { const top = EE.chain(L[0].m)[0]; return top && top.n !== L[0].n && top.n !== L[1].n ? `<button class="btn ghost" data-cmp-top="${esc(top.n)}">Comparar con el #1 de ${esc(EE.MUSCLES[L[0].m])}</button>` : ''; })()}</div></section>`;
+};
+const cmpShow = () => { if(location.hash.startsWith('#comparar')){ $('#view').innerHTML = V.comparar(); FG && FG.animate($('#view')); } else location.hash = '#comparar'; };
+document.addEventListener('change', e => { const i = e.target.dataset.cmp; if(i != null){ CMP[+i] = e.target.value; store.set('cmp', CMP); cmpShow(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-excmp],[data-act="cmp-swap"],[data-cmp-top]'); if(!b) return;
+  if(b.dataset.excmp){ const n = b.dataset.excmp; CMP = [n, CMP[0] !== n ? CMP[0] : CMP[1]]; }
+  else if(b.dataset.cmpTop) CMP = [CMP[0], b.dataset.cmpTop]; else CMP = [CMP[1], CMP[0]];
+  store.set('cmp', CMP); cmpShow(); });
 
 /* ---- Navegación por #sección/ancla ---- */
 function route(){

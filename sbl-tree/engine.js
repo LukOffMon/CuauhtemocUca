@@ -132,7 +132,7 @@ const LEVELS = [
   {id: 2, name: 'Intermedio (2 – 5 años)', base: 15, rir: [1, 2], rirIso: [0, 1]},
   {id: 3, name: 'Avanzado (5+ años)', base: 18, rir: [1, 2], rirIso: [0, 1]},
 ];
-const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no'};
+const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl'};
 function factors(p){
   const f = [];
   const sl = +p.sleep;
@@ -166,62 +166,119 @@ const REPS = {
 const SMALL = ['deltoides', 'pantorrillas', 'abdomen', 'antebrazo'];
 function splitsFor(days){ return SPLITS.filter(s => s.days === +days); }
 function pick(m, t, p, used, idx){
-  const okEq = e => p.equip === 'casa' ? e.eq !== 'gym' : true;
+  const okEq = e => p.equip === 'casa' ? e.eq !== 'gym' : true, lvl = +p.level;
   let pool = LIB.filter(e => e.m === m && e.t === t && okEq(e));
   if(!pool.length) pool = LIB.filter(e => e.m === m && okEq(e));
   if(p.goal !== 'hipertrofia' && t === 'c' && idx === 0){ const k = LIB.find(e => e.m === m && e.k && okEq(e) && !used.has(e.n)); if(k) return k; }
-  if(+p.level <= 1){ const basic = pool.filter(e => !e.x); if(basic.length) pool = basic; }
-  /* gimnasio: máquinas y poleas primero (SBL). Con prefer 'libre' se respeta el peso libre. */
+  if(lvl <= 1){ const basic = pool.filter(e => !e.x); if(basic.length) pool = basic; }
+  /* gimnasio: máquinas y poleas primero (SBL). Con prefer 'libre' se respeta el peso libre.
+     Intermedios y avanzados: los ejercicios SBL dedicados suben un poco; el principiante evita los de técnica alta. */
+  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
     let mach = pool.filter(isMachine);
-    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e)), basic = +p.level <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : all; }
-    if(mach.length) pool = mach.map(score).sort((a, b) => b.score - a.score).map(x => LIB.find(e => e.n === x.n));
-  }
-  const fresh = pool.filter(e => !used.has(e.n));
+    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : all; }
+    if(mach.length) pool = rank(mach);
+  } else pool = rank(pool);
+  let fresh = pool.filter(e => !used.has(e.n));
+  /* sin repetir en la semana: otra máquina o polea del mismo músculo (de cualquier tipo) y solo después peso libre; el principiante evita las SBL dedicadas hasta el final */
+  const machFirst = p.equip !== 'casa' && p.prefer !== 'libre', free = e => e.m === m && okEq(e) && !used.has(e.n);
+  const M = e => !machFirst || isMachine(e), steps = lvl >= 2 ? [M, () => true] : lvl === 1 ? [e => M(e) && !e.x, M, () => true] : [e => M(e) && !e.x, e => !e.x, M, () => true];
+  for(const ok of steps){ if(fresh.length) break; fresh = rank(LIB.filter(e => free(e) && ok(e))); }
   return (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
 }
+const diffOf = e => { const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; return X && X.diff ? X.diff(e.n, e.m).lv : 2; };
+/* escuelas: inspiradas en lo que enseñan públicamente los creadores SBL (no son sus programas oficiales) */
+const SCHOOLS = {
+  sbl: {name: 'SBL equilibrado (recomendado)', who: '', why: 'Volumen según tu perfil, máquinas y ejercicios estirados primero, y la evidencia de volumen aplicada.'},
+  minimal: {name: 'Minimalista · una serie dura', who: 'YO', sets: 1, why: 'Una serie al fallo por ejercicio, full body. Lo más eficiente por minuto. El volumen semanal queda bajo: ideal con poco tiempo o para mantener; para el máximo la evidencia pide más series.',
+    split: {2: 'fb2', 3: 'fb3', 4: 'fb4', 5: 'fb4', 6: 'fb4'}},
+  fbeod: {name: 'FBEOD · full body cada dos días', who: 'Keenan Malloy', sets: 1, prio2: true, reps: '4–8', rir: 'RIR 0–1', why: 'Dos sesiones (A y B) que alternas cada 48 h: un ejercicio por categoría, 1 serie de 4–8 reps a 0–1 RIR. Tu músculo prioritario lleva 2 series.', fixed: 'fbeod'},
+  antpost: {name: 'Anterior / Posterior', who: 'BigPro', why: 'Anterior: pecho, hombro, cuádriceps, bíceps y abdomen. Posterior: espalda, isquios, glúteo, tríceps y pantorrilla. Frecuencia 2–3 por músculo.', fixed: 'antpost'},
+  maximal: {name: 'Maximalista · varios ejercicios por músculo', who: 'Toosa', vol: 1.25, double: true, why: 'Dos ejercicios con funciones distintas para brazos, hombro y tu músculo prioritario, y más volumen semanal. Para quien se recupera bien; da más techo.'},
+  heavy: {name: 'Torso / Pierna pesado', who: 'Devlifts', heavy: true, why: 'Un compuesto pesado (top set + series de apoyo) y un aislamiento por músculo. Simple y duro: casi nadie se esfuerza lo suficiente.',
+    split: {2: 'fb2', 3: 'ulf', 4: 'ul4', 5: 'ul5arm', 6: 'ul6'}},
+  natcomp: {name: 'Natural de competencia', who: 'TNF', vol: 1.1, serrato: true, why: 'Volumen moderado-alto, técnica estricta, serrato y abdomen incluidos, y pasos o cardio para llegar magro. Sin miedo a la «redundancia» si te recuperas.'},
+};
+const ANT = [['cuadriceps','c'],['pecho','c'],['deltoides','c'],['cuadriceps','s'],['deltoides','s'],['biceps','s'],['abdomen','s']];
+const POST = [['isquios','s'],['dorsales','c'],['gluteos','c'],['espalda-media','c'],['triceps','s'],['pantorrillas','s']];
+const ANT_B = [['pecho','c'],['cuadriceps','c'],['pecho','s'],['deltoides','i'],['biceps','i'],['aductores','s'],['abdomen','i']];
+const POST_B = [['dorsales','c'],['gluteos','c'],['isquios','s'],['dorsales','s'],['deltoides','i'],['triceps','c'],['pantorrillas','s']];
+function schoolSplit(sc, days){
+  if(sc.fixed === 'fbeod') return {id: 'fbeod', days: 2, name: 'FBEOD (A/B cada dos días)', why: 'Alterna A y B cada 48 h: unas 3–4 sesiones por semana.', d: [D('Full body A', FB_A), D('Full body B', FB_B)]};
+  if(sc.fixed === 'antpost'){
+    const seq = {2: [['Anterior', ANT], ['Posterior', POST]], 3: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B]], 4: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B]],
+      5: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B], ['Anterior C', ANT]], 6: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B], ['Anterior C', ANT], ['Posterior C', POST]]}[days] || [];
+    return {id: 'antpost-s', days, name: 'Anterior / Posterior', why: SCHOOLS.antpost.why, d: seq.map(([n, s]) => D(n, s))};
+  }
+  if(sc.split) return SPLITS.find(s => s.id === sc.split[days]) || null;
+  return null;
+}
+const ORDER = {c: 1, s: 2, i: 3};
 function generate(profile){
-  const I = individual(profile), p = I.p;
-  const split = SPLITS.find(s => s.id === p.split && s.days === +p.days) || splitsFor(p.days)[0] || SPLITS[3];
-  /* cuántos huecos tiene cada músculo en la semana */
-  const slots = {}; split.d.forEach(d => d.slots.forEach(([m]) => slots[m] = (slots[m] || 0) + 1));
-  /* el trabajo indirecto (0.5 por serie de compuesto) cuenta: se descuenta del directo de forma aproximada */
+  const I = individual(profile), p = I.p, sc = SCHOOLS[p.school] || SCHOOLS.sbl, lvl = +p.level;
+  const split = schoolSplit(sc, +p.days) || SPLITS.find(s => s.id === p.split && s.days === +p.days) || splitsFor(p.days)[0] || SPLITS[3];
+  /* huecos por día: la maximalista duplica brazos, hombro y prioridad con un segundo ejercicio de otra función; natural de competencia suma serrato */
+  const ALT = {c: 's', s: 'i', i: 's'};
+  const dayDefs = split.d.map((d, di) => {
+    let slots = d.slots.slice();
+    if(sc.double){ const extra = []; for(const [m, t] of slots) if(['biceps', 'triceps', 'deltoides', p.prio].includes(m) && slots.filter(x => x[0] === m).length === 1 && !extra.some(x => x[0] === m)) extra.push([m, ALT[t]]); slots = slots.concat(extra); }
+    if(sc.serrato && di === 0 && !slots.some(x => x[0] === 'serrato')) slots.push(['serrato', 'i']);
+    if(p.prio && !sc.sets && !slots.some(x => x[0] === p.prio) && di % 2 === 1) slots.push([p.prio, 's']); /* prioridad: un hueco extra en días alternos */
+    return {name: d.name, slots};
+  });
+  const slots = {}; dayDefs.forEach(d => d.slots.forEach(([m]) => slots[m] = (slots[m] || 0) + 1));
   const indirect = {triceps: .3, biceps: .25, deltoides: .15, gluteos: .3, aductores: .4, 'espalda-media': .3};
-  const used = new Set(), seen = {};
-  const cap = Math.max(12, Math.floor(+p.minutes / 3.2));
-  const days = split.d.map(d => {
+  const used = new Set(), seen = {}, mult = sc.vol || 1;
+  const cap = Math.min(lvl === 0 ? 16 : 99, Math.max(12, Math.floor(+p.minutes / 3.2)));
+  const perExMax = lvl === 0 ? 3 : sc.heavy ? 4 : 5;
+  const target = m => (I.vol[m] ? I.vol[m].start : 6) * mult;
+  const days = dayDefs.map(d => {
     let ex = d.slots.map(([m, t]) => {
       const i = seen[m] = (seen[m] || 0); seen[m]++;
       const e = pick(m, t, p, used, i); used.add(e.n);
-      const direct = I.vol[m].start * (1 - (indirect[m] || 0));
-      let sets = Math.max(2, Math.min(5, Math.round(direct / slots[m])));
-      const main = p.goal !== 'hipertrofia' && e.k;
-      const reps = main ? (p.goal === 'fuerza' ? '3–5' : '4–6') : SMALL.includes(m) && e.t !== 'c' ? REPS[p.goal].small : REPS[p.goal][e.t];
+      const direct = target(m) * (1 - (indirect[m] || 0));
+      const sets = sc.sets ? sc.sets + (sc.prio2 && m === p.prio ? 1 : 0) : Math.max(2, Math.min(perExMax, Math.round(direct / slots[m])));
+      const main = (p.goal !== 'hipertrofia' && e.k) || (sc.heavy && e.t === 'c' && !SMALL.includes(m));
+      const reps = sc.reps || (main ? (p.goal === 'fuerza' ? '3–5' : sc.heavy ? '5–8' : '4–6') : SMALL.includes(m) && e.t !== 'c' ? REPS[p.goal].small : REPS[p.goal][e.t]);
       const R = e.t === 'c' ? I.rir : I.rirIso;
-      const rir = main ? 'RIR 2–3' : `RIR ${R[0]}–${R[1]}`;
-      const rest = main ? '3–5 min' : e.t === 'c' ? '2–3 min' : '1.5–2 min';
-      const tip = e.t === 's' ? 'Baja controlado hasta el estiramiento; parciales estirados al final de la última serie.' : e.t === 'i' ? 'Última serie al fallo; drop set o myo-reps si quieres ahorrar tiempo.' : main ? 'Top set pesado y luego series de apoyo con −10 % de carga.' : 'Rango completo y controlado.';
-      return {n: e.n, m, h: e.h, t: e.t, sets, reps, rir, rest, tip};
+      const rir = sc.rir || (sc.sets ? 'RIR 0–1' : main ? 'RIR 1–2' : `RIR ${R[0]}–${R[1]}`);
+      const rest = main ? '3–4 min' : e.t === 'c' ? '2–3 min' : '1.5–2 min';
+      const tip = sc.sets ? 'Una serie al fallo técnico: 1–2 series de aproximación antes y nada de volumen basura.' : main ? 'Top set pesado y luego 1–2 series de apoyo con −10 % de carga.' : e.t === 's' ? 'Baja controlado hasta el estiramiento; parciales estirados al final de la última serie.' : e.t === 'i' ? 'Última serie al fallo; drop set o myo-reps si quieres ahorrar tiempo.' : 'Rango completo y controlado.';
+      const [lo, hi] = String(reps).split('–');
+      const prog = hi ? `Doble progresión: cuando llegues a ${hi} reps en todas las series con el RIR indicado, sube la carga ~2.5–5 % y vuelve a ${lo}.` : '';
+      return {n: e.n, m, h: e.h, t: e.t, sets, reps, rir, rest, tip, prog};
     });
-    let total = ex.reduce((a, e) => a + e.sets, 0);
-    /* si no cabe en el tiempo, se quita una serie al ejercicio con más series (los compuestos al final), repartiendo el recorte */
-    for(let g = 0; total > cap && g < 80; g++){
-      const cand = ex.filter(e => e.sets > 2), iso = cand.filter(e => e.t !== 'c'), list = iso.length ? iso : cand;
-      if(!list.length) break; const e = list.reduce((a, b) => b.sets >= a.sets ? b : a); e.sets--; total--; }
-    while(total > cap && ex.length > 4){ const r = ex.pop(); total -= r.sets; }
+    /* orden: prioridad primero, luego compuestos, estirados y aislados (lo que va primero rinde más) */
+    ex = ex.map((e, i) => ({e, k: (e.m === p.prio ? 0 : ORDER[e.t] || 2) * 100 + i})).sort((a, b) => a.k - b.k).map(x => x.e);
+    /* tope por músculo en una sesión: ~8 series directas (más rinde poco; se reparte en otro día) */
+    const perM = {}; ex.forEach(e => { perM[e.m] = (perM[e.m] || 0) + e.sets; });
+    for(const [m, v] of Object.entries(perM)) if(v > 8){ let over = v - 8; for(const e of ex.filter(x => x.m === m).reverse()) while(over > 0 && e.sets > 1){ e.sets--; over--; } }
     return {name: d.name, ex};
   });
+  /* recorte por tiempo: quita series del músculo más pasado de su objetivo semanal (no siempre a los aislados) */
+  const weekOf = () => { const w = {}; days.forEach(d => d.ex.forEach(e => { w[e.m] = (w[e.m] || 0) + e.sets; e.h.forEach(h => w[h] = (w[h] || 0) + e.sets * .5); })); return w; };
+  for(const d of days){
+    let total = d.ex.reduce((a, e) => a + e.sets, 0);
+    for(let g = 0; total > cap && g < 80; g++){
+      const w = weekOf(), cand = d.ex.filter(e => e.sets > (sc.sets ? 1 : 2)); if(!cand.length) break;
+      const e = cand.reduce((a, b) => (w[b.m] / target(b.m)) > (w[a.m] / target(a.m)) ? b : a); e.sets--; total--;
+    }
+    while(total > cap && d.ex.length > 4){ const r = d.ex.pop(); total -= r.sets; }
+  }
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
   if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m){ e.n = L.n; e.h = L.h; e.t = L.t; } }
-  /* volumen planeado (fraccional) y tope por sesión */
   const planned = {};
   days.forEach(d => { const perDay = {};
     d.ex.forEach(e => { perDay[e.m] = (perDay[e.m] || 0) + e.sets; e.h.forEach(h => perDay[h] = (perDay[h] || 0) + e.sets * .5); });
     for(const [m, v] of Object.entries(perDay)) planned[m] = (planned[m] || 0) + Math.min(v, I.sessionCap);
   });
-  /* mesociclo: semanas 1–6 subiendo hacia el máximo, semana 7 de descarga */
+  /* FBEOD: las 2 sesiones se repiten ~1.75 veces por semana (cada 48 h) */
+  if(sc.fixed === 'fbeod') for(const m in planned) planned[m] *= 1.75;
   const meso = [1, 1, 1.1, 1.1, 1.2, 1.25, .5].map((x, i) => ({week: i + 1, factor: x, note: i === 6 ? 'Descarga: mitad de series, misma carga, RIR 3–4' : i < 2 ? 'Aprende las cargas; RIR del plan' : 'Suma 1 serie a los músculos que progresan y recuperan'}));
-  return {split, days, planned, ind: I, meso, profile: p};
+  const warn = [];
+  if(sc.sets) warn.push('Con 1 serie por ejercicio el volumen semanal queda por debajo de lo que maximiza el crecimiento (Pelland 2025). Si te sobra tiempo, sube a 2 series en tus músculos prioritarios.');
+  if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
+  return {split, days, planned, ind: I, meso, profile: p, school: sc, warn};
 }
 /* adivina el músculo de un ejercicio por su nombre (para contar volumen de cualquier rutina) */
 const KEYS = [
@@ -423,7 +480,8 @@ const FUNCX = [
 ];
 for(const [n, m, h, t, eq, c, cv] of FUNCX){ if(!LIB.some(e => e.n === n)) LIB.push({n, m, h, t, eq, k: false, x: true}); if(!CUES[n]) CUES[n] = [c, cv]; }
 function cue(name){ return CUES[name] ? {cue: CUES[name][0], curve: CUES[name][1]} : null; }
-function libOf(name){ const k = String(name).toLowerCase().trim(); return LIB.find(e => e.n.toLowerCase() === k) || null; }
+function libOf(name){ const k = String(name).toLowerCase().trim(); return LIB.find(e => e.n.toLowerCase() === k) || aliasOf(name) || null; }
+function aliasOf(name){ const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; const a = X && X.fromAlias(name); return a ? LIB.find(e => e.n === a) || null : null; } /* apodos y nombres en inglés (Kelsos, Peckfly, Lat Pulldown) vía exinfo.js */
 function alternatives(name, equip){ const m = (libOf(name) || {}).m || guessMuscle(name); if(!m) return []; return LIB.filter(e => e.m === m && e.n.toLowerCase() !== String(name).toLowerCase() && (equip !== 'casa' || e.eq !== 'gym')); }
 /* plantillas fijas: rutinas tipo full body de un ejercicio por músculo */
 const TEMPLATES = [
@@ -509,5 +567,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.5'};
+root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.6'};
 })(typeof window !== 'undefined' ? window : globalThis);

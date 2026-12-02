@@ -15,6 +15,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const fp = path.join(ROOT, f); if(!fs.existsSync(fp)) return r.fulfill({status: 404, body: ''});
     r.fulfill({status: 200, body: fs.readFileSync(fp), contentType: TYPES[path.extname(fp)]});
   });
+  await ctx.route('https://www.tiktok.com/**', r => r.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>stub</title>'}));
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   const U = 'http://app.test/astra-hiks/';
@@ -63,9 +64,45 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r6 = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); render(); const ex = activeS().exercises[0]; showExec(ex.id); await new Promise(r => setTimeout(r, 400));
     const box = document.querySelector('.figbox'); const out = [!!box?.querySelector('svg line, svg path'), box?.dataset.fig]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
   check('ver ejecución con figura', r6[0], r6[1]);
+  // 7. Kelsos: la foto vieja (otra variante) se quitó; queda la figura y el video de TikTok, que solo carga al tocarlo
   const r7 = await p.evaluate(async () => { newSession(db.routines[0], true); const ex = activeS().exercises.find(e => e.name === 'Kelsos'); showExec(ex.id); await new Promise(r => setTimeout(r, 300));
-    const img = [...document.querySelectorAll('.photos img')].pop(), sh = img && img.closest('[role=dialog], .sheet'); const out = [img?.getAttribute('src'), !!(sh && sh.querySelector('.figbox'))]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
-  check('Kelsos con foto real (sin figura)', /Middle_Back_Shrug-[01]\.webp$/.test(r7[0] || '') && !r7[1], r7[0]);
+    const btn = [...document.querySelectorAll('[data-ttk-play]')].pop(), before = document.querySelectorAll('iframe.ttk-frame').length;
+    const out = [!!document.querySelector('.figbox'), !document.querySelector('img[src*="Middle_Back_Shrug"]'), !!btn, before];
+    btn && btn.click(); await new Promise(r => setTimeout(r, 100)); const fr = document.querySelector('iframe.ttk-frame'); out.push(fr ? fr.getAttribute('src') : '');
+    closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
+  check('Kelsos: figura, sin foto equivocada y video al tocar', r7[0] && r7[1] && r7[2] && r7[3] === 0 && /^https:\/\/www\.tiktok\.com\/player\/v1\/\d+/.test(r7[4]), r7.join(' / '));
+
+  // 7b. apodos llegan a su ejercicio SBL (Kelsos → Kelso shrug) con recomendación; músculos sin series en 7 días
+  const r7b = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); const s = activeS(); s.date = today(); s.exercises = s.exercises.filter(e => e.name === 'Kelsos'); s.exercises[0].sets = [{w: '60', u: 'kg', reps: '10'}]; saveNow();
+    const ex = s.exercises[0]; showExec(ex.id); await new Promise(r => setTimeout(r, 300)); const rec = [...document.querySelectorAll('.cue')].map(c => c.textContent).find(t => /Para hipertrofia/.test(t)) || '';
+    const idle = idle7HTML(); closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); return [SBLE.libOf('Kelsos')?.n, rec, idle]; });
+  check('apodo → ejercicio SBL con recomendación y músculos sin trabajo', r7b[0] === 'Kelso shrug' && /8–15 reps/.test(r7b[1]) && /Sin series directas en 7 días/.test(r7b[2]) && !/Espalda media/.test(r7b[2].replace(/<[^>]+>/g, '')), r7b[0] + ' / ' + r7b[1].slice(0, 50));
+
+  // 7c. descanso «según ejercicio»: compuesto 2:30, aislado 1:30; errores comunes en Ver ejecución
+  const r7c = await p.evaluate(async () => { const old = db.profile.rest; db.profile.rest = -1; newSession(db.routines[0], true); go('hoy'); await new Promise(r => setTimeout(r, 200));
+    const s = activeS(); const out = [restFor({name: 'Press de banca'}), restFor({name: 'Kelsos'}), restFor({name: 'Peso muerto rumano'})];
+    const ex = s.exercises.find(e => e.name === 'Kelsos'); const inp = document.querySelector(`[data-ex="${ex.id}"][data-f="reps"]`); inp.value = '9'; inp.dispatchEvent(new Event('change', {bubbles: true}));
+    const L = SBLE.libOf(ex.name); out.push(Math.round((rest.end - Date.now()) / 1000) === restFor(ex)); out.push(/Clave/.test(document.querySelector('.rest-cue')?.textContent || ''));
+    showExec(ex.id); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.cue.errs li').length);
+    stopRest(); closeSheets(); db.profile.rest = old; db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
+  check('descanso según ejercicio, clave de técnica en el descanso y errores comunes', r7c[0] === 150 && r7c[1] === 90 && r7c[2] === 120 && r7c[3] === true && r7c[4] === true && r7c[5] === 3, r7c.join(' / '));
+
+  // 7d. nota de técnica personal: se escribe en Ver ejecución, persiste y sale en la sesión siguiente
+  const r7d = await p.evaluate(async () => { newSession(db.routines[0], true); go('hoy'); const s = activeS(); const ex = s.exercises.find(e => e.name === 'Kelsos'); showExec(ex.id); await new Promise(r => setTimeout(r, 200));
+    const ta = document.querySelector('[data-technote]'); ta.value = 'Banco en 3, pausa arriba'; ta.dispatchEvent(new Event('input')); ta.dispatchEvent(new Event('change'));
+    const dif = /dificultad técnica/.test(document.querySelector('.sheet')?.textContent || ''); closeSheets(); saveNow(); db.sessions = db.sessions.filter(x => x !== s); db.active = null;
+    newSession(db.routines[0], true); render(); ui.view = 'hoy'; render(); const s2 = activeS(); const k2 = s2.exercises.find(e => e.name === 'Kelsos');
+    document.querySelector(`[data-exid="${k2.id}"] [data-act="expand"]`)?.click(); await new Promise(r => setTimeout(r, 100));
+    const html = document.querySelector('#app').innerHTML; const out = [JSON.parse(localStorage.getItem('astra-hiks-v1')).tech?.['kelso shrug'], dif, /Tu nota:<.b> Banco en 3/.test(html) || /Banco en 3/.test(exTools(s2, k2, true))];
+    setTechNote('Kelsos', ''); db.sessions = db.sessions.filter(x => x !== s2); db.active = null; saveNow(); render(); return out; });
+  check('nota de técnica personal guardada y visible en la sesión', r7d[0] === 'Banco en 3, pausa arriba' && r7d[1] && r7d[2], r7d.join(' / '));
+
+  // 7e. barra de descanso: próxima serie (misma serie siguiente o el siguiente ejercicio)
+  const r7e = await p.evaluate(async () => { newSession(db.routines[0], true); go('hoy'); await new Promise(r => setTimeout(r, 150)); const s = activeS(); const ex = s.exercises[0];
+    const inp = document.querySelector(`[data-ex="${ex.id}"][data-f="reps"]`); inp.value = '8'; inp.dispatchEvent(new Event('change', {bubbles: true}));
+    const a = document.querySelector('.rest-next')?.textContent || ''; restIdx = ex.sets.length - 1; renderLivebar(); const b = document.querySelector('.rest-next')?.textContent || '';
+    stopRest(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return [a, b, ex.name, s.exercises[1].name, ex.sets.length]; });
+  check('descanso con la próxima serie', (r7e[4] < 2 || r7e[0].includes(r7e[2] + ' · serie 2')) && r7e[1].includes(r7e[3]), r7e.slice(0, 2).join(' / '));
 
   // 8. llegar desde SBL~Tree con ?add= agrega el ejercicio a la sesión
   const p3 = await ctx.newPage(); p3.on('pageerror', e => errs.push(e.message));

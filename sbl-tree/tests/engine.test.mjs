@@ -102,10 +102,10 @@ test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () =
   }
   assert.equal(P.photoOf('Keenan flap (cuff, a un brazo)'), null);
 });
-test('SBL prioriza máquinas y poleas: en gimnasio la rutina no lleva peso libre si hay máquina', () => {
+test('SBL prioriza máquinas y poleas: en gimnasio no hay peso libre mientras quede una máquina sin usar para ese músculo', () => {
   for(const sp of E.SPLITS){
     for(const level of [1, 2, 3]){ const g = E.generate({days: sp.days, split: sp.id, level, minutes: 75, equip: 'gym'});
-    for(const d of g.days) for(const e of d.ex){ const hasMachine = E.LIB.some(x => x.m === e.m && E.isMachine(x)); if(hasMachine) assert.ok(E.isMachine(e), `${sp.id}: ${e.n}`); } }
+    for(const d of g.days) for(const e of d.ex){ const usedN = new Set(g.days.flatMap(dd => dd.ex.map(x => x.n))); const hasMachine = E.LIB.some(x => x.m === e.m && E.isMachine(x) && !usedN.has(x.n)); if(hasMachine) assert.ok(E.isMachine(e), `${sp.id}: ${e.n}`); } }
   }
   assert.ok(E.score(E.libOf('Press en máquina (pecho)')).score > E.score(E.libOf('Press de banca')).score);
   const free = E.generate({days: 3, level: 2, minutes: 75, equip: 'gym', prefer: 'libre'});
@@ -133,4 +133,54 @@ test('figuras: asignación explícita y ángulos articulares dentro de rangos an
       for(const [j, [lo, hi]] of Object.entries(LIM)) assert.ok(a[j] >= lo && a[j] <= hi, `${k}: ${j} ${Math.round(a[j])}°`);
     }
   }
+});
+test('videos de TikTok: cada ejercicio existe en la biblioteca y el enlace es válido', () => {
+  require('../tiktok.js'); require('../photos.js');
+  const T = globalThis.SBLTikTok;
+  assert.ok(T.count >= 100, `solo ${T.count} videos`);
+  const src = require('node:fs').readFileSync(new URL('../tiktok.js', import.meta.url), 'utf8');
+  const names = [...src.matchAll(/^"(.+?)": \[/gm)].map(m => m[1]);
+  for(const n of names){
+    assert.ok(E.libOf(n), `${n} no está en la biblioteca`);
+    const v = T.videoOf(n);
+    assert.match(v.id, /^\d{17,20}$/, n); assert.match(v.user, /^[\w.]+$/, n);
+    assert.ok(T.videoHTML(n).includes(`data-ttk-play="${v.id}"`), n);
+  }
+  assert.equal(T.videoOf('No existe'), null);
+  assert.equal(T.videoHTML('No existe'), '');
+});
+test('fotos revisadas: las variantes que no coinciden ya no tienen foto', () => {
+  const P = globalThis.SBLPhotos;
+  for(const n of ['Kelso shrug', 'Kelsos', 'Pec deck a una mano', 'Sentadilla búlgara', 'Curl femoral sentado a una pierna']) assert.equal(P.photoOf(n), null, n);
+  assert.ok(P.photoOf('Press de banca'));
+});
+
+test('errores comunes: 3 por ejercicio, todos con patrón propio (ninguno cae en el genérico)', () => {
+  require('../exinfo.js'); const X = globalThis.SBLExInfo;
+  for(const e of E.LIB){ const r = X.errs(e.n, e.m); assert.equal(r.length, 3, e.n); assert.ok(!/^Usar impulso: sube/.test(r[0]), e.n + ' usa el genérico'); }
+  assert.match(X.errs('Kelso shrug')[0], /codos/);
+  assert.match(X.errs('Peso muerto rumano')[0], /lumbar/);
+});
+
+test('dificultad técnica: 1–3 en todos; máquinas fáciles, sentadilla y peso muerto altos', () => {
+  require('../exinfo.js'); const X = globalThis.SBLExInfo;
+  for(const e of E.LIB){ const d = X.diff(e.n, e.m); assert.ok([1, 2, 3].includes(d.lv), e.n); assert.ok(d.label && d.why, e.n); }
+  assert.equal(X.diff('Press en máquina (pecho)').lv, 1);
+  assert.equal(X.diff('Sentadilla con barra').lv, 3);
+  assert.equal(X.diff('Peso muerto rumano').lv, 3);
+  assert.equal(X.diff('Press de banca').lv, 2);
+});
+
+test('generador v2: escuelas sin ejercicios repetidos, prioridad primero y principiante con tope', () => {
+  for(const school of Object.keys(E.SCHOOLS)) for(const days of [2, 3, 4, 5, 6]) for(const level of [0, 2, 3]){
+    const g = E.generate({school, days, level, prio: 'biceps'});
+    assert.ok(g.days.length >= 2, school + days);
+    const all = g.days.flatMap(d => d.ex.map(e => e.n));
+    assert.equal(new Set(all).size, all.length, `${school} ${days}d nivel ${level} repite: ${all.filter((n, i) => all.indexOf(n) !== i)}`);
+    for(const d of g.days){ const b = d.ex.findIndex(e => e.m === 'biceps'); if(b >= 0) assert.equal(b, 0, `${school} ${d.name}: prioridad no va primero`);
+      if(level === 0) assert.ok(d.ex.reduce((a, e) => a + e.sets, 0) <= 16, `${school} principiante con más de 16 series`); }
+  }
+  assert.equal(E.generate({school: 'fbeod', days: 4}).days.length, 2);
+  assert.ok(E.generate({school: 'minimal', days: 3}).days.every(d => d.ex.every(e => e.sets === 1)));
+  assert.ok(E.generate({school: 'natcomp', days: 4}).days[0].ex.some(e => e.m === 'serrato'));
 });

@@ -169,10 +169,10 @@ const TRUNK = [
     nums: [['Primero', 'el levantamiento o músculo prioritario'], ['Después', 'aislamientos y técnicas de intensidad']],
     why: 'Nunes 2021: la ganancia de fuerza favorece al ejercicio hecho primero; la hipertrofia es similar.',
     apply: ['Si un músculo va atrasado, entrénalo al inicio de la sesión.']},
-  {id: 'tecnicas', title: 'Técnicas avanzadas (drop sets, superseries, rest-pause, myo-reps)', ev: 'B', src: ['havers2026', 'krzysztofik2019'],
+  {id: 'tecnicas', title: 'Técnicas avanzadas (drop sets, superseries, rest-pause, myo-reps, parciales)', ev: 'B', src: ['havers2026', 'krzysztofik2019', 'wolf2025'],
     rec: 'Dan resultados parecidos al entrenamiento tradicional en menos tiempo. No son mejores; son más eficientes. Úsalas en aislamientos y máquinas, al final.',
-    nums: [['Drop set', '1–2 bajadas de ~20–30 % de carga'], ['Myo-reps', 'serie de activación de 12–20 + mini series de 3–5 con 3–5 respiraciones'], ['Superseries', 'antagonistas o músculos sin relación']],
-    why: 'Havers 2026 (metaanálisis): drop sets dan hipertrofia y fuerza comparables al entrenamiento tradicional, con más esfuerzo percibido. Revisión de Krzysztofik 2019: las técnicas avanzadas sirven sobre todo por ahorro de tiempo.',
+    nums: [['Drop set', '1–2 bajadas de ~20–30 % de carga'], ['Myo-reps', 'serie de activación de 12–20 + mini series de 3–5 con 3–5 respiraciones'], ['Superseries', 'antagonistas o músculos sin relación'], ['Parciales estirados', 'la mitad estirada del rango, al llegar al fallo en rango completo o como serie entera']],
+    why: 'Havers 2026 (metaanálisis): drop sets dan hipertrofia y fuerza comparables al entrenamiento tradicional, con más esfuerzo percibido. Revisión de Krzysztofik 2019: las técnicas avanzadas sirven sobre todo por ahorro de tiempo. Wolf 2025: en entrenados, los parciales en la mitad estirada dieron adaptaciones similares al rango completo (ver Rango de movimiento).',
     apply: ['Si tienes poco tiempo: superseries antagonistas + myo-reps o drop sets en la última serie de los aislamientos.',
       'No en compuestos pesados con barra: el fallo técnico ahí es arriesgado.']},
   {id: 'periodizacion', title: 'Periodización y progresión a largo plazo', ev: 'B', src: ['moesgaard2022'],
@@ -1447,5 +1447,39 @@ const OPPS = [
 ];
 
 for(const list of [TRUNK, FUEL, STRENGTH, RECOVERY]) for(const it of list) it.sum = it.sum || it.rec;
-return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, FUNCTIONS, MAXIMALISM, OPPS, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP};
+/* Comunidad SBL de TikTok contrastada con la evidencia (v: coincide | matiz | choca | sin). Resumen de títulos de videos, no de su audio. */
+const COMMUNITY_DATE = 'diciembre 2026';
+const COMMUNITY = [
+  {claim: 'Una sola serie al fallo por ejercicio basta (1 serie, 4–8 reps, 0–1 RIR)', who: 'Keenan Malloy, YO Talks, BigPro', v: 'choca', ev: 'D', src: ['pelland2025', 'schoenfeld2017vol', 'remmert2025'],
+    verdict: 'Una serie dura sí hace crecer y es el mínimo eficiente, pero la dosis-respuesta sigue subiendo con más series por semana, con rendimientos decrecientes. Para el máximo, ~10–20 series por músculo a la semana; una serie sirve para mantener o cuando hay poco tiempo.'},
+  {claim: 'Llamar «redundante» a cada ejercicio extra te mantiene chico', who: 'TNF', v: 'coincide', ev: 'B', src: ['pelland2025', 'kassiano2022var'],
+    verdict: 'Más volumen semanal suele dar más crecimiento, y variar ejercicios del mismo músculo reparte el estímulo por regiones. Recortar volumen por «redundancia» solo tiene sentido si no te recuperas.'},
+  {claim: 'Entrena día por medio o con alta frecuencia', who: 'Keenan Malloy, BigPro', v: 'matiz', ev: 'A', src: ['schoenfeld2019freq', 'freq2026'],
+    verdict: 'Con el mismo volumen semanal, la frecuencia casi no cambia el crecimiento. Repartir sirve para meter más series de calidad, no por sí solo.'},
+  {claim: 'Kelso shrug en lugar de remos para la espalda alta', who: 'YO Talks, BigPro', v: 'sin', ev: 'D', src: [],
+    verdict: 'Lógico: quita bíceps y dorsal y deja la retracción escapular con carga y estable. No hay ensayos que comparen el crecimiento de trapecio medio y romboides contra remos. Úsalo como aislamiento y mide.'},
+  {claim: 'Las supinaciones son necesarias para maximizar el bíceps', who: 'Keenan Malloy, YO Talks, BigPro', v: 'matiz', ev: 'D', src: [],
+    verdict: 'La supinación es una función real del bíceps, así que entrenarla puede sumar estímulo. No hay ensayos que muestren más crecimiento al añadirla a curls ya supinados.'},
+  {claim: 'Bíceps con curls supinados pesados en el estiramiento (perfil descendente)', who: 'Keenan Malloy', v: 'coincide', ev: 'B', src: ['pedrosa2022', 'wolf2023', 'maeo2023'],
+    verdict: 'Entrenar en longitud muscular larga da igual o más crecimiento que en corta en varios músculos. Elegir curls que carguen el codo extendido tiene respaldo.'},
+  {claim: 'Tríceps sobre la cabeza: la cabeza larga crece más en estiramiento', who: 'YO Talks', v: 'coincide', ev: 'B', src: ['maeo2023'],
+    verdict: 'Maeo 2023: ~40 % más crecimiento del tríceps total con extensiones sobre la cabeza que con pushdowns, con el mismo volumen.'},
+  {claim: 'Todo debe ser estable: pecho apoyado, máquinas y poleas', who: 'YO Talks, BigPro', v: 'matiz', ev: 'B', src: ['haugen2023'],
+    verdict: 'Máquinas y peso libre dan hipertrofia similar. La estabilidad ayuda a llegar cerca del fallo con técnica limpia, que es el motivo práctico para preferirla.'},
+  {claim: 'Descansa sin cronómetro, el tiempo que necesites', who: 'YO Talks', v: 'coincide', ev: 'B', src: ['singer2024'],
+    verdict: 'Descansar más de ~90 s da un poco más de crecimiento que descansos cortos; más allá de 2–3 min no se ve diferencia clara.'},
+  {claim: '«Enfocarse en la forma» no hace crecer más', who: 'YO Talks', v: 'matiz', ev: 'C', src: ['schoenfeld2018mmc'],
+    verdict: 'Pensar en el músculo que trabaja (conexión mente-músculo) sí aumentó el crecimiento del bíceps en un estudio; lo que no suma es obsesionarse con detalles que no cambian la tensión.'},
+  {claim: 'Las extensiones a 45° son mejores que el peso muerto rumano', who: 'YO Talks', v: 'sin', ev: 'D', src: [],
+    verdict: 'Son más estables y cargan cadera e isquios en estiramiento con menos fatiga, pero no hay ensayos de hipertrofia que las comparen.'},
+  {claim: 'Los jalones en plano sagital bastan para el deltoides posterior', who: 'YO Talks', v: 'sin', ev: 'D', src: [],
+    verdict: 'El deltoides posterior extiende el hombro, así que los jalones lo trabajan. Para máximo desarrollo, sumar una abducción horizontal (pájaros) es razonable.'},
+  {claim: 'Hip thrust no es mejor que la sentadilla para glúteo', who: 'comunidad SBL', v: 'coincide', ev: 'B', src: ['plotkin2023'],
+    verdict: 'Plotkin 2023: crecimiento de glúteo similar con hip thrust y sentadilla; la sentadilla además trabaja cuádriceps y aductores.'},
+  {claim: 'Cuffs de muñeca en laterales, curls invertidos y tríceps', who: 'BigPro, YO Talks', v: 'sin', ev: 'D', src: [],
+    verdict: 'Sacan el agarre y el antebrazo como límite y mantienen la línea de la polea. Tiene lógica mecánica; no hay ensayos.'},
+  {claim: 'El serrato anterior y el pecho bajo están olvidados', who: 'TNF, YO Talks', v: 'sin', ev: 'D', src: [],
+    verdict: 'Son regiones con funciones propias (protracción; aducción desde arriba) que muchas rutinas no cargan directo. Agregar un ejercicio específico es razonable.'},
+];
+return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, FUNCTIONS, MAXIMALISM, OPPS, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP, COMMUNITY, COMMUNITY_DATE};
 })();

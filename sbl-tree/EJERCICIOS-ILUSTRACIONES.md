@@ -10,7 +10,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 |---|---|---|
 | ☐ | Matt Lats | `matt-lats` |
 | ☐ | Sagi Row | `sagi-row` |
-| ✅ foto | Kelsos | `kelsos` |
+| ☐ | Kelsos | `kelsos` |
 | ☐ | ZapEChest | `zapechest` |
 | ☐ | Sagi Pullover | `sagi-pullover` |
 | ☐ | TNF extension | `tnf-extension` |
@@ -52,7 +52,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ☐ | Press Larsen / banca con pausa | compuesto | `press-larsen-banca-con-pausa` |
 | ✅ foto | Aperturas con cable en banco inclinado · SBL | estirado | `aperturas-con-cable-en-banco-inclinado` |
 | ✅ foto | Cruce de cable a una mano · SBL | estirado | `cruce-de-cable-a-una-mano` |
-| ✅ foto | Pec deck a una mano · SBL | estirado | `pec-deck-a-una-mano` |
+| ☐ | Pec deck a una mano · SBL | estirado | `pec-deck-a-una-mano` |
 | ☐ | Press inclinado bajo (15°) con mancuernas · SBL | compuesto | `press-inclinado-bajo-15-con-mancuernas` |
 | ☐ | Press sagital en máquina (pecho alto) · SBL | compuesto | `press-sagital-en-maquina-pecho-alto` |
 | ✅ foto | Pullover con mancuerna para pecho (esternal) · SBL | estirado | `pullover-con-mancuerna-para-pecho-esternal` |
@@ -77,8 +77,8 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ☐ | Keenan flap frontal (cuff) · SBL | estirado | `keenan-flap-frontal-cuff` |
 | ☐ | Keenan flap sagital (cuff) · SBL | estirado | `keenan-flap-sagital-cuff` |
 | ☐ | Lat prayer (pullover de rodillas en polea) · SBL | estirado | `lat-prayer-pullover-de-rodillas-en-polea` |
-| ✅ foto | Jalón unilateral con cuff · SBL | estirado | `jalon-unilateral-con-cuff` |
-| ✅ foto | Remo unilateral en polea (codo a la cadera) · SBL | estirado | `remo-unilateral-en-polea-codo-a-la-cadera` |
+| ☐ | Jalón unilateral con cuff · SBL | estirado | `jalon-unilateral-con-cuff` |
+| ☐ | Remo unilateral en polea (codo a la cadera) · SBL | estirado | `remo-unilateral-en-polea-codo-a-la-cadera` |
 | ✅ foto | Remo Meadows · SBL | compuesto | `remo-meadows` |
 | ☐ | Remo Kroc · SBL | compuesto | `remo-kroc` |
 
@@ -88,7 +88,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 |---|---|---|---|
 | ☐ | Remo en máquina codos abiertos | compuesto | `remo-en-maquina-codos-abiertos` |
 | ✅ foto | Remo con barra | compuesto | `remo-con-barra` |
-| ✅ foto | Kelso shrug · SBL | aislado | `kelso-shrug` |
+| ☐ | Kelso shrug · SBL | aislado | `kelso-shrug` |
 | ✅ foto | Encogimientos con mancuerna | aislado | `encogimientos-con-mancuerna` |
 | ✅ foto | Remo T con pecho apoyado (agarre abierto) | compuesto | `remo-t-con-pecho-apoyado-agarre-abierto` |
 | ☐ | Remo Helms (pecho apoyado con mancuernas) · SBL | compuesto | `remo-helms-pecho-apoyado-con-mancuernas` |
@@ -118,7 +118,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ☐ | Elevación lateral egipcia · SBL | estirado | `elevacion-lateral-egipcia` |
 | ☐ | Lu raise · SBL | aislado | `lu-raise` |
 | ✅ foto | Pájaros en polea cruzados · SBL | aislado | `pajaros-en-polea-cruzados` |
-| ✅ foto | Reverse pec deck a una mano · SBL | aislado | `reverse-pec-deck-a-una-mano` |
+| ☐ | Reverse pec deck a una mano · SBL | aislado | `reverse-pec-deck-a-una-mano` |
 | ☐ | Press Z · SBL | compuesto | `press-z` |
 | ☐ | Powell raise · SBL | aislado | `powell-raise` |
 | ☐ | Elevación frontal en banco predicador · SBL | aislado | `elevacion-frontal-en-banco-predicador` |
@@ -136,7 +136,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ✅ foto | Curl araña (spider curl) · SBL | aislado | `curl-arana-spider-curl` |
 | ☐ | Curl waiter · SBL | aislado | `curl-waiter` |
 | ✅ foto | Curl de arrastre (drag curl) · SBL | aislado | `curl-de-arrastre-drag-curl` |
-| ✅ foto | Curl predicador en polea a una mano · SBL | estirado | `curl-predicador-en-polea-a-una-mano` |
+| ☐ | Curl predicador en polea a una mano · SBL | estirado | `curl-predicador-en-polea-a-una-mano` |
 | ✅ foto | Curl Zottman · SBL | aislado | `curl-zottman` |
 | ☐ | Curl inclinado en polea · SBL | estirado | `curl-inclinado-en-polea` |
 | ✅ foto | Curl de concentración · SBL | aislado | `curl-de-concentracion` |
@@ -188,7 +188,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ✅ foto | Sentadilla hack o péndulo | compuesto | `sentadilla-hack-o-pendulo` |
 | ✅ foto | Prensa de pierna | compuesto | `prensa-de-pierna` |
 | ☐ | Extensión de rodilla reclinado | estirado | `extension-de-rodilla-reclinado` |
-| ✅ foto | Sentadilla búlgara | compuesto | `sentadilla-bulgara` |
+| ☐ | Sentadilla búlgara | compuesto | `sentadilla-bulgara` |
 | ✅ foto | Sentadilla goblet profunda | compuesto | `sentadilla-goblet-profunda` |
 | ✅ foto | Sissy squat | estirado | `sissy-squat` |
 | ☐ | Sentadilla péndulo | compuesto | `sentadilla-pendulo` |
@@ -212,7 +212,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ✅ foto | Peso muerto rumano a una pierna · SBL | estirado | `peso-muerto-rumano-a-una-pierna` |
 | ✅ foto | Peso muerto piernas rígidas · SBL | estirado | `peso-muerto-piernas-rigidas` |
 | ✅ foto | Buenos días con barra · SBL | estirado | `buenos-dias-con-barra` |
-| ✅ foto | Curl femoral sentado a una pierna · SBL | estirado | `curl-femoral-sentado-a-una-pierna` |
+| ☐ | Curl femoral sentado a una pierna · SBL | estirado | `curl-femoral-sentado-a-una-pierna` |
 | ✅ foto | Curl femoral con deslizadores · SBL | aislado | `curl-femoral-con-deslizadores` |
 
 ## Glúteos (11)
@@ -248,7 +248,7 @@ Primero los 27 de tu rutina base de Astra (los que más usas), luego los 179 de 
 | ✅ foto | Elevación de talones en prensa | estirado | `elevacion-de-talones-en-prensa` |
 | ✅ foto | Elevación de talones sentado | aislado | `elevacion-de-talones-sentado` |
 | ☐ | Elevación de tibial | aislado | `elevacion-de-tibial` |
-| ✅ foto | Elevación de talones a una pierna con mancuerna · SBL | estirado | `elevacion-de-talones-a-una-pierna-con-mancuerna` |
+| ☐ | Elevación de talones a una pierna con mancuerna · SBL | estirado | `elevacion-de-talones-a-una-pierna-con-mancuerna` |
 | ✅ foto | Burro (donkey calf raise) · SBL | estirado | `burro-donkey-calf-raise` |
 | ✅ foto | Elevación de talones en Smith · SBL | estirado | `elevacion-de-talones-en-smith` |
 

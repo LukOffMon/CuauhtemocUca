@@ -169,6 +169,7 @@ const BY_MUSCLE = {pecho: 'press', dorsales: 'pulldown', 'espalda-media': 'row',
 /* asignación explícita (revisada a mano) para los ejercicios que se ven con figura; gana sobre RULES.
    Valor: patrón o [patrón, equipo]. Ver estudio/ESTUDIO-ANATOMICO-FIGURAS.md */
 const MAP = {
+  /* sin foto desde la revisión (la foto mostraba otra variante): */ 'Kelso shrug': 'kelso', 'Sentadilla búlgara': 'lunge', 'Jalón unilateral con cuff': 'pulldown', 'Remo unilateral en polea (codo a la cadera)': 'row', 'Pec deck a una mano': 'fly', 'Reverse pec deck a una mano': 'reverseFly', 'Curl predicador en polea a una mano': 'curlPreacher', 'Curl femoral sentado a una pierna': 'legCurlSeat', 'Elevación de talones a una pierna con mancuerna': 'calf',
   'Bayesian curl (polea detrás)': ['curlCable', 'cable-low-back'], 'Curl reclinado con mancuerna': 'curlIncline', 'Curl inclinado en polea': ['curlIncline', 'cable-low'],
   'Katana extension': 'triOver', 'Extensión de tríceps cruzada en polea': 'triPush', 'Extensión de tríceps en polea con cuff': 'triPush', 'Kickback en polea': 'triKick',
   'Press Larsen / banca con pausa': 'press', 'Press inclinado bajo (15°) con mancuernas': 'pressIncline', 'Press sagital en máquina (pecho alto)': 'pressMachine', 'Press Z': 'pressOver',
@@ -266,7 +267,9 @@ function propsSide(J, extra, C){
   const g = C.prop, o = [];
   if(extra === 'bench') o.push(`<rect x="30" y="${(J.hip[1] + 5).toFixed(1)}" width="125" height="7" rx="3" fill="${g}"/><rect x="42" y="${(J.hip[1] + 12).toFixed(1)}" width="5" height="50" fill="${g}"/><rect x="140" y="${(J.hip[1] + 12).toFixed(1)}" width="5" height="50" fill="${g}"/>`);
   if(extra === 'bench-incline') o.push(seg([J.hip[0] - 4, J.hip[1] + 8], [J.sh[0] - 8, J.sh[1] + 4], 7, g));
-  if(extra === 'bench-incline-front') o.push(seg([J.hip[0] + 6, J.hip[1] + 6], [J.sh[0] + 9, J.sh[1] + 6], 7, g));
+  if(extra === 'bench-incline-front'){ /* banco inclinado de frente: almohadilla contra el pecho, poste y base en el piso */
+    const p0 = [J.hip[0] + 8, J.hip[1] + 4], p1 = [J.sh[0] + 11, J.sh[1] + 6], mid = [(p0[0] + p1[0]) / 2 + 4, (p0[1] + p1[1]) / 2 + 4], floor = 186;
+    o.push(seg(p0, p1, 10, g), seg(mid, [mid[0], floor - 3], 5, g), seg([p0[0] + 2, p0[1] + 2], [p0[0] + 2, floor - 3], 4, g, 'opacity=".7"'), seg([p0[0] - 6, floor - 2], [mid[0] + 14, floor - 2], 5, g)); }
   if(extra === 'bench-back') o.push(`<rect x="${(J.sh[0] - 22).toFixed(1)}" y="${(J.sh[1] + 2).toFixed(1)}" width="26" height="30" rx="3" fill="${g}"/>`);
   if(extra === 'pad-preacher') o.push(seg([J.shoulder[0] + 4, J.shoulder[1] + 10], [J.elbow[0] + 2, J.elbow[1] + 6], 8, g));
   if(extra === 'pad-hyper') o.push(seg([J.hip[0] - 10, J.hip[1] + 6], [J.hip[0] + 6, J.hip[1] - 4], 8, g));
@@ -379,9 +382,10 @@ const live = new Set();
 let raf = 0;
 function tick(t){
   raf = 0; const C = live.size ? COLORS() : null;
-  for(const el of live){ if(!el.isConnected){ live.delete(el); continue; } if(!el._vis) continue;
+  for(const el of live){ if(!el.isConnected){ live.delete(el); continue; } if(!el._vis){ el._last = 0; continue; }
     /* tempo SBL: sube 1 s · aprieta 0,4 s · baja controlado 2,4 s · pausa en el estiramiento 0,6 s */
-    const s = el._spec, T = (t + el._off) % 4400, k = T < 1000 ? ease(T / 1000) : T < 1400 ? 1 : T < 3800 ? 1 - easeOut((T - 1400) / 2400) : 0;
+    const dt = el._last ? Math.min(100, t - el._last) : 0; el._last = t; el._t = (el._t || 0) + dt * (el._rate ?? 1);
+    const s = el._spec, T = (el._t + el._off) % 4400, k = T < 1000 ? ease(T / 1000) : T < 1400 ? 1 : T < 3800 ? 1 - easeOut((T - 1400) / 2400) : 0;
     const ph = T < 1000 ? 'SUBE · 1 s' : T < 1400 ? 'APRIETA' : T < 3800 ? 'BAJA · 2–3 s' : 'PAUSA EN ESTIRAMIENTO';
     const svg = el.querySelector('svg'); C.id = svg.dataset.uid; el.querySelector('.fig-live').innerHTML = frameSVG(s, k, C);
     const tx = el.querySelector('.fig-phase'); if(tx && tx.textContent !== ph){ tx.textContent = ph; tx.setAttribute('opacity', '.9'); } }
@@ -397,9 +401,21 @@ function animate(container){
     el.innerHTML = staticSVG(el.dataset.fig, el.dataset.m);
     if(reduce) return;
     el.querySelector('.fig-ghost')?.setAttribute('opacity', '.14');
+    el.insertAdjacentHTML('beforeend', '<div class="figctl"><button type="button" data-figctl="play" aria-label="Pausar animación" title="Pausar">❚❚</button><button type="button" data-figctl="speed" aria-label="Velocidad 1×" title="Velocidad">1×</button></div>');
     live.add(el); if(io) io.observe(el); else el._vis = true;
   });
   if(live.size && !raf) raf = requestAnimationFrame(tick);
+}
+/* pausa y velocidad (0,5× · 1× · 2×) por figura */
+const SPEEDS = [1, 2, .5];
+if(typeof document !== 'undefined'){
+  const st = document.createElement('style');
+  st.textContent = '.figbox{position:relative}.figctl{position:absolute;right:4px;top:4px;display:flex;gap:4px}.figctl button{font:600 12px/1 system-ui,sans-serif;min-width:34px;min-height:28px;padding:4px 7px;border-radius:8px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.14);color:inherit;cursor:pointer}@media print{.figctl{display:none}}';
+  document.head.appendChild(st);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-figctl]'); if(!b) return; const el = b.closest('[data-fig]'); if(!el) return; e.preventDefault(); e.stopPropagation();
+    if(b.dataset.figctl === 'play'){ const on = el._rate === 0; el._rate = on ? (el._spd || 1) : 0; b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', on ? 'Pausar animación' : 'Reanudar animación'); b.title = on ? 'Pausar' : 'Reanudar'; }
+    else { el._spd = SPEEDS[(SPEEDS.indexOf(el._spd || 1) + 1) % SPEEDS.length]; if(el._rate !== 0) el._rate = el._spd; const t = String(el._spd).replace('.', ',') + '×'; b.textContent = t; b.setAttribute('aria-label', 'Velocidad ' + t); }
+  }, true);
 }
 /* curva de resistencia: dónde es más pesado el ejercicio */
 function curveSVG(curve, C){
