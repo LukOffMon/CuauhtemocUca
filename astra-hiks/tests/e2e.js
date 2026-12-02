@@ -104,6 +104,23 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     stopRest(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return [a, b, ex.name, s.exercises[1].name, ex.sets.length]; });
   check('descanso con la próxima serie', (r7e[4] < 2 || r7e[0].includes(r7e[2] + ' · serie 2')) && r7e[1].includes(r7e[3]), r7e.slice(0, 2).join(' / '));
 
+  // 7f. aprende en 5 pasos dentro de Ver ejecución
+  const r7f = await p.evaluate(async () => { newSession(db.routines[0], true); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Jalón al pecho'; showExec(ex.id); await new Promise(r => setTimeout(r, 300));
+    const out = [document.querySelectorAll('.sheet .learn-steps li').length, !!document.querySelector('.sheet .look')]; closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
+  check('aprende en 5 pasos en Ver ejecución', r7f[0] === 5 && r7f[1], r7f.join(' / '));
+
+  // 7g. ejercicio nuevo: sugiere ver el video y los 5 pasos
+  const r7g = await p.evaluate(async () => { newSession(db.routines[0], true); go('hoy'); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Curl de concentración';
+    const html = exTools(s, ex, true); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return /Primera vez con este ejercicio/.test(html); });
+  check('ejercicio nuevo: sugiere video y 5 pasos', r7g);
+
+  // 7h. aprendido compartido y segundo video en Ver ejecución
+  const r7h = await p.evaluate(async () => { newSession(db.routines[0], true); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Dominadas'; showExec(ex.id); await new Promise(r => setTimeout(r, 300));
+    const out = [!!document.querySelector('.sheet [data-learn]'), /Otro video/.test(document.querySelector('.sheet').textContent)];
+    const c = document.querySelector('.sheet [data-learn]'); c.click(); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Dominadas']); c.click();
+    closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
+  check('aprendido compartido y segundo video en Ver ejecución', r7h.every(Boolean), r7h.join(' / '));
+
   // 8. llegar desde SBL~Tree con ?add= agrega el ejercicio a la sesión
   const p3 = await ctx.newPage(); p3.on('pageerror', e => errs.push(e.message));
   await p3.goto(U + '?add=' + encodeURIComponent('Curl femoral sentado')); await p3.waitForTimeout(2200);

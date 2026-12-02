@@ -402,6 +402,7 @@ table.tb td.low{color:var(--bad);font-weight:800}
 .vrow .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
 .ex-sbl{padding:0 14px 8px 44px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.learn{margin:4px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.learn summary{font-weight:800;cursor:pointer}.learn-steps{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}.learn-var{font-size:13px;opacity:.8;margin:4px 0}.look{font-size:13px;opacity:.85;margin:2px 0}
 .cue.mine{border-left:3px solid var(--accent);padding-left:8px}
 .cue.errs{border-left:3px solid var(--bad);padding-left:8px}.cue.errs ul{margin:4px 0 0;padding-left:18px}.cue.errs li::marker{content:'✗ ';color:var(--bad)}
 .ex-sbl .cue b{color:var(--fg);font-weight:600}
@@ -473,11 +474,12 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
 
-<script src="../sbl-tree/engine.js?v=10"></script>
+<script src="../sbl-tree/engine.js?v=11"></script>
 <script src="../sbl-tree/figures.js?v=5"></script>
 <script src="../sbl-tree/photos.js?v=2"></script>
-<script src="../sbl-tree/tiktok.js?v=2"></script>
-<script src="../sbl-tree/exinfo.js?v=3"></script>
+<script src="../sbl-tree/tiktok.js?v=3"></script>
+<script src="../sbl-tree/exinfo.js?v=5"></script>
+<script src="../sbl-tree/guides.js?v=2"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -497,7 +499,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.12.1';
+const APP_VERSION = '3.15.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2234,6 +2236,22 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Aprende los 179 ejercicios', [
+    'Ver ejecución trae «Aprende en 5 pasos» para todos los ejercicios: 40 con guía propia y el resto con la guía de su patrón de movimiento y su clave',
+    'Versión más fácil, más difícil y qué hacer si te molesta una zona',
+    'Marca «Ya lo domino»: se comparte con las rutas para aprender de SBL~Tree',
+    'Un segundo video con el error común en los 12 ejercicios más usados',
+  ]],
+  ['Rutina que aprende de ti', [
+    'SBL~Tree lee tus sesiones de Astra y propone el siguiente bloque: +1 serie a lo que progresa, cambio de ejercicio en lo estancado y descarga cuando toca',
+    'Superseries antagonistas opcionales para ahorrar tiempo, con los minutos estimados de cada día',
+    'Con un ejercicio nuevo, Astra te sugiere ver el video y los 5 pasos; si te estancas, te dice el siguiente de su cadena',
+  ]],
+  ['Aprende cada ejercicio', [
+    'Ver ejecución trae «Aprende en 5 pasos» (montaje, sube, baja, dónde sentirlo y cómo saber que lo haces bien) para los 40 ejercicios más usados',
+    'Qué mirar en el video y 3 errores propios de cada uno de esos ejercicios',
+    'Ahora hay video para los 179 ejercicios de SBL~Tree',
+  ]],
   ['Descanso que te dice qué sigue', [
     'Mientras descansas, la barra dice la siguiente serie: ejercicio, número de serie, peso y tu nota de técnica',
     'Aviso con notificación al terminar el descanso aunque estés en otra app (actívalo en Perfil)',
@@ -2647,6 +2665,7 @@ function sblClean(p){
   const d = SBLE.DEFAULT_PROFILE, out = {};
   for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
   if(p && p.swaps && typeof p.swaps === 'object') out.swaps = Object.fromEntries(Object.entries(p.swaps).filter(([k, v]) => /^\d+-\d+$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, v.slice(0, 60)]));
+  if(p && p.adj && typeof p.adj === 'object') out.adj = Object.fromEntries(Object.entries(p.adj).filter(([k, v]) => SBLE.MUSCLES[k] && Math.abs(+v) <= 3).map(([k, v]) => [k, Math.round(+v)]));
   return Object.assign({}, d, out);
 }
 function sblProfile(){ return sblClean(db.profile.sbl || {}); }
@@ -2791,7 +2810,9 @@ function exTools(s, ex, live){
   const tn = techNote(ex.name);
   if(tn) bits.push(`<div class="cue mine"><b>Tu nota:</b> ${esc(tn)}</div>`);
   if(c) bits.push(`<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div>`);
-  if(stalled(s, ex.name)) bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> sube 1 serie, cambia el rango de reps o prueba una alternativa.</div>`);
+  if(stalled(s, ex.name)){ const ch = lib ? SBLE.chain(lib.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]) : [], i = lib ? ch.indexOf(lib.n) : -1, nx = i >= 0 ? ch.slice(i + 1).find(n => n !== lib.n) : null;
+    bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones:</b> revisa los errores comunes en «Ver ejecución»; si sigue igual, cambia el ejercicio${nx ? ` (siguiente en su cadena: <b>${esc(nx)}</b>)` : ''} o el rango de reps.</div>`); }
+  else if(live && !prevExercise(s, ex.name) && (window.SBLTikTok || window.SBLGuides)) bits.push(`<div class="cue"><b>Primera vez con este ejercicio:</b> mira «Ver ejecución» (video y cómo hacerlo en 5 pasos) antes de la primera serie, y usa un peso con el que te sobren 3–4 reps.</div>`);
   const btns = [];
   if(window.SBLFigures || window.SBLPhotos || window.SBLTikTok) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);
@@ -2812,7 +2833,8 @@ function showExec(exId){
   const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}${enN ? `<small style="display:block;font-size:12.5px;font-weight:500;opacity:.65" lang="en">${esc(enN)}</small>` : ''}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${!photo && SBLFigures.hidden(n) ? `<p class="muted" style="margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:18px">Sin ilustración fiable todavía. Guíate por la técnica de abajo.</p>` : photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
     <p style="margin:0;text-align:center"><span class="chip" style="color:var(--accent)" title="Figura esquemática; puede no coincidir exactamente con la ejecución real">Ilustración probable</span></p><p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>`}
-    ${vid}
+    ${window.SBLGuides && SBLGuides.learned ? `<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-learn="${esc(n)}" ${SBLGuides.learned()[n] ? 'checked' : ''} style="width:18px;height:18px"> Ya lo domino (aprendido)</label>` : ''}
+    ${vid}${window.SBLTikTok && SBLTikTok.extraHTML ? (SBLTikTok.extraHTML(n) || SBLTikTok.extraHTML(ex.name)) : ''}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n) || SBLGuides.learnHTML(ex.name)) : ''}
     <label class="cue mine" style="display:block"><b>Tu nota de técnica</b> <span class="muted" style="font-size:12px">(se guarda para este ejercicio y sale en cada sesión)</span><textarea class="inp" data-technote rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre en la marca, pausa abajo" style="width:100%;margin-top:6px;resize:vertical">${esc(techNote(ex.name))}</textarea></label>
     ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
     ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -2821,6 +2843,7 @@ function showExec(exId){
     ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
     <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en SBL~Tree</a>`, null, 'Ver ejecución');
   SBLFigures.animate(w);
+  const lc = w.querySelector('[data-learn]'); lc && lc.addEventListener('change', () => { SBLGuides.setLearned(lc.dataset.learn, lc.checked); toast(lc.checked ? 'Marcado como aprendido' : 'Quitado de aprendidos'); });
   const ta = w.querySelector('[data-technote]'); ta && ta.addEventListener('input', () => setTechNote(ex.name, ta.value)); ta && ta.addEventListener('change', () => render());
 }
 function showSwap(exId){

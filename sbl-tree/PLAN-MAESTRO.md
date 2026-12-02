@@ -88,6 +88,28 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **A3 · balance de volumen:** quita series a los músculos que pasan su máximo semanal y suma a los que quedan bajo su mínimo cuando el tiempo de la sesión lo permite. En 280 rutinas de prueba solo 1 músculo queda sobre su máximo, por el trabajo indirecto de los compuestos.
 - **B5 · imagen:** los ejercicios sin imagen fiable solo salen si no hay otro del mismo músculo. En gimnasio ya no sale ninguno; en «casa» quedan Powell raise y el deslizamiento en pared protraído (14 de 280 rutinas), porque ahí no hay alternativa con imagen. Redibujar esas figuras sigue pendiente.
 
+**Fase 2 · terminada (1 de diciembre de 2026):**
+- **B1 · «Aprende en 5 pasos»:** guías para los 40 ejercicios que más usa el generador (montaje, esfuerzo, regreso al estiramiento, dónde sentirlo y cómo saber que lo haces bien), con su versión más fácil y más difícil. Se ven en la ficha de SBL~Tree y en «Ver ejecución» de Astra.
+- **B2 · errores propios:** esos 40 ya tienen 3 errores específicos de cada ejercicio; el resto sigue con los errores de su patrón de movimiento.
+- **C4 · «En el video, fíjate en…»:** 2–3 puntos para mirar en el video de cada uno de esos 40.
+- **C2 · revisión de videos:** en la sección «Revisar videos» y en cada ficha marcas si el video muestra bien el ejercicio («Sí» o «No corresponde»). Puedes copiar la lista de los que no corresponden. La comprobación automática no se pudo hacer: el oEmbed público de TikTok responde igual con un video que no existe.
+
+**Fase 3 · terminada (2 de diciembre de 2026):**
+- **A5 · rutina viva:** «Frutos · tu rutina» lee tus sesiones de Astra (mismo navegador) de las últimas 4 semanas. Por músculo compara las series hechas por semana con el plan y dice si progresa, está estancado o bajó, según el 1RM estimado de sus ejercicios. Propone +1 serie a lo que progresa, −1 a lo que no completas o baja, cambiar los ejercicios estancados por el siguiente de su cadena, y una descarga si la mitad de tus ejercicios se estanca. «Aplicar al plan» lo lleva a la rutina y a Astra.
+- **A4 · superseries y tiempo:** superseries antagonistas opcionales (pecho–espalda, bíceps–tríceps, cuádriceps–isquios…), marcadas A1/A2. Cada día muestra sus minutos estimados (ejemplo: Torso A pasa de ~62 a ~50 min con las mismas series) y avisa si un día se pasa de tus minutos.
+- **D · Astra:** con un ejercicio nuevo sugiere ver el video y los 5 pasos antes de la primera serie; si te estancas, dice cuál es el siguiente de su cadena. Astra acepta los ajustes del bloque al crear las rutinas.
+
+**Fase 4 · terminada (2 de diciembre de 2026):**
+- **B1 · guía para los 179:** 40 con guía propia; los otros 139 con la guía de su patrón de movimiento (33 grupos), marcada como «guía de su patrón», más la clave propia de cada ejercicio. Escribir 139 guías específicas a mano queda como mejora continua.
+- **B3/B4 · variantes y dolor:** versión más fácil (123 ejercicios) y más difícil (124), calculadas con la dificultad técnica y el puntaje SBL. Alternativa si te molesta una zona en los 40 ejercicios que cargan hombro, codo, rodilla o espalda baja.
+- **C3 · segundo video:** «error común» o corrección para los 12 ejercicios más usados.
+- **C5 · rutas para aprender:** básicos, intermedios y SBL avanzados (12 ejercicios cada una) con marca «aprendido» que comparten SBL~Tree y Astra.
+- **A6 · comparador de escuelas:** series, minutos y volumen de pecho, dorsal y cuádriceps de las 7 escuelas con tus días y minutos, y botón para usar una.
+- **A7 · por qué:** 7 reglas de la rutina con su estudio enlazado.
+- **B6 · datos finos:** fatiga general estimada y minutos para preparar cada ejercicio, en la ficha y en Comparar (nivel D). La región que más crece por ejercicio no se agregó porque no hay datos sólidos para todos.
+
+**Lo que sigue (mejora continua, detalle en [Pendientes](PENDIENTES.md)):** guías específicas para los 139 restantes, verificar los videos en «Revisar videos», redibujar las 15 figuras sin imagen fiable y un segundo video para más ejercicios.
+
 ## 8. Cómo se mide que es «ideal»
 
 | Métrica | Antes | Tras fase 1 | Meta |
@@ -98,12 +120,12 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 
 | Métrica | Hoy | Meta |
 |---|---|---|
-| Ejercicios con ficha de 5 pasos | 0 | 179 |
-| Ejercicios con errores propios (no por patrón) | 0 | 179 |
-| Videos verificados | sin medir | ≥ 90 % |
+| Ejercicios con ficha de 5 pasos | 179 (40 propias + 139 por patrón) | 179 propias |
+| Ejercicios con errores propios (no por patrón) | 40 (tras fase 2) | 179 |
+| Videos verificados | se miden en «Revisar videos» | ≥ 90 % |
 | Músculos dentro de su rango semanal (280 rutinas de prueba) | sin medir | 100 % |
 | Tiempo para tener tu rutina | ~1 min | < 2 min con equipo y lesiones incluidos |
-| Rutina que se ajusta con tu historial de Astra | no | sí |
+| Rutina que se ajusta con tu historial de Astra | sí (tras fase 3) | sí |
 
 ## 9. Lo que necesito de ti
 

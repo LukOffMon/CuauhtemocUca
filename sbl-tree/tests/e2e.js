@@ -122,6 +122,50 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     return [n, /de 13 tipos/.test(t1), /Molestias marcadas/.test(t2) && /Hombro/.test(t2), String(gear)]; });
   check('tu gimnasio y molestias en la rutina', r18[0] === 13 && r18[1] && r18[2], r18.join(' / '));
 
+  // 19. fase 2: aprende en 5 pasos, «fíjate en» y revisión de videos
+  const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
+    const card = document.querySelector('#ex-jalon-al-pecho'); const out = [card.querySelectorAll('.learn-steps li').length, !!card.querySelector('.look'), card.querySelector('details.errs li')?.textContent || ''];
+    card.querySelector('[data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(JSON.parse(localStorage.getItem('sbl-vidrev') || '{}')['Jalón al pecho']);
+    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 179'));
+    document.querySelector('[data-vrevf="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.stgrid .st').length);
+    document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
+  check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
+
+  // 20. fase 3: superseries con minutos y rutina viva a partir del historial de Astra
+  const r20 = await p.evaluate(async () => {
+    localStorage.setItem('sbl-profile', JSON.stringify(Object.assign({}, SBLEngine.DEFAULT_PROFILE, {level: 2, days: 4})));
+    const P0 = {level: 2, days: 4}, plan = SBLEngine.generate(P0), ses = [];
+    for(let w = 0; w < 4; w++) plan.days.forEach((d, i) => { const dt = new Date(); dt.setDate(dt.getDate() - 26 + w * 7 + i * 2);
+      ses.push({id: 'x' + w + i, date: dt.toISOString().slice(0, 10), finished: true, exercises: d.ex.map((e, k) => ({name: e.n, sets: Array.from({length: e.sets}, () => ({w: String(50 + (k % 2 ? 0 : w * 3)), u: 'kg', reps: '8'}))}))}); });
+    const old = localStorage.getItem('astra-hiks-v1'); localStorage.setItem('astra-hiks-v1', JSON.stringify({sessions: ses, routines: [], profile: {}}));
+    location.reload(); return old; });
+  await p.waitForTimeout(1500);
+  const r20b = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 800));
+    const box = document.querySelector('#live-block'); const out = [!!box, box ? box.querySelectorAll('tbody tr').length : 0, !!document.querySelector('[data-act="live-apply"]')];
+    document.querySelector('[data-act="live-apply"]')?.click(); await new Promise(r => setTimeout(r, 400)); const P = JSON.parse(localStorage.getItem('sbl-profile'));
+    out.push(Object.keys(P.adj || {}).length + (P.swapsLive || []).length > 0);
+    const sel = document.querySelector('[data-p="ss"]'); sel.value = '1'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 400));
+    out.push(document.querySelectorAll('.ss-tag').length > 0 && document.querySelectorAll('.card.day select.swap').length === document.querySelectorAll('.card.day .ex').length, /~\d+ min/.test(document.querySelector('.card.day').textContent));
+    document.querySelector('[data-act="live-reset"]')?.click(); await new Promise(r => setTimeout(r, 300)); const s2 = document.querySelector('[data-p="ss"]'); s2.value = ''; s2.dispatchEvent(new Event('change', {bubbles: true}));
+    localStorage.removeItem('astra-hiks-v1'); return out; });
+  check('rutina viva con historial de Astra, aplicar ajustes y superseries con minutos', r20b[0] && r20b[1] >= 10 && r20b[2] && r20b[3] && r20b[4] && r20b[5], r20b.join(' / '));
+
+  // 21. fase 4: guía de patrón, comparador de escuelas, «por qué», rutas para aprender y segundo video
+  const r21 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-kelso-shrug'; await new Promise(r => setTimeout(r, 900));
+    const k = document.querySelector('#ex-kelso-shrug'); const out = [/guía de su patrón/.test(k.querySelector('.learn summary')?.textContent || ''), /fatiga/.test(k.textContent)];
+    location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900)); out.push(/Otro video/.test(document.querySelector('#ex-jalon-al-pecho').textContent));
+    location.hash = '#programa'; await new Promise(r => setTimeout(r, 900)); out.push(document.querySelectorAll('.cmp-school tbody tr').length, document.querySelectorAll('.why a[href^="http"]').length);
+    document.querySelector('[data-school-pick="antpost"]').click(); await new Promise(r => setTimeout(r, 400)); out.push(JSON.parse(localStorage.getItem('sbl-profile')).school);
+    document.querySelector('[data-school-pick="sbl"]').click(); await new Promise(r => setTimeout(r, 300));
+    location.hash = '#aprender'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelectorAll('.route').length);
+    const cb = document.querySelector('[data-learn="Jalón al pecho"]'); cb.click(); await new Promise(r => setTimeout(r, 300)); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Jalón al pecho'], document.querySelector('#ruta-basicos').textContent.includes('1 / 12'));
+    document.querySelector('[data-learn="Jalón al pecho"]').click(); return out; });
+  check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 3 && r21[7] && r21[8], r21.join(' / '));
+
+  // 22. pendientes dentro de SBL~Tree
+  const r22 = await p.evaluate(async () => { location.hash = '#pendientes'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-pend'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('h3').length]; });
+  check('pendientes dentro de SBL~Tree', /Pendientes/.test(r22[0]) && r22[1] >= 8, r22.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

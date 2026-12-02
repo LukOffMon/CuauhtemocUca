@@ -202,3 +202,44 @@ test('fase 1: tu gimnasio, molestias, balance de volumen, imagen y video en todo
   }
   assert.ok(E.generate({pain: 'h'}).warn.some(w => /Hombro/.test(w)));
 });
+
+test('fase 2: guía de 5 pasos, errores propios y «fíjate en» para los 40 que más usa el generador', () => {
+  require('../guides.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo;
+  const c = {}; for(const school of Object.keys(E.SCHOOLS)) for(const days of [2, 3, 4, 5, 6]) for(const level of [0, 1, 2, 3]) for(const equip of ['gym', 'casa']) E.generate({school, days, level, equip}).days.forEach(d => d.ex.forEach(e => c[e.n] = (c[e.n] || 0) + 1));
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([n]) => n);
+  const missing = top.filter(n => !GD.guide(n)); assert.ok(missing.length <= 4, 'sin guía: ' + missing.join(', '));
+  for(const n of GD.names){ const g = GD.guide(n); assert.ok(E.libOf(n), 'la guía apunta a un ejercicio que no existe: ' + n);
+    for(const k of ['set', 'up', 'down', 'feel', 'ok', 'easy', 'hard']) assert.ok(g[k] && g[k].length > (k === 'feel' ? 3 : 10), n + ' sin ' + k);
+    assert.equal(g.err.length, 3, n); assert.ok(g.look.length >= 2, n); assert.deepEqual(X.errs(n), g.err); }
+  assert.match(GD.learnHTML('Jalón al pecho'), /Aprende en 5 pasos/);
+});
+
+test('fase 3: superseries y minutos, rutina viva con historial de Astra y ajustes del bloque', () => {
+  const ss = E.generate({level: 2, days: 4, minutes: 60, ss: '1'}), no = E.generate({level: 2, days: 4, minutes: 60});
+  assert.ok(ss.days.every(d => d.min > 0) && no.days.every(d => d.min > 0));
+  assert.ok(ss.days.some(d => d.ex.some(e => e.ss === 'A1')) && ss.days.every(d => d.ex.filter(e => e.ss).length % 2 === 0));
+  for(const d of ss.days) for(let i = 0; i < d.ex.length; i++) if(d.ex[i].ss && d.ex[i].ss[1] === '1') assert.equal(d.ex[i + 1].ss, d.ex[i].ss[0] + '2', 'la pareja va seguida');
+  /* historial: 4 semanas con el plan; ejercicios pares suben de peso, impares se quedan igual */
+  const P = {level: 2, days: 4}, plan = E.generate(P), ses = [];
+  for(let w = 0; w < 4; w++) plan.days.forEach((d, i) => { const dt = new Date('2026-11-05T12:00:00'); dt.setDate(dt.getDate() + w * 7 + i * 2);
+    ses.push({date: dt.toISOString().slice(0, 10), finished: true, exercises: d.ex.map((e, k) => ({name: e.n, sets: Array.from({length: e.sets}, () => ({w: String(50 + (k % 2 ? 0 : w * 3)), u: 'kg', reps: '8'}))}))}); });
+  const a = E.adapt(P, ses, '2026-12-02');
+  assert.equal(a.weeks, 4); assert.ok(a.muscles.length >= 10);
+  assert.ok(a.muscles.some(m => m.status === 'progresa') && a.muscles.some(m => m.status === 'estancado'));
+  assert.ok(a.swaps.length > 0 && a.swaps.every(w => E.libOf(w.to).m === E.libOf(w.from).m), 'el reemplazo es del mismo músculo');
+  assert.equal(E.adapt(P, [], '2026-12-02').weeks, 0);
+  /* el ajuste +1 suma series a ese músculo */
+  const sum = (g, m) => g.days.flatMap(d => d.ex).filter(e => e.m === m).reduce((x, e) => x + e.sets, 0);
+  assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: 1}}), 'pecho') >= sum(E.generate({level: 2, days: 4}), 'pecho'));
+  assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: -1}}), 'pecho') < sum(E.generate({level: 2, days: 4}), 'pecho'));
+});
+
+test('fase 4: guía para los 179, variantes, rutas, segundo video y datos finos', () => {
+  require('../tiktok.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo, T = globalThis.SBLTikTok;
+  for(const e of E.LIB){ const g = GD.guideAny(e.n); assert.ok(g && g.set && g.up && g.down && g.feel && g.ok && g.look.length >= 2, 'sin guía: ' + e.n); const f = X.fine(e.n, e.m); assert.ok(f && ['baja', 'media', 'alta'].includes(f.fat), e.n); }
+  assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');
+  for(const e of E.LIB){ const v = GD.variants(e.n); for(const x of [v.easy, v.hard].concat(v.pain.map(p => p[1]))) if(x) assert.equal(x.m, e.m, e.n + ' → ' + x.n); }
+  for(const r of GD.ROUTES){ assert.equal(r.ex.length, 12); for(const n of r.ex) assert.equal((E.libOf(n) || {}).n, n, 'ruta con nombre inexistente: ' + n); }
+  assert.equal(T.videosOf('Jalón al pecho').length, 2); assert.match(T.extraHTML('Dominadas'), /Otro video/);
+  assert.equal(X.fine('Sentadilla con barra').fat, 'alta'); assert.equal(X.fine('Curl femoral sentado').fat, 'baja');
+});
