@@ -102,6 +102,13 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const noUrl = Object.values(SBL.SOURCES).filter(x => !x.url).length; document.querySelector('[data-enl=""]').click(); return [all, vids, profs, vol, noUrl]; });
   check('enlaces con estudios, perfiles y videos', r15[0] >= 40 && r15[1] >= 150 && r15[2] >= 60 && r15[3] >= 10 && r15[3] < r15[0] && r15[4] === 0, r15.join(' / '));
 
+  // 16. expedientes de creadores: se leen dentro de SBL~Tree (no como archivo suelto)
+  await p.evaluate(() => { location.hash = '#creadores'; }); await p.waitForTimeout(700);
+  await p.click('#cr-yo-talks a[href="#expediente/yo_talks"]'); await p.waitForTimeout(1200);
+  const r16 = await p.evaluate(async () => { const d = document.querySelector('#exp-doc'); const out = [location.hash, d.querySelector('h2')?.textContent || '', d.querySelectorAll('table tr').length, !!d.querySelector('a[href^="https://www.tiktok.com/@yo_talks/video/"]'), document.querySelector('#nav [aria-current]')?.getAttribute('href')];
+    location.hash = '#expediente'; await new Promise(r => setTimeout(r, 1200)); out.push(document.querySelectorAll('#exp-doc a[href^="#expediente/"]').length); return out; });
+  check('expedientes completos dentro de SBL~Tree con índice', r16[0] === '#expediente/yo_talks' && /YO/.test(r16[1]) && r16[2] > 10 && r16[3] && r16[4] === '#creadores' && r16[5] >= 14, r16.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');
