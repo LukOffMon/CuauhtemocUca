@@ -15,6 +15,8 @@ jobs:
           node-version: 22
       - name: Motor y datos de SBL~Tree
         run: node --test sbl-tree/tests/engine.test.mjs
+      - name: Motor de ArticFit
+        run: node --test articfit/tests/engine.test.mjs
       - name: Instalar Playwright con Chromium
         run: |
           npm init -y >/dev/null
@@ -24,3 +26,5 @@ jobs:
         run: node sbl-tree/tests/e2e.js
       - name: Astra Hik's de punta a punta
         run: node astra-hiks/tests/e2e.js
+      - name: ArticFit de punta a punta
+        run: node articfit/tests/e2e.js

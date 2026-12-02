@@ -437,7 +437,8 @@ input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .ring{animation:none}}
 .figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new);--fig-bg:var(--surface)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}.photos figure{margin:0;position:relative}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--surface-2)}.photos figcaption{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
-.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
+.cu-slot{flex:none;margin-left:6px;display:inline-flex}.top-in .xlink+.xlink{margin-left:4px}.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
+@media (max-width:440px){.top-in .hello{display:none}.top-in .xlink{padding:5px 8px;font-size:11.5px;margin-left:4px}.top-in .xlink:first-of-type{margin-left:auto}.top-in .cu-pill{padding:5px 8px;font-size:11.5px;max-width:92px;overflow:hidden;text-overflow:ellipsis}.brand b{font-size:clamp(18px,5.2vw,22px)}}
 </style>
 </head>
 <body>
@@ -458,7 +459,9 @@ window.__t0 = performance.now();</script>
     <b>Astra Hik's</b>
   </div>
   <div class="hello" id="hello"></div>
-  <a class="xlink" href="../sbl-tree/" title="Abrir SBL~Tree: la ciencia, los ejercicios y las cadenas">SBL~Tree</a>
+  <a class="xlink" href="../sbl-tree/" title="Abrir SBL~Tree: la ciencia, los ejercicios y las cadenas">SBL</a>
+  <a class="xlink" href="../articfit/" title="Abrir ArticFit: macros, dietas, recetas y foto de tu comida">ArticFit</a>
+  <span id="cu-slot" class="cu-slot"></span>
   <span class="saved" id="saved" aria-hidden="true">✓ Guardado</span>
   <span class="netpill" id="net" hidden>Sin conexión</span>
 </div></header>
@@ -480,6 +483,7 @@ window.__t0 = performance.now();</script>
 <script src="../sbl-tree/tiktok.js?v=3"></script>
 <script src="../sbl-tree/exinfo.js?v=5"></script>
 <script src="../sbl-tree/guides.js?v=3"></script>
+<script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -499,7 +503,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.16.0';
+const APP_VERSION = '3.17.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -3038,6 +3042,11 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
     document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
   }).catch(() => {});
 }
+/* cuenta en la nube (Supabase): sube tus datos comprimidos y los sincroniza en tus dispositivos */
+if(window.Cuenta) Cuenta.init({app: 'astra', label: "Astra Hik's", mount: '#cu-slot',
+  collect: () => { try{ saveNow(); return localStorage.getItem(KEY); }catch(e){ return null; } },
+  apply: raw => { const d = normalize(JSON.parse(raw)); if(!d) return; db = d; lastRaw = null; saveNow(); applyTheme(); render(); },
+  isEmpty: raw => { try{ return !hasContent(normalize(JSON.parse(raw))); }catch(e){ return true; } }});
 </script>
 </body>
 </html>
