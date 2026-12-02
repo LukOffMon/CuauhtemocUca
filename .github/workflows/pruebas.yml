@@ -1,0 +1,26 @@
+# Corre las pruebas de SBL~Tree y Astra Hik's en cada PR y en cada push a main (análisis maestro #81).
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Motor y datos de SBL~Tree
+        run: node --test sbl-tree/tests/engine.test.mjs
+      - name: Instalar Playwright con Chromium
+        run: |
+          npm init -y >/dev/null
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: SBL~Tree de punta a punta
+        run: node sbl-tree/tests/e2e.js
+      - name: Astra Hik's de punta a punta
+        run: node astra-hiks/tests/e2e.js

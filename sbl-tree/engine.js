@@ -329,9 +329,6 @@ function generate(profile){
     }
     if(!changed) break;
   }
-  /* ajustes del siguiente bloque (rutina viva): ±series por músculo según tu historial en Astra */
-  if(p.adj && typeof p.adj === 'object') for(const [m, n] of Object.entries(p.adj)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)); if(!own.length) continue;
-    for(let k = 0; k < Math.abs(+n || 0) && k < 3; k++){ if(n > 0){ const e = own.slice().sort((x, y) => x.sets - y.sets)[0]; if(e.sets < perExMax + 1) e.sets++; } else { const e = own.slice().sort((x, y) => y.sets - x.sets)[0]; if(e.sets > 1) e.sets--; } } }
   /* rutina completa: los 13 músculos principales se entrenan cada semana. Si alguno quedó fuera, se agrega en el día que mejor le queda */
   const added = [], indirectOK = [], CORE = Object.keys(MUSCLES).filter(m => !EXTRA_MUSCLES.includes(m));
   const wk0 = weekOf(), covered = m => days.some(d => d.ex.some(e => e.m === m)) || (wk0[m] || 0) >= Math.max(2, I.vol[m].maint);
@@ -362,6 +359,18 @@ function generate(profile){
     d.warm = p.warm === '' ? '' : `5 min de bici, elíptica o remo suave y 2 series ligeras del primer ejercicio${d.ex.some(e => UPPER.includes(e.m)) ? '; para el torso, rotaciones externas con banda' : ''}.`; });
   if(p.ss === '1') days.forEach(d => pairSupersets(d.ex));
   days.forEach(d => { d.min = dayMinutes(d.ex); });
+  /* tope real por tiempo (análisis maestro #12): si el día estimado pasa tus minutos + 5, se quitan series al músculo más pasado de su objetivo;
+     nunca se baja de 2 series (1 en escuelas de una serie) ni se quita un ejercicio, así la rutina sigue completa */
+  const wk = weekOf(), flo = sc.sets ? 1 : 2;
+  for(const d of days){ for(let g = 0; d.min > +p.minutes + 5 && g < 60; g++){
+    const wNow = weekOf(), dir = m => days.some(dd => dd.ex.some(x => x.m === m)), keeps = e => e.h.every(h => dir(h) || !I.vol[h] || (wNow[h] || 0) - .5 >= Math.max(2, I.vol[h].maint));
+    const cand = d.ex.filter(e => e.sets > flo && keeps(e)); if(!cand.length) break;
+    const e = cand.reduce((a, b) => ((wk[b.m] || 0) / target(b.m)) > ((wk[a.m] || 0) / target(a.m)) ? b : a);
+    e.sets--; wk[e.m] = (wk[e.m] || 0) - 1; d.min = dayMinutes(d.ex); } }
+  /* ajustes del siguiente bloque (rutina viva): ±series por músculo según tu historial en Astra */
+  if(p.adj && typeof p.adj === 'object') for(const [m, n] of Object.entries(p.adj)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)); if(!own.length) continue;
+    for(let k = 0; k < Math.abs(+n || 0) && k < 3; k++){ if(n > 0){ const e = own.slice().sort((x, y) => x.sets - y.sets)[0]; if(e.sets < perExMax + 1) e.sets++; } else { const e = own.slice().sort((x, y) => y.sets - x.sets)[0]; if(e.sets > 1) e.sets--; } } }
+  if(p.adj) days.forEach(d => { d.min = dayMinutes(d.ex); });
   const planned = {};
   days.forEach(d => { const perDay = {};
     d.ex.forEach(e => { perDay[e.m] = (perDay[e.m] || 0) + e.sets; e.h.forEach(h => perDay[h] = (perDay[h] || 0) + e.sets * .5); });
