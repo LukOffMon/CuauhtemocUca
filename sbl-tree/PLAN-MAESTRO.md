@@ -88,6 +88,12 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **A3 · balance de volumen:** quita series a los músculos que pasan su máximo semanal y suma a los que quedan bajo su mínimo cuando el tiempo de la sesión lo permite. En 280 rutinas de prueba solo 1 músculo queda sobre su máximo, por el trabajo indirecto de los compuestos.
 - **B5 · imagen:** los ejercicios sin imagen fiable solo salen si no hay otro del mismo músculo. En gimnasio ya no sale ninguno; en «casa» quedan Powell raise y el deslizamiento en pared protraído (14 de 280 rutinas), porque ahí no hay alternativa con imagen. Redibujar esas figuras sigue pendiente.
 
+**Fase 2 · terminada (1 de diciembre de 2026):**
+- **B1 · «Aprende en 5 pasos»:** guías para los 40 ejercicios que más usa el generador (montaje, esfuerzo, regreso al estiramiento, dónde sentirlo y cómo saber que lo haces bien), con su versión más fácil y más difícil. Se ven en la ficha de SBL~Tree y en «Ver ejecución» de Astra.
+- **B2 · errores propios:** esos 40 ya tienen 3 errores específicos de cada ejercicio; el resto sigue con los errores de su patrón de movimiento.
+- **C4 · «En el video, fíjate en…»:** 2–3 puntos para mirar en el video de cada uno de esos 40.
+- **C2 · revisión de videos:** en la sección «Revisar videos» y en cada ficha marcas si el video muestra bien el ejercicio («Sí» o «No corresponde»). Puedes copiar la lista de los que no corresponden. La comprobación automática no se pudo hacer: el oEmbed público de TikTok responde igual con un video que no existe.
+
 ## 8. Cómo se mide que es «ideal»
 
 | Métrica | Antes | Tras fase 1 | Meta |
@@ -98,9 +104,9 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 
 | Métrica | Hoy | Meta |
 |---|---|---|
-| Ejercicios con ficha de 5 pasos | 0 | 179 |
-| Ejercicios con errores propios (no por patrón) | 0 | 179 |
-| Videos verificados | sin medir | ≥ 90 % |
+| Ejercicios con ficha de 5 pasos | 40 (tras fase 2) | 179 |
+| Ejercicios con errores propios (no por patrón) | 40 (tras fase 2) | 179 |
+| Videos verificados | se miden en «Revisar videos» | ≥ 90 % |
 | Músculos dentro de su rango semanal (280 rutinas de prueba) | sin medir | 100 % |
 | Tiempo para tener tu rutina | ~1 min | < 2 min con equipo y lesiones incluidos |
 | Rutina que se ajusta con tu historial de Astra | no | sí |

@@ -122,6 +122,15 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     return [n, /de 13 tipos/.test(t1), /Molestias marcadas/.test(t2) && /Hombro/.test(t2), String(gear)]; });
   check('tu gimnasio y molestias en la rutina', r18[0] === 13 && r18[1] && r18[2], r18.join(' / '));
 
+  // 19. fase 2: aprende en 5 pasos, «fíjate en» y revisión de videos
+  const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
+    const card = document.querySelector('#ex-jalon-al-pecho'); const out = [card.querySelectorAll('.learn-steps li').length, !!card.querySelector('.look'), card.querySelector('details.errs li')?.textContent || ''];
+    card.querySelector('[data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(JSON.parse(localStorage.getItem('sbl-vidrev') || '{}')['Jalón al pecho']);
+    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 179'));
+    document.querySelector('[data-vrevf="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.stgrid .st').length);
+    document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
+  check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

@@ -247,7 +247,7 @@ const PAT_ERR = {press: 'press', pressMachine: 'press', pressIncline: 'press', f
   crunch: 'abs', crunchMachine: 'abs', revCrunch: 'abs', legRaise: 'abs', abWheel: 'abs', twist: 'twist',
   intRot: 'rot', extRot: 'rot', intRotAbd: 'rot', extRotAbd: 'rot', punch: 'scap', scapDep: 'scap', neckFlex: 'neck', neckExt: 'neck', neckSide: 'neck', farmer: 'carry'};
 /* 3 errores comunes del ejercicio (según su patrón de movimiento) */
-function errs(n, m){ const F = root.SBLFigures; const k = F && F.patternOf ? F.patternOf(n, m) : null; return ERR[PAT_ERR[k]] || ERR.def; }
+function errs(n, m){ const GD = root.SBLGuides && root.SBLGuides.guide(n); if(GD && GD.err) return GD.err; const F = root.SBLFigures; const k = F && F.patternOf ? F.patternOf(n, m) : null; return ERR[PAT_ERR[k]] || ERR.def; }
 /* dificultad técnica 1–3 por patrón de movimiento (práctica de entrenadores, nivel D):
    1 = guiada (máquina o polea simple), 2 = media, 3 = alta (peso libre con mucha coordinación o columna cargada) */
 const DIFF3 = new Set(['squat', 'cossack', 'rdl', 'goodMorning', 'rowBent', 'nordic']);

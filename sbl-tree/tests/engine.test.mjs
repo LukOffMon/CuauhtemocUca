@@ -202,3 +202,14 @@ test('fase 1: tu gimnasio, molestias, balance de volumen, imagen y video en todo
   }
   assert.ok(E.generate({pain: 'h'}).warn.some(w => /Hombro/.test(w)));
 });
+
+test('fase 2: guía de 5 pasos, errores propios y «fíjate en» para los 40 que más usa el generador', () => {
+  require('../guides.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo;
+  const c = {}; for(const school of Object.keys(E.SCHOOLS)) for(const days of [2, 3, 4, 5, 6]) for(const level of [0, 1, 2, 3]) for(const equip of ['gym', 'casa']) E.generate({school, days, level, equip}).days.forEach(d => d.ex.forEach(e => c[e.n] = (c[e.n] || 0) + 1));
+  const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([n]) => n);
+  const missing = top.filter(n => !GD.guide(n)); assert.ok(missing.length <= 4, 'sin guía: ' + missing.join(', '));
+  for(const n of GD.names){ const g = GD.guide(n); assert.ok(E.libOf(n), 'la guía apunta a un ejercicio que no existe: ' + n);
+    for(const k of ['set', 'up', 'down', 'feel', 'ok', 'easy', 'hard']) assert.ok(g[k] && g[k].length > (k === 'feel' ? 3 : 10), n + ' sin ' + k);
+    assert.equal(g.err.length, 3, n); assert.ok(g.look.length >= 2, n); assert.deepEqual(X.errs(n), g.err); }
+  assert.match(GD.learnHTML('Jalón al pecho'), /Aprende en 5 pasos/);
+});

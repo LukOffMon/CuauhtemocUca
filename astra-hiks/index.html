@@ -402,6 +402,7 @@ table.tb td.low{color:var(--bad);font-weight:800}
 .vrow .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
 .ex-sbl{padding:0 14px 8px 44px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.learn{margin:4px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.learn summary{font-weight:800;cursor:pointer}.learn-steps{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}.learn-var{font-size:13px;opacity:.8;margin:4px 0}.look{font-size:13px;opacity:.85;margin:2px 0}
 .cue.mine{border-left:3px solid var(--accent);padding-left:8px}
 .cue.errs{border-left:3px solid var(--bad);padding-left:8px}.cue.errs ul{margin:4px 0 0;padding-left:18px}.cue.errs li::marker{content:'✗ ';color:var(--bad)}
 .ex-sbl .cue b{color:var(--fg);font-weight:600}
@@ -477,7 +478,8 @@ window.__t0 = performance.now();</script>
 <script src="../sbl-tree/figures.js?v=5"></script>
 <script src="../sbl-tree/photos.js?v=2"></script>
 <script src="../sbl-tree/tiktok.js?v=2"></script>
-<script src="../sbl-tree/exinfo.js?v=3"></script>
+<script src="../sbl-tree/exinfo.js?v=4"></script>
+<script src="../sbl-tree/guides.js?v=1"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -497,7 +499,7 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.12.1';
+const APP_VERSION = '3.13.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
 /* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
    "P" en el peso = placas (pl). */
@@ -2234,6 +2236,11 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Aprende cada ejercicio', [
+    'Ver ejecución trae «Aprende en 5 pasos» (montaje, sube, baja, dónde sentirlo y cómo saber que lo haces bien) para los 40 ejercicios más usados',
+    'Qué mirar en el video y 3 errores propios de cada uno de esos ejercicios',
+    'Ahora hay video para los 179 ejercicios de SBL~Tree',
+  ]],
   ['Descanso que te dice qué sigue', [
     'Mientras descansas, la barra dice la siguiente serie: ejercicio, número de serie, peso y tu nota de técnica',
     'Aviso con notificación al terminar el descanso aunque estés en otra app (actívalo en Perfil)',
@@ -2812,7 +2819,7 @@ function showExec(exId){
   const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}${enN ? `<small style="display:block;font-size:12.5px;font-weight:500;opacity:.65" lang="en">${esc(enN)}</small>` : ''}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${!photo && SBLFigures.hidden(n) ? `<p class="muted" style="margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:18px">Sin ilustración fiable todavía. Guíate por la técnica de abajo.</p>` : photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
     <p style="margin:0;text-align:center"><span class="chip" style="color:var(--accent)" title="Figura esquemática; puede no coincidir exactamente con la ejecución real">Ilustración probable</span></p><p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>`}
-    ${vid}
+    ${vid}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n) || SBLGuides.learnHTML(ex.name)) : ''}
     <label class="cue mine" style="display:block"><b>Tu nota de técnica</b> <span class="muted" style="font-size:12px">(se guarda para este ejercicio y sale en cada sesión)</span><textarea class="inp" data-technote rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre en la marca, pausa abajo" style="width:100%;margin-top:6px;resize:vertical">${esc(techNote(ex.name))}</textarea></label>
     ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
     ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}

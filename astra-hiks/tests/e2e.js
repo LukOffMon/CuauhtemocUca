@@ -104,6 +104,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     stopRest(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return [a, b, ex.name, s.exercises[1].name, ex.sets.length]; });
   check('descanso con la próxima serie', (r7e[4] < 2 || r7e[0].includes(r7e[2] + ' · serie 2')) && r7e[1].includes(r7e[3]), r7e.slice(0, 2).join(' / '));
 
+  // 7f. aprende en 5 pasos dentro de Ver ejecución
+  const r7f = await p.evaluate(async () => { newSession(db.routines[0], true); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Jalón al pecho'; showExec(ex.id); await new Promise(r => setTimeout(r, 300));
+    const out = [document.querySelectorAll('.sheet .learn-steps li').length, !!document.querySelector('.sheet .look')]; closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
+  check('aprende en 5 pasos en Ver ejecución', r7f[0] === 5 && r7f[1], r7f.join(' / '));
+
   // 8. llegar desde SBL~Tree con ?add= agrega el ejercicio a la sesión
   const p3 = await ctx.newPage(); p3.on('pageerror', e => errs.push(e.message));
   await p3.goto(U + '?add=' + encodeURIComponent('Curl femoral sentado')); await p3.waitForTimeout(2200);
