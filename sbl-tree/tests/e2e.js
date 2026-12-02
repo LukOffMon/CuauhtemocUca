@@ -109,6 +109,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     location.hash = '#expediente'; await new Promise(r => setTimeout(r, 1200)); out.push(document.querySelectorAll('#exp-doc a[href^="#expediente/"]').length); return out; });
   check('expedientes completos dentro de SBL~Tree con índice', r16[0] === '#expediente/yo_talks' && /YO/.test(r16[1]) && r16[2] > 10 && r16[3] && r16[4] === '#creadores' && r16[5] >= 14, r16.join(' / '));
 
+  // 17. plan maestro dentro de SBL~Tree
+  const r17 = await p.evaluate(async () => { location.hash = '#plan-maestro'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-plan'); return [d.querySelector('h2')?.textContent || '', d.querySelectorAll('table').length]; });
+  check('plan maestro dentro de SBL~Tree', /Plan maestro/.test(r17[0]) && r17[1] >= 6, r17.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');
