@@ -132,7 +132,9 @@ const LEVELS = [
   {id: 2, name: 'Intermedio (2 – 5 años)', base: 15, rir: [1, 2], rirIso: [0, 1]},
   {id: 3, name: 'Avanzado (5+ años)', base: 18, rir: [1, 2], rirIso: [0, 1]},
 ];
-const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: '', ss: ''};
+const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: '', ss: '',
+  /* filtros técnicos (fase 5): volumen (mev/mav/mrv), rango de reps, cercanía al fallo, técnica de intensidad, semanas del mesociclo, calentamiento, segunda prioridad */
+  vol: 'mav', rep: 'sbl', rirm: 'std', tech: '', meso: 6, warm: '1', prio2: ''};
 function factors(p){
   const f = [];
   const sl = +p.sleep;
@@ -142,6 +144,7 @@ function factors(p){
   const a = +p.age; if(a >= 65) f.push(['65 años o más', .75]); else if(a >= 50) f.push(['50 años o más', .9]);
   if(p.sore === 'si') f.push(['Llegas adolorido a la siguiente sesión', .85]);
   if(p.goal === 'fuerza') f.push(['Objetivo fuerza (menos volumen, más carga)', .8]);
+  if(p.vol === 'mev') f.push(['Volumen elegido: mínimo efectivo (MEV)', .75]); else if(p.vol === 'mrv') f.push(['Volumen elegido: alto, cerca del máximo recuperable (MRV)', 1.2]);
   return f;
 }
 function individual(p){
@@ -150,11 +153,14 @@ function individual(p){
   const f = factors(p), mult = f.reduce((a, [, x]) => a * x, 1);
   const vol = {};
   for(const m of Object.keys(MUSCLES)){
-    const size = SIZE[m] || 1, pr = m === p.prio ? 1.35 : 1;
+    const size = SIZE[m] || 1, pr = m === p.prio ? 1.35 : m === p.prio2 ? 1.2 : 1;
     const start = Math.max(4, Math.round(L.base * mult * size * pr));
     vol[m] = {start, max: Math.round(start * 1.5), min: Math.max(3, Math.round(start * .6)), maint: Math.max(2, Math.round(start / 3))};
   }
-  return {p, level: L, factors: f, mult, vol, rir: L.rir, rirIso: L.rirIso, sessionCap: 11};
+  /* cercanía al fallo elegida: conservador suma 1 RIR; «al fallo» lleva los aislados a 0–1 y los compuestos a 1 */
+  const adjR = r => p.rirm === 'cons' ? [Math.min(4, r[0] + 1), Math.min(4, r[1] + 1)] : r;
+  const rir = p.rirm === 'fallo' ? [1, 1] : adjR(L.rir), rirIso = p.rirm === 'fallo' ? [0, 1] : adjR(L.rirIso);
+  return {p, level: L, factors: f, mult, vol, rir, rirIso, sessionCap: 11};
 }
 
 /* ---- generador ---- */
@@ -163,7 +169,20 @@ const REPS = {
   mixto: {c: '5–8', s: '8–12', i: '10–15', small: '12–20'},
   fuerza: {c: '4–6', s: '6–10', i: '8–12', small: '10–15'},
 };
+const REPS_PREF = {
+  bajo: {c: '5–8', s: '6–10', i: '8–12', small: '10–15'},
+  medio: {c: '8–12', s: '8–12', i: '10–15', small: '12–15'},
+  alto: {c: '10–15', s: '12–15', i: '15–20', small: '15–25'},
+};
+/* tempo: excéntrica – pausa abajo (estirado) – concéntrica – pausa arriba, en segundos */
+const TEMPO = {s: '3-1-1-0', c: '2-0-1-0', i: '2-0-1-1'};
+const TECH = {
+  parciales: 'Última serie: al fallo y 4–6 parciales en la parte estirada (Pedrosa 2022, Wolf 2023).',
+  myo: 'Última serie: myo-reps. Activación de 12–20 reps y 3–4 mini series de 3–5 reps con 5 respiraciones de pausa.',
+  drop: 'Última serie: drop set. Al fallo, baja ~25 % la carga y sigue al fallo una vez.',
+};
 const SMALL = ['deltoides', 'pantorrillas', 'abdomen', 'antebrazo'];
+const UPPER = ['pecho', 'dorsales', 'espalda-media', 'deltoides', 'biceps', 'triceps', 'antebrazo'], LOWER = ['cuadriceps', 'isquios', 'gluteos', 'aductores', 'pantorrillas'];
 function splitsFor(days){ return SPLITS.filter(s => s.days === +days); }
 /* ---- tu gimnasio y tus molestias (plan maestro, fase 1) ----
    GEAR: equipo que pide cada ejercicio (letra), deducido del nombre. Sin perfil de equipo = gimnasio completo.
@@ -205,7 +224,7 @@ function pick(m, t, p, used, idx){
   const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0) + (hiddenOf(e) ? -40 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
     let mach = pool.filter(isMachine);
-    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e) && okEq(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : all; }
+    if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e) && okEq(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : lvl === 0 ? [] : all; }
     if(mach.length) pool = rank(mach); else pool = rank(pool);
   } else pool = rank(pool);
   let fresh = pool.filter(e => !used.has(e.n));
@@ -271,7 +290,8 @@ function generate(profile){
       const direct = target(m) * (1 - (indirect[m] || 0));
       const sets = sc.sets ? sc.sets + (sc.prio2 && m === p.prio ? 1 : 0) : Math.max(2, Math.min(perExMax, Math.round(direct / slots[m])));
       const main = (p.goal !== 'hipertrofia' && e.k) || (sc.heavy && e.t === 'c' && !SMALL.includes(m));
-      const reps = sc.reps || (main ? (p.goal === 'fuerza' ? '3–5' : sc.heavy ? '5–8' : '4–6') : SMALL.includes(m) && e.t !== 'c' ? REPS[p.goal].small : REPS[p.goal][e.t]);
+      const RT = REPS_PREF[p.rep] || REPS[p.goal];
+      const reps = sc.reps || (main ? (p.goal === 'fuerza' ? '3–5' : sc.heavy ? '5–8' : '4–6') : SMALL.includes(m) && e.t !== 'c' ? RT.small : RT[e.t]);
       const R = e.t === 'c' ? I.rir : I.rirIso;
       const rir = sc.rir || (sc.sets ? 'RIR 0–1' : main ? 'RIR 1–2' : `RIR ${R[0]}–${R[1]}`);
       const rest = main ? '3–4 min' : e.t === 'c' ? '2–3 min' : '1.5–2 min';
@@ -295,7 +315,9 @@ function generate(profile){
       const w = weekOf(), cand = d.ex.filter(e => e.sets > (sc.sets ? 1 : 2)); if(!cand.length) break;
       const e = cand.reduce((a, b) => (w[b.m] / target(b.m)) > (w[a.m] / target(a.m)) ? b : a); e.sets--; total--;
     }
-    while(total > cap && d.ex.length > 4){ const r = d.ex.pop(); total -= r.sets; }
+    /* si aún sobra tiempo, se quita el último ejercicio cuyo músculo ya se entrena en otro lado: la rutina nunca pierde un músculo */
+    while(total > cap && d.ex.length > 4){ const cnt = m => days.reduce((a, dd) => a + dd.ex.filter(x => x.m === m).length, 0);
+      const k = d.ex.map((e, i) => i).reverse().find(i => cnt(d.ex[i].m) > 1); if(k === undefined) break; total -= d.ex[k].sets; d.ex.splice(k, 1); }
   }
   /* balance semanal: quita series a los músculos por encima de su máximo y suma a los que quedan bajo su mínimo (si cabe en el tiempo) */
   const lim = m => I.vol[m] ? {lo: I.vol[m].min * mult, hi: I.vol[m].max * mult} : null, floor = sc.sets ? 1 : 2;
@@ -310,8 +332,34 @@ function generate(profile){
   /* ajustes del siguiente bloque (rutina viva): ±series por músculo según tu historial en Astra */
   if(p.adj && typeof p.adj === 'object') for(const [m, n] of Object.entries(p.adj)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)); if(!own.length) continue;
     for(let k = 0; k < Math.abs(+n || 0) && k < 3; k++){ if(n > 0){ const e = own.slice().sort((x, y) => x.sets - y.sets)[0]; if(e.sets < perExMax + 1) e.sets++; } else { const e = own.slice().sort((x, y) => y.sets - x.sets)[0]; if(e.sets > 1) e.sets--; } } }
+  /* rutina completa: los 13 músculos principales se entrenan cada semana. Si alguno quedó fuera, se agrega en el día que mejor le queda */
+  const added = [], indirectOK = [], CORE = Object.keys(MUSCLES).filter(m => !EXTRA_MUSCLES.includes(m));
+  const wk0 = weekOf(), covered = m => days.some(d => d.ex.some(e => e.m === m)) || (wk0[m] || 0) >= Math.max(2, I.vol[m].maint);
+  for(const m of CORE){
+    /* cuenta como cubierto si tiene ejercicio propio o suficiente trabajo indirecto (p. ej. antebrazo con los jalones, aductores con sentadilla profunda: Kubo 2019) */
+    if(covered(m)) continue;
+    /* principiante: antebrazo y aductores se cubren con el trabajo indirecto (agarre en jalones y remos; sentadilla profunda: Kubo 2019) para no pasar su tope de 16 series */
+    if(lvl === 0 && ((m === 'antebrazo' && days.some(d => d.ex.some(e => ['dorsales', 'espalda-media'].includes(e.m)))) || (m === 'aductores' && days.some(d => d.ex.some(e => ['cuadriceps', 'gluteos'].includes(e.m) && e.t === 'c'))))){ indirectOK.push(m); continue; }
+    const zone = UPPER.includes(m) ? UPPER : LOWER.includes(m) ? LOWER : null;
+    const fit = d => (zone ? d.ex.filter(e => zone.includes(e.m)).length : 1) * 10 - d.ex.reduce((a, e) => a + e.sets, 0) / 4;
+    const d = days.slice().sort((a, b) => fit(b) - fit(a))[0]; if(!d) continue;
+    const e = pick(m, m === 'abdomen' || m === 'pantorrillas' ? 's' : 'i', p, used, 0); used.add(e.n);
+    const sets = sc.sets || (lvl <= 1 ? 2 : Math.max(2, Math.min(3, Math.round(I.vol[m] ? I.vol[m].min * mult : 4))));
+    const RT = REPS_PREF[p.rep] || REPS[p.goal], R = e.t === 'c' ? I.rir : I.rirIso;
+    d.ex.push({n: e.n, m, h: e.h, t: e.t, sets, reps: sc.reps || (SMALL.includes(m) ? RT.small : RT[e.t] || RT.i), rir: sc.rir || (sc.sets ? 'RIR 0–1' : `RIR ${R[0]}–${R[1]}`), rest: '1.5–2 min', tip: 'Agregado para que la rutina cubra todos los músculos.', prog: '', added: true});
+    /* el día no pasa su tope: se le quita una serie al ejercicio con más series */
+    const top = lvl === 0 ? 16 : cap + 3;
+    for(let g = 0; g < 20 && d.ex.reduce((x, y) => x + y.sets, 0) > top; g++){ const big = d.ex.filter(x => !x.added && x.sets > (sc.sets ? 1 : 2)).sort((x, y) => y.sets - x.sets)[0]; if(!big) break; big.sets--; }
+    added.push(MUSCLES[m]);
+  }
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
   if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m){ e.n = L.n; e.h = L.h; e.t = L.t; } }
+  /* detalle técnico de cada ejercicio: tempo, clave de técnica, técnica de intensidad y calentamiento del primer compuesto del día */
+  days.forEach(d => { let warmed = false;
+    d.ex.forEach(e => { const L = libOf(e.n); e.tempo = TEMPO[e.t] || '2-0-1-0'; e.cue = (cue(e.n) || {}).cue || ''; e.score = L ? score(L).score : 0;
+      e.tech = p.tech && TECH[p.tech] && lvl >= 1 && !sc.sets && e.t !== 'c' && isMachine(L || {n: e.n}) ? TECH[p.tech] : '';
+      if(p.warm !== '' && !warmed && e.t === 'c'){ e.warm = sc.sets ? '2 series de aproximación: 60 % × 5 y 80 % × 2' : '3 series de aproximación: 50 % × 8, 70 % × 5 y 85 % × 2 (no cuentan como volumen)'; warmed = true; } });
+    d.warm = p.warm === '' ? '' : `5 min de bici, elíptica o remo suave y 2 series ligeras del primer ejercicio${d.ex.some(e => UPPER.includes(e.m)) ? '; para el torso, rotaciones externas con banda' : ''}.`; });
   if(p.ss === '1') days.forEach(d => pairSupersets(d.ex));
   days.forEach(d => { d.min = dayMinutes(d.ex); });
   const planned = {};
@@ -321,13 +369,25 @@ function generate(profile){
   });
   /* FBEOD: las 2 sesiones se repiten ~1.75 veces por semana (cada 48 h) */
   if(sc.fixed === 'fbeod') for(const m in planned) planned[m] *= 1.75;
-  const meso = [1, 1, 1.1, 1.1, 1.2, 1.25, .5].map((x, i) => ({week: i + 1, factor: x, note: i === 6 ? 'Descarga: mitad de series, misma carga, RIR 3–4' : i < 2 ? 'Aprende las cargas; RIR del plan' : 'Suma 1 serie a los músculos que progresan y recuperan'}));
+  const ML = Math.max(3, Math.min(8, +p.meso || 6)), MF = [1, 1, 1.1, 1.1, 1.2, 1.25, 1.3, 1.3].slice(0, ML).concat([.5]);
+  const meso = MF.map((x, i) => ({week: i + 1, factor: x, note: i === ML ? 'Descarga: mitad de series, misma carga, RIR 3–4' : i < 2 ? 'Aprende las cargas; RIR del plan' : 'Suma 1 serie a los músculos que progresan y recuperan'}));
   const warn = [];
   if(sc.sets) warn.push('Con 1 serie por ejercicio el volumen semanal queda por debajo de lo que maximiza el crecimiento (Pelland 2025). Si te sobra tiempo, sube a 2 series en tus músculos prioritarios.');
   const longDays = days.filter(d => d.min > +p.minutes + 10); if(longDays.length) warn.push(`${longDays.map(d => d.name).join(', ')}: ~${Math.max(...longDays.map(d => d.min))} min, más que tus ${p.minutes}. ${p.ss === '1' ? 'Sube los minutos o baja un día de series.' : 'Activa las superseries para ahorrar tiempo o sube los minutos.'}`);
   if(p.pain) warn.push(`Molestias marcadas (${[...String(p.pain)].map(z => PAIN[z] && PAIN[z].name).filter(Boolean).join(', ')}): se evitan los ejercicios que más cargan esa zona. Entrena en rangos sin dolor; si la molestia sigue o empeora, consulta a un profesional.`);
   if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
-  return {split, days, planned, ind: I, meso, profile: p, school: sc, warn};
+  if(added.length) warn.push(`Para que la rutina esté completa se agregó ${added.join(', ')}: tu split no lo incluía.`);
+  if(indirectOK.length) warn.push(`${indirectOK.map(m => MUSCLES[m]).join(' y ')}: por ahora se entrena${indirectOK.length > 1 ? 'n' : ''} de forma indirecta (jalones, remos y sentadilla profunda). Agrégalo${indirectOK.length > 1 ? 's' : ''} directo cuando subas de nivel.`);
+  /* cobertura semanal por músculo: series directas, frecuencia y estado frente a tu rango */
+  const coverage = {}, all0 = days.flatMap(d => d.ex);
+  for(const m of CORE.concat(EXTRA_MUSCLES.filter(m => planned[m]))){ const v = I.vol[m], pl = Math.round((planned[m] || 0) * 10) / 10, freq = days.filter(d => d.ex.some(e => e.m === m)).length * (sc.fixed === 'fbeod' ? 1.75 : 1);
+    const direct = all0.some(e => e.m === m);
+    coverage[m] = {sets: pl, freq: Math.round(freq * 10) / 10, min: v.min, max: v.max, direct, status: !direct ? 'indirecto' : pl < v.min * .85 ? 'bajo' : pl > v.max * 1.1 ? 'alto' : 'en rango'}; }
+  const all = days.flatMap(d => d.ex);
+  const summary = {sets: all.reduce((a, e) => a + e.sets, 0), minutes: Math.round(days.reduce((a, d) => a + d.min, 0) / days.length), complete: CORE.every(m => all.some(e => e.m === m) || indirectOK.includes(m) || (planned[m] || 0) >= Math.max(2, I.vol[m].maint)),
+    inRange: CORE.filter(m => coverage[m].status === 'en rango').length, muscles: CORE.length, score: Math.round(all.reduce((a, e) => a + (e.score || 0), 0) / Math.max(1, all.length)),
+    machines: Math.round(all.filter(e => isMachine({n: e.n})).length / Math.max(1, all.length) * 100), stretch: all.filter(e => e.t === 's').length};
+  return {split, days, planned, ind: I, meso, profile: p, school: sc, warn, coverage, summary};
 }
 /* ---- rutina viva (plan maestro, fase 3): lee el historial de Astra y propone el siguiente bloque ----
    sessions: [{date: 'AAAA-MM-DD', finished, exercises: [{name, sets: [{w, u, reps, t}]}]}] (formato de Astra).
@@ -679,5 +739,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.7'};
+root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.7'};
 })(typeof window !== 'undefined' ? window : globalThis);
