@@ -20,6 +20,15 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - `ecologia/img/`: fotos del recorrido, de la Colección Zoológica y de los frijoles, reducidas para el celular.
 - Los reportes individuales van en el PDF que se entrega aparte; ese PDF enlaza a esta página.
 
+## Fotografía · «Lo que no posa»
+
+`fotografia/index.html`: museo virtual con las 3 mejores fotografías del semestre (proyecto integrador de Fotografía). Puertas de entrada animadas, una sala por obra con luz que se enciende al llegar, cédula museográfica completa (ficha técnica, texto curatorial, análisis, opinión del curador), visor con acercamiento, audioguía y tienda con descargas.
+**https://lukoffmon.github.io/CuauhtemocUca/fotografia/**
+
+- `fotografia/descargas/`: los archivos originales, sin volver a comprimir, más un ZIP con las tres.
+- `fotografia/img/`: copias para web (1600 px, ya giradas).
+- Textos de cada obra: arreglo `OBRAS` en el script de `index.html`.
+
 ## Cálculo Diferencial · Guía del examen final 27-1
 
 `calculo/`: guía interactiva para dominar el examen final en 3 días.
