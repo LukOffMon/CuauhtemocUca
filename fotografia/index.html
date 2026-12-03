@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lo que no posa · Museo de Artes Visuales · Luka Macías</title>
+<meta name="description" content="Exposición fotográfica de Luka Santiago Macías Lara: tres piezas tomadas durante el semestre en la materia de Fotografía, Universidad Cuauhtémoc Plantel Aguascalientes.">
+<meta name="theme-color" content="#0d0c0b">
+<meta property="og:title" content="Lo que no posa — exposición fotográfica">
+<meta property="og:description" content="Tres fotografías de Luka Macías, con cédula, análisis y descarga en calidad original.">
+<meta property="og:image" content="img/02.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#ece6da; --muted:#a49c8f; --dim:#6f685e; --gold:#c9a96a; --gold-2:#e6cf9c;
+  --bg:#0d0c0b; --wall:#1b1916; --floor:#120f0c; --label:#f4efe4; --label-ink:#1e1b16;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 var(--sans);overflow-x:hidden}
+body.locked{overflow:hidden}
+img{display:block;max-width:100%}
+a{color:var(--gold-2)}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow{font:500 .72rem/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.05}
+
+/* ---------- Entrada: puertas del museo ---------- */
+#entrada{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#050404;perspective:1400px}
+#entrada.abierta{pointer-events:none}
+.puerta{position:absolute;top:0;bottom:0;width:50%;background:
+  linear-gradient(90deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.35)),
+  repeating-linear-gradient(90deg,#2a2119 0 2px,#31271d 2px 9px,#2c231a 9px 13px),#2d241b;
+  box-shadow:inset 0 0 0 14px #1a140f,inset 0 0 0 16px #6b5532,inset 0 0 60px rgba(0,0,0,.7);
+  transition:transform 2.4s cubic-bezier(.7,0,.2,1)}
+.puerta.izq{left:0;transform-origin:left center}
+.puerta.der{right:0;transform-origin:right center}
+.puerta::after{content:"";position:absolute;top:50%;width:10px;height:90px;margin-top:-45px;border-radius:6px;background:linear-gradient(#e8cf95,#8d6a2f);box-shadow:0 2px 8px #000}
+.puerta.izq::after{right:28px}.puerta.der::after{left:28px}
+#entrada.abierta .puerta.izq{transform:rotateY(-100deg)}
+#entrada.abierta .puerta.der{transform:rotateY(100deg)}
+.placa{position:relative;z-index:2;text-align:center;padding:38px 30px 34px;max-width:min(88vw,430px);
+  background:linear-gradient(160deg,#1a1611,#0e0c09);border:1px solid #5e4b2b;outline:1px solid #2a2218;outline-offset:6px;
+  box-shadow:0 30px 80px rgba(0,0,0,.8);transition:opacity .9s ease,transform .9s ease}
+#entrada.abierta .placa{opacity:0;transform:translateY(-16px) scale(.97)}
+.placa h1{font-size:clamp(2.4rem,9vw,3.4rem);font-style:italic;color:var(--gold-2);margin:16px 0 6px}
+.placa p{margin:0;color:var(--muted);font-size:.9rem}
+.boleto{margin-top:26px;display:inline-flex;align-items:center;gap:12px;padding:13px 26px;background:transparent;
+  border:1px solid var(--gold);color:var(--gold-2);letter-spacing:.24em;text-transform:uppercase;font:500 .78rem var(--sans);
+  position:relative;overflow:hidden;transition:color .4s}
+.boleto::before{content:"";position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .45s ease;z-index:-1}
+.boleto:hover,.boleto:focus-visible{color:#140f08}
+.boleto:hover::before,.boleto:focus-visible::before{transform:none}
+.horario{margin-top:18px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- Vestíbulo ---------- */
+.vestibulo{min-height:100svh;display:grid;place-items:center;text-align:center;padding:96px 22px 70px;
+  background:radial-gradient(70% 55% at 50% 0%,rgba(230,207,156,.14),transparent 70%),linear-gradient(#141210,var(--bg))}
+.vestibulo h2{font-size:clamp(3rem,13vw,7.2rem);font-style:italic;color:var(--gold-2);margin:18px 0 10px;letter-spacing:-.01em}
+.vestibulo .autor{font-family:var(--serif);font-size:clamp(1.2rem,4vw,1.6rem);color:var(--ink)}
+.texto-sala{max-width:620px;margin:34px auto 0;text-align:left;color:#cfc7b9;font-size:1rem}
+.texto-sala p{margin:0 0 1em}
+.texto-sala p:first-child::first-letter{font-family:var(--serif);font-size:3.6em;float:left;line-height:.8;padding:.06em .1em 0 0;color:var(--gold-2)}
+.plano{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.plano a{text-decoration:none;border:1px solid #3a342b;padding:10px 16px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:border-color .3s,color .3s}
+.plano a:hover{border-color:var(--gold);color:var(--gold-2)}
+.baja{margin-top:44px;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.baja span{display:block;width:1px;height:46px;margin:12px auto 0;background:linear-gradient(var(--gold),transparent);animation:goteo 2.2s ease-in-out infinite}
+@keyframes goteo{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Salas ---------- */
+.sala{--muro:#1d1a16;position:relative;min-height:100svh;padding:90px 20px 110px;overflow:hidden;
+  background:linear-gradient(180deg,var(--muro) 0%,var(--muro) 78%,var(--floor) 78%,#080706 100%)}
+.sala[data-n="2"]{--muro:#14201a}
+.sala[data-n="3"]{--muro:#1a1b1e}
+.sala::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+.sala::after{content:"";position:absolute;left:0;right:0;top:78%;height:2px;background:linear-gradient(90deg,transparent,rgba(201,169,106,.25),transparent)}
+.foco{position:absolute;left:50%;top:-10%;width:min(1100px,170vw);height:105%;transform:translateX(-50%);pointer-events:none;
+  background:radial-gradient(42% 60% at 50% 38%,rgba(255,236,196,.20),rgba(255,236,196,.06) 55%,transparent 75%);
+  opacity:0;transition:opacity 1.6s ease}
+.cono{position:absolute;left:50%;top:0;width:min(560px,90vw);height:62%;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,240,210,.16),transparent);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;transition:opacity 1.2s ease .2s;filter:blur(6px)}
+.sala.encendida .foco,.sala.encendida .cono{opacity:1}
+.polvo{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 2s}
+.sala.encendida .polvo{opacity:1}
+.polvo i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(255,240,210,.7);animation:flota linear infinite}
+@keyframes flota{from{transform:translate(0,0)}to{transform:translate(30px,-140px);opacity:0}}
+.lampara{position:absolute;top:0;left:50%;width:120px;height:14px;margin-left:-60px;background:linear-gradient(#2e2a24,#141210);border-radius:0 0 8px 8px;box-shadow:0 2px 0 #000}
+.lampara::after{content:"";position:absolute;left:50%;bottom:-3px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#3b352c;transition:background .6s,box-shadow .6s}
+.sala.encendida .lampara::after{background:#fff6dd;box-shadow:0 0 18px 4px rgba(255,236,196,.7)}
+
+.numsala{position:relative;text-align:center;margin-bottom:34px}
+.numsala .romano{font-family:var(--serif);font-size:clamp(2.6rem,9vw,4rem);color:var(--gold-2);font-style:italic;display:block;line-height:1}
+.obra{position:relative;display:grid;gap:44px;max-width:1180px;margin:0 auto;align-items:center}
+@media(min-width:960px){.obra{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:70px}.sala[data-n="2"] .obra{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.sala[data-n="2"] .marco-wrap{order:2}}
+
+.marco-wrap{position:relative;justify-self:center;width:100%;max-width:540px}
+.sala[data-n="3"] .marco-wrap{max-width:600px}
+.marco{position:relative;padding:clamp(14px,3.2vw,22px);background:linear-gradient(135deg,#1b140c,#3d2c18 20%,#1b140c 45%,#3a2a16 75%,#140e08);
+  box-shadow:0 1px 0 #6d5430 inset,0 -1px 0 #000 inset,0 40px 70px -20px rgba(0,0,0,.95),0 18px 30px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(40px) scale(.97);transition:opacity 1.3s ease .3s,transform 1.3s cubic-bezier(.2,.7,.2,1) .3s}
+.sala.encendida .marco{opacity:1;transform:none}
+.pasp{background:#f2ede2;padding:clamp(18px,5vw,42px);box-shadow:inset 0 0 0 1px #d9d2c2,inset 2px 3px 8px rgba(0,0,0,.25)}
+.bisel{box-shadow:0 0 0 1px #cfc6b3,0 0 0 3px #faf7f0,0 0 0 4px #b9ae98;overflow:hidden;position:relative;cursor:zoom-in;background:#222}
+.bisel img{width:100%;height:auto;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1.6s ease;filter:brightness(.25) saturate(.4)}
+.sala.encendida .bisel img{filter:none}
+.bisel:hover img{transform:scale(1.035)}
+.bisel::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 45%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.sala.encendida .bisel::after{animation:brillo 2.4s ease 1.4s 1 forwards}
+@keyframes brillo{to{transform:translateX(120%)}}
+.reflejo{height:60px;margin:0 8%;background:radial-gradient(50% 100% at 50% 0,rgba(255,236,196,.10),transparent);filter:blur(4px)}
+.cordon{position:relative;height:56px;margin:8px auto 0;width:86%;pointer-events:none}
+.cordon .poste{position:absolute;bottom:0;width:8px;height:48px;background:linear-gradient(90deg,#8a6c35,#e6cf9c,#8a6c35);border-radius:4px 4px 1px 1px}
+.cordon .poste::before{content:"";position:absolute;top:-8px;left:-3px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e2b3,#8a6c35)}
+.cordon .poste::after{content:"";position:absolute;bottom:-3px;left:-8px;width:24px;height:5px;border-radius:3px;background:#6b5328}
+.cordon .poste:first-child{left:0}.cordon .poste:last-child{right:0}
+.cordon svg{position:absolute;left:4px;right:4px;top:-2px;width:calc(100% - 8px);height:40px;overflow:visible}
+
+/* Cédula (cartela) */
+.cedula{position:relative;background:var(--label);color:var(--label-ink);padding:28px 26px 24px;max-width:470px;justify-self:center;width:100%;
+  box-shadow:0 20px 40px -18px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.05);
+  opacity:0;transform:translateY(24px);transition:opacity 1s ease .9s,transform 1s ease .9s}
+.sala.encendida .cedula{opacity:1;transform:none}
+.cedula .inv{font:500 .66rem/1 var(--sans);letter-spacing:.2em;color:#7d7462;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.cedula .artista{margin:18px 0 2px;font:600 .95rem/1.3 var(--sans)}
+.cedula .vida{font-size:.8rem;color:#6d6557}
+.cedula h3{font-size:clamp(1.9rem,6vw,2.4rem);font-style:italic;margin:14px 0 4px;color:#14110c}
+.cedula .anio{font-family:var(--serif);font-size:1.25rem;color:#4b4436}
+.ficha{margin:16px 0 0;padding:14px 0 0;border-top:1px solid #d9d1bf;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:.8rem;line-height:1.45}
+.ficha dt{color:#7d7462;text-transform:uppercase;letter-spacing:.08em;font-size:.68rem;padding-top:2px}
+.ficha dd{margin:0}
+.cedula .resumen{font-family:var(--serif);font-size:1.12rem;line-height:1.5;margin:16px 0 0;color:#2b261e}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.acciones button,.acciones a{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #1e1b16;background:transparent;color:#1e1b16;text-decoration:none;font:500 .74rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;transition:background .25s,color .25s}
+.acciones button:hover,.acciones a:hover,.acciones .on{background:#1e1b16;color:var(--label)}
+.acciones svg{width:15px;height:15px;flex:none}
+
+.extensa{grid-column:1/-1;max-width:980px;width:100%;margin:0 auto;display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s ease}
+.extensa.abierta{grid-template-rows:1fr}
+.extensa>div{overflow:hidden}
+.extensa .cuerpo{padding:34px 0 6px;display:grid;gap:30px}
+@media(min-width:760px){.extensa .cuerpo{grid-template-columns:1fr 1fr}}
+.bloque h4{margin:0 0 10px;font:500 .7rem/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.bloque p{margin:0 0 .9em;color:#d4ccbe}
+.bloque.ancho{grid-column:1/-1}
+.analisis{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.analisis li{padding:12px 14px;border-left:2px solid var(--gold);background:rgba(255,255,255,.03)}
+.analisis b{display:block;font-weight:500;color:var(--gold-2);font-size:.82rem;letter-spacing:.06em;margin-bottom:2px}
+.voz{font-family:var(--serif);font-size:1.3rem;line-height:1.5;font-style:italic;color:var(--ink);border-left:1px solid var(--gold);padding-left:18px}
+.calif{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+.calif div{font-size:.78rem;color:var(--muted)}
+.calif .barra{display:block;width:120px;height:3px;background:#3a342b;margin-top:6px;position:relative}
+.calif .barra i{position:absolute;inset:0;right:auto;background:var(--gold);width:0;transition:width 1.4s ease .3s}
+.extensa.abierta .calif .barra i{width:var(--v)}
+
+/* Recomendación y tienda */
+.pasillo{padding:110px 22px;text-align:center;background:linear-gradient(var(--bg),#16130f 60%,var(--bg))}
+.pasillo h2{font-size:clamp(2.2rem,8vw,3.6rem);font-style:italic;color:var(--gold-2);margin:16px 0 18px}
+.pasillo .lead{max-width:680px;margin:0 auto;color:#cfc7b9}
+.veredicto{max-width:900px;margin:40px auto 0;display:grid;gap:14px;text-align:left}
+@media(min-width:760px){.veredicto{grid-template-columns:repeat(3,1fr)}}
+.veredicto article{border:1px solid #3a342b;padding:20px;position:relative;background:rgba(255,255,255,.02)}
+.veredicto article.elegida{border-color:var(--gold);background:rgba(201,169,106,.07)}
+.veredicto .sello{position:absolute;top:-11px;right:14px;background:var(--gold);color:#140f08;font:600 .64rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;padding:6px 9px}
+.veredicto h3{font-size:1.5rem;font-style:italic;color:var(--ink);margin-bottom:6px}
+.veredicto p{margin:0;font-size:.88rem;color:var(--muted)}
+.tienda{max-width:980px;margin:44px auto 0;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.item{background:#f4efe4;color:#1e1b16;text-align:left;display:flex;flex-direction:column;box-shadow:0 20px 40px -20px #000;transition:transform .35s ease}
+.item:hover{transform:translateY(-4px)}
+.item .mini{aspect-ratio:4/3;overflow:hidden;background:#222}
+.item .mini img{width:100%;height:100%;object-fit:cover}
+.item .info{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.item h3{font-size:1.35rem;font-style:italic}
+.item small{color:#6d6557;font-size:.76rem}
+.item a{margin-top:auto;padding-top:12px;display:inline-flex;align-items:center;gap:8px;color:#1e1b16;font:600 .74rem var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.zip{margin-top:30px;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:1px solid var(--gold);color:var(--gold-2);text-decoration:none;letter-spacing:.2em;text-transform:uppercase;font:500 .78rem var(--sans);transition:background .3s,color .3s}
+.zip:hover{background:var(--gold);color:#140f08}
+
+footer{padding:60px 22px calc(50px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:.8rem;border-top:1px solid #221e19}
+footer .logo{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--muted);margin-bottom:8px}
+
+/* Visor */
+#visor{position:fixed;inset:0;z-index:90;background:rgba(5,4,4,.96);display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+#visor.abierto{opacity:1;visibility:visible}
+#visor .barra-sup{display:flex;align-items:center;gap:10px;padding:12px 14px calc(12px) ;padding-top:calc(12px + env(safe-area-inset-top));color:var(--muted);font-size:.82rem}
+#visor .barra-sup .t{flex:1;font-family:var(--serif);font-style:italic;font-size:1.2rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#visor .barra-sup button,#visor .barra-sup a{background:none;border:1px solid #3a342b;color:var(--ink);padding:8px 11px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+#lienzo{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;cursor:zoom-in;-webkit-overflow-scrolling:touch}
+#lienzo img{max-width:94vw;max-height:calc(100svh - 120px);width:auto;height:auto;transition:opacity .3s}
+#lienzo.zoom{cursor:zoom-out;display:block}
+#lienzo.zoom img{max-width:none;max-height:none;width:auto}
+#visor .pista{text-align:center;color:var(--dim);font-size:.72rem;padding:8px 0 calc(12px + env(safe-area-inset-bottom));letter-spacing:.1em}
+.flecha{position:fixed;top:50%;z-index:91;width:44px;height:64px;margin-top:-32px;background:rgba(0,0,0,.4);border:1px solid #3a342b;color:var(--ink);font-size:1.4rem}
+.flecha.ant{left:10px}.flecha.sig{right:10px}
+#visor:not(.abierto) .flecha{display:none}
+
+.revela{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s ease}
+.revela.visto{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .polvo{display:none}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ================= ENTRADA ================= -->
+<div id="entrada" role="dialog" aria-modal="true" aria-labelledby="titulo-placa">
+  <div class="puerta izq" aria-hidden="true"></div>
+  <div class="puerta der" aria-hidden="true"></div>
+  <div class="placa">
+    <div class="eyebrow">Museo de Artes Visuales · Sala de Fotografía</div>
+    <h1 id="titulo-placa">Lo que no posa</h1>
+    <p>Luka Santiago Macías Lara · Tres fotografías · 2026</p>
+    <button class="boleto" id="entrar" type="button" autofocus>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2" transform="translate(0 0)"/></svg>
+      Entrar a la sala
+    </button>
+    <div class="horario">Entrada libre · Abierto siempre</div>
+  </div>
+</div>
+
+<main id="museo">
+
+<!-- ================= VESTÍBULO ================= -->
+<header class="vestibulo">
+  <div>
+    <div class="eyebrow revela">Exposición individual · Fotografía, semestre agosto–diciembre 2026</div>
+    <h2 class="revela">Lo que no posa</h2>
+    <div class="autor revela">Luka Santiago Macías Lara</div>
+    <div class="texto-sala revela">
+      <p>Ninguno de los protagonistas de esta sala sabía que estaba siendo fotografiado. Dos mariposas que se encuentran sobre el concreto, un gato que duerme escondido entre hojas pintadas por la naturaleza y una silueta que cruza frente a un edificio sin voltear a la cámara. Son instantes que no se repitieron y que nadie preparó.</p>
+      <p>La muestra reúne las tres fotografías que el autor eligió como lo mejor de su trabajo en la materia de Fotografía de la Universidad Cuauhtémoc, Plantel Aguascalientes. Las tres comparten una misma actitud: mirar hacia abajo o hacia los lados, a lo que normalmente se pisa o se ignora, y esperar a que la escena se ordene sola. La luz, el color y la geometría hacen el resto.</p>
+      <p>El recorrido va de lo pequeño a lo grande: del insecto al animal y del animal a la persona. En cada sala encontrará la cédula de la obra, su análisis técnico, la opinión del curador y una audioguía. Al final, en la tienda del museo, puede descargar cada pieza en su calidad original.</p>
+    </div>
+    <nav class="plano revela" aria-label="Plano del museo">
+      <a href="#sala-1">Sala I · Alianza</a>
+      <a href="#sala-2">Sala II · Siesta</a>
+      <a href="#sala-3">Sala III · Tránsito</a>
+      <a href="#tienda">Tienda · Descargas</a>
+    </nav>
+    <div class="baja">Comience el recorrido<span></span></div>
+  </div>
+</header>
+
+<!-- ================= SALAS (se generan desde OBRAS) ================= -->
+<div id="salas"></div>
+
+<!-- ================= RECOMENDACIÓN ================= -->
+<section class="pasillo" id="veredicto">
+  <div class="eyebrow revela">Nota del curador</div>
+  <h2 class="revela">¿Cuál colgar en la Velaria?</h2>
+  <p class="lead revela">La exposición de proyectos integradores mostrará una sola pieza impresa en papel opalina tamaño carta. La opalina es un papel mate y sin recubrimiento: absorbe la tinta, aplana un poco el contraste y empasta las sombras profundas. Pensando en ese papel, esta es mi lectura de las tres.</p>
+  <div class="veredicto">
+    <article class="revela">
+      <h3>Alianza sobre concreto</h3>
+      <p>Imprime bien: los grises del concreto son tonos medios y las manchas de las alas tienen buen contraste. Es la que mejor cuenta una historia en una sola mirada.</p>
+    </article>
+    <article class="elegida revela">
+      <span class="sello">Elección del curador</span>
+      <h3>Siesta entre coleos</h3>
+      <p>La más fuerte para opalina: color saturado, mucho detalle y luz pareja. Gana a la distancia de una pared, cuando el visitante descubre al gato unos segundos después de ver las hojas. Además ya es vertical, como la hoja carta.</p>
+    </article>
+    <article class="revela">
+      <h3>Tránsito</h3>
+      <p>La más personal y cinematográfica, pero es oscura a propósito: en papel mate la figura casi se perdería entre las sombras. Luce mejor en pantalla que impresa, y es cuadrada, así que en carta quedaría con márgenes grandes.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= TIENDA ================= -->
+<section class="pasillo" id="tienda">
+  <div class="eyebrow revela">Tienda del museo</div>
+  <h2 class="revela">Llévese la colección</h2>
+  <p class="lead revela">Archivos originales, sin recortar ni comprimir de nuevo, listos para imprimir o para subirlos a la tarea. La descarga es gratuita.</p>
+  <div class="tienda" id="tienda-items"></div>
+  <a class="zip revela" href="descargas/Coleccion-completa_Luka-Macias.zip" download>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+    Descargar las 3 fotos (ZIP · 2.2 MB)
+  </a>
+</section>
+
+<footer>
+  <div class="logo">Lo que no posa</div>
+  Luka Santiago Macías Lara · Fotografía (viernes) · Bachillerato · Universidad Cuauhtémoc, Plantel Aguascalientes · 2026<br>
+  Todas las fotografías © del autor. Se permite descargarlas para uso personal y escolar.
+</footer>
+</main>
+
+<!-- ================= VISOR ================= -->
+<div id="visor" role="dialog" aria-modal="true" aria-label="Ver la obra de cerca" aria-hidden="true">
+  <div class="barra-sup">
+    <span class="t" id="visor-t"></span>
+    <a id="visor-d" href="#" download>Descargar</a>
+    <button type="button" id="visor-x" aria-label="Cerrar">Cerrar ✕</button>
+  </div>
+  <div id="lienzo"><img id="visor-img" alt=""></div>
+  <div class="pista">Toque la imagen para acercar · desplace para recorrerla · Esc para salir</div>
+  <button class="flecha ant" type="button" id="visor-ant" aria-label="Obra anterior">‹</button>
+  <button class="flecha sig" type="button" id="visor-sig" aria-label="Obra siguiente">›</button>
+</div>
+
+<script>
+const AUTOR = "Luka Santiago Macías Lara";
+const OBRAS = [
+  {
+    n:1, romano:"I", sala:"Lo pequeño", id:"UC-FOT-2026-001",
+    titulo:"Alianza sobre concreto", anio:"2026",
+    web:"img/01.jpg", original:"descargas/01-Alianza-sobre-concreto_Luka-Macias.jpg", peso:"540 KB",
+    alt:"Dos mariposas de alas cafés con manchas plateadas, unidas por el abdomen sobre una banqueta de concreto, junto a un tallo de pasto.",
+    tecnica:"Fotografía digital a color, tomada con teléfono celular",
+    medidas:"1512 × 2016 px (vertical 3:4). Impresión prevista: papel opalina, tamaño carta (21.6 × 27.9 cm)",
+    lugar:"Aguascalientes, México",
+    tema:"Naturaleza · macro de campo",
+    resumen:"Dos mariposas se aparean sobre una banqueta. Juntas forman un solo triángulo de color ámbar en medio de un mundo gris.",
+    curatorial:[
+      "Sobre una banqueta de concreto, marcada todavía por las cerdas de la escoba con que se alisó, dos mariposas permanecen unidas por el abdomen. Por su color café con manchas plateadas, son muy probablemente ninfálidos, quizá de la especie Dione moneta, la plateada mexicana, aunque la imagen no permite asegurarlo. Al aparearse quedan inmóviles durante varios minutos, y en ese tiempo el autor pudo acercarse a pocos centímetros.",
+      "La fotografía convierte una escena biológica en una pequeña escultura: las cuatro alas cerradas forman una sola figura simétrica, casi un corazón, con una antena apuntando a cada lado del encuadre. El tallo de pasto que cruza por debajo funciona como una línea de suelo y les da escala."
+    ],
+    analisis:[
+      ["Luz","Sol directo de media mañana o media tarde. La franja iluminada de arriba y el bloque blanco de abajo dejan a las mariposas en sombra abierta, una luz suave que conserva el detalle de las manchas sin quemarlas."],
+      ["Composición","El sujeto está centrado y un poco arriba. Las diagonales del tallo, de la franja de luz y del borde desenfocado en primer plano llevan la vista hacia el centro y le dan profundidad a una superficie plana."],
+      ["Color","Casi un monocromo gris, con un único acento cálido: el naranja ámbar de las alas. Por eso la mirada va directo al sujeto."],
+      ["Punto de vista","Picado y cercano, a la altura de quien se agacha. Es la mirada de alguien que se detuvo en la banqueta."]
+    ],
+    opinion:[
+      "Es la pieza con mejor relato: se entiende en un segundo y premia a quien se acerca a mirarla. El enfoque está bien colocado en las alas y las texturas del concreto hacen de fondo sin distraer.",
+      "Le haría un ajuste: el bloque blanco desenfocado de la esquina inferior derecha es muy luminoso y compite con el sujeto. Un recorte ligero (formato 4:5) o bajarle un poco la exposición a esa zona concentraría toda la atención en la pareja."
+    ],
+    cita:"«Para verla había que agacharse. Esa ya es una forma de respeto.»",
+    notas:{Narrativa:92,Técnica:82,Color:76,Composición:84},
+    dato:"Las manchas plateadas del reverso de las alas sirven de camuflaje: cuando la mariposa las cierra, se confunde con hojas secas y reflejos del suelo."
+  },
+  {
+    n:2, romano:"II", sala:"Lo escondido", id:"UC-FOT-2026-002",
+    titulo:"Siesta entre coleos", anio:"2026",
+    web:"img/02.jpg", original:"descargas/02-Siesta-entre-coleos_Luka-Macias.jpg", peso:"930 KB",
+    alt:"Vista desde arriba de un gato naranja atigrado que dormita entre plantas de coleo magenta, rojas y verdes, crotos amarillos y piedras blancas.",
+    tecnica:"Fotografía digital a color, tomada con teléfono celular",
+    medidas:"1512 × 2016 px (vertical 3:4). Impresión prevista: papel opalina, tamaño carta (21.6 × 27.9 cm)",
+    lugar:"Aguascalientes, México",
+    tema:"Animal · color",
+    resumen:"Un gato duerme dentro de una jardinera. Primero se ven las hojas; el gato aparece después.",
+    curatorial:[
+      "Tomada desde arriba, la imagen es primero un tapiz: hojas de coleo (Coleus scutellarioides) con dibujos magenta, rojos, verde lima y amarillo, y crotos de vetas doradas en la esquina superior. Solo después de recorrerla aparece un gato naranja atigrado, acomodado sobre el mantillo junto a unas piedras de mármol blanco, con los ojos entrecerrados por el sol.",
+      "La pieza juega con la atención del espectador como un juego de buscar. El gato no está en el centro, sino en un hueco natural que dejan las hojas, y ese marco vegetal hace que su calma contraste con el ruido de color que lo rodea."
+    ],
+    analisis:[
+      ["Luz","Sol directo que entra entre las hojas. Las plantas de abajo reciben luz plena y se ven muy saturadas; el gato queda en una media luz cálida que lo hace ver suave."],
+      ["Composición","Marco dentro del marco: las hojas rodean al gato y forman una ventana. El sujeto está en el tercio superior y las piedras blancas, a la derecha, le dan a la vista un lugar donde descansar."],
+      ["Color","Contraste de complementarios (magenta contra verde) que vibra en toda la superficie. El naranja liso del pelaje es el único color sin dibujo, y por eso se distingue."],
+      ["Punto de vista","Cenital, en picada total. Elimina el horizonte y convierte la escena en un patrón, casi una pintura."]
+    ],
+    opinion:[
+      "Es la fotografía más lograda técnicamente de las tres: nitidez de borde a borde, exposición pareja y un color que en otra cámara se habría saturado de más. También es la que mejor funciona a la distancia de una pared de exposición.",
+      "Su riesgo es la densidad: la mitad inferior tiene tanto detalle que puede robarle protagonismo al gato. Una viñeta muy sutil o bajar dos o tres puntos la saturación de las hojas de abajo dejaría al gato como el claro ganador. Aun así, es mi elección para imprimir."
+    ],
+    cita:"«El color grita y el gato duerme. La foto vive de ese contraste.»",
+    notas:{Narrativa:84,Técnica:93,Color:97,Composición:86},
+    dato:"El coleo se cultiva por sus hojas, no por sus flores: la misma planta cambia la intensidad de sus colores según la luz que recibe."
+  },
+  {
+    n:3, romano:"III", sala:"Lo que pasa", id:"UC-FOT-2026-003",
+    titulo:"Tránsito", anio:"2026",
+    web:"img/03.jpg", original:"descargas/03-Transito_Luka-Macias.jpg", peso:"760 KB",
+    alt:"Escena en penumbra: una persona con chamarra oscura camina frente a un edificio curvo de block blanco con ventanales, detrás de un seto verde amarillento; un tronco encalado a la izquierda.",
+    tecnica:"Fotografía digital a color, tomada con teléfono celular, en clave baja",
+    medidas:"2576 × 2576 px (cuadrada 1:1). Impresión prevista: papel opalina, tamaño carta (21.6 × 27.9 cm)",
+    lugar:"Aguascalientes, México",
+    tema:"Calle · arquitectura · figura humana",
+    resumen:"Una silueta cruza frente a un edificio curvo en una tarde nublada. La arquitectura queda quieta; la persona apenas está de paso.",
+    curatorial:[
+      "Un edificio cilíndrico de block blanco y techo de lámina ocupa el fondo como un escenario. Delante, un seto espeso de hojas verde amarillento sube como una marea oscura. Entre los dos camina una persona con chamarra negra, de perfil, sin mirar a la cámara. El tronco encalado de la izquierda y el muro de ladrillo de la derecha cierran la escena como dos telones.",
+      "Es la imagen más silenciosa de la muestra. La subexposición deliberada vuelve gris el muro blanco y hace de la figura casi una sombra recortada contra las ventanas. Lo que se fotografía no es a una persona en particular, sino el momento de pasar: unos segundos después, el encuadre habría quedado vacío."
+    ],
+    analisis:[
+      ["Luz","Cielo nublado y exposición baja a propósito (clave baja). La luz difusa elimina las sombras duras y deja un ambiente de tarde o de lluvia por venir."],
+      ["Composición","Formato cuadrado. El borde del seto marca una línea en el tercio medio y la figura cae cerca del punto fuerte izquierdo. El cable negro que recorre el edificio repite la curva del techo y une los dos ventanales."],
+      ["Color","Paleta casi apagada, con un solo acento: el verde amarillento del follaje, que en la parte inferior se vuelve una textura."],
+      ["Punto de vista","A la altura de los ojos y un poco por debajo, con el seto en primer plano, como si el fotógrafo esperara escondido entre las plantas."]
+    ],
+    opinion:[
+      "Es la más autoral de las tres y la que más se parece a la fotografía de calle o a un fotograma de cine. Hay intención clara en la exposición y en esperar a que la figura entrara al lugar exacto entre los ventanales.",
+      "Su punto débil es el peso de la mitad inferior: el follaje ocupa casi medio cuadro y la persona es pequeña. Recortando por abajo hasta un formato 4:3 horizontal, la figura ganaría protagonismo. En pantalla funciona muy bien; impresa en papel mate perdería las sombras."
+    ],
+    cita:"«El edificio se queda. La persona se va. La foto es lo único que guarda a los dos juntos.»",
+    notas:{Narrativa:88,Técnica:74,Color:70,Composición:85},
+    dato:"Fotografiar en clave baja significa exponer pensando en las sombras: se sacrifica el detalle en lo oscuro para crear ambiente y misterio."
+  }
+];
+
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON = {
+  lupa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>',
+  baja:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>',
+  voz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  libro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16"/></svg>'
+};
+
+function polvo(){
+  let h = "";
+  for (let i = 0; i < 22; i++) {
+    const x = 30 + Math.random()*40, y = 20 + Math.random()*50, d = 7 + Math.random()*9, del = -Math.random()*d;
+    h += `<i style="left:${x}%;top:${y}%;animation-duration:${d}s;animation-delay:${del}s;opacity:${.25+Math.random()*.6}"></i>`;
+  }
+  return h;
+}
+
+function pintarSalas(){
+  $("#salas").innerHTML = OBRAS.map(o => `
+  <section class="sala" id="sala-${o.n}" data-n="${o.n}" aria-labelledby="t-${o.n}">
+    <div class="lampara" aria-hidden="true"></div>
+    <div class="cono" aria-hidden="true"></div>
+    <div class="foco" aria-hidden="true"></div>
+    <div class="polvo" aria-hidden="true">${polvo()}</div>
+    <div class="numsala"><span class="eyebrow">Sala</span><span class="romano">${o.romano}</span><span class="eyebrow" style="color:var(--muted)">${esc(o.sala)}</span></div>
+    <div class="obra">
+      <div class="marco-wrap">
+        <div class="marco">
+          <div class="pasp">
+            <div class="bisel" role="button" tabindex="0" data-ver="${o.n-1}" aria-label="Ver de cerca: ${esc(o.titulo)}">
+              <img src="${o.web}" alt="${esc(o.alt)}" loading="lazy" decoding="async" width="${o.n===3?1600:1200}" height="1600">
+            </div>
+          </div>
+        </div>
+        <div class="reflejo" aria-hidden="true"></div>
+        <div class="cordon" aria-hidden="true"><span class="poste"></span><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 4 Q50 40 100 4" fill="none" stroke="#7a1f24" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg><span class="poste"></span></div>
+      </div>
+      <aside class="cedula">
+        <div class="inv"><span>Núm. ${o.romano}</span><span>${o.id}</span></div>
+        <div class="artista">${AUTOR}</div>
+        <div class="vida">Aguascalientes, México · Estudiante de Bachillerato</div>
+        <h3 id="t-${o.n}">${esc(o.titulo)}</h3>
+        <div class="anio">${o.anio}</div>
+        <dl class="ficha">
+          <dt>Técnica</dt><dd>${esc(o.tecnica)}</dd>
+          <dt>Medidas</dt><dd>${esc(o.medidas)}</dd>
+          <dt>Género</dt><dd>${esc(o.tema)}</dd>
+          <dt>Lugar</dt><dd>${esc(o.lugar)}</dd>
+          <dt>Colección</dt><dd>Del autor. Proyecto integrador, Fotografía, Universidad Cuauhtémoc</dd>
+        </dl>
+        <p class="resumen">${esc(o.resumen)}</p>
+        <div class="acciones">
+          <button type="button" data-leer="${o.n}" aria-expanded="false" aria-controls="ext-${o.n}">${ICON.libro}Cédula completa</button>
+          <button type="button" data-ver="${o.n-1}">${ICON.lupa}De cerca</button>
+          <button type="button" data-voz="${o.n-1}" aria-pressed="false">${ICON.voz}Audioguía</button>
+          <a href="${o.original}" download>${ICON.baja}Descargar</a>
+        </div>
+      </aside>
+      <div class="extensa" id="ext-${o.n}">
+        <div><div class="cuerpo">
+          <div class="bloque"><h4>Texto curatorial</h4>${o.curatorial.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+          <div class="bloque"><h4>Análisis técnico</h4><ul class="analisis">${o.analisis.map(([k,v])=>`<li><b>${esc(k)}</b>${esc(v)}</li>`).join("")}</ul></div>
+          <div class="bloque"><h4>Opinión del curador</h4>${o.opinion.map(p=>`<p>${esc(p)}</p>`).join("")}
+            <div class="calif">${Object.entries(o.notas).map(([k,v])=>`<div>${k} · ${v}<span class="barra"><i style="--v:${v}%"></i></span></div>`).join("")}</div>
+          </div>
+          <div class="bloque"><h4>En la pared</h4><p class="voz">${esc(o.cita)}</p><h4 style="margin-top:22px">¿Sabía usted?</h4><p>${esc(o.dato)}</p></div>
+        </div></div>
+      </div>
+    </div>
+  </section>`).join("");
+
+  $("#tienda-items").innerHTML = OBRAS.map(o => `
+    <article class="item revela">
+      <div class="mini"><img src="${o.web}" alt="" loading="lazy"></div>
+      <div class="info">
+        <small>Sala ${o.romano} · ${o.id}</small>
+        <h3>${esc(o.titulo)}</h3>
+        <small>JPG original · ${o.medidas.split(" (")[0]} · ${o.peso}</small>
+        <a href="${o.original}" download>${ICON.baja.replace('<svg','<svg width="16" height="16"')} Descargar original</a>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- Luces de sala y apariciones ---------- */
+function observar(){
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add(e.target.classList.contains("sala") ? "encendida" : "visto"); io.unobserve(e.target); }
+  }), {threshold:.22});
+  document.querySelectorAll(".sala,.revela").forEach(el => io.observe(el));
+}
+
+/* ---------- Cédula completa ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-leer]");
+  if (b) {
+    const ext = $("#ext-" + b.dataset.leer), abre = !ext.classList.contains("abierta");
+    ext.classList.toggle("abierta", abre); b.setAttribute("aria-expanded", abre); b.classList.toggle("on", abre);
+    if (abre) setTimeout(() => ext.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"}), 350);
+  }
+  const v = e.target.closest("[data-ver]"); if (v) abrirVisor(+v.dataset.ver);
+  const a = e.target.closest("[data-voz]"); if (a) audioguia(+a.dataset.voz, a);
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".bisel")) { e.preventDefault(); abrirVisor(+e.target.dataset.ver); }
+});
+
+/* ---------- Audioguía (voz del navegador) ---------- */
+let hablando = null;
+function audioguia(i, btn){
+  if (!("speechSynthesis" in window)) { alert("Su navegador no tiene lectura en voz alta."); return; }
+  const parar = () => { speechSynthesis.cancel(); document.querySelectorAll("[data-voz]").forEach(x => {x.classList.remove("on"); x.setAttribute("aria-pressed","false");}); };
+  if (hablando === i) { parar(); hablando = null; return; }
+  parar();
+  const o = OBRAS[i];
+  const texto = `Sala ${o.n}. ${o.titulo}, ${o.anio}. Fotografía de ${AUTOR}. ${o.curatorial.join(" ")} Opinión del curador. ${o.opinion.join(" ")}`;
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = "es-MX"; u.rate = .98;
+  const voz = speechSynthesis.getVoices().find(v => /^es(-|_)MX/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
+  if (voz) u.voice = voz;
+  u.onend = () => { if (hablando === i) { parar(); hablando = null; } };
+  hablando = i; btn.classList.add("on"); btn.setAttribute("aria-pressed","true");
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Visor con acercamiento ---------- */
+const visor = $("#visor"), lienzo = $("#lienzo"), vImg = $("#visor-img");
+let actual = 0, ultimoFoco = null;
+function cargar(i){
+  actual = (i + OBRAS.length) % OBRAS.length;
+  const o = OBRAS[actual];
+  lienzo.classList.remove("zoom"); vImg.style.width = "";
+  vImg.src = o.original; vImg.alt = o.alt;
+  $("#visor-t").textContent = `${o.romano}. ${o.titulo} · ${AUTOR}, ${o.anio}`;
+  $("#visor-d").href = o.original;
+}
+function abrirVisor(i){
+  ultimoFoco = document.activeElement;
+  cargar(i);
+  visor.classList.add("abierto"); visor.setAttribute("aria-hidden","false");
+  document.body.classList.add("locked"); $("#visor-x").focus();
+}
+function cerrarVisor(){
+  visor.classList.remove("abierto"); visor.setAttribute("aria-hidden","true");
+  document.body.classList.remove("locked"); ultimoFoco && ultimoFoco.focus();
+}
+lienzo.addEventListener("click", e => {
+  if (e.target !== vImg) return;
+  if (lienzo.classList.contains("zoom")) { lienzo.classList.remove("zoom"); vImg.style.width = ""; return; }
+  const r = vImg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  lienzo.classList.add("zoom");
+  vImg.style.width = Math.max(r.width * 2.4, Math.min(vImg.naturalWidth, r.width * 3)) + "px";
+  requestAnimationFrame(() => {
+    lienzo.scrollLeft = fx * vImg.offsetWidth - lienzo.clientWidth / 2;
+    lienzo.scrollTop = fy * vImg.offsetHeight - lienzo.clientHeight / 2;
+  });
+});
+$("#visor-x").onclick = cerrarVisor;
+$("#visor-ant").onclick = () => cargar(actual - 1);
+$("#visor-sig").onclick = () => cargar(actual + 1);
+document.addEventListener("keydown", e => {
+  if (!visor.classList.contains("abierto")) return;
+  if (e.key === "Escape") cerrarVisor();
+  if (e.key === "ArrowLeft") cargar(actual - 1);
+  if (e.key === "ArrowRight") cargar(actual + 1);
+});
+
+/* ---------- Entrada ---------- */
+function entrar(){
+  const ent = $("#entrada");
+  if (ent.classList.contains("abierta")) return;
+  ent.classList.add("abierta");
+  document.body.classList.remove("locked");
+  const rapido = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  setTimeout(() => ent.remove(), rapido ? 0 : 2500);
+  try { sessionStorage.setItem("museo-dentro", "1"); } catch {}
+}
+pintarSalas();
+observar();
+$("#entrar").addEventListener("click", entrar);
+try { if (sessionStorage.getItem("museo-dentro") || location.hash) entrar(); } catch {}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
