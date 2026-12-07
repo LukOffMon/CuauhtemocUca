@@ -503,49 +503,17 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.17.0';
+const APP_VERSION = '3.18.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
-/* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
-   "P" en el peso = placas (pl). */
-const SEED_ROUTINES = [{
-  id:'r-fullbody-x3', name:'full Body x3', note:'~> FullBody <~ · RIR 2 · CUAU',
-  ex:[
-    ['Matt Lats','UNI',[[8,'6','pl']]],
-    ['Sagi Row','UNI',[[8,'5','pl']]],
-    ['Kelsos','',[[8,'143','lb']]],
-    ['ZapEChest','',[[6,'51','lb'],[8,'37','lb']]],
-    ['Sagi Pullover','',[[8,'7','pl']]],
-    ['TNF extension','UNI · H12',[[8,'64','lb']]],
-    ['OVH JM','H22',[[8,'77','lb']]],
-    ['Reverse Curl','CUF · H30',[[8,'117','lb']]],
-    ['Lateral Y rise','Front-B · H19',[[8,'37','lb']]],
-    ['Lateral Bk rise','H19',[[8,'51','lb']]],
-    ['SP','H30',[[8,'51','lb']]],
-    ['Bicep Curl','UNI · H30',[[8,'51','lb'],[8,'37','lb']]],
-    ['Supination Rot','H16',[[8,'11','lb'],[8,'11','lb']]],
-    ['Wrist Flexión','',[[8,'5','pl']]],
-    ['Wrist Extension','',[[8,'3','pl']]],
-    ['Peckfly','H5 · UNI',[[8,'165','lb']]],
-    ['OBL rotation','UNI · H5',[[8,'99','lb']]],
-    ['OBL flex','UNI · H2',[[8,'110','lb']]],
-    ['Tronco','H2',[[8,'132','lb']]],
-    ['Extensión de Cuádriceps','UNI',[[8,'143','lb']]],
-    ['HipExt','UNI',[[8,'103','lb']]],
-    ['Abductor (Fuera)','',[[8,'77','lb']]],
-    ['Aductor (Dentro)','LigNeg',[[8,'143','lb']]],
-    ['Curl de Isquiotibial acostado','',[[8,'6','pl']]],
-    ['LowerInstanceC','H4B1',[[8,'3','pl']]],
-    ['Panto','',[[6,'40','kg']]],
-    ['RDLP','',[[8,'143','lb']]],
-  ]
-}];
-function seedRoutines(d){
-  for(const r of SEED_ROUTINES){
-    if(d.seeded.includes(r.id)) continue;
-    d.routines.push({id:r.id, name:r.name, note:r.note,
-      exercises:r.ex.map(([name, note, sets], i) => ({id:`${r.id}-${i}`, name, note, sets:sets.map(([reps, w, u]) => ({reps:String(reps), w, u}))}))});
-    d.seeded.push(r.id);
-  }
+/* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
+   Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
+   (sin sesiones ligadas a ella y sin ediciones), se quita; si ya la usaste, se queda tal cual. */
+const LEGACY_BASE_ID = 'r-fullbody-x3';
+function dropUnusedLegacyBase(d){
+  const i = d.routines.findIndex(r => r && r.id === LEGACY_BASE_ID); if(i < 0) return d;
+  const r = d.routines[i], k = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const used = r.editedAt || d.sessions.some(s => s.routineId === r.id || (!s.routineId && k(s.title) && k(s.title) === k(r.name)));
+  if(!used) d.routines.splice(i, 1);
   return d;
 }
 /* deja cualquier copia (vieja, importada o de otra ventana) con la forma actual */
@@ -566,7 +534,7 @@ function normalize(d){
   d.body = Array.isArray(d.body) ? d.body : [];
   d.trash = (Array.isArray(d.trash) ? d.trash : []).filter(t => t && t.item && Date.now() - (t.at||0) < 30*864e5);
   d.measures = Array.isArray(d.measures) ? d.measures : [];
-  return seedRoutines(sanitize(d));
+  return dropUnusedLegacyBase(sanitize(d));
 }
 let bootState = 'ok';
 function load(){
@@ -577,7 +545,7 @@ function load(){
     try{ localStorage.setItem(KEY + '-ilegible-' + Date.now(), raw); }catch(e){}
     bootState = 'corrupt';
   } else bootState = 'empty';
-  return seedRoutines(blankDB());
+  return blankDB();
 }
 let db = load();
 let saveTimer, lastRaw = (() => { try{ return localStorage.getItem(KEY); }catch(e){ return null; } })();
@@ -602,7 +570,7 @@ const IDB = (() => {
     keys: st => tx(st, 'readonly', s => s.getAllKeys()),
   };
 })();
-const hasContent = d => d && (d.sessions.length || d.routines.some(r => !SEED_ROUTINES.some(x => x.id === r.id)) || d.profile.name);
+const hasContent = d => d && (d.sessions.length || d.routines.length || d.profile.name);
 async function mirror(raw, extra){
   try{
     await IDB.put('kv', 'db', raw);
@@ -1377,7 +1345,7 @@ function routinesHTML(){
   }).join('');
   return `<section class="stack">
     <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span>${SBLE ? `<button class="btn sm" data-act="sbl">${ICON.sort} SBL</button>` : ''}<button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
-    <div class="routines">${list || '<div class="card empty">Sin rutinas. Crea una o guarda una sesión como rutina.</div>'}</div>
+    <div class="routines">${list || `<div class="card empty stack" style="text-align:center"><b>Aún no tienes rutinas</b><span class="muted">Crea tu primera rutina, impórtala desde un .hiks o texto, o guarda una sesión como rutina.</span><button class="btn primary" data-act="new-routine">${ICON.plus} Crear mi primera rutina</button></div>`}</div>
   </section>`;
 }
 function lastSessionCard(last){
@@ -2332,7 +2300,7 @@ const NEWS = [
   ['SBL: rutinas a tu medida', [
     'Asistente "Rutina SBL": eliges días, split ya hecho, objetivo, tiempo y equipo',
     'Calcula tu volumen por músculo (inicio, máximo y mantenimiento) y tu RIR según experiencia, edad, sueño, estrés y dieta',
-    'Crea las rutinas del split sin tocar tu rutina base full Body (y puede reemplazar las SBL anteriores)',
+    'Crea las rutinas del split sin tocar tus otras rutinas (y puede reemplazar las SBL anteriores)',
     'Volumen por músculo de la semana contra tu objetivo, reconociendo tus ejercicios por su nombre',
     'Tu perfil SBL en Perfil, y enlace directo desde SBL~Tree',
   ]],
@@ -2508,7 +2476,7 @@ document.addEventListener('click', e => {
     case 'ms-save': { const v = num($('#ms-v')?.value), k = $('#ms-k')?.value; if(isNaN(v) || v <= 0) return toast('Escribe la medida en cm');
       db.measures = (Array.isArray(db.measures) ? db.measures : []).filter(x => !(x.k === k && x.date === today())); db.measures.push({date: today(), k, v}); saveNow(); render(); toast('Medida guardada'); break; }
     case 'check-update': navigator.serviceWorker?.getRegistration?.().then(r => r ? r.update() : null).then(() => toast(navigator.onLine ? 'Revisé: si hay una versión nueva te aviso aquí abajo' : 'Sin conexión: lo reviso cuando vuelva el internet'), () => toast('No se pudo revisar ahora')); break;
-    case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = seedRoutines(blankDB()); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
+    case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = blankDB(); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
   }
 });
 function toastUndoSync(){
@@ -2662,7 +2630,7 @@ setInterval(() => {
 
 /* ================= SBL: rutinas a tu medida con el motor de SBL~Tree =================
    El motor (../sbl-tree/engine.js) calcula volumen por músculo, RIR y arma la rutina con un split ya hecho.
-   Las rutinas SBL se agregan aparte (llevan "sbl"); la rutina base full Body nunca se toca. */
+   Las rutinas SBL se agregan aparte (llevan "sbl"); tus otras rutinas nunca se tocan. */
 const SBLE = window.SBLEngine || null;
 const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
@@ -2687,7 +2655,7 @@ function showSBL(pre){
   const P = Object.assign(sblProfile(), pre ? sblClean(pre) : {});
   const hasOld = db.routines.some(r => r.sbl);
   const w = sheet(`<div class="row"><h2 class="h-sec">Rutina SBL a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tu rutina base no se toca.</p>
+    <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tus otras rutinas no se tocan.</p>
     <button class="btn" data-act="templates">${ICON.copy} Plantillas verificadas (full body semi-maximalista / minimalista)</button>
     <div id="sbl-body" class="stack"></div>`, null, 'Rutina SBL');
   const body = w.querySelector('#sbl-body');

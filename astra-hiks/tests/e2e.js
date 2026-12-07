@@ -4,6 +4,17 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+const FIXTURE = {id: 'r-fullbody-x3', name: 'full Body x3', note: '~> FullBody <~ · RIR 2 · CUAU', ex: [
+  ['Matt Lats','UNI',[[8,'6','pl']]], ['Sagi Row','UNI',[[8,'5','pl']]], ['Kelsos','',[[8,'143','lb']]],
+  ['ZapEChest','',[[6,'51','lb'],[8,'37','lb']]], ['Sagi Pullover','',[[8,'7','pl']]], ['TNF extension','UNI · H12',[[8,'64','lb']]],
+  ['OVH JM','H22',[[8,'77','lb']]], ['Reverse Curl','CUF · H30',[[8,'117','lb']]], ['Lateral Y rise','Front-B · H19',[[8,'37','lb']]],
+  ['Lateral Bk rise','H19',[[8,'51','lb']]], ['SP','H30',[[8,'51','lb']]], ['Bicep Curl','UNI · H30',[[8,'51','lb'],[8,'37','lb']]],
+  ['Supination Rot','H16',[[8,'11','lb'],[8,'11','lb']]], ['Wrist Flexión','',[[8,'5','pl']]], ['Wrist Extension','',[[8,'3','pl']]],
+  ['Peckfly','H5 · UNI',[[8,'165','lb']]], ['OBL rotation','UNI · H5',[[8,'99','lb']]], ['OBL flex','UNI · H2',[[8,'110','lb']]],
+  ['Tronco','H2',[[8,'132','lb']]], ['Extensión de Cuádriceps','UNI',[[8,'143','lb']]], ['HipExt','UNI',[[8,'103','lb']]],
+  ['Abductor (Fuera)','',[[8,'77','lb']]], ['Aductor (Dentro)','LigNeg',[[8,'143','lb']]], ['Curl de Isquiotibial acostado','',[[8,'6','pl']]],
+  ['LowerInstanceC','H4B1',[[8,'3','pl']]], ['Panto','',[[6,'40','kg']]], ['RDLP','',[[8,'143','lb']]],
+]};
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} ${name}${extra ? ' · ' + extra : ''}`); if(!ok) failed++; };
 
@@ -20,7 +31,19 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   p.on('pageerror', e => errs.push(e.message));
   const U = 'http://app.test/astra-hiks/';
   await p.goto(U); await p.waitForTimeout(1500);
-  await p.evaluate(() => { db.profile.name = 'Prueba'; db.seenVersion = APP_VERSION; saveNow(); render(); });
+  // 0. una instalación nueva empieza sin rutinas, lista para crear la primera
+  const r0 = await p.evaluate(() => [db.routines.length, !!document.querySelector('.routines [data-act="new-routine"]')]);
+  check('sin rutina predeterminada', r0[0] === 0 && r0[1], r0.join(' / '));
+  // 0b. la vieja rutina sembrada se quita si nunca se usó y se conserva si ya se usó
+  const r0b = await p.evaluate(() => { const base = {id: 'r-fullbody-x3', name: 'full Body x3', note: '', exercises: [{id: 'a', name: 'Kelsos', note: '', sets: [{reps: '8', w: '143', u: 'lb'}]}]};
+    const a = normalize({sessions: [], routines: [JSON.parse(JSON.stringify(base))]}).routines.length;
+    const b = normalize({sessions: [{id: 's', date: '2026-12-01', title: 'full Body x3', routineId: 'r-fullbody-x3', finished: true, exercises: []}], routines: [JSON.parse(JSON.stringify(base))]}).routines.length;
+    return [a, b]; });
+  check('rutina vieja: se quita sin uso, se queda si se usó', r0b[0] === 0 && r0b[1] === 1, r0b.join(' / '));
+  // rutina de prueba (la "full Body x3" que antes venía de fábrica)
+  await p.evaluate(base => { db.routines.push({id: base.id, name: base.name, note: base.note,
+      exercises: base.ex.map(([name, note, sets], i) => ({id: `${base.id}-${i}`, name, note, sets: sets.map(([reps, w, u]) => ({reps: String(reps), w, u}))}))});
+    db.profile.name = 'Prueba'; db.seenVersion = APP_VERSION; saveNow(); render(); }, FIXTURE);
 
   // 1. orden y notas de la sesión se guardan en la rutina y sobreviven a recargar
   await p.evaluate(() => { newSession(db.routines[0], true); const s = activeS(); [s.exercises[0], s.exercises[1]] = [s.exercises[1], s.exercises[0]]; s.exercises[0].note = 'NOTA NUEVA'; s.exercises[0].sets[0].reps = '10'; saveNow(); finishSession(); closeSheets(); });
