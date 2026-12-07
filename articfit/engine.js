@@ -201,7 +201,9 @@ const MEAL_SPLIT = {2: [['comida', .55], ['cena', .45]], 3: [['desayuno', .3], [
   5: [['desayuno', .22], ['colacion', .1], ['comida', .33], ['colacion', .12], ['cena', .23]], 6: [['desayuno', .2], ['colacion', .1], ['comida', .28], ['colacion', .1], ['cena', .22], ['colacion', .1]]};
 const MEAL_NAME = {desayuno: 'Desayuno', comida: 'Comida', cena: 'Cena', colacion: 'Colación'};
 function rng(seed){ let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e6) / 1e6; }; }
+/* skip: recetas que la persona marcó «no lo consigo» (ids); nunca vuelven a salir en el plan */
 function okFor(r, prefs){ const t = r.tags; const ex = prefs.exclude || [];
+  if(prefs.skip && prefs.skip.includes(r.id)) return false;
   if(prefs.diet === 'vegetariana' && !t.includes('vegetariana')) return false; if(prefs.diet === 'vegana' && !t.includes('vegana')) return false;
   if(prefs.sinGluten && !t.includes('sin gluten')) return false; if(prefs.sinLactosa && !t.includes('sin lactosa')) return false;
   if(prefs.keto && r.per.c > 12) return false; if(prefs.maxTime && r.time > prefs.maxTime) return false;
@@ -213,7 +215,7 @@ function err(t, T){ return Math.abs(t.kcal - T.kcal) / T.kcal * 3 + Math.abs(t.p
 function planDay(T, prefs = {}, seed = 1, avoid = new Set()){
   const R0 = rng(seed), split = MEAL_SPLIT[prefs.meals || 4] || MEAL_SPLIT[4];
   const meals = split.map(([type, share], i) => {
-    let pool = RECIPES.filter(r => r.meal.includes(type) && okFor(r, prefs)); if(!pool.length) pool = RECIPES.filter(r => okFor(r, prefs)); if(!pool.length) pool = RECIPES.slice();
+    let pool = RECIPES.filter(r => r.meal.includes(type) && okFor(r, prefs)); if(!pool.length) pool = RECIPES.filter(r => okFor(r, prefs)); if(!pool.length) pool = RECIPES.filter(r => !(prefs.skip || []).includes(r.id)); if(!pool.length) pool = RECIPES.slice();
     const fresh = pool.filter(r => !avoid.has(r.id)); const P = fresh.length ? fresh : pool;
     const goal = {kcal: T.kcal * share, protein: T.protein * share, carbs: T.carbs * share, fat: T.fat * share};
     const ranked = P.map(r => { const k = Math.max(.5, Math.min(3, Math.round(goal.kcal / Math.max(1, r.per.kcal) * 4) / 4)); return {r, k, e: err(scale(r.per, k), goal) + R0() * .35}; }).sort((a, b) => a.e - b.e);

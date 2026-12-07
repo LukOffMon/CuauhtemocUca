@@ -15,6 +15,7 @@ const FIXTURE = {id: 'r-fullbody-x3', name: 'full Body x3', note: '~> FullBody <
   ['Abductor (Fuera)','',[[8,'77','lb']]], ['Aductor (Dentro)','LigNeg',[[8,'143','lb']]], ['Curl de Isquiotibial acostado','',[[8,'6','pl']]],
   ['LowerInstanceC','H4B1',[[8,'3','pl']]], ['Panto','',[[6,'40','kg']]], ['RDLP','',[[8,'143','lb']]],
 ]};
+const SBLpat = n => /remo|shrug|kelso|encogimiento|p[aá]jaros|face pull/i.test(n);
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} ${name}${extra ? ' · ' + extra : ''}`); if(!ok) failed++; };
 
@@ -150,6 +151,31 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r8 = await p3.evaluate(() => { const s = activeS(); const ex = s && s.exercises.slice(-1)[0]; const out = [ex && ex.name, ex && ex.m, location.search, !!document.querySelector('a.xlink[href="../sbl-tree/"]')]; if(s){ db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); } return out; });
   check('?add= desde SBL~Tree y enlace de vuelta', r8[0] === 'Curl femoral sentado' && r8[1] === 'isquios' && r8[2] === '' && r8[3], r8.join(' / '));
   await p3.close();
+
+  // 9. «No disponible»: cambia el ejercicio en la rutina y en las demás, se comparte con SBL~Tree y se puede deshacer
+  const r9 = await p.evaluate(async () => { closeSheets(); if(activeS()){ db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; }
+    const base = db.routines.find(r => r.id === 'r-fullbody-x3'), copy = JSON.parse(JSON.stringify(base)); copy.id = uid(); copy.name = 'Copia'; copy.exercises.forEach(e => e.id = uid()); db.routines.push(copy); saveNow();
+    go('rutina', base.id); await new Promise(r => setTimeout(r, 150));
+    const k = base.exercises.find(e => e.name === 'Kelsos'); const btn = document.querySelector(`[data-act="unavail-ex"][data-ex="${k.id}"]`); if(!btn) return ['sin botón'];
+    btn.click(); await new Promise(r => setTimeout(r, 150));
+    const n1 = base.exercises.find(e => e.id === k.id).name, n2 = copy.exercises.find(e => /en lugar de Kelsos/.test(e.note))?.name;
+    const shared = JSON.parse(localStorage.getItem('sbl-unavail') || 'null');
+    const alts = SBLE.alternatives('Jalón al pecho').filter(a => !isUnavail(a.n)).some(a => a.n === 'Kelso shrug');
+    const card = (go('ajustes'), !!document.querySelector('[data-act="unavail-back"]'));
+    // una rutina SBL nueva tampoco lo usa
+    const sbl = SBLE.generate({days: 4, split: 'ul4', avoid: unavail()}).days.flatMap(d => d.ex.map(e => e.n)).includes('Kelso shrug');
+    document.querySelector('.toast.undo button').click(); await new Promise(r => setTimeout(r, 100));
+    const back = db.routines.find(r => r.id === base.id).exercises.some(e => e.name === 'Kelsos') && !unavail().length && JSON.parse(localStorage.getItem('sbl-unavail')).list.length === 0;
+    db.routines = db.routines.filter(r => r.name !== 'Copia'); saveNow(); go('hoy');
+    return [n1, n2, shared && shared.list.join(','), alts, card, sbl, back]; });
+  check('no disponible: sustituye en todas las rutinas, se comparte y se deshace', r9[0] !== 'Kelsos' && r9[0] === r9[1] && SBLpat(r9[0]) && r9[2] === 'Kelsos' && !r9[3] && r9[4] && !r9[5] && r9[6], r9.join(' / '));
+  // 9b. un cambio hecho en SBL~Tree (otra pestaña) llega a Astra y se aplica al empezar la rutina
+  const r9b = await p.evaluate(async () => { localStorage.setItem('sbl-unavail', JSON.stringify({at: Date.now() + 1000, list: ['Peckfly']}));
+    syncUnavail(); const base = db.routines.find(r => r.id === 'r-fullbody-x3');
+    document.querySelector(`[data-act="start-routine"][data-id="${base.id}"]`)?.click() || (applyUnavail(base), newSession(base, true));
+    const s = activeS(), has = s.exercises.some(e => e.name === 'Peckfly'), rt = base.exercises.some(e => e.name === 'Peckfly');
+    db.sessions = db.sessions.filter(x => x !== s); db.active = null; setUnavail([]); saveNow(); go('hoy'); return [has, rt]; });
+  check('no disponible desde SBL~Tree se aplica al empezar', !r9b[0] && !r9b[1], r9b.join(' / '));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

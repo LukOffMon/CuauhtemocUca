@@ -206,7 +206,9 @@ const PAIN = {
   l: {name: 'Espalda baja', re: /peso muerto|buenos d[ií]as|remo con barra|pendlay|yates|sentadilla con barra|cosaca|remo kroc|meadows|hiperextensi[oó]n/i},
 };
 const hiddenOf = e => { const R = typeof window !== 'undefined' ? window : globalThis; return !!(R.SBLFigures && R.SBLFigures.hidden && R.SBLFigures.hidden(e.n) && !(R.SBLPhotos && R.SBLPhotos.photoOf && R.SBLPhotos.photoOf(e.n))); };
+const LIB_ALL = LIB; /* pick usa una vista filtrada (sin los no disponibles) con el mismo nombre */
 function pick(m, t, p, used, idx){
+  const av = avoidSet(p), LIB = av.size && LIB_ALL.some(e => e.m === m && !av.has(nk(e.n))) ? LIB_ALL.filter(e => !av.has(nk(e.n))) : LIB_ALL;
   const lvl = +p.level, gear = String(p.gear || ''), pain = String(p.pain || '');
   const eqOk = e => p.equip === 'casa' ? e.eq !== 'gym' : true;
   const gearOk = e => !gear || p.equip === 'casa' || (g => !g || gear.includes(g))(gearOf(e));
@@ -236,6 +238,55 @@ function pick(m, t, p, used, idx){
   /* sin imagen fiable: si hay otro ejercicio del mismo músculo que se pueda ver, se usa ese */
   if(hiddenOf(e)){ const alt = [x => M(x), () => true].map(ok => rank(LIB.filter(x => free(x) && !hiddenOf(x) && ok(x) && (lvl >= 1 || !x.x)))).find(l => l.length); if(alt) e = alt[0]; }
   return e;
+}
+/* ---- ejercicios que no hay en tu gimnasio ----
+   La persona los marca como «no disponible» (por nombre, apodo o nombre en inglés). generate, template y adapt los evitan,
+   y replacement() elige el mejor sustituto: mismo músculo, mismo tipo (compuesto / estirado / aislado), equipo parecido,
+   ayudantes en común y mejor puntaje SBL. Si no queda nada del mismo músculo, devuelve null. */
+const nk = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const avoidKey = n => { const L = libOf(n); return nk(L ? L.n : n); };
+function avoidSet(p){ return new Set((p && Array.isArray(p.avoid) ? p.avoid : []).map(avoidKey).filter(Boolean)); }
+/* patrón de movimiento: el sustituto ideal repite el patrón (un jalón por otro jalón, una bisagra por otra bisagra) */
+const PATTERNS = [
+  ['jalon', 'Jalón / tracción vertical', /jal[oó]n|dominada|pulldown|pullover|lat prayer|pull-?up|chin-?up/i],
+  ['remo', 'Remo / tracción horizontal', /remo|row|face pull|p[aá]jaros|reverse pec|kelso|encogimiento|shrug/i],
+  ['apertura', 'Aperturas', /apertura|pec deck|cruce|crossover|fly/i],
+  ['press-v', 'Press vertical', /press militar|press de hombro|overhead|arnold|press z|landmine|press tras/i],
+  ['press-h', 'Press horizontal', /press|fondos|lagartija|flexiones|chest/i],
+  ['elevacion', 'Elevaciones de hombro', /elevaci[oó]n (lateral|frontal)|y-raise|lu raise|scaption|lateral raise/i],
+  ['ext-rod', 'Extensión de rodilla', /extensi[oó]n de rodilla|sissy|reverse nordic|leg extension|cu[aá]driceps/i],
+  ['flex-rod', 'Flexión de rodilla', /curl femoral|nordic|leg curl|isquio/i],
+  ['sentadilla', 'Sentadilla / prensa', /sentadilla|prensa|hack|p[eé]ndulo|belt squat|zancada|b[uú]lgara|step-up|squat|leg press/i],
+  ['bisagra', 'Bisagra de cadera', /peso muerto|rumano|buenos d[ií]as|hip thrust|hiperextensi|puente|rdl|deadlift|pull through/i],
+  ['aduccion', 'Aducción / abducción', /aducci|abducci|aductor|abductor/i],
+  ['talon', 'Pantorrilla', /tal[oó]n|talones|pantorrilla|calf|panto/i],
+  ['ext-codo', 'Extensión de codo', /tr[ií]ceps|pushdown|rompecr|jm press|press franc|kickback|katana|tate/i],
+  ['curl', 'Flexión de codo', /curl|bicep/i],
+  ['tronco', 'Tronco', /crunch|abdominal|pallof|rotaci[oó]n|oblicu|plancha|elevaci[oó]n de piernas|tronco|obl /i],
+];
+const patternOf = n => { for(const [k, , re] of PATTERNS) if(re.test(n)) return k; return ''; };
+function replacement(name, opts = {}){
+  const L = libOf(name), m = L ? L.m : (opts.m || guessMuscle(name)); if(!m) return null;
+  const av = avoidSet(opts), used = new Set((opts.used || []).map(avoidKey)), self = avoidKey(name), t = L ? L.t : opts.t || null;
+  const gear = String(opts.gear || ''), casa = opts.equip === 'casa', mach = L ? isMachine(L) : /m[aá]quina|polea|cable/i.test(name);
+  const pool = LIB_ALL.filter(e => e.m === m && nk(e.n) !== self && !av.has(nk(e.n)) && !used.has(nk(e.n)) && (!casa || e.eq !== 'gym'));
+  if(!pool.length) return null;
+  const gearOk = e => !gear || casa || (g => !g || gear.includes(g))(gearOf(e));
+  const pat = patternOf(L ? L.n : name) || patternOf(name);
+  /* si falta el ejercicio casi siempre falta su máquina: se evita la misma máquina específica y las variantes del mismo ejercicio (p. ej. «… a una pierna») */
+  const base = L ? L.n : String(name), g0 = L ? gearOf(L) : '';
+  const same = e => (g0 && 'phsefda'.includes(g0) && gearOf(e) === g0) || nk(e.n).includes(nk(base));
+  const rank = e => (pat && patternOf(e.n) === pat ? 120 : 0) + (t && e.t === t ? 100 : 0) + (gearOk(e) ? 40 : 0) + (isMachine(e) === mach ? 12 : 0) + (hiddenOf(e) ? -25 : 0)
+    + (L && L.h ? (e.h || []).filter(x => L.h.includes(x)).length * 4 : 0) + score(e).score / 10 - (same(e) ? 150 : 0);
+  return pool.map(e => [e, rank(e)]).sort((a, b) => b[1] - a[1] || a[0].n.localeCompare(b[0].n, 'es'))[0][0];
+}
+/* aplica la lista de no disponibles a una lista de ejercicios {n|name}: devuelve [{i, from, to}] (to = null si no hubo sustituto) */
+function replaceUnavailable(list, opts = {}){
+  const av = avoidSet(opts), out = [], key = x => x.n != null ? x.n : x.name;
+  const used = list.map(key).filter(n => !av.has(avoidKey(n)));
+  list.forEach((x, i) => { const n = key(x); if(!av.has(avoidKey(n))) return;
+    const to = replacement(n, Object.assign({}, opts, {used, m: x.m, t: x.t})); if(to) used.push(to.n); out.push({i, from: n, to}); });
+  return out;
 }
 const diffOf = e => { const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; return X && X.diff ? X.diff(e.n, e.m).lv : 2; };
 /* escuelas: inspiradas en lo que enseñan públicamente los creadores SBL (no son sus programas oficiales) */
@@ -350,7 +401,7 @@ function generate(profile){
     added.push(MUSCLES[m]);
   }
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
-  if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m){ e.n = L.n; e.h = L.h; e.t = L.t; } }
+  if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m && !avoidSet(p).has(nk(L.n))){ e.n = L.n; e.h = L.h; e.t = L.t; } }
   /* detalle técnico de cada ejercicio: tempo, clave de técnica, técnica de intensidad y calentamiento del primer compuesto del día */
   days.forEach(d => { let warmed = false;
     d.ex.forEach(e => { const L = libOf(e.n); e.tempo = TEMPO[e.t] || '2-0-1-0'; e.cue = (cue(e.n) || {}).cue || ''; e.score = L ? score(L).score : 0;
@@ -441,7 +492,7 @@ function adapt(profile, sessions, today){
   /* ejercicios estancados → el siguiente de su cadena que no esté en el plan */
   for(const [n, s] of Object.entries(exState)) if(s === 'estancado' && used.has(n)){
     const L = libOf(n), ch = chain(L.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]), i = ch.indexOf(n);
-    const cand = ch.slice(i + 1).concat(ch.slice(0, Math.max(0, i))).filter(x => !used.has(x) && (profile.equip !== 'casa' || (libOf(x) || {}).eq !== 'gym')), to = cand.find(x => libOf(x).t === L.t) || cand[0];
+    const cand = ch.slice(i + 1).concat(ch.slice(0, Math.max(0, i))).filter(x => !used.has(x) && !avoidSet(profile).has(nk(x)) && (profile.equip !== 'casa' || (libOf(x) || {}).eq !== 'gym')), to = cand.find(x => libOf(x).t === L.t) || cand[0];
     if(to) out.swaps.push({from: n, to, why: '3 sesiones o más sin mejorar su 1RM estimado.'});
   }
   const stalled = Object.values(exState).filter(x => x === 'estancado' || x === 'baja').length, tracked = Object.values(exState).filter(x => x !== 'pocos datos').length;
@@ -673,8 +724,9 @@ const TEMPLATES = [
 ];
 function template(id, profile){
   const T = TEMPLATES.find(t => t.id === id); if(!T) return null;
-  const I = individual(profile);
-  const ex = T.ex.map(n => { const e = libOf(n) || {n, m: guessMuscle(n), h: [], t: 'i'};
+  const I = individual(profile), av = avoidSet(profile), names = T.ex.slice();
+  replaceUnavailable(names.map(n => ({n})), profile || {}).forEach(r => { if(r.to) names[r.i] = r.to.n; });
+  const ex = names.map(n => { const e = libOf(n) || {n, m: guessMuscle(n), h: [], t: 'i'};
     return {n: e.n, m: e.m, h: e.h, t: e.t, sets: (T.big || []).includes(e.m) ? T.sets + 1 : T.sets, reps: e.t === 'c' ? '6–10' : SMALL.includes(e.m) ? '10–20' : '8–15', rir: e.t === 'c' ? `RIR ${I.rir[0]}–${I.rir[1]}` : `RIR ${I.rirIso[0]}–${I.rirIso[1]}`, rest: e.t === 'c' ? '2–3 min' : '1.5–2 min', tip: (cue(e.n) || {}).cue || ''}; });
   return {template: T, ex, ind: I};
 }
@@ -748,5 +800,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, version: '1.7'};
+root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, avoidKey, PATTERNS, patternOf, version: '1.8'};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -175,6 +175,18 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     return [secs.length, bad]; });
   check('todas las vistas: sin error, un h1 y sin desborde', r23[0] >= 30 && !r23[1].length, `${r23[0]} vistas · ${r23[1].join(', ')}`);
 
+  // «No disponible en mi gym»: el plan cambia el ejercicio por otro del mismo músculo, se comparte con Astra y se deshace
+  const rU = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 800));
+    const b = document.querySelector('[data-act="unavail"]'), n = b.dataset.n, m = SBLEngine.libOf(n).m, li = b.closest('.ex5'), di = li.dataset.di, ei = li.dataset.ei;
+    b.click(); await new Promise(r => setTimeout(r, 300));
+    const li2 = document.querySelector(`.ex5[data-di="${di}"][data-ei="${ei}"]`), now = li2.querySelector('[data-act="unavail"]').dataset.n;
+    const shared = JSON.parse(localStorage.getItem('sbl-unavail')).list, chip = !!document.querySelector('[data-act="unavail-back"]');
+    const gone = ![...document.querySelectorAll('[data-act="unavail"]')].some(x => x.dataset.n === n);
+    document.querySelector('.toast-undo').click(); await new Promise(r => setTimeout(r, 300));
+    const back = [...document.querySelectorAll('[data-act="unavail"]')].some(x => x.dataset.n === n) && JSON.parse(localStorage.getItem('sbl-unavail')).list.length === 0;
+    return [n, now, SBLEngine.libOf(now).m === m, shared.join(','), chip, gone, back]; });
+  check('no disponible: se reasigna, se comparte con Astra y se deshace', rU[0] !== rU[1] && rU[2] && rU[3] === rU[0] && rU[4] && rU[5] && rU[6], rU.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

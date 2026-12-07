@@ -125,7 +125,7 @@ const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(3
 function toast(m){ $$('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
 /* ================= Estado ================= */
-const DEF = () => ({v: 1, profile: {sex: 'h', age: 28, kg: 75, cm: 175, bf: '', goal: 'mantener', act: 'pasos', diet: 'balanceada', protein: 2, meals: 4, stepsGoal: 8000, trainDays: 3, trainInt: 'moderado', goalKg: '', prefs: {diet: 'omni', sinGluten: false, sinLactosa: false, exclude: '', maxTime: 0}},
+const DEF = () => ({v: 1, profile: {sex: 'h', age: 28, kg: 75, cm: 175, bf: '', goal: 'mantener', act: 'pasos', diet: 'balanceada', protein: 2, meals: 4, stepsGoal: 8000, trainDays: 3, trainInt: 'moderado', goalKg: '', prefs: {diet: 'omni', sinGluten: false, sinLactosa: false, exclude: '', maxTime: 0, skip: []}},
   setup: false, log: {}, weights: [], steps: {}, train: {}, custom: [], favs: [], recents: [], plan: {seed: 1, week: false}, shop: {}});
 let S = (() => { try{ const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if(d && d.v) return Object.assign(DEF(), d, {profile: Object.assign(DEF().profile, d.profile || {}, {prefs: Object.assign(DEF().profile.prefs, (d.profile || {}).prefs || {})})}); }catch(e){} return DEF(); })();
 let saveT;
@@ -301,13 +301,14 @@ V.plan = () => {
     <div class="small num" style="margin:4px 0 8px">${macroLine(d.total)}</div>
     ${d.meals.map((m, mi) => `<div class="entry" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="small muted">${esc(m.name)}</div><a class="nm" href="#receta/${m.recipe.id}" style="color:inherit">${esc(m.recipe.n)}</a> <span class="tag">${m.serv} porc.</span>
       ${m.extras.length ? `<div class="mc">+ ${m.extras.map(x => `${esc(x.name)} ${x.grams} g`).join(', ')}</div>` : ''}<div class="mc">${macroLine(m)}</div></div>
-      <div class="row nw no-print"><button class="btn sm ghost" data-act="planadd" data-d="${di}" data-m="${mi}" aria-label="Agregar al diario">+ Diario</button></div></div>`).join('')}
+      <div class="row nw no-print"><button class="btn sm ghost" data-act="planskip" data-id="${m.recipe.id}" title="No consigo algún ingrediente o no me late: se cambia por otra receta que cuadre tus objetivos">No lo consigo</button><button class="btn sm ghost" data-act="planadd" data-d="${di}" data-m="${mi}" aria-label="Agregar al diario">+ Diario</button></div></div>`).join('')}
     ${!week ? `<div class="row no-print" style="margin-top:8px"><button class="btn sm" data-act="planall">Agregar todo a ${esc(fmtDate(DAY).toLowerCase())}</button></div>` : ''}</section>`).join('')}
   <section class="card"><div class="row"><h2 style="margin:0">Lista del súper</h2><span class="spacer"></span><button class="btn sm ghost no-print" data-act="copyshop">Copiar</button></div>
-    ${shopHTML(E.shopping(days))}</section>`;
+    ${shopHTML(E.shopping(days))}</section>
+  ${(pr.skip || []).length ? `<section class="card no-print"><b>Recetas quitadas del plan</b> <span class="muted small">· toca una para que vuelva a salir</span><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${pr.skip.map(id => { const r = E.RECIPES ? E.RECIPES.find(x => x.id === id) : null; return `<button class="chip" data-act="planunskip" data-id="${esc(id)}">${esc(r ? r.n : id)} ✕</button>`; }).join('')}</div></section>` : ''}`;
 };
 let PLAN_CACHE = [];
-const planPrefs = () => { const p = S.profile.prefs; return {meals: +S.profile.meals || 4, diet: p.diet === 'omni' ? '' : p.diet, sinGluten: p.sinGluten, sinLactosa: p.sinLactosa, keto: S.profile.diet === 'keto', maxTime: +p.maxTime || 0, exclude: String(p.exclude || '').split(',').map(x => x.trim()).filter(Boolean)}; };
+const planPrefs = () => { const p = S.profile.prefs; return {meals: +S.profile.meals || 4, diet: p.diet === 'omni' ? '' : p.diet, sinGluten: p.sinGluten, sinLactosa: p.sinLactosa, keto: S.profile.diet === 'keto', maxTime: +p.maxTime || 0, skip: Array.isArray(p.skip) ? p.skip : [], exclude: String(p.exclude || '').split(',').map(x => x.trim()).filter(Boolean)}; };
 function shopHTML(list){ const by = {}; list.forEach(x => (by[x.food.cat] = by[x.food.cat] || []).push(x));
   return Object.entries(by).map(([c, l]) => `<h3 style="margin:10px 0 2px">${CATN[c] || c}</h3>${l.map(x => { const k = x.food.id, on = S.shop[k]; return `<label class="check ${on ? 'done' : ''}"><input type="checkbox" data-shop="${k}" ${on ? 'checked' : ''}><span>${esc(x.food.n)} · <b>${esc(E.friendly(x.food, x.g))}</b>${E.friendly(x.food, x.g).endsWith(' g') ? '' : ` <span class="muted small">(${x.g} g)</span>`}</span></label>`; }).join('')}`).join(''); }
 
@@ -485,6 +486,9 @@ document.addEventListener('click', async e => {
   if(a === 'delcustom'){ S.custom = S.custom.filter(c => c.id !== t.dataset.id); loadFoods(); save(); route(); }
   if(a === 'planweek'){ S.plan.week = t.textContent.includes('7'); save(); route(); }
   if(a === 'reroll'){ S.plan.seed = (S.plan.seed || 1) + 1; save(); route(); }
+  if(a === 'planskip' || a === 'planunskip'){ const pr = S.profile.prefs, before = (pr.skip || []).slice(), id = t.dataset.id, y = scrollY;
+    pr.skip = a === 'planskip' ? [...new Set([...before, id])] : before.filter(x => x !== id); save(); route(); scrollTo(0, y);
+    toast(a === 'planskip' ? 'Receta cambiada por otra que cuadra tus objetivos' : 'La receta puede volver a salir'); }
   if(a === 'planadd' || a === 'planall'){ const d = PLAN_CACHE[+(t.dataset.d || 0)], ms = a === 'planall' ? d.meals : [d.meals[+t.dataset.m]], MAP = {desayuno: 'desayuno', comida: 'comida', cena: 'cena', colacion: 'colacion1'};
     ms.forEach(m => { ADD.meal = MAP[m.type] || 'extra'; addEntry({name: `${m.recipe.n} (${m.serv} porc.)${m.extras.length ? ' + ' + m.extras.map(x => x.name).join(', ') : ''}`, recipe: m.recipe.id, grams: R(m.recipe.gPer * m.serv + m.extras.reduce((x, y) => x + y.grams, 0)), kcal: m.kcal, p: m.p, c: m.c, f: m.f, fib: m.fib, src: 'receta'}); });
     toast(a === 'planall' ? 'Plan agregado al diario' : 'Agregado al diario'); }

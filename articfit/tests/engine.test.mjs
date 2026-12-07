@@ -58,3 +58,10 @@ test('tendencia de peso y gasto adaptativo', () => {
   const a = E.adaptive(log, ws, '2026-12-02'); assert.ok(a.ok); assert.ok(a.tdee > 2200 && a.tdee < 2700, String(a.tdee));
   assert.equal(E.adaptive({}, [], '2026-12-02').ok, false);
 });
+
+test('recetas marcadas «no lo consigo» nunca salen en el plan', () => {
+  const T = {kcal: 2200, protein: 150, carbs: 220, fat: 70, fiber: 30};
+  const ids = E.planWeek(T, {meals: 4}, 3).flatMap(d => d.meals.map(m => m.recipe.id)), skip = [...new Set(ids)].slice(0, 4);
+  const again = E.planWeek(T, {meals: 4, skip}, 3).flatMap(d => d.meals.map(m => m.recipe.id));
+  for(const id of skip) assert.ok(!again.includes(id), id);
+});

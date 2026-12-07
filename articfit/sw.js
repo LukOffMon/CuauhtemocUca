@@ -1,5 +1,5 @@
 // ArticFit sin internet: guarda la app y la actualiza en segundo plano cuando hay conexión.
-const VERSION = 'articfit-1';
+const VERSION = 'articfit-2';
 const CORE = ['./', 'index.html', 'engine.js', 'foods.js', 'recipes.js', 'ideas.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', '../cuenta/cuenta.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('articfit-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
