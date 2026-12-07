@@ -154,6 +154,7 @@ pre.code{background:var(--bg);border:1px solid var(--line);border-radius:12px;pa
 .result{text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:3px}
 .result span{font-size:13px;color:var(--muted)}
 .result mark{background:color-mix(in srgb,var(--leaf) 30%,transparent);color:inherit;border-radius:3px}
+.unav-b{background:none;border:0;padding:6px 0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}.toast-undo{margin-left:12px;background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:50;max-width:calc(100% - 32px);animation:up .2s ease}
 @keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
 #view{animation:fade .2s ease}
@@ -465,6 +466,17 @@ V.domina = () => `<h1>Domina el entreno</h1><p class="muted">El orden para apren
 /* ---- Frutos: rutina individual con el motor SBL ---- */
 const E = window.SBLEngine;
 const P = Object.assign({}, E.DEFAULT_PROFILE, store.get('profile', {}));
+/* ejercicios que no hay en tu gimnasio: lista compartida con Astra Hik's ({at, list} en «sbl-unavail»; gana la más reciente,
+   también la que Astra guarda en sus datos). El motor los evita en el plan, las plantillas y los ajustes. */
+function unavailState(){ const mine = store.get('unavail', null) || {at: 0, list: []};
+  try{ const a = (JSON.parse(localStorage.getItem('astra-hiks-v1') || 'null') || {}).unavail; if(a && Array.isArray(a.list) && (+a.at || 0) > (+mine.at || 0)){ store.set('unavail', a); return a; } }catch(e){}
+  return Array.isArray(mine.list) ? mine : {at: 0, list: []}; }
+const unavail = () => unavailState().list.map(String);
+const unavKey = n => E.avoidKey ? E.avoidKey(n) : String(n).toLowerCase();
+const isUnavail = n => { const k = unavKey(n); return unavail().some(x => unavKey(x) === k); };
+function setUnavail(list){ const seen = new Set(); store.set('unavail', {at: Date.now(), list: list.filter(n => { const k = unavKey(n); if(!k || seen.has(k)) return false; seen.add(k); return true; })}); }
+Object.defineProperty(P, 'avoid', {get: unavail, enumerable: true, configurable: true});
+function toastUndo(m, undo){ toast(m); const t = document.querySelector('.toast'); if(!t) return; const b = document.createElement('button'); b.textContent = 'Deshacer'; b.className = 'toast-undo'; b.addEventListener('click', () => { undo(); t.remove(); }); t.appendChild(b); }
 /* rutina viva: lee tus sesiones de Astra (mismo navegador) y propone el siguiente bloque */
 function astraSessions(){ try{ const d = JSON.parse(localStorage.getItem('astra-hiks-v1') || 'null'); return d && Array.isArray(d.sessions) ? d.sessions : []; }catch(e){ return []; } }
 const STAT = {progresa: 'Progresa', estancado: 'Estancado', baja: 'Bajó', 'pocos datos': 'Pocos datos', 'sin datos': 'Sin datos'};
@@ -795,7 +807,7 @@ function astraMarks(){
   for(const k in ASTRA) if(!ASTRA[k].n) delete ASTRA[k];
   return ASTRA;
 }
-addEventListener('storage', e => { if(e.key === 'astra-hiks-v1') ASTRA = null; });
+addEventListener('storage', e => { if(e.key === 'astra-hiks-v1') ASTRA = null; if(e.key === 'sbl-unavail' && /^#programa/.test(location.hash)){ const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); } });
 const EXFAV = new Set(store.get('exfav', []));
 const fmtKg = v => (Math.round(v * 2) / 2).toString().replace('.', ',');
 const figBox = (e, cls = '') => PH && PH.photoOf(e.n) ? PH.photoHTML(e.n, 'img/ex/', cls) : FG && FG.hidden(e.n) ? `<div class="nofig ${cls}" role="img" aria-label="Sin ilustración fiable todavía"><span>Sin ilustración fiable todavía</span></div>` : FG ? `<figure class="figwrap ${cls}"><div class="figbox ${cls}" data-fig="${esc(e.n)}" data-m="${esc(e.m)}"></div><figcaption class="probable" title="Figura esquemática generada; puede no coincidir exactamente con la ejecución real">Ilustración probable</figcaption></figure>` : '';
@@ -1146,7 +1158,7 @@ function exLinks(n){
   </div>`;
 }
 function exRow5(e, di, ei){
-  const ph = PH && PH.photoOf(e.n), alts = EE.LIB.filter(x => x.m === e.m && (P.equip !== 'casa' || x.eq !== 'gym'));
+  const ph = PH && PH.photoOf(e.n), alts = EE.LIB.filter(x => x.m === e.m && (P.equip !== 'casa' || x.eq !== 'gym') && (x.n === e.n || !isUnavail(x.n)));
   return `<li class="ex5" data-di="${di}" data-ei="${ei}">
     <div class="ex5-h">
       ${ph ? `<img class="ex5-img" src="img/ex/${ph}-0.webp" alt="" loading="lazy" width="64" height="43">` : `<span class="ex5-img ph" aria-hidden="true">${esc(TAGS[e.t] || '')}</span>`}
@@ -1164,6 +1176,7 @@ function exRow5(e, di, ei){
       <label class="swap-l no-print">Cambiar por <select class="inp swap" data-swap="${di}-${ei}" aria-label="Cambiar ${esc(e.n)}">${alts.map(x => `<option ${x.n === e.n ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
     </details>
     ${exLinks(e.n)}
+    <button class="unav-b no-print" data-act="unavail" data-n="${esc(e.n)}" title="No hay este ejercicio o su máquina en tu gimnasio: el plan lo cambia por otro del mismo músculo y patrón">No disponible en mi gym</button>
   </li>`;
 }
 V.programa = () => {
@@ -1216,6 +1229,8 @@ V.programa = () => {
     ${P.equip !== 'casa' && E.GEAR ? `<details class="gear fg" ${P.gear ? 'open' : ''}><summary><b>Tu gimnasio</b> <span class="muted">· ${P.gear ? `${P.gear.length} de ${E.GEAR.length} tipos de equipo` : 'gimnasio completo'}</span></summary>
       <p class="muted" style="font-size:13px;margin:6px 0">Desmarca lo que no hay: la rutina solo usa lo que tienes.</p>
       <div class="gear-grid">${E.GEAR.map(([k, l]) => `<label class="gear-ck"><input type="checkbox" data-gear="${k}" ${!P.gear || P.gear.includes(k) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></details>` : ''}
+    ${unavail().length ? `<div class="fg"><b>No disponibles en tu gimnasio</b> <span class="muted" style="font-size:13px">· se cambian solos por otro del mismo músculo y patrón (también en Astra Hik's). Toca uno para volver a usarlo.</span>
+      <div class="chips">${unavail().map(n => `<button class="chip" data-act="unavail-back" data-n="${esc(n)}">${esc(n)} ✕</button>`).join('')}</div></div>` : ''}
     ${group('Recuperación', ' · edad, sueño, estrés, dieta', `
       ${sel('p-age', 'Edad', 'age', [[18, 'Menos de 30'], [35, '30–49'], [55, '50–64'], [70, '65 o más']])}
       ${sel('p-sleep', 'Sueño', 'sleep', [[8, '7–9 h'], [6.5, '6–7 h'], [5.5, 'Menos de 6 h']])}
@@ -1294,6 +1309,11 @@ document.addEventListener('click', e => {
   const act = b.dataset.act;
   if(act === 'plan-hiks'){ download(`sbl_${P.days}dias_${P.goal}.hiks`, E.toHiks(E.generate(P)), 'text/plain'); toast('Archivo .hiks descargado'); }
   if(act === 'plan-copy') copy(planText(), 'Rutina');
+  if(act === 'unavail' || act === 'unavail-back'){ const n = b.dataset.n, before = unavail(), y = scrollY, redraw = () => { if($('#view') && /programa/.test(location.hash)){ $('#view').innerHTML = V.programa(); scrollTo(0, y); } };
+    if(act === 'unavail'){ setUnavail([...before, n]); const r = E.replacement(n, {avoid: unavail(), equip: P.equip, gear: P.gear}); redraw();
+      toastUndo(r ? `${n} no disponible → ${r.n}` : `${n} no disponible: no hay otro del mismo músculo`, () => { setUnavail(before); redraw(); }); }
+    else { setUnavail(before.filter(x => x !== n)); redraw(); toastUndo(`${n} vuelve a estar disponible`, () => { setUnavail(before); redraw(); }); }
+    return; }
   const sp = e.target.closest('[data-school-pick]'); if(sp){ P.school = sp.dataset.schoolPick; store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); toast('Escuela: ' + E.SCHOOLS[P.school].name); }
   if(act === 'live-apply' || act === 'live-reset'){ act === 'live-apply' ? liveApply() : liveReset(); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); toast(act === 'live-apply' ? 'Ajustes aplicados al plan' : 'Ajustes quitados'); }
   if(act === 'print') print();

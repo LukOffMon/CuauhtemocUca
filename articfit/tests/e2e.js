@@ -62,6 +62,13 @@ let failed = 0; const check = (n, ok, x = '') => { console.log(`${ok ? 'ok  ' : 
     const v = document.querySelector('#view'); if(/no cargó/.test(v.textContent)) bad.push(s + ' error'); if(v.querySelectorAll('h1').length !== 1) bad.push(s + ' h1'); if(document.documentElement.scrollWidth > innerWidth + 1) bad.push(s + ' desborde'); } return bad; });
   check('todas las vistas sin error, con un h1 y sin desborde', !r8.length, r8.join(', '));
   check('botón de cuenta y enlaces a Astra y SBL', await p.evaluate(() => !!document.querySelector('#cu-slot .cu-pill') && !!document.querySelector('a[href="../astra-hiks/"]') && !!document.querySelector('a[href^="../sbl-tree/"]')));
+  // «No lo consigo»: la receta sale del plan, se cambia por otra y se puede volver a permitir
+  const rS = await p.evaluate(async () => { location.hash = '#plan'; await new Promise(r => setTimeout(r, 300));
+    const b = document.querySelector('[data-act="planskip"]'), id = b.dataset.id; b.click(); await new Promise(r => setTimeout(r, 300));
+    const gone = ![...document.querySelectorAll('[data-act="planskip"]')].some(x => x.dataset.id === id), chip = !!document.querySelector(`[data-act="planunskip"][data-id="${id}"]`);
+    document.querySelector(`[data-act="planunskip"][data-id="${id}"]`).click(); await new Promise(r => setTimeout(r, 300));
+    return [gone, chip, !(S.profile.prefs.skip || []).length]; });
+  check('no lo consigo: cambia la receta y se puede revertir', rS.every(Boolean), rS.join(' / '));
   check('sin errores de JavaScript', !errs.length, errs.join(' | '));
   await browser.close(); console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien'); process.exit(failed ? 1 : 0);
 })();

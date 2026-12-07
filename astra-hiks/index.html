@@ -503,49 +503,17 @@ const THEMES = {
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.17.0';
+const APP_VERSION = '3.19.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
-/* Rutina base: "full Body x3". Notación de la rutina original: UNI = unilateral, H# = altura/ajuste de la máquina,
-   "P" en el peso = placas (pl). */
-const SEED_ROUTINES = [{
-  id:'r-fullbody-x3', name:'full Body x3', note:'~> FullBody <~ · RIR 2 · CUAU',
-  ex:[
-    ['Matt Lats','UNI',[[8,'6','pl']]],
-    ['Sagi Row','UNI',[[8,'5','pl']]],
-    ['Kelsos','',[[8,'143','lb']]],
-    ['ZapEChest','',[[6,'51','lb'],[8,'37','lb']]],
-    ['Sagi Pullover','',[[8,'7','pl']]],
-    ['TNF extension','UNI · H12',[[8,'64','lb']]],
-    ['OVH JM','H22',[[8,'77','lb']]],
-    ['Reverse Curl','CUF · H30',[[8,'117','lb']]],
-    ['Lateral Y rise','Front-B · H19',[[8,'37','lb']]],
-    ['Lateral Bk rise','H19',[[8,'51','lb']]],
-    ['SP','H30',[[8,'51','lb']]],
-    ['Bicep Curl','UNI · H30',[[8,'51','lb'],[8,'37','lb']]],
-    ['Supination Rot','H16',[[8,'11','lb'],[8,'11','lb']]],
-    ['Wrist Flexión','',[[8,'5','pl']]],
-    ['Wrist Extension','',[[8,'3','pl']]],
-    ['Peckfly','H5 · UNI',[[8,'165','lb']]],
-    ['OBL rotation','UNI · H5',[[8,'99','lb']]],
-    ['OBL flex','UNI · H2',[[8,'110','lb']]],
-    ['Tronco','H2',[[8,'132','lb']]],
-    ['Extensión de Cuádriceps','UNI',[[8,'143','lb']]],
-    ['HipExt','UNI',[[8,'103','lb']]],
-    ['Abductor (Fuera)','',[[8,'77','lb']]],
-    ['Aductor (Dentro)','LigNeg',[[8,'143','lb']]],
-    ['Curl de Isquiotibial acostado','',[[8,'6','pl']]],
-    ['LowerInstanceC','H4B1',[[8,'3','pl']]],
-    ['Panto','',[[6,'40','kg']]],
-    ['RDLP','',[[8,'143','lb']]],
-  ]
-}];
-function seedRoutines(d){
-  for(const r of SEED_ROUTINES){
-    if(d.seeded.includes(r.id)) continue;
-    d.routines.push({id:r.id, name:r.name, note:r.note,
-      exercises:r.ex.map(([name, note, sets], i) => ({id:`${r.id}-${i}`, name, note, sets:sets.map(([reps, w, u]) => ({reps:String(reps), w, u}))}))});
-    d.seeded.push(r.id);
-  }
+/* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
+   Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
+   (sin sesiones ligadas a ella y sin ediciones), se quita; si ya la usaste, se queda tal cual. */
+const LEGACY_BASE_ID = 'r-fullbody-x3';
+function dropUnusedLegacyBase(d){
+  const i = d.routines.findIndex(r => r && r.id === LEGACY_BASE_ID); if(i < 0) return d;
+  const r = d.routines[i], k = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const used = r.editedAt || d.sessions.some(s => s.routineId === r.id || (!s.routineId && k(s.title) && k(s.title) === k(r.name)));
+  if(!used) d.routines.splice(i, 1);
   return d;
 }
 /* deja cualquier copia (vieja, importada o de otra ventana) con la forma actual */
@@ -566,7 +534,8 @@ function normalize(d){
   d.body = Array.isArray(d.body) ? d.body : [];
   d.trash = (Array.isArray(d.trash) ? d.trash : []).filter(t => t && t.item && Date.now() - (t.at||0) < 30*864e5);
   d.measures = Array.isArray(d.measures) ? d.measures : [];
-  return seedRoutines(sanitize(d));
+  d.unavail = d.unavail && Array.isArray(d.unavail.list) ? {at: +d.unavail.at || 0, list: d.unavail.list.map(String).filter(Boolean).slice(0, 300)} : {at: 0, list: []};
+  return dropUnusedLegacyBase(sanitize(d));
 }
 let bootState = 'ok';
 function load(){
@@ -577,7 +546,7 @@ function load(){
     try{ localStorage.setItem(KEY + '-ilegible-' + Date.now(), raw); }catch(e){}
     bootState = 'corrupt';
   } else bootState = 'empty';
-  return seedRoutines(blankDB());
+  return blankDB();
 }
 let db = load();
 let saveTimer, lastRaw = (() => { try{ return localStorage.getItem(KEY); }catch(e){ return null; } })();
@@ -602,7 +571,7 @@ const IDB = (() => {
     keys: st => tx(st, 'readonly', s => s.getAllKeys()),
   };
 })();
-const hasContent = d => d && (d.sessions.length || d.routines.some(r => !SEED_ROUTINES.some(x => x.id === r.id)) || d.profile.name);
+const hasContent = d => d && (d.sessions.length || d.routines.length || d.profile.name);
 async function mirror(raw, extra){
   try{
     await IDB.put('kv', 'db', raw);
@@ -636,7 +605,7 @@ function adoptStored(){
   if(JSON.stringify(db) !== lastRaw) return saveNow(); /* esta ventana tiene cambios sin guardar: ganan los más recientes */
   try{ const d = normalize(JSON.parse(raw)); if(!d) return; db = d; lastRaw = raw; applyTheme(); safeRender(); }catch(e){}
 }
-addEventListener('storage', e => { if(e.key === KEY) adoptStored(); });
+addEventListener('storage', e => { if(e.key === KEY) adoptStored(); else if(e.key === UNAV_KEY && syncUnavail()){ saveNow(); render(); } });
 document.addEventListener('visibilitychange', () => { if(document.hidden) saveNow(); else adoptStored(); });
 addEventListener('focus', adoptStored);
 /* si escribes en un campo, el redibujado espera a que salgas de él (no pierdes el cursor) */
@@ -1377,7 +1346,7 @@ function routinesHTML(){
   }).join('');
   return `<section class="stack">
     <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span>${SBLE ? `<button class="btn sm" data-act="sbl">${ICON.sort} SBL</button>` : ''}<button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
-    <div class="routines">${list || '<div class="card empty">Sin rutinas. Crea una o guarda una sesión como rutina.</div>'}</div>
+    <div class="routines">${list || `<div class="card empty stack" style="text-align:center"><b>Aún no tienes rutinas</b><span class="muted">Crea tu primera rutina, impórtala desde un .hiks o texto, o guarda una sesión como rutina.</span><button class="btn primary" data-act="new-routine">${ICON.plus} Crear mi primera rutina</button></div>`}</div>
   </section>`;
 }
 function lastSessionCard(last){
@@ -1961,6 +1930,7 @@ function viewAjustes(){
       </div>
     </section>
     ${sblProfileCard()}
+    ${unavailCard()}
     <section class="card stack">
       <h2 class="h-sec">Tema de color</h2>
       <div class="themes">${themes}</div>
@@ -2215,7 +2185,7 @@ function toastUndo(msg, snap){
   document.querySelectorAll('.toast:not(.update)').forEach(t => t.remove());
   const t = document.createElement('div'); t.className = 'toast undo'; t.setAttribute('role', 'status');
   t.innerHTML = `<span>${esc(msg)}</span><button type="button">Deshacer</button>`;
-  t.querySelector('button').addEventListener('click', () => { const v = ui.view, id = ui.sid; db = normalize(JSON.parse(snap)); saveNow(); t.remove(); ui.view = v; ui.sid = id; applyTheme(); render(); toast('Listo, se recuperó'); });
+  t.querySelector('button').addEventListener('click', () => { const v = ui.view, id = ui.sid; db = normalize(JSON.parse(snap)); pushUnavail(); saveNow(); t.remove(); ui.view = v; ui.sid = id; applyTheme(); render(); toast('Listo, se recuperó'); });
   document.body.appendChild(t); setTimeout(() => t.remove(), 8000);
 }
 const buzz = ms => { try{ navigator.vibrate?.(ms); }catch(e){} };
@@ -2332,7 +2302,7 @@ const NEWS = [
   ['SBL: rutinas a tu medida', [
     'Asistente "Rutina SBL": eliges días, split ya hecho, objetivo, tiempo y equipo',
     'Calcula tu volumen por músculo (inicio, máximo y mantenimiento) y tu RIR según experiencia, edad, sueño, estrés y dieta',
-    'Crea las rutinas del split sin tocar tu rutina base full Body (y puede reemplazar las SBL anteriores)',
+    'Crea las rutinas del split sin tocar tus otras rutinas (y puede reemplazar las SBL anteriores)',
     'Volumen por músculo de la semana contra tu objetivo, reconociendo tus ejercicios por su nombre',
     'Tu perfil SBL en Perfil, y enlace directo desde SBL~Tree',
   ]],
@@ -2341,6 +2311,7 @@ const NEWS = [
     'Análisis SBL en cada rutina y sesión: volumen por músculo, huecos y tiempo estimado',
     'Técnica de cada ejercicio en su tarjeta',
     'Cambiar un ejercicio por otro del mismo músculo, con deshacer',
+    '«No disponible»: si tu gimnasio no tiene un ejercicio, se cambia solo en todas tus rutinas por otro del mismo músculo y patrón (compartido con SBL~Tree)',
     '+ Calentamiento automático y discos por lado',
     'Aviso de estancamiento (3 sesiones sin mejorar) y aviso de descarga',
     'Mesociclo: semana N de 7 con qué hacer cada semana',
@@ -2454,7 +2425,7 @@ document.addEventListener('click', e => {
     case 'import': showImport(); break;
     case 'pick-file': $('#file').click(); break;
     case 'paste-import': { const t = $('#paste-text').value; if(!t.trim()) return toast('Pega el texto primero'); closeSheets(); setTimeout(() => handleImportText(t), 200); break; }
-    case 'start-routine': { if(activeS()){ toast('Ya tienes una sesión en curso'); go('hoy'); break; } newSession(getR(b.dataset.id), true); toast('Rutina cargada con tus últimos números'); break; }
+    case 'start-routine': { if(activeS()){ toast('Ya tienes una sesión en curso'); go('hoy'); break; } const rt = getR(b.dataset.id), ch = applyUnavail(rt); if(ch.done) saveNow(); newSession(rt, true); toast(ch.done ? `Rutina cargada · ${ch.done} ejercicio${ch.done > 1 ? 's' : ''} no disponible${ch.done > 1 ? 's' : ''} sustituido${ch.done > 1 ? 's' : ''}` : 'Rutina cargada con tus últimos números'); break; }
     case 'edit-routine': go('rutina', b.dataset.id); break;
     case 'dup-routine': { const r = getR(b.dataset.id); const c = JSON.parse(JSON.stringify(r)); c.id = uid(); c.name = `${r.name} (copia)`; c.exercises.forEach(e => e.id = uid()); delete c.editedAt;
       db.routines.splice(db.routines.indexOf(r) + 1, 0, c); saveNow(); go('rutina', c.id); toast('Rutina duplicada'); break; }
@@ -2499,6 +2470,9 @@ document.addEventListener('click', e => {
     case 'templates': closeSheets(); setTimeout(showTemplates, 200); break;
     case 'tpl': createTemplate(b.dataset.id); break;
     case 'swap-ex': showSwap(b.dataset.ex); break;
+    case 'unavail-ex': markUnavailable(b.dataset.ex); break;
+    case 'unavail-back': { const snap = JSON.stringify(db); setUnavail(unavail().filter(n => n !== b.dataset.n)); saveNow(); render(); toastUndo(`${b.dataset.n} vuelve a estar disponible`, snap); break; }
+    case 'unavail-clear': { const snap = JSON.stringify(db); setUnavail([]); saveNow(); render(); toastUndo('Todos los ejercicios vuelven a estar disponibles', snap); break; }
     case 'see-ex': showExec(b.dataset.ex); break;
     case 'warmup': addWarmup(b.dataset.ex); break;
     case 'plates': showPlates(b.dataset.ex); break;
@@ -2508,7 +2482,7 @@ document.addEventListener('click', e => {
     case 'ms-save': { const v = num($('#ms-v')?.value), k = $('#ms-k')?.value; if(isNaN(v) || v <= 0) return toast('Escribe la medida en cm');
       db.measures = (Array.isArray(db.measures) ? db.measures : []).filter(x => !(x.k === k && x.date === today())); db.measures.push({date: today(), k, v}); saveNow(); render(); toast('Medida guardada'); break; }
     case 'check-update': navigator.serviceWorker?.getRegistration?.().then(r => r ? r.update() : null).then(() => toast(navigator.onLine ? 'Revisé: si hay una versión nueva te aviso aquí abajo' : 'Sin conexión: lo reviso cuando vuelva el internet'), () => toast('No se pudo revisar ahora')); break;
-    case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = seedRoutines(blankDB()); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
+    case 'wipe': { try{ const raw = localStorage.getItem(KEY); if(raw) mirror(raw, `${today()} antes de borrar ${nowHM()}`); }catch(e){} db = blankDB(); db.seenVersion = APP_VERSION; saveNow(); applyTheme(); go('hoy'); toast('Datos borrados (queda una copia en Copias automáticas)'); break; }
   }
 });
 function toastUndoSync(){
@@ -2662,7 +2636,7 @@ setInterval(() => {
 
 /* ================= SBL: rutinas a tu medida con el motor de SBL~Tree =================
    El motor (../sbl-tree/engine.js) calcula volumen por músculo, RIR y arma la rutina con un split ya hecho.
-   Las rutinas SBL se agregan aparte (llevan "sbl"); la rutina base full Body nunca se toca. */
+   Las rutinas SBL se agregan aparte (llevan "sbl"); tus otras rutinas nunca se tocan. */
 const SBLE = window.SBLEngine || null;
 const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
@@ -2687,13 +2661,13 @@ function showSBL(pre){
   const P = Object.assign(sblProfile(), pre ? sblClean(pre) : {});
   const hasOld = db.routines.some(r => r.sbl);
   const w = sheet(`<div class="row"><h2 class="h-sec">Rutina SBL a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tu rutina base no se toca.</p>
+    <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tus otras rutinas no se tocan.</p>
     <button class="btn" data-act="templates">${ICON.copy} Plantillas verificadas (full body semi-maximalista / minimalista)</button>
     <div id="sbl-body" class="stack"></div>`, null, 'Rutina SBL');
   const body = w.querySelector('#sbl-body');
   const draw = () => {
     const splits = SBLE.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
-    const g = SBLE.generate(P), sp = g.split;
+    const g = SBLE.generate({...P, avoid: unavail()}), sp = g.split;
     body.innerHTML = `<div class="grid-2">
       ${sblSel('level', 'Experiencia', SBLE.LEVELS.map(l => [l.id, l.name]), P)}
       ${sblSel('days', 'Días por semana', [2,3,4,5,6].map(d => [d, `${d} días`]), P)}
@@ -2728,7 +2702,7 @@ function showSBL(pre){
   draw();
 }
 function createSBL(P, replace){
-  const g = SBLE.generate(P), snap = JSON.stringify(db), plan = uid();
+  const g = SBLE.generate({...P, avoid: unavail()}), snap = JSON.stringify(db), plan = uid();
   if(replace) db.routines = db.routines.filter(r => !r.sbl);
   const made = g.days.map((d, i) => ({id: uid(), sbl: plan, name: `SBL ${i + 1} · ${d.name}`, note: `${g.split.name} · RIR ${g.ind.rir[0]}–${g.ind.rir[1]}`, editedAt: Date.now(),
     exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t,
@@ -2776,7 +2750,7 @@ function sblProfileCard(){
 /* ================= Parche SBL 2: plantillas, cambiar ejercicio, técnica, calentamiento, discos, análisis ================= */
 function createTemplate(id){
   if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
-  const r = SBLE.template(id, sblProfile()); if(!r) return;
+  const r = SBLE.template(id, {...sblProfile(), avoid: unavail()}); if(!r) return;
   const snap = JSON.stringify(db);
   const rt = {id: uid(), sbl: 'tpl-' + id, name: r.template.name, note: r.template.why, editedAt: Date.now(), freq: r.template.freq || 2,
     exercises: r.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))};
@@ -2814,7 +2788,7 @@ const techNote = name => (db.tech || {})[techKey(name)] || '';
 function setTechNote(name, txt){ db.tech = db.tech || {}; const k = techKey(name); txt = String(txt || '').trim().slice(0, 300); if(txt) db.tech[k] = txt; else delete db.tech[k]; save(); }
 function exTools(s, ex, live){
   if(!SBLE || !ex.name.trim()) return '';
-  const lib = SBLE.libOf(ex.name), c = SBLE.cue(lib ? lib.n : ex.name), alts = SBLE.alternatives(ex.name);
+  const lib = SBLE.libOf(ex.name), c = SBLE.cue(lib ? lib.n : ex.name), alts = SBLE.alternatives(ex.name).filter(a => !isUnavail(a.n));
   const top = ex.sets.map(st => ({w: num(st.w), u: st.u})).filter(x => !isNaN(x.w) && (x.u === 'kg' || x.u === 'lb')).sort((a, b) => b.w - a.w)[0];
   const bits = [];
   const tn = techNote(ex.name);
@@ -2827,6 +2801,7 @@ function exTools(s, ex, live){
   if(window.SBLFigures || window.SBLPhotos || window.SBLTikTok) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
+  if(!s.finished || isRoutine(s)) btns.push(`<button class="link" data-act="unavail-ex" data-ex="${ex.id}" title="No hay este ejercicio o su máquina en tu gimnasio: se cambia por otro del mismo músculo y patrón">No disponible</button>`);
   if(live && lib && lib.t === 'c' && top && !ex.sets.some(st => st.t === 'c')) btns.push(`<button class="link" data-act="warmup" data-ex="${ex.id}">+ Calentamiento</button>`);
   if(top && top.w > 20) btns.push(`<button class="link" data-act="plates" data-ex="${ex.id}">Discos</button>`);
   if(btns.length) bits.push(`<div class="row" style="gap:12px">${btns.join('')}</div>`);
@@ -2858,12 +2833,60 @@ function showExec(exId){
 }
 function showSwap(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
-  const alts = SBLE.alternatives(ex.name);
+  const alts = SBLE.alternatives(ex.name).filter(a => !isUnavail(a.n));
   const w = sheet(`<div class="row"><h2 class="h-sec">Cambiar ${esc(ex.name)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <p class="muted" style="margin:0;font-size:13px">Mismo músculo. Se conservan tus series; la nota se reemplaza por la técnica del nuevo ejercicio.</p>
     <div class="stack" style="gap:6px">${alts.map(a => { const c = SBLE.cue(a.n); return `<button class="hist-item" data-pick="${esc(a.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(a.n)}</div><div class="s">${esc(c ? c.cue : '')}</div></div><span class="chip ${a.t === 's' ? 'mejoro' : 'igual'}">${a.t === 's' ? 'estirado' : a.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`; }).join('')}</div>`, null, 'Cambiar ejercicio');
   w.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(!b) return; const snap = JSON.stringify(db), L = SBLE.libOf(b.dataset.pick);
     ex.name = L.n; ex.m = L.m; ex.t = L.t; touch(s); saveNow(); closeSheets(); render(); toastUndo(`Cambiado por ${L.n}`, snap); });
+}
+/* ================= Ejercicios no disponibles en tu gimnasio =================
+   Lista compartida con SBL~Tree (misma clave «sbl-unavail», que SBL~Tree respalda en su nube) y guardada también aquí,
+   para que viaje en tus respaldos de Astra. Gana la copia más reciente ({at, list}).
+   Marcar un ejercicio lo cambia en esa rutina y en todas las demás por el mejor sustituto del motor SBL:
+   mismo músculo y patrón de movimiento, sin la misma máquina. Las sesiones terminadas nunca se tocan. */
+const UNAV_KEY = 'sbl-unavail';
+const unavail = () => (db.unavail && db.unavail.list) || [];
+const unavKey = n => SBLE ? SBLE.avoidKey(n) : String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function isUnavail(n){ if(!n || !unavail().length) return false; const k = unavKey(n); return unavail().some(x => unavKey(x) === k); }
+function pushUnavail(){ db.unavail = {at: Date.now(), list: unavail().slice()}; try{ localStorage.setItem(UNAV_KEY, JSON.stringify(db.unavail)); }catch(e){} }
+function setUnavail(list){ const seen = new Set(), out = []; for(const n of list){ const k = unavKey(n); if(k && !seen.has(k)){ seen.add(k); out.push(n); } } db.unavail = {at: Date.now(), list: out}; pushUnavail(); }
+function syncUnavail(){
+  let sh = null; try{ sh = JSON.parse(localStorage.getItem(UNAV_KEY) || 'null'); }catch(e){}
+  const mine = db.unavail || {at: 0, list: []};
+  if(sh && Array.isArray(sh.list) && (+sh.at || 0) > (mine.at || 0)){ db.unavail = {at: +sh.at, list: sh.list.map(String).filter(Boolean).slice(0, 300)}; return true; }
+  if(mine.at && (!sh || (+sh.at || 0) < mine.at)) try{ localStorage.setItem(UNAV_KEY, JSON.stringify(mine)); }catch(e){}
+  return false;
+}
+/* cambia en una rutina (o sesión en curso) los ejercicios no disponibles; only = id de un solo ejercicio */
+function applyUnavail(c, only){
+  const out = {done: 0, missing: [], pairs: []}; if(!c || !SBLE || !unavail().length || (c.finished && !isRoutine(c))) return out;
+  const P = db.profile.sbl || {}, res = SBLE.replaceUnavailable(c.exercises.map(e => ({n: e.name, m: e.m, t: e.t})), {avoid: unavail(), equip: P.equip, gear: P.gear});
+  for(const r of res){ const ex = c.exercises[r.i]; if(only && ex.id !== only) continue;
+    if(!r.to){ out.missing.push(r.from); continue; }
+    ex.name = r.to.n; ex.m = r.to.m; ex.t = r.to.t;
+    /* otra máquina: se conservan series y reps, el peso se vuelve a buscar */
+    ex.sets = (ex.sets.length ? ex.sets : [{reps: '8'}]).map(st => ({...st, w: '', u: st.u === 'pl' || st.u === 'indf' ? dispUnit() : st.u || dispUnit()}));
+    ex.note = `en lugar de ${r.from}`; out.done++; out.pairs.push([r.from, r.to.n]); }
+  if(out.done) touch(c);
+  return out;
+}
+function markUnavailable(exId){
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  const [s, ex] = findEx(exId); if(!ex || !ex.name.trim()) return;
+  const snap = JSON.stringify(db), name = ex.name.trim();
+  setUnavail([...unavail(), name]); /* tal como lo llamas; el motor lo reconoce por apodo */
+  const here = applyUnavail(s, isRoutine(s) ? null : ex.id);
+  let others = 0; for(const r of db.routines) if(r !== s) others += applyUnavail(r).done;
+  saveNow(); render();
+  const to = here.pairs.find(([f]) => f === name);
+  toastUndo(to ? `${name} no disponible → ${to[1]}${others ? ` (también en ${others} ejercicio${others > 1 ? 's' : ''} de otras rutinas)` : ''}` : `${name} marcado como no disponible; no hay otro del mismo músculo: elígelo tú`, snap);
+}
+function unavailCard(){
+  const l = unavail(); if(!l.length) return '';
+  return `<section class="card stack"><div class="row"><h2 class="h-sec">No disponibles en tu gimnasio</h2><span class="spacer"></span><button class="btn sm ghost" data-act="unavail-clear">Quitar todos</button></div>
+    <p class="muted" style="margin:0;font-size:13px">Las rutinas, plantillas y rutinas SBL los cambian solos por otro del mismo músculo y patrón. También aplica en SBL~Tree.</p>
+    <div class="chips">${l.map(n => `<button class="chip-b" data-act="unavail-back" data-n="${esc(n)}" title="Volver a disponible">${esc(n)} ✕</button>`).join('')}</div></section>`;
 }
 function addWarmup(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
@@ -2884,7 +2907,7 @@ function showAddByMuscle(){
   if(!SBLE) return;
   const w = sheet(`<div class="row"><h2 class="h-sec">Agregar por músculo</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <div class="chips" id="abm-m">${Object.entries(SBLE.MUSCLES).map(([m, n], i) => `<button type="button" class="chip-b" data-m="${m}" aria-pressed="${i === 0}">${esc(n)}</button>`).join('')}</div><div class="stack" id="abm-l" style="gap:6px"></div>`, null, 'Agregar por músculo');
-  const draw = m => { w.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); w.querySelector('#abm-l').innerHTML = SBLE.LIB.filter(e => e.m === m).map(e => `<button class="hist-item" data-add="${esc(e.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(e.n)}</div><div class="s">${esc((SBLE.cue(e.n) || {}).cue || '')}</div></div><span class="chip ${e.t === 's' ? 'mejoro' : 'igual'}">${e.t === 's' ? 'estirado' : e.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`).join(''); };
+  const draw = m => { w.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); w.querySelector('#abm-l').innerHTML = SBLE.LIB.filter(e => e.m === m && !isUnavail(e.n)).map(e => `<button class="hist-item" data-add="${esc(e.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(e.n)}</div><div class="s">${esc((SBLE.cue(e.n) || {}).cue || '')}</div></div><span class="chip ${e.t === 's' ? 'mejoro' : 'igual'}">${e.t === 's' ? 'estirado' : e.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`).join(''); };
   draw(Object.keys(SBLE.MUSCLES)[0]);
   w.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if(m) return draw(m.dataset.m);
     const a = e.target.closest('[data-add]'); if(!a) return; closeSheets(); setTimeout(() => { const inp = $('#new-ex'); if(inp){ inp.value = a.dataset.add; addExercise(); const [s, ex] = findEx(currentS()?.exercises.slice(-1)[0]?.id); const L = SBLE.libOf(a.dataset.add); if(ex && L){ ex.m = L.m; ex.t = L.t; saveNow(); } } }, 220); });
@@ -2992,6 +3015,7 @@ function playIntro(force){
 }
 
 /* ================= Inicio ================= */
+if(syncUnavail()) saveNow();
 applyTheme();
 try{ history.replaceState({v:'hoy'}, ''); }catch(e){}
 render();

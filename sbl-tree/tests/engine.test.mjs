@@ -94,9 +94,9 @@ test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () =
   const fs = await import('node:fs'); require('../photos.js'); require('../ideas.js');
   const P = globalThis.SBLPhotos, src = fs.readFileSync(new URL('../photos.js', import.meta.url), 'utf8');
   const map = JSON.parse(src.slice(src.indexOf('const MAP = ') + 12, src.indexOf('};', src.indexOf('const MAP = ')) + 1));
-  const astra = fs.readFileSync(new URL('../../astra-hiks/index.html', import.meta.url), 'utf8');
+  require('../exinfo.js'); /* apodos de Astra (Reverse Curl, Kelsos…) → ejercicio de la biblioteca */
   for(const [n, id] of Object.entries(map)){
-    assert.ok(E.LIB.some(e => e.n === n) || astra.includes(`['${n}',`), n);
+    assert.ok(E.LIB.some(e => e.n === n) || E.libOf(n) || ['Bicep Curl'].includes(n), n); /* «Bicep Curl»: nombre de Astra sin equivalente exacto en la biblioteca */
     for(const i of [0, 1]) assert.ok(fs.existsSync(new URL(`../img/ex/${id}-${i}.webp`, import.meta.url)), id);
     assert.equal(P.photoOf(n), id);
   }
@@ -261,4 +261,29 @@ test('fase 5: rutinas siempre completas y filtros técnicos con efecto', () => {
   assert.equal(E.generate({...base, meso: 4}).meso.length, 5);
   assert.ok(E.generate(base).days.every(d => d.ex.filter(e => e.warm).length <= 1 && d.warm));
   assert.ok(E.generate({...base, warm: ''}).days.every(d => !d.warm && !d.ex.some(e => e.warm)));
+});
+test('no disponible: el sustituto respeta músculo y patrón, y evita la misma máquina', () => {
+  const pairs = [['Jalón al pecho', 'jalon'], ['Elevación lateral en máquina', 'elevacion'], ['Sentadilla hack o péndulo', 'sentadilla'], ['Pushdown con cuerda', 'ext-codo']];
+  for(const [n, pat] of pairs){ const r = E.replacement(n), L = E.libOf(n);
+    assert.ok(r, n); assert.equal(r.m, L.m, n); assert.equal(E.patternOf(r.n), pat, `${n} → ${r.n}`); assert.notEqual(r.n, n); }
+  assert.ok(!/hack|p[eé]ndulo/i.test(E.replacement('Sentadilla hack o péndulo').n));
+  assert.ok(!/^Extensión de rodilla/.test(E.replacement('Extensión de rodilla reclinado').n));
+  // apodos (Kelsos → Kelso shrug) y nombres sin músculo conocido
+  assert.equal(E.libOf(E.replacement('Kelsos').n).m, E.libOf('Kelso shrug').m);
+  assert.equal(E.replacement('Ejercicio inventado xyz'), null);
+});
+test('no disponible: generate, template y adapt nunca lo usan; replaceUnavailable no repite', () => {
+  for(const sp of E.SPLITS.filter(s => s.days === 4)){
+    const g0 = E.generate({days: 4, split: sp.id}), avoid = g0.days.flatMap(d => d.ex.map(e => e.n)).slice(0, 6);
+    const g1 = E.generate({days: 4, split: sp.id, avoid});
+    const names = g1.days.flatMap(d => d.ex.map(e => e.n));
+    for(const a of avoid) assert.ok(!names.includes(a), `${sp.id}: ${a} sigue`);
+  }
+  const t = E.template('semimax', {avoid: ['Jalón al pecho', 'kelsos']}).ex.map(e => e.n);
+  assert.ok(!t.includes('Jalón al pecho') && !t.includes('Kelso shrug')); assert.equal(new Set(t).size, t.length);
+  const r = E.replaceUnavailable([{n: 'Jalón al pecho'}, {n: 'Jalón a una mano arrodillado'}, {n: 'Press de banca'}], {avoid: ['Jalón al pecho']});
+  assert.equal(r.length, 1); assert.notEqual(r[0].to.n, 'Jalón a una mano arrodillado');
+  // un cambio elegido a mano hacia un ejercicio no disponible se ignora
+  const g0 = E.generate({days: 4, split: 'ul4'}), alt = E.alternatives(g0.days[0].ex[0].n)[0].n;
+  assert.notEqual(E.generate({days: 4, split: 'ul4', swaps: {'0-0': alt}, avoid: [alt]}).days[0].ex[0].n, alt);
 });
