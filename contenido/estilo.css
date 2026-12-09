@@ -1,0 +1,73 @@
+/* Estilo compartido de los carruseles SBL: minimalista, alto contraste, una idea por imagen.
+   Lienzo 1080 × 1920 (modo foto de TikTok). Margen derecho amplio: ahí van los botones de TikTok. */
+@font-face{font-family:'Display';font-weight:800;src:url(../astra-hiks/fonts/display-800.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:400;src:url(../astra-hiks/fonts/archivo-400.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:500;src:url(../astra-hiks/fonts/archivo-500.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:600;src:url(../astra-hiks/fonts/archivo-600.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:700;src:url(../astra-hiks/fonts/archivo-700.woff2) format('woff2')}
+@font-face{font-family:'Mono';font-weight:500;src:url(../astra-hiks/fonts/mono-500.woff2) format('woff2')}
+@font-face{font-family:'Mono';font-weight:700;src:url(../astra-hiks/fonts/mono-700.woff2) format('woff2')}
+:root{--bg:#f4f1ea;--card:#ffffff;--ink:#14201a;--soft:#4f5f55;--faint:#8a968e;--line:#e2ddd2;--leaf:#17773f;--leaf-bg:#e3f1e7;--hot:#e2552f;--hot-bg:#fbe6dd;
+  --fig-body:#22302a;--fig-bg:#ffffff;--surface:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc;font-family:Archivo,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.s{width:1080px;height:1920px;position:relative;overflow:hidden;margin:0 auto 40px;background:var(--bg);padding:190px 130px 400px 84px;display:flex;flex-direction:column;justify-content:center}
+.s.dark{background:var(--ink);color:#f4f1ea}
+.bar{position:absolute;top:104px;left:84px;right:84px;display:flex;align-items:center;gap:14px;font:600 28px/1 Archivo;color:var(--soft)}
+.bar .tag{font:700 24px/1 Mono;color:#fff;background:var(--leaf);padding:9px 13px;border-radius:9px}
+.bar .sp{flex:1}.bar .pg{font:700 26px/1 Mono;color:var(--faint)}
+.dark .bar{color:#b9c4bc}.dark .bar .pg{color:#7d8a82}
+.prog{position:absolute;left:84px;right:84px;bottom:360px;height:6px;border-radius:6px;background:var(--line)}
+.prog i{display:block;height:100%;border-radius:6px;background:var(--leaf)}
+.dark .prog{background:#2c3a32}
+.src{position:absolute;left:84px;right:130px;bottom:280px;font:500 22px/1.4 Mono;color:var(--faint)}
+.src b{color:var(--soft)}
+.dark .src{color:#7d8a82}.dark .src b{color:#b9c4bc}
+.k{font:700 28px/1 Mono;color:var(--leaf);letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px}
+h1,h2{font-family:Display,Impact,sans-serif;font-weight:800;text-transform:uppercase;line-height:.92}
+h1{font-size:150px}
+h2{font-size:112px;margin-bottom:30px}
+.g{color:var(--leaf)}.h{color:var(--hot)}
+.dark .g{color:#7fdca0}
+.t{font:500 44px/1.3 Archivo;color:var(--soft)}
+.t b{color:var(--ink);font-weight:700}
+.dark .t{color:#c9d3cc}.dark .t b{color:#fff}
+.sm{font:500 32px/1.35 Archivo;color:var(--soft)}
+.sm b{color:var(--ink)}
+.mt{margin-top:44px}.mt2{margin-top:26px}.mt3{margin-top:70px}
+.card{background:var(--card);border-radius:32px;padding:36px 40px;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:22px}
+.col{flex:1;min-width:0}
+/* figuras de ejercicio */
+.fig{background:var(--card);border-radius:28px;padding:10px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 0 var(--line)}
+.fig .f{width:100%;height:440px}
+.fig .f svg{display:block;width:100%;height:100%}
+.fig.sm .f{height:280px}
+.fig .cap{font:700 30px/1.15 Archivo;text-align:center;padding:4px 10px 0}
+.fig .cap small{display:block;font:500 24px/1.3 Archivo;color:var(--soft);margin-top:6px}
+.fig .stat{font:800 64px/1 Display;color:var(--hot);margin:12px 0 6px}
+.badge{display:inline-block;font:700 26px/1 Mono;padding:10px 14px;border-radius:10px;background:var(--leaf-bg);color:var(--leaf)}
+.badge.h{background:var(--hot-bg);color:var(--hot)}
+.big{font:800 200px/.85 Display}
+.num{font:800 120px/.9 Display}
+.lbl{font:700 26px/1.2 Mono;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+/* lista con figura pequeña */
+.ex{display:grid;grid-template-columns:108px 1fr auto;gap:22px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}
+.ex:first-child{border-top:0}
+.ex .f{width:108px;height:104px;border-radius:16px;overflow:hidden;background:#f4f1ea}
+.ex .f svg{width:108px;height:104px;display:block}
+.ex .n{font:700 33px/1.12 Archivo}
+.ex .n small{display:block;font:500 24px/1.25 Archivo;color:var(--soft);margin-top:3px}
+.ex .r{font:700 32px/1.1 Mono;color:var(--leaf);text-align:right;white-space:nowrap}
+.ex .r small{display:block;font:500 23px/1.3 Mono;color:var(--faint)}
+.step{display:grid;grid-template-columns:84px 1fr;gap:20px;align-items:baseline;padding:18px 0;border-top:2px solid var(--line);font:500 38px/1.25 Archivo;color:var(--soft)}
+.step:first-child{border-top:0}
+.step i{font:800 64px/.9 Display;color:var(--leaf);font-style:normal}
+.step b{color:var(--ink)}
+.swipe{font:700 36px/1 Archivo;color:var(--leaf)}
+.handles{display:flex;flex-wrap:wrap;gap:10px}
+.handles span{font:600 24px/1 Mono;padding:11px 14px;border-radius:10px;background:var(--card);color:var(--soft);box-shadow:0 2px 0 var(--line)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.vs .card{padding:30px}
+.x{color:var(--hot)}.ok{color:var(--leaf)}
+svg text{font-family:Mono}

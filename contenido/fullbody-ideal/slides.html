@@ -1,286 +1,171 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>El día de full body ideal · carrusel SBL</title>
-<style>
-@font-face{font-family:'Display';font-weight:800;src:url(../../astra-hiks/fonts/display-800.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-weight:400;src:url(../../astra-hiks/fonts/archivo-400.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-weight:500;src:url(../../astra-hiks/fonts/archivo-500.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-weight:600;src:url(../../astra-hiks/fonts/archivo-600.woff2) format('woff2')}
-@font-face{font-family:'Archivo';font-weight:700;src:url(../../astra-hiks/fonts/archivo-700.woff2) format('woff2')}
-@font-face{font-family:'Mono';font-weight:500;src:url(../../astra-hiks/fonts/mono-500.woff2) format('woff2')}
-@font-face{font-family:'Mono';font-weight:700;src:url(../../astra-hiks/fonts/mono-700.woff2) format('woff2')}
-:root{--bg:#08110c;--bg2:#0e1d15;--surf:#122219;--surf2:#183024;--line:#264233;--fg:#eef5f0;--muted:#9fb8a8;--leaf:#67d18d;--leaf2:#a6e8bd;--gold:#ffd35a;--coral:#ff8a72;--ink:#06170d}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;font-family:Archivo,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased}
-.s{width:1080px;height:1920px;position:relative;overflow:hidden;margin:0 auto 40px;padding:200px 84px 0;
-  background:radial-gradient(1100px 900px at 85% 8%,rgba(103,209,141,.16),transparent 60%),radial-gradient(900px 800px at 0% 100%,rgba(255,211,90,.07),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));display:flex;flex-direction:column}
-.s::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:54px 54px;pointer-events:none;mask-image:linear-gradient(180deg,#000 0,transparent 75%)}
-.top{position:absolute;top:92px;left:84px;right:84px;display:flex;align-items:center;gap:16px;font:600 27px/1 Archivo;color:var(--muted);letter-spacing:.02em}
-.top .tag{font:700 24px/1 Mono;color:var(--ink);background:var(--leaf);padding:9px 14px;border-radius:10px;letter-spacing:.04em}
-.top .sp{flex:1}
-.top .pg{font:700 26px/1 Mono;color:var(--leaf2)}
-.dots{position:absolute;left:84px;right:84px;bottom:370px;display:flex;gap:10px}
-.dots i{flex:1;height:7px;border-radius:9px;background:rgba(255,255,255,.12)}
-.dots i.on{background:var(--leaf)}
-.src{position:absolute;left:84px;right:84px;bottom:262px;font:500 23px/1.4 Mono;color:#7f9a89;letter-spacing:-.01em}
-.src b{color:var(--leaf2);font-weight:700}
-.k{font:700 30px/1 Mono;color:var(--leaf);letter-spacing:.06em;text-transform:uppercase;margin-bottom:26px}
-h1,h2{font-family:Display,Impact,sans-serif;font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:.005em}
-h1{font-size:160px}
-h2{font-size:118px;margin-bottom:26px}
-.hl{color:var(--leaf)}.gold{color:var(--gold)}.cor{color:var(--coral)}
-.lead{font:500 44px/1.28 Archivo;color:#d6e4da;max-width:880px}
-.lead b{color:var(--fg);font-weight:700}
-.card{background:linear-gradient(180deg,rgba(24,48,36,.92),rgba(18,34,25,.92));border:2px solid var(--line);border-radius:34px;padding:38px 42px}
-.mt{margin-top:40px}.mt2{margin-top:28px}
-.row{display:flex;gap:24px;align-items:stretch}
-.big{font:800 190px/.85 Display;color:var(--leaf)}
-.mono{font-family:Mono}
-.pill{display:inline-block;font:700 28px/1 Mono;padding:12px 18px;border-radius:14px;background:rgba(103,209,141,.14);color:var(--leaf2);border:2px solid rgba(103,209,141,.35)}
-.list{list-style:none;display:flex;flex-direction:column;gap:22px}
-.list li{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:start;font:500 38px/1.25 Archivo;color:#dce8e0}
-.list li .n{font:800 60px/.9 Display;color:var(--leaf);text-align:center}
-.list li b{color:var(--fg)}
-.note{font:500 31px/1.35 Archivo;color:var(--muted)}
-.note b{color:var(--gold);font-weight:700}
-.rule{display:flex;gap:22px;align-items:center;background:rgba(255,211,90,.1);border:2px solid rgba(255,211,90,.45);border-radius:26px;padding:26px 32px;font:600 36px/1.28 Archivo;color:#fff3cf}
-.rule .ic{font:800 64px/1 Display;color:var(--gold)}
-table{width:100%;border-collapse:separate;border-spacing:0}
-th{font:700 25px/1.2 Mono;color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.05em;padding:0 0 16px}
-td{font:500 34px/1.2 Archivo;padding:20px 0;border-top:2px solid var(--line);vertical-align:middle}
-td.n{font:700 38px/1 Mono;color:var(--leaf2);white-space:nowrap}
-.ex{display:grid;grid-template-columns:62px 1fr auto;gap:18px;align-items:center;padding:17px 0;border-top:2px solid var(--line)}
-.ex:first-child{border-top:0}
-#s9 .ex{padding:12px 0}#s9 .ex .nm{font-size:31px}#s9 .ex .nm small{font-size:23px}
-.ex .i{font:800 50px/1 Display;color:var(--leaf);text-align:center}
-.ex .nm{font:700 34px/1.12 Archivo}
-.ex .nm small{display:block;font:500 25px/1.3 Archivo;color:var(--muted);margin-top:4px}
-.ex .rx{font:700 31px/1.1 Mono;color:var(--gold);text-align:right;white-space:nowrap}
-.ex .rx small{display:block;font:500 22px/1.3 Mono;color:var(--muted)}
-.cta{display:flex;gap:18px;flex-wrap:wrap}
-.cta span{font:700 32px/1 Archivo;padding:22px 28px;border-radius:999px;background:var(--leaf);color:var(--ink)}
-.cta span.o{background:transparent;color:var(--fg);border:2px solid var(--line)}
-.handles{display:flex;flex-wrap:wrap;gap:12px}
-.handles span{font:600 25px/1 Mono;color:#cfe0d5;padding:12px 15px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
-.swipe{display:flex;align-items:center;gap:18px;font:700 36px/1 Archivo;color:var(--leaf)}
-.swipe svg{width:70px;height:40px}
-svg text{font-family:Mono}
-.card svg{width:100%;height:auto;display:block}
-</style>
-</head>
-<body>
+<html lang="es"><head><meta charset="utf-8"><title>El día de full body ideal · carrusel SBL</title>
+<link rel="stylesheet" href="../estilo.css">
+<script src="../../sbl-tree/engine.js"></script><script src="../../sbl-tree/exinfo.js"></script><script src="../../sbl-tree/visual.js"></script><script src="../../sbl-tree/figures.js"></script>
+</head><body>
 
-<!-- 1 · GANCHO -->
-<section class="s" id="s1">
-  <div class="top"><span class="tag">SBL</span>Ciencia del full body<span class="sp"></span><span class="pg">01/10</span></div>
-  <div class="k" style="margin-top:40px">Guárdalo antes de tu próximo entreno</div>
-  <h1>Tu día de<br><span class="hl">full body</span><br>está mal<br>programado</h1>
-  <p class="lead mt">Y no es por falta de ganas. Son <b>10 decisiones</b> que deciden si una sesión <b>construye músculo</b>… o solo te cansa.</p>
-  <svg class="mt" viewBox="0 0 912 190" width="912" height="190" aria-hidden="true">
-    <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#67d18d"/><stop offset="1" stop-color="#ffd35a"/></linearGradient></defs>
-    <rect x="0" y="96" width="912" height="18" rx="9" fill="#1d3428"/>
-    <rect x="0" y="96" width="912" height="18" rx="9" fill="url(#g1)" opacity=".9"/>
-    <g font-size="25" fill="#9fb8a8">
-      <circle cx="10" cy="105" r="17" fill="#67d18d"/><text x="0" y="62">0'</text><text x="0" y="170" fill="#eef5f0" font-weight="700">Calentar</text>
-      <circle cx="230" cy="105" r="17" fill="#7fd98a"/><text x="214" y="62">8'</text><text x="200" y="170" fill="#eef5f0" font-weight="700">Prioridad</text>
-      <circle cx="470" cy="105" r="17" fill="#b5dd77"/><text x="446" y="62">30'</text><text x="420" y="170" fill="#eef5f0" font-weight="700">Estirados</text>
-      <circle cx="700" cy="105" r="17" fill="#e8d763"/><text x="676" y="62">55'</text><text x="650" y="170" fill="#eef5f0" font-weight="700">Brazos</text>
-      <circle cx="896" cy="105" r="17" fill="#ffd35a"/><text x="850" y="62">70'</text><text x="912" y="170" fill="#ffd35a" font-weight="700" text-anchor="end">Progresar</text>
+<!-- 1 · gancho -->
+<section class="s">
+  <div class="bar"><span class="tag">SBL</span>Full body con ciencia<span class="sp"></span><span class="pg">1/10</span></div>
+  <div class="k">Guárdalo para tu próximo entreno</div>
+  <h1>El día de<br><span class="g">full body</span><br>ideal</h1>
+  <p class="t mt2">9 decisiones que separan una sesión que <b>construye músculo</b> de una que solo cansa.</p>
+  <div class="row mt">
+    <div class="fig sm col"><div class="f" data-fig="Sentadilla hack o péndulo"></div></div>
+    <div class="fig sm col"><div class="f" data-fig="Jalón al pecho"></div></div>
+    <div class="fig sm col"><div class="f" data-fig="Curl femoral sentado"></div></div>
+  </div>
+  <p class="swipe mt">Desliza →</p>
+  <div class="prog"><i style="width:10%"></i></div>
+</section>
+
+<!-- 2 · frecuencia -->
+<section class="s">
+  <div class="bar"><span class="tag">01</span>Por qué full body<span class="sp"></span><span class="pg">2/10</span></div>
+  <h2>Reparte,<br>no <span class="g">acumules</span></h2>
+  <p class="t">Mismo volumen semanal = crecimiento parecido. Pero en una sola sesión, <b>pasado de ~11 series por músculo casi no suman</b>.</p>
+  <div class="card mt">
+    <p class="lbl">1 día por semana</p>
+    <svg viewBox="0 0 780 90" width="100%" class="mt2"><rect x="0" y="10" width="540" height="70" rx="16" fill="#17773f"/><rect x="546" y="10" width="234" height="70" rx="16" fill="#e2552f"/>
+      <text x="24" y="56" font-size="30" font-weight="700" fill="#fff">15 series</text><text x="663" y="56" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">no suman</text></svg>
+    <p class="lbl mt">3 días por semana</p>
+    <svg viewBox="0 0 780 90" width="100%" class="mt2"><g fill="#17773f"><rect x="0" y="10" width="252" height="70" rx="16"/><rect x="264" y="10" width="252" height="70" rx="16"/><rect x="528" y="10" width="252" height="70" rx="16"/></g>
+      <g font-size="30" font-weight="700" fill="#fff"><text x="24" y="56">5 series</text><text x="288" y="56">5 series</text><text x="552" y="56">5 series</text></g></svg>
+  </div>
+  <p class="sm mt">Full body ×3: cada serie llega <b>fresca</b>.</p>
+  <div class="src"><b>Fuentes</b> · Schoenfeld 2019 · Pelland 2025 · Remmert 2025 (preprint)</div>
+  <div class="prog"><i style="width:20%"></i></div>
+</section>
+
+<!-- 3 · volumen -->
+<section class="s">
+  <div class="bar"><span class="tag">02</span>Volumen<span class="sp"></span><span class="pg">3/10</span></div>
+  <h2>¿Cuántas<br>series <span class="g">por día</span>?</h2>
+  <p class="t">Por músculo, en cada sesión de full body:</p>
+  <div class="mt" style="display:flex;flex-direction:column;gap:22px">
+    <div class="card row" style="align-items:center"><div class="num g" style="width:300px">2–3</div><div><b style="font-size:42px">Principiante</b><p class="sm">6–9 series a la semana</p></div></div>
+    <div class="card row" style="align-items:center"><div class="num g" style="width:300px">3–5</div><div><b style="font-size:42px">Intermedio</b><p class="sm">9–15 a la semana</p></div></div>
+    <div class="card row" style="align-items:center"><div class="num h" style="width:300px">4–6</div><div><b style="font-size:42px">Avanzado</b><p class="sm">12–18 a la semana</p></div></div>
+  </div>
+  <p class="sm mt">¿No te recuperas? No necesitas más series: <b>necesitas mejores series</b>.</p>
+  <div class="src"><b>Fuentes</b> · Schoenfeld 2017 (dosis-respuesta) · Pelland 2025</div>
+  <div class="prog"><i style="width:30%"></i></div>
+</section>
+
+<!-- 4 · orden -->
+<section class="s">
+  <div class="bar"><span class="tag">03</span>Orden<span class="sp"></span><span class="pg">4/10</span></div>
+  <h2>Lo primero<br><span class="g">rinde más</span></h2>
+  <p class="t">El orden casi no cambia cuánto crece el músculo, pero sí <b>cuánto levantas</b>. Pon primero lo que más te importa… y rótalo.</p>
+  <div class="row mt">
+    <div class="card col"><p class="lbl">Día A</p><p class="sm mt2"><b style="color:var(--leaf)">1 · Pierna</b><br>2 · Tirón<br>3 · Empuje<br>4 · Brazos</p></div>
+    <div class="card col"><p class="lbl">Día B</p><p class="sm mt2"><b style="color:var(--leaf)">1 · Tirón</b><br>2 · Empuje<br>3 · Pierna<br>4 · Brazos</p></div>
+    <div class="card col"><p class="lbl">Día C</p><p class="sm mt2"><b style="color:var(--leaf)">1 · Empuje</b><br>2 · Pierna<br>3 · Tirón<br>4 · Brazos</p></div>
+  </div>
+  <p class="sm mt">¿Un músculo rezagado? Que vaya <b>primero</b> en dos de tus tres días.</p>
+  <div class="src"><b>Fuentes</b> · Simão 2012 (orden de ejercicios) · SBL~Tree, tema «Orden»</div>
+  <div class="prog"><i style="width:40%"></i></div>
+</section>
+
+<!-- 5 · estiramiento -->
+<section class="s">
+  <div class="bar"><span class="tag">04</span>Elección<span class="sp"></span><span class="pg">5/10</span></div>
+  <h2>Carga el<br>músculo <span class="g">estirado</span></h2>
+  <p class="t">La base del SBL: el mismo músculo <b>crece más</b> cuando la parte difícil es la estirada.</p>
+  <div class="row mt">
+    <div class="fig col"><div class="f" data-fig="Curl femoral sentado"></div><div class="stat">Sentado</div><div class="cap">Curl femoral<small>más crecimiento de isquios que acostado · Maeo 2021</small></div></div>
+    <div class="fig col"><div class="f" data-fig="Extensión de tríceps sobre la cabeza (cable)"></div><div class="stat">~+40 %</div><div class="cap">Tríceps sobre la cabeza<small>vs. brazo abajo · Maeo 2023</small></div></div>
+  </div>
+  <div class="src"><b>Fuentes</b> · Maeo 2021, 2023 · Pedrosa 2022 · Wolf 2023</div>
+  <div class="prog"><i style="width:50%"></i></div>
+</section>
+
+<!-- 6 · máquinas -->
+<section class="s">
+  <div class="bar"><span class="tag">05</span>Máquinas y poleas<span class="sp"></span><span class="pg">6/10</span></div>
+  <h2>Máquinas<br><span class="g">no son trampa</span></h2>
+  <p class="t">Peso libre y máquinas: <b>hipertrofia similar</b>. La máquina te deja llegar al fallo sin que el equilibrio te frene.</p>
+  <div class="row mt">
+    <div class="fig col"><div class="f" data-fig="Elevación lateral con cable"></div><div class="cap">Elevación lateral en polea<small>tensión en todo el recorrido</small></div></div>
+    <div class="fig col"><div class="f" data-fig="Jalón al pecho"></div><div class="cap">Jalón al pecho<small>≈ dominadas para crecer</small></div></div>
+  </div>
+  <p class="sm mt">¿No hay la máquina? Usa otra del <b>mismo patrón</b>.</p>
+  <div class="src"><b>Fuentes</b> · Haugen 2023 (metaanálisis peso libre vs. máquinas)</div>
+  <div class="prog"><i style="width:60%"></i></div>
+</section>
+
+<!-- 7 · esfuerzo -->
+<section class="s">
+  <div class="bar"><span class="tag">06</span>Esfuerzo<span class="sp"></span><span class="pg">7/10</span></div>
+  <h2>¿Qué tan<br>cerca del <span class="h">fallo</span>?</h2>
+  <p class="t">Más cerca = algo más de músculo. Pero <b>1–2 reps en reserva</b> crecen casi igual con menos fatiga.</p>
+  <svg viewBox="0 0 866 250" width="100%" class="mt" aria-label="Escala de RIR">
+    <g font-weight="700" text-anchor="middle">
+      <rect x="0" y="0" width="160" height="150" rx="22" fill="#e2ddd2"/><text x="80" y="96" font-size="64" fill="#8a968e">5+</text>
+      <rect x="176" y="0" width="160" height="150" rx="22" fill="#cfe5d6"/><text x="256" y="96" font-size="64" fill="#4f5f55">4</text>
+      <rect x="352" y="0" width="160" height="150" rx="22" fill="#8fc7a2"/><text x="432" y="96" font-size="64" fill="#14201a">3</text>
+      <rect x="528" y="0" width="160" height="150" rx="22" fill="#17773f"/><text x="608" y="96" font-size="58" fill="#fff">1–2</text>
+      <rect x="704" y="0" width="160" height="150" rx="22" fill="#e2552f"/><text x="784" y="96" font-size="64" fill="#fff">0</text>
+      <g font-size="26" font-weight="500" fill="#8a968e"><text x="80" y="200">poco</text><text x="256" y="200">bajo</text><text x="432" y="200">bien</text></g>
+      <text x="608" y="200" font-size="27" fill="#17773f">ideal</text><text x="784" y="200" font-size="27" fill="#e2552f">al final</text>
     </g>
   </svg>
-  <p class="note mt2">Lo que coinciden los creadores SBL más seguidos, <b>contrastado con metaanálisis 2017–2025</b>.</p>
-  <div class="swipe mt2"><span>Desliza</span><svg viewBox="0 0 70 40"><path d="M2 20h60M46 6l16 14-16 14" fill="none" stroke="#67d18d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="sm mt2"><b>Compuestos:</b> RIR 1–3 · <b>Aislamientos:</b> RIR 0–1</p>
+  <div class="src"><b>Fuentes</b> · Robinson 2024 · Refalo 2024</div>
+  <div class="prog"><i style="width:70%"></i></div>
 </section>
 
-<!-- 2 · POR QUÉ FULL BODY -->
-<section class="s" id="s2">
-  <div class="top"><span class="tag">01</span>Por qué full body<span class="sp"></span><span class="pg">02/10</span></div>
-  <h2>La frecuencia<br>no es magia.<br><span class="hl">Es logística.</span></h2>
-  <p class="lead">Con el <b>mismo volumen semanal</b>, entrenar un músculo 1 o 3 veces da una hipertrofia muy parecida. La ventaja real del full body es otra:</p>
-  <div class="card mt">
-    <svg viewBox="0 0 870 410" width="870" height="410" aria-hidden="true">
-      <g font-size="26" fill="#9fb8a8">
-        <text x="0" y="34">Split · 1 día/semana</text>
-        <rect x="0" y="52" width="870" height="64" rx="14" fill="#1d3428"/>
-        <rect x="0" y="52" width="618" height="64" rx="14" fill="#67d18d"/>
-        <rect x="618" y="52" width="252" height="64" rx="14" fill="#ff8a72" opacity=".9"/>
-        <text x="22" y="95" fill="#06170d" font-weight="700" font-size="28">15 series en 1 sesión</text>
-        <text x="744" y="95" fill="#2a0c06" font-weight="700" font-size="26" text-anchor="middle">casi no suman</text>
-        <text x="0" y="200">Full body · 3 días/semana</text>
-        <g fill="#67d18d"><rect x="0" y="218" width="276" height="64" rx="14"/><rect x="297" y="218" width="276" height="64" rx="14"/><rect x="594" y="218" width="276" height="64" rx="14"/></g>
-        <g fill="#06170d" font-weight="700" font-size="28"><text x="22" y="261">5 series</text><text x="319" y="261">5 series</text><text x="616" y="261">5 series</text></g>
-        <text x="0" y="348" fill="#eef5f0" font-size="30" font-weight="700">Mismo volumen. Cada serie llega fresca.</text>
-        <text x="0" y="392" font-size="25">Pasado ~11 series por músculo y sesión, casi no suman.</text>
-      </g>
-    </svg>
+<!-- 8 · reps y descanso -->
+<section class="s">
+  <div class="bar"><span class="tag">07</span>Reps y descanso<span class="sp"></span><span class="pg">8/10</span></div>
+  <h2>Reps libres.<br><span class="g">Descanso,</span> no.</h2>
+  <p class="t">De ~6 a ~30 reps el músculo crece parecido <b>si llegas cerca del fallo</b>.</p>
+  <div class="row mt">
+    <div class="card col"><p class="lbl">Compuestos</p><div class="num g mt2">6–10</div><p class="sm mt2">descansa <b>2–3 min</b></p></div>
+    <div class="card col"><p class="lbl">Aislamientos</p><div class="num g mt2">10–20</div><p class="sm mt2">descansa <b>1.5–2 min</b></p></div>
   </div>
-  <div class="rule mt"><span class="ic">→</span><span>Reparte tu volumen en <b>3 días</b> y cada serie cuenta.</span></div>
-  <div class="src"><b>Fuentes</b> · Schoenfeld, Grgic &amp; Krieger 2019 (frecuencia) · Pelland et al. 2025 · Remmert et al. 2025 (volumen por sesión, preprint)</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="card mt2"><p class="sm"><b class="h">Menos de 60 s</b> te quita rendimiento en la siguiente serie. Pasados ~90 s ya no hay diferencia clara.</p></div>
+  <p class="sm mt2">¿Poco tiempo? <b>Superserie</b> de remo + press.</p>
+  <div class="src"><b>Fuentes</b> · Lopez 2021 · Singer 2024 · Zhang 2025</div>
+  <div class="prog"><i style="width:80%"></i></div>
 </section>
 
-<!-- 3 · VOLUMEN -->
-<section class="s" id="s3">
-  <div class="top"><span class="tag">02</span>Volumen por día<span class="sp"></span><span class="pg">03/10</span></div>
-  <h2>¿Cuántas<br>series <span class="hl">por día</span>?</h2>
-  <p class="lead">Más volumen semanal = más músculo, pero con <b>rendimientos decrecientes</b>. En full body ×3, divide tu objetivo semanal entre 3:</p>
-  <div class="card mt">
-    <table>
-      <tr><th>Nivel</th><th>Por músculo y día</th><th>Por semana</th></tr>
-      <tr><td>Principiante</td><td class="n">2–3</td><td class="n">6–9</td></tr>
-      <tr><td>Intermedio</td><td class="n">3–5</td><td class="n">9–15</td></tr>
-      <tr><td>Avanzado</td><td class="n" style="color:var(--gold)">4–6</td><td class="n" style="color:var(--gold)">12–18</td></tr>
-    </table>
+<!-- 9 · plantilla con figuras -->
+<section class="s" style="padding-top:180px;padding-bottom:390px">
+  <div class="bar"><span class="tag">08</span>La sesión<span class="sp"></span><span class="pg">9/10</span></div>
+  <h2 style="font-size:92px;margin-bottom:18px">Tu día ideal<br><span class="g">en 65 min</span></h2>
+  <div class="card" style="padding:10px 28px">
+    <div class="ex"><div class="f" data-fig="Sentadilla hack o péndulo"></div><div class="n">Hack o prensa<small>pierna</small></div><div class="r">3×6–10<small>RIR 1–2</small></div></div>
+    <div class="ex"><div class="f" data-fig="Jalón al pecho"></div><div class="n">Jalón al pecho<small>superserie con el siguiente</small></div><div class="r">3×8–12<small>RIR 1–2</small></div></div>
+    <div class="ex"><div class="f" data-fig="Press inclinado en máquina"></div><div class="n">Press inclinado<small>en máquina</small></div><div class="r">3×6–10<small>RIR 1–2</small></div></div>
+    <div class="ex"><div class="f" data-fig="Curl femoral sentado"></div><div class="n">Curl femoral sentado<small>isquios estirados</small></div><div class="r">2×8–12<small>RIR 0–1</small></div></div>
+    <div class="ex"><div class="f" data-fig="Remo T con pecho apoyado (agarre abierto)"></div><div class="n">Remo pecho apoyado<small>espalda media</small></div><div class="r">2×8–12<small>RIR 1</small></div></div>
+    <div class="ex"><div class="f" data-fig="Elevación lateral con cable"></div><div class="n">Lateral en polea<small>hombro</small></div><div class="r">2×12–20<small>RIR 0–1</small></div></div>
+    <div class="ex"><div class="f" data-fig="Extensión de tríceps sobre la cabeza (cable)"></div><div class="n">Tríceps sobre la cabeza<small>+ bayesian curl</small></div><div class="r">2×10–15<small>RIR 0–1</small></div></div>
+    <div class="ex"><div class="f" data-fig="Elevación de talones de pie"></div><div class="n">Pantorrilla<small>pausa 2 s abajo</small></div><div class="r">2×10–20<small>RIR 0</small></div></div>
   </div>
-  <p class="note mt">Cuenta <b>series fraccionales</b>: un press de pecho suma 1 serie al pecho y <b>½</b> al tríceps y al hombro. Así no te pasas sin darte cuenta.</p>
-  <div class="rule mt"><span class="ic">!</span><span>Si no te recuperas para la siguiente sesión, no necesitas más series: necesitas <b>mejores series</b>.</span></div>
-  <div class="src"><b>Fuentes</b> · Schoenfeld, Ogborn &amp; Krieger 2017 (dosis-respuesta) · Pelland et al. 2025 · Remmert et al. 2025</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="sm mt2">≈ 21 series · repítelo 3 días y <b>rota el primero</b>.</p>
+  <div class="prog"><i style="width:90%"></i></div>
 </section>
 
-<!-- 4 · ORDEN -->
-<section class="s" id="s4">
-  <div class="top"><span class="tag">03</span>Orden de ejercicios<span class="sp"></span><span class="pg">04/10</span></div>
-  <h2>Lo que va<br>primero,<br><span class="hl">crece más</span></h2>
-  <p class="lead">El ejercicio que haces fresco rinde más reps y más carga. Olvida el «grande a pequeño» por regla: ordena por <b>tus prioridades</b>.</p>
-  <ol class="list mt">
-    <li><span class="n">1</span><span><b>Tu músculo rezagado</b> · el que más quieres mejorar</span></li>
-    <li><span class="n">2</span><span><b>Pierna compuesta</b> · la que más energía pide</span></li>
-    <li><span class="n">3</span><span><b>Tirón y empuje alternados</b> · uno descansa mientras el otro trabaja</span></li>
-    <li><span class="n">4</span><span><b>Aislamientos en estiramiento</b> · femoral, tríceps, bíceps</span></li>
-    <li><span class="n">5</span><span><b>Pantorrilla y abdomen</b> · aguantan bien la fatiga</span></li>
-  </ol>
-  <div class="rule mt"><span class="ic">↻</span><span>Rota el orden en tus 3 días: <b>cada músculo va primero</b> al menos una vez.</span></div>
-  <div class="src"><b>Fuentes</b> · Simão et al. 2012 (orden de ejercicios, revisión) · Principio compartido por Devlifts y Jacob Oestreicher</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</section>
-
-<!-- 5 · ESTIRAMIENTO -->
-<section class="s" id="s5">
-  <div class="top"><span class="tag">04</span>Elección de ejercicios<span class="sp"></span><span class="pg">05/10</span></div>
-  <h2>Entrena el<br>músculo <span class="hl">largo</span></h2>
-  <p class="lead">El mismo músculo crece más cuando lo cargas <b>estirado</b>. Es la base del SBL, y está medido:</p>
-  <div class="card mt" style="padding:30px 38px">
-    <div class="ex"><span class="i">↓</span><span class="nm">Curl femoral <span class="hl">sentado</span><small>más crecimiento de isquios que acostado</small></span><span class="rx">Maeo<small>2021</small></span></div>
-    <div class="ex"><span class="i">↓</span><span class="nm">Tríceps <span class="hl">sobre la cabeza</span><small>~40 % más crecimiento que con el brazo abajo</small></span><span class="rx">Maeo<small>2023</small></span></div>
-    <div class="ex"><span class="i">↓</span><span class="nm">Parciales <span class="hl">abajo</span> (cuádriceps, pantorrilla)<small>la mitad estirada rinde más que la acortada</small></span><span class="rx">Pedrosa<small>2022 · Kassiano 2023</small></span></div>
-  </div>
-  <svg class="mt" viewBox="0 0 912 150" width="912" height="150" aria-hidden="true">
-    <g font-size="25"><text x="0" y="26" fill="#9fb8a8">Longitud del músculo en la parte más difícil</text>
-      <rect x="0" y="50" width="912" height="34" rx="17" fill="#1d3428"/>
-      <rect x="0" y="50" width="912" height="34" rx="17" fill="url(#g5)"/>
-      <defs><linearGradient id="g5" x1="0" x2="1"><stop offset="0" stop-color="#ff8a72" stop-opacity=".55"/><stop offset=".5" stop-color="#ffd35a" stop-opacity=".7"/><stop offset="1" stop-color="#67d18d"/></linearGradient></defs>
-      <text x="0" y="128" fill="#ff8a72">acortado</text><text x="912" y="128" fill="#67d18d" text-anchor="end" font-weight="700">estirado = más estímulo</text></g>
+<!-- 10 · progresar -->
+<section class="s dark">
+  <div class="bar"><span class="tag">09</span>Progresar<span class="sp"></span><span class="pg">10/10</span></div>
+  <h2>Sin progreso<br><span class="g">no hay plan</span></h2>
+  <svg viewBox="0 0 866 330" width="100%" aria-label="Doble progresión">
+    <g font-weight="700">
+      <rect x="0" y="200" width="200" height="120" rx="18" fill="#2c3a32"/><text x="100" y="270" font-size="40" fill="#c9d3cc" text-anchor="middle">8 reps</text>
+      <rect x="222" y="140" width="200" height="180" rx="18" fill="#3e5a4a"/><text x="322" y="240" font-size="40" fill="#e7eee9" text-anchor="middle">10 reps</text>
+      <rect x="444" y="80" width="200" height="240" rx="18" fill="#17773f"/><text x="544" y="210" font-size="40" fill="#fff" text-anchor="middle">12 reps</text>
+      <rect x="666" y="0" width="200" height="320" rx="18" fill="#e2552f"/><text x="766" y="150" font-size="40" fill="#fff" text-anchor="middle">+2–5 %</text><text x="766" y="200" font-size="28" fill="#fff" text-anchor="middle">de carga</text>
+    </g>
   </svg>
-  <div class="src"><b>Fuentes</b> · Maeo et al. 2021, 2023 · Pedrosa et al. 2022 · Kassiano et al. 2023 · Wolf et al. 2023 (metaanálisis de rango de movimiento)</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="t mt2">Llega al tope del rango con buen RIR → <b>sube el peso</b> y vuelve a empezar. Anota cada serie.</p>
+  <p class="lbl mt" style="color:#7d8a82">En esto coinciden los creadores SBL</p>
+  <div class="handles mt2"><span>@t_nutrition_fitness</span><span>@jacoboestreichercoaching</span><span>@devliftsss</span><span>@keenanrmalloy</span><span>@toosa_got_it</span><span>@yo_talks</span><span>@bigprotalks</span></div>
+  <div class="src">Síntesis de lo que enseñan públicamente; no es un programa oficial. <b>Guárdalo y compártelo con tu compa del gym.</b></div>
+  <div class="prog"><i style="width:100%"></i></div>
 </section>
 
-<!-- 6 · MÁQUINAS -->
-<section class="s" id="s6">
-  <div class="top"><span class="tag">05</span>Máquinas y poleas<span class="sp"></span><span class="pg">06/10</span></div>
-  <h2>Usar máquinas<br><span class="hl">no es trampa</span></h2>
-  <p class="lead">En hipertrofia, <b>peso libre y máquinas dan resultados similares</b>. La diferencia está en lo que te permiten hacer:</p>
-  <div class="row mt">
-    <div class="card" style="flex:1"><div class="big" style="font-size:120px">+</div><p class="note" style="color:#dce8e0;font-size:33px;margin-top:14px"><b style="color:var(--leaf)">Estabilidad</b>: el límite es el músculo, no el equilibrio.</p></div>
-    <div class="card" style="flex:1"><div class="big" style="font-size:120px">0</div><p class="note" style="color:#dce8e0;font-size:33px;margin-top:14px"><b style="color:var(--leaf)">RIR 0 seguro</b>: llegas al fallo sin necesitar a alguien que te asista.</p></div>
-  </div>
-  <div class="card mt2"><p class="note" style="color:#dce8e0;font-size:34px"><b style="color:var(--gold)">Poleas</b> = tensión en todo el recorrido y ángulos que estiran el músculo. Por eso el SBL las pone primero.</p></div>
-  <div class="rule mt"><span class="ic">✓</span><span>¿Tu gym no tiene la máquina? Usa la variante del <b>mismo patrón</b>; el músculo no distingue marcas.</span></div>
-  <div class="src"><b>Fuentes</b> · Haugen et al. 2023 (metaanálisis peso libre vs. máquinas) · Iversen et al. 2021</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
-</section>
-
-<!-- 7 · ESFUERZO -->
-<section class="s" id="s7">
-  <div class="top"><span class="tag">06</span>Esfuerzo<span class="sp"></span><span class="pg">07/10</span></div>
-  <h2>¿A cuántas reps<br>del <span class="cor">fallo</span>?</h2>
-  <p class="lead">Mientras más cerca del fallo, más hipertrofia. Pero <b>1–2 reps en reserva</b> dan un crecimiento similar al fallo con menos fatiga.</p>
-  <div class="card mt">
-    <svg viewBox="0 0 870 300" width="870" height="300" aria-hidden="true">
-      <g font-size="26">
-        <text x="0" y="32" fill="#9fb8a8">RIR = repeticiones que te quedaban</text>
-        <g transform="translate(0,60)">
-          <rect x="0" y="0" width="170" height="110" rx="18" fill="#1d3428"/><rect x="175" y="0" width="170" height="110" rx="18" fill="#2a4a37"/>
-          <rect x="350" y="0" width="170" height="110" rx="18" fill="#4c9a6a"/><rect x="525" y="0" width="170" height="110" rx="18" fill="#67d18d"/><rect x="700" y="0" width="170" height="110" rx="18" fill="#ffd35a"/>
-          <g font-size="56" font-weight="700" text-anchor="middle"><text x="85" y="74" fill="#9fb8a8">5+</text><text x="260" y="74" fill="#cfe0d5">4</text><text x="435" y="74" fill="#eef5f0">3</text><text x="610" y="74" fill="#06170d">1–2</text><text x="785" y="74" fill="#2b2000">0</text></g>
-          <g font-size="23" text-anchor="middle" fill="#9fb8a8"><text x="85" y="150">poco</text><text x="260" y="150">bajo</text><text x="435" y="150">bien</text><text x="610" y="150" fill="#67d18d" font-weight="700">ideal</text><text x="785" y="150" fill="#ffd35a" font-weight="700">última serie</text></g>
-        </g>
-      </g>
-    </svg>
-  </div>
-  <ul class="list mt">
-    <li><span class="n">C</span><span><b>Compuestos</b> (prensa, press, remo): RIR 1–3</span></li>
-    <li><span class="n">A</span><span><b>Aislamientos en máquina</b>: RIR 0–1, la última serie al fallo</span></li>
-  </ul>
-  <div class="src"><b>Fuentes</b> · Robinson et al. 2024 (metarregresión, cercanía al fallo) · Refalo et al. 2024 (fallo vs. RIR en entrenados)</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-</section>
-
-<!-- 8 · REPS Y DESCANSO -->
-<section class="s" id="s8">
-  <div class="top"><span class="tag">07</span>Reps y descanso<span class="sp"></span><span class="pg">08/10</span></div>
-  <h2>Reps: libres.<br>Descanso: <span class="hl">no</span>.</h2>
-  <p class="lead">De ~6 a ~30 reps el músculo crece parecido <b>si llegas cerca del fallo</b>. Lo que sí cambia el resultado es descansar demasiado poco.</p>
-  <div class="row mt">
-    <div class="card" style="flex:1"><div class="k" style="margin:0 0 12px;font-size:25px">Compuestos</div><div class="big" style="font-size:132px">6–10</div><p class="note" style="margin-top:10px">reps · <b>2–3 min</b></p></div>
-    <div class="card" style="flex:1"><div class="k" style="margin:0 0 12px;font-size:25px">Aislamientos</div><div class="big" style="font-size:132px;color:var(--gold)">10–20</div><p class="note" style="margin-top:10px">reps · <b>1.5–2 min</b></p></div>
-  </div>
-  <div class="card mt2">
-    <svg viewBox="0 0 870 140" width="870" height="140" aria-hidden="true"><g font-size="25">
-      <text x="0" y="28" fill="#9fb8a8">Descanso entre series</text>
-      <rect x="0" y="48" width="870" height="30" rx="15" fill="#1d3428"/>
-      <rect x="0" y="48" width="200" height="30" rx="15" fill="#ff8a72" opacity=".85"/>
-      <rect x="200" y="48" width="670" height="30" rx="15" fill="#67d18d"/>
-      <text x="0" y="122" fill="#ff8a72">&lt; 60 s: pierdes</text><text x="300" y="122" fill="#67d18d" font-weight="700">&gt; 90 s: ya no hay diferencia clara</text></g></svg>
-  </div>
-  <div class="rule mt2"><span class="ic">⏱</span><span>¿Poco tiempo? <b>Superseries antagonistas</b> (remo + press): mismo trabajo en menos minutos.</span></div>
-  <div class="src"><b>Fuentes</b> · Schoenfeld et al. 2017 · Lopez et al. 2021 (carga) · Singer et al. 2024 (descanso) · Zhang et al. 2025 (superseries)</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-</section>
-
-<!-- 9 · LA PLANTILLA -->
-<section class="s" id="s9">
-  <div class="top"><span class="tag">08</span>La sesión completa<span class="sp"></span><span class="pg">09/10</span></div>
-  <h2 style="font-size:96px;margin-bottom:18px">El día ideal<br><span class="hl">en 65 minutos</span></h2>
-  <p class="note" style="font-size:30px;margin:-6px 0 18px">Calentamiento: 5 min de cardio suave + 2 series de aproximación del primer ejercicio.</p>
-  <div class="card" style="padding:18px 36px">
-    <div class="ex"><span class="i">1</span><span class="nm">Sentadilla hack o prensa<small>pierna compuesta</small></span><span class="rx">3 × 6–10<small>RIR 1–2</small></span></div>
-    <div class="ex"><span class="i">2</span><span class="nm">Jalón al pecho<small>superserie con el 3</small></span><span class="rx">3 × 8–12<small>RIR 1–2</small></span></div>
-    <div class="ex"><span class="i">3</span><span class="nm">Press inclinado en máquina<small>pecho alto, hombro anterior</small></span><span class="rx">3 × 6–10<small>RIR 1–2</small></span></div>
-    <div class="ex"><span class="i">4</span><span class="nm">Curl femoral sentado<small>isquios estirados</small></span><span class="rx">2 × 8–12<small>RIR 0–1</small></span></div>
-    <div class="ex"><span class="i">5</span><span class="nm">Remo con pecho apoyado<small>espalda media</small></span><span class="rx">2 × 8–12<small>RIR 1</small></span></div>
-    <div class="ex"><span class="i">6</span><span class="nm">Elevación lateral en polea<small>deltoides lateral</small></span><span class="rx">2 × 12–20<small>RIR 0–1</small></span></div>
-    <div class="ex"><span class="i">7</span><span class="nm">Tríceps sobre la cabeza + curl inclinado<small>superserie de brazos</small></span><span class="rx">2 × 10–15<small>RIR 0–1</small></span></div>
-    <div class="ex"><span class="i">8</span><span class="nm">Pantorrilla con pausa abajo<small>2 s estirado</small></span><span class="rx">2 × 10–20<small>RIR 0</small></span></div>
-  </div>
-  <p class="note mt2">≈ 21 series duras · 2–4 por músculo grande. <b>Repítelo 3 días y rota cuál va primero.</b></p>
-  <div class="src"><b>Síntesis</b> · plantilla full body semi-maximalista verificada en SBL~Tree</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-</section>
-
-<!-- 10 · PROGRESIÓN Y CIERRE -->
-<section class="s" id="s10">
-  <div class="top"><span class="tag">09</span>Progresar<span class="sp"></span><span class="pg">10/10</span></div>
-  <h2>Sin progreso,<br>no hay <span class="hl">plan</span></h2>
-  <div class="card">
-    <ol class="list">
-      <li><span class="n">1</span><span>Trabaja dentro de un <b>rango</b>: por ejemplo, 8–12 reps</span></li>
-      <li><span class="n">2</span><span>¿Todas las series en <b>12</b> con el RIR correcto? Sube <b>2–5 %</b> de carga</span></li>
-      <li><span class="n">3</span><span><b>Anota cada serie</b>: lo que no se mide, no progresa</span></li>
-      <li><span class="n">4</span><span>3 sesiones sin mejorar → <b>cambia el ejercicio</b> o descarga una semana</span></li>
-    </ol>
-  </div>
-  <div class="k mt" style="margin-bottom:16px;font-size:25px">En esto coinciden los creadores SBL</div>
-  <div class="handles"><span>@t_nutrition_fitness</span><span>@jacoboestreichercoaching</span><span>@devliftsss</span><span>@keenanrmalloy</span><span>@toosa_got_it</span><span>@yo_talks</span><span>@bigprotalks</span><span>@scientificallyjacked</span></div>
-  <p class="lead mt" style="font-size:46px"><b>No necesitas entrenar más.</b><br>Necesitas que <span class="hl">cada serie cuente</span>.</p>
-  <div class="cta mt2"><span>Guárdalo</span><span class="o">Mándaselo a tu compa del gym</span></div>
-  <div class="src">Síntesis de lo que enseñan públicamente; no es un programa oficial de ningún creador. Arma tu versión en <b>SBL~Tree</b> y regístrala en <b>Astra Hik's</b>.</div>
-  <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
-</section>
-
-</body>
-</html>
+<script src="../figuras.js"></script>
+</body></html>
