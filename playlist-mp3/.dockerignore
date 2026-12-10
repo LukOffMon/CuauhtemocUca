@@ -1,0 +1,8 @@
+datos/
+.env
+spotify.json
+spotify_token.json
+cookies.txt
+__pycache__/
+tests/
+*.bat
