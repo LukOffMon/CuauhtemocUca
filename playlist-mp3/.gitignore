@@ -1,3 +1,6 @@
 spotify.json
 spotify_token.json
 __pycache__/
+datos/
+.env
+cookies.txt

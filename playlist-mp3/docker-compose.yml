@@ -1,0 +1,30 @@
+# Motor de Liquid: copia playlists para Liquid desde un servidor.
+#   1. cp .env.example .env   y rellena MOTOR_CLAVES y CLOUDFLARE_TUNNEL_TOKEN
+#   2. docker compose up -d
+# Sin puertos abiertos: la dirección https la da el túnel de Cloudflare (gratis).
+services:
+  motor:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MOTOR_POT_URL: http://pot:4416
+    volumes:
+      - ./datos:/datos
+    depends_on:
+      - pot
+
+  # Genera los «PO tokens» que YouTube pide a los servidores (sin ellos bloquea mucho más)
+  pot:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    restart: unless-stopped
+
+  # Túnel de Cloudflare: da https://<tu-subdominio> sin abrir puertos ni pelearse con certificados
+  tunel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - motor

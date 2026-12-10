@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import ssl
+import sys
 import tempfile
 import threading
 import time
@@ -26,11 +27,16 @@ import certifi  # viene con yt-dlp[default]
 import yt_dlp
 from yt_dlp.postprocessor import MetadataParserPP
 
+import liquid_motor
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", 8000))
-KEYS_FILE = os.path.join(HERE, "spotify.json")
-TOKEN_FILE = os.path.join(HERE, "spotify_token.json")  # sesión de Spotify guardada; es privada, igual que spotify.json
-REDIRECT_URI = f"http://127.0.0.1:{PORT}"  # tiene que ser idéntico al Redirect URI de la app en developer.spotify.com
+# En un servidor (Docker) las claves y la sesión de Spotify van en la carpeta de datos, que sobrevive a las actualizaciones
+DATOS_SPOTIFY = os.environ.get("MOTOR_DATOS") or HERE
+KEYS_FILE = os.path.join(DATOS_SPOTIFY, "spotify.json")
+TOKEN_FILE = os.path.join(DATOS_SPOTIFY, "spotify_token.json")  # sesión de Spotify guardada; es privada, igual que spotify.json
+# Tiene que ser idéntico al Redirect URI de la app en developer.spotify.com (en un servidor, su dirección https)
+REDIRECT_URI = os.environ.get("MOTOR_URL_PUBLICA", "").rstrip("/") or f"http://127.0.0.1:{PORT}"
 LOGIN_STATES = set()
 WORKERS = 6  # canciones que se bajan a la vez; con muchas más YouTube puede bloquear un rato
 SPLIT_SIZE = 100  # canciones por carpeta cuando se marca "Separar en carpetas de 100"
@@ -93,7 +99,11 @@ def ydl_opts(work, outtmpl, log, pre=()):
 
 
 def spotify_keys():
-    """Claves propias de la API de Spotify (spotify.json), si el usuario las creó. Sin ellas solo se leen 100 canciones."""
+    """Claves propias de la API de Spotify (variables SPOTIFY_CLIENT_ID/SECRET o spotify.json), si el usuario las creó.
+    Sin ellas solo se leen 100 canciones."""
+    env_id, env_secret = os.environ.get("SPOTIFY_CLIENT_ID", "").strip(), os.environ.get("SPOTIFY_CLIENT_SECRET", "").strip()
+    if env_id and env_secret:
+        return env_id, env_secret
     try:
         with open(KEYS_FILE, encoding="utf-8") as f:
             keys = json.load(f)
@@ -153,16 +163,34 @@ class SpotifyPremiumRequired(Exception):
     """Spotify bloquea su API si el dueño de la app (developer.spotify.com) no tiene Premium activo."""
 
 
-def spotify_api_tracks(kind, sid, token):
-    """Lista completa con la API oficial de Spotify, página por página (sin el límite de 100)."""
+def spotify_api_tracks(kind, sid, token, extra=None):
+    """Lista completa con la API oficial de Spotify, página por página (sin el límite de 100).
+
+    extra (opcional) recibe los datos que usa Liquid: creador, portada y descripción de la lista, y por canción
+    su id, ISRC, álbum, portada, número y año (en el mismo orden que las canciones)."""
+    extra = {} if extra is None else extra
+    pistas = extra.setdefault("pistas", [])
+
     def track(t):
+        album = t.get("album") or {}
+        imagenes = album.get("images") or []
+        pistas.append({"id": t.get("id"), "isrc": (t.get("external_ids") or {}).get("isrc"), "album": album.get("name"),
+                       "portada": imagenes[0]["url"] if imagenes else None, "pista": t.get("track_number"),
+                       "anio": (album.get("release_date") or "")[:4] or None})
         return ", ".join(a["name"] for a in t["artists"]), t["name"], (t.get("duration_ms") or 0) / 1000
 
     try:
         if kind == "track":
             t = spotify_api_get(f"tracks/{sid}", token)
+            imagenes = (t.get("album") or {}).get("images") or []
+            extra.update(creador=", ".join(a["name"] for a in t.get("artists") or []) or None,
+                         portada=imagenes[0]["url"] if imagenes else None)
             return t["name"], [track(t)]
         info = spotify_api_get(f"{kind}s/{sid}", token)
+        imagenes = info.get("images") or (info.get("album") or {}).get("images") or []
+        extra.update(creador=(info.get("owner") or {}).get("display_name") or ", ".join(a["name"] for a in info.get("artists") or []) or None,
+                     portada=imagenes[0]["url"] if imagenes else None,
+                     descripcion=re.sub(r"<[^>]+>", "", info.get("description") or "")[:500] or None)
         if kind == "playlist":
             page = spotify_api_get(f"playlists/{sid}/items?limit=50", token)
         else:
@@ -186,8 +214,11 @@ def spotify_api_tracks(kind, sid, token):
         raise
 
 
-def spotify_tracks(url):
-    """Lee nombre y canciones (artista, título, segundos), más un aviso si la lista quedó cortada en 100."""
+def spotify_tracks(url, extra=None):
+    """Lee nombre y canciones (artista, título, segundos), más un aviso si la lista quedó cortada en 100.
+
+    extra (opcional, para Liquid) recibe creador, portada y los datos de cada canción que se puedan leer."""
+    extra = {} if extra is None else extra
     kind, sid = SPOTIFY_RE.match(url).groups()
     keys = spotify_keys()
     premium_needed = False
@@ -200,10 +231,11 @@ def spotify_tracks(url):
                 raise RuntimeError("Spotify rechazó las claves de spotify.json. Revisa el Client ID y el Client Secret.") from e
         if token:
             try:
-                name, tracks = spotify_api_tracks(kind, sid, token)
+                name, tracks = spotify_api_tracks(kind, sid, token, extra)
                 return name, tracks, None
             except SpotifyPremiumRequired:
                 premium_needed = True  # se lee como sin claves (máximo 100 canciones)
+                extra.clear()
     req = urllib.request.Request(f"https://open.spotify.com/embed/{kind}/{sid}", headers={"User-Agent": "Mozilla/5.0"})
     html = urllib.request.urlopen(req, timeout=20, context=SSL_CTX).read().decode()
     m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', html, re.S)
@@ -214,6 +246,13 @@ def spotify_tracks(url):
     for t in entity.get("trackList") or [entity]:
         artist = t.get("subtitle") or ", ".join(a["name"] for a in t.get("artists") or [])
         tracks.append((artist.replace(" ", " "), t.get("title") or t.get("name"), (t.get("duration") or 0) / 1000))
+        uri = t.get("uri") or ""
+        extra.setdefault("pistas", []).append({"id": uri.rsplit(":", 1)[-1] if uri.startswith("spotify:track:") else None})
+    fuentes = (entity.get("coverArt") or {}).get("sources") or entity.get("images") or []
+    if fuentes:
+        extra.setdefault("portada", max(fuentes, key=lambda f: f.get("width") or 0).get("url"))
+    if entity.get("type") == "playlist" and entity.get("subtitle"):
+        extra.setdefault("creador", entity["subtitle"])
     if len(tracks) < 100:
         return entity.get("name") or "spotify", tracks, None
     if premium_needed:
@@ -496,7 +535,32 @@ class Handler(SimpleHTTPRequestHandler):
     def read_json(self):
         return json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
 
+    def solo_aqui(self):
+        """En un servidor (con MOTOR_CLAVES) la página clásica y su API solo se usan desde el propio equipo:
+        desde internet solo se atiende la API de Liquid, que pide clave. Devuelve True si hay que cortar."""
+        if not liquid_motor.CFG.claves or liquid_motor.es_local(self):
+            return False
+        self.send_error(403, "Solo la API de Liquid (/api/liquid) se puede usar desde internet.")
+        return True
+
+    def do_OPTIONS(self):
+        if not liquid_motor.atender(self):
+            self.send_error(404)
+
+    def do_DELETE(self):
+        if not liquid_motor.atender(self):
+            self.send_error(404)
+
+    def do_HEAD(self):
+        if liquid_motor.atender(self):
+            return
+        if self.solo_aqui():
+            return
+        super().do_HEAD()
+
     def do_POST(self):
+        if liquid_motor.atender(self) or self.solo_aqui():
+            return
         if self.path == "/api/spotify/keys":  # el usuario pega sus claves en la página, sin editar archivos
             data = self.read_json()
             error = save_spotify_keys(str(data.get("client_id") or ""), str(data.get("client_secret") or ""))
@@ -540,7 +604,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Location", location)
         self.end_headers()
 
-    def spotify_login(self):
+    def spotify_login(self, params=None):
+        if liquid_motor.CFG.claves and not liquid_motor.es_local(self):
+            # Desde internet, iniciar sesión con Spotify pide la clave del motor: /api/spotify/login?clave=...
+            clave = (params or {}).get("clave", [""])[0]
+            if not any(clave and liquid_motor.hmac.compare_digest(clave.encode(), c.encode()) for c in liquid_motor.CFG.claves):
+                return self.send_error(403, "Falta la clave del motor.")
         keys = spotify_keys()
         if not keys:
             return self.redirect("/?spotify=nokeys")
@@ -554,24 +623,37 @@ class Handler(SimpleHTTPRequestHandler):
     def spotify_callback(self, params):
         """Spotify regresa aquí (al Redirect URI) después de que el usuario inicia sesión."""
         state = params.get("state", [""])[0]
+        remoto = liquid_motor.CFG.claves and not liquid_motor.es_local(self)
         if state not in LOGIN_STATES or "code" not in params:
-            return self.redirect("/?spotify=error")
+            return self.send_error(400, "Spotify no completó el inicio de sesión.") if remoto else self.redirect("/?spotify=error")
         LOGIN_STATES.discard(state)
         try:
             res = spotify_token_request({"grant_type": "authorization_code", "code": params["code"][0],
                                          "redirect_uri": REDIRECT_URI}, *spotify_keys())
             save_refresh_token(res["refresh_token"])
         except (urllib.error.HTTPError, KeyError, TypeError):
-            return self.redirect("/?spotify=error")
+            return self.send_error(400, "Spotify rechazó el inicio de sesión.") if remoto else self.redirect("/?spotify=error")
+        if remoto:  # en el servidor no hay página clásica: basta con avisar
+            body = "Listo: el motor ya puede leer tus playlists de Spotify. Puedes cerrar esta pestaña.".encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         self.redirect("/?spotify=ok")
 
     def do_GET(self):
+        if liquid_motor.atender(self):
+            return
         url = urllib.parse.urlsplit(self.path)
         params = urllib.parse.parse_qs(url.query)
         if url.path == "/" and ("code" in params or "error" in params):
             return self.spotify_callback(params)
         if url.path == "/api/spotify/login":
-            return self.spotify_login()
+            return self.spotify_login(params)
+        if self.solo_aqui():
+            return
         if url.path == "/api/spotify/session":
             return self.send_json({"keys": bool(spotify_keys()), "logged": os.path.exists(TOKEN_FILE), "redirect": REDIRECT_URI})
         m = re.match(r"^/api/(status|download)/(\w+)$", self.path)
@@ -606,6 +688,12 @@ class Handler(SimpleHTTPRequestHandler):
             JOBS.pop(m.group(2), None)
 
 
+liquid_motor.iniciar(sys.modules[__name__], HERE)
+
 if __name__ == "__main__":
     print(f"Abre http://127.0.0.1:{PORT}")
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    if liquid_motor.CFG.claves:
+        print(f"Motor de Liquid {liquid_motor.VERSION}: API en /api/liquid con {len(liquid_motor.CFG.claves)} clave(s).")
+    else:
+        print(f"Motor de Liquid {liquid_motor.VERSION}: sin MOTOR_CLAVES, solo atiende a este equipo.")
+    ThreadingHTTPServer((os.environ.get("MOTOR_HOST", "0.0.0.0"), PORT), Handler).serve_forever()

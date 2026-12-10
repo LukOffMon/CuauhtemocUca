@@ -68,3 +68,63 @@ Tiene que correr en tu propia computadora, no en GitHub Pages, porque la convers
 Si YouTube empieza a fallar, actualiza: `pip install -U "yt-dlp[default]"`.
 
 Úsala solo con contenido propio o que tengas derecho a descargar.
+
+## Motor de Liquid (copiar playlists al dispositivo)
+
+Este mismo servidor también es el **motor** de la pestaña *Copiar* de Liquid. Liquid le pide una playlist de YouTube o de Spotify. El motor busca los datos de cada canción en Deezer (álbum, género, año, número de pista, ISRC, portada de 1000 px), baja el audio de YouTube con yt-dlp, escribe todo dentro del archivo y se lo pasa a Liquid canción a canción. Si se lo pides, también lo empaqueta en ZIPs de hasta 100 canciones con un `liquid.json` que Liquid reconoce solo. El código está en `liquid_motor.py` y la API, en `/api/liquid/*`.
+
+### Ponerlo en un servidor (Docker + Cloudflare Tunnel)
+
+Sirve cualquier máquina Linux con Docker: Oracle Cloud Always Free (gratis), un VPS de ~4–6 €/mes o un ordenador de casa que esté encendido. No hace falta abrir puertos ni pelearse con certificados.
+
+1. En Cloudflare: Zero Trust → Networks → Tunnels → *Create a tunnel* (tipo Cloudflared, Docker). Copia el token y añade un *Public hostname* que apunte a `http://motor:8000`.
+2. En el servidor:
+   ```bash
+   git clone https://github.com/LukOffMon/CuauhtemocUca && cd CuauhtemocUca/playlist-mp3
+   cp .env.example .env
+   python3 -c "import secrets; print(secrets.token_urlsafe(24))"   # una clave por persona
+   nano .env        # MOTOR_CLAVES, CLOUDFLARE_TUNNEL_TOKEN, MOTOR_URL_PUBLICA
+   docker compose up -d
+   ```
+3. En Liquid: Copiar → Motor. Pon la dirección `https://…` del túnel y tu clave, y pulsa *Guardar y probar*.
+
+Al arrancar, el contenedor actualiza yt-dlp, porque YouTube cambia a menudo. Para actualizar el resto: `git pull && docker compose up -d --build`.
+
+### Spotify
+
+Sin claves, cada lista de Spotify trae solo las primeras 100 canciones. Para listas más largas, crea una app en developer.spotify.com con la Redirect URI igual a `MOTOR_URL_PUBLICA` (la dirección del motor, sin barra final). Pon `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET` en `.env` y abre una vez `https://<tu-motor>/api/spotify/login?clave=<tu clave>` para iniciar sesión.
+
+### Si YouTube bloquea al servidor
+
+A veces YouTube responde «Sign in to confirm you're not a bot» a las IP de servidores. El contenedor `pot` ya genera los *PO tokens*, que lo evitan casi siempre. Si aun así pasa, exporta las cookies de una **cuenta secundaria** (formato Netscape), guárdalas en `datos/cookies.txt` y descomenta `YTDLP_COOKIES` en `.env`. Liquid mostrará el aviso en la tarjeta de la copia.
+
+### Seguridad y límites
+
+- Sin `MOTOR_CLAVES`, el motor solo responde a esta misma máquina (127.0.0.1). Una petición que llega por un proxy o un túnel no cuenta como local.
+- Con claves, la página clásica de ZipMP3 y su API quedan solo para la propia máquina. Desde fuera solo responde `/api/liquid/*`, con `Authorization: Bearer <clave>`.
+- Las descargas de cada copia llevan además un token propio (`?t=`). Así el gestor de descargas del navegador puede bajar los ZIP.
+- CORS solo para `MOTOR_ORIGENES` (por defecto `https://lukoffmon.github.io`) y localhost.
+- Cada copia se borra a las 72 h (`MOTOR_HORAS`). Hay como mucho 2 copias a la vez por clave y 2000 canciones por copia. Las copias usan 20 GB como máximo, y el motor deja siempre 2 GB libres en el disco. Todo se cambia en `.env`.
+- Los trabajos se guardan en `datos/trabajos/`. Si el motor se reinicia, sigue con los que no habían terminado.
+
+### API
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /api/liquid/salud` | Versión, yt-dlp, si la clave es buena, si hay espacio |
+| `POST /api/liquid/trabajos` `{texto, nombre, formato}` | Crea una copia (`m4a`, `opus`, `mp3`, `flac`) → `{id}` |
+| `GET /api/liquid/trabajos` | Tus copias |
+| `GET /api/liquid/trabajos/<id>?desde=<seq>` | Estado y canciones nuevas desde `seq` |
+| `GET /api/liquid/trabajos/<id>/cancion/<n>` | El audio de una canción (con Range) |
+| `GET /api/liquid/trabajos/<id>/parte/<n>` | El ZIP n |
+| `GET /api/liquid/trabajos/<id>/portada/<n>` | La portada |
+| `POST /api/liquid/trabajos/<id>/reintentar` | Vuelve a intentar las que fallaron |
+| `DELETE /api/liquid/trabajos/<id>` | Borra la copia (solo quien la creó) |
+
+### Pruebas
+
+```bash
+python -m unittest discover -s tests
+```
+
+Estas pruebas no usan la red: yt-dlp, Deezer y las descargas son falsos, y el audio lo genera ffmpeg. Necesitan ffmpeg instalado.
