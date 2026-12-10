@@ -1,7 +1,9 @@
 # Motor de Liquid: copia playlists para Liquid desde un servidor.
-#   1. cp .env.example .env   y rellena MOTOR_CLAVES y CLOUDFLARE_TUNNEL_TOKEN
-#   2. docker compose up -d
-# Sin puertos abiertos: la dirección https la da el túnel de Cloudflare (gratis).
+#   En Oracle Cloud (gratis): sudo bash oracle/instalar.sh   (lo deja todo listo; mira oracle/README.md)
+#   A mano: cp .env.example .env, rellénalo y docker compose up -d
+# El https lo da uno de estos dos (COMPOSE_PROFILES en .env):
+#   caddy → certificado gratis para la IP del servidor (<ip>.sslip.io) o tu dominio. Abre los puertos 80 y 443.
+#   tunel → túnel de Cloudflare (necesita un dominio en Cloudflare). Sin abrir puertos.
 services:
   motor:
     build: .
@@ -19,12 +21,29 @@ services:
     image: brainicism/bgutil-ytdlp-pot-provider:latest
     restart: unless-stopped
 
-  # Túnel de Cloudflare: da https://<tu-subdominio> sin abrir puertos ni pelearse con certificados
+  # https con certificado gratis (Let's Encrypt o ZeroSSL), renovado solo
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      MOTOR_DOMINIO: ${MOTOR_DOMINIO:-}
+    volumes:
+      - ./oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./datos/caddy:/data
+    depends_on:
+      - motor
+
+  # Túnel de Cloudflare: https://<tu-subdominio> sin abrir puertos ni pelearse con certificados
   tunel:
     image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - motor

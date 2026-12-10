@@ -73,7 +73,11 @@ Si YouTube empieza a fallar, actualiza: `pip install -U "yt-dlp[default]"`.
 
 Este mismo servidor también es el **motor** de la pestaña *Copiar* de Liquid. Liquid le pide una playlist de YouTube o de Spotify. El motor busca los datos de cada canción en Deezer (álbum, género, año, número de pista, ISRC, portada de 1000 px), baja el audio de YouTube con yt-dlp, escribe todo dentro del archivo y se lo pasa a Liquid canción a canción. Si se lo pides, también lo empaqueta en ZIPs de hasta 100 canciones con un `liquid.json` que Liquid reconoce solo. El código está en `liquid_motor.py` y la API, en `/api/liquid/*`.
 
-### Ponerlo en un servidor (Docker + Cloudflare Tunnel)
+### Gratis en Oracle Cloud
+
+Guía paso a paso en [`oracle/README.md`](oracle/README.md). Un solo comando (`oracle/instalar.sh`) instala Docker, genera las claves, saca el https gratis sin dominio (`<ip>.sslip.io`, con Caddy) y deja el motor funcionando.
+
+### Ponerlo en un servidor a mano (Docker + Cloudflare Tunnel)
 
 Sirve cualquier máquina Linux con Docker: Oracle Cloud Always Free (gratis), un VPS de ~4–6 €/mes o un ordenador de casa que esté encendido. No hace falta abrir puertos ni pelearse con certificados.
 
@@ -83,7 +87,7 @@ Sirve cualquier máquina Linux con Docker: Oracle Cloud Always Free (gratis), un
    git clone https://github.com/LukOffMon/CuauhtemocUca && cd CuauhtemocUca/playlist-mp3
    cp .env.example .env
    python3 -c "import secrets; print(secrets.token_urlsafe(24))"   # una clave por persona
-   nano .env        # MOTOR_CLAVES, CLOUDFLARE_TUNNEL_TOKEN, MOTOR_URL_PUBLICA
+   nano .env        # MOTOR_CLAVES, COMPOSE_PROFILES=tunel, CLOUDFLARE_TUNNEL_TOKEN, MOTOR_DOMINIO, MOTOR_URL_PUBLICA
    docker compose up -d
    ```
 3. En Liquid: Copiar → Motor. Pon la dirección `https://…` del túnel y tu clave, y pulsa *Guardar y probar*.

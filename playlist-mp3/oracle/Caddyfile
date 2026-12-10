@@ -1,0 +1,9 @@
+# https para el motor. MOTOR_DOMINIO viene de .env (p. ej. 129-146-10-20.sslip.io o motor.tudominio.com).
+# Caddy pide y renueva el certificado solo; si Let's Encrypt falla, prueba con ZeroSSL.
+{$MOTOR_DOMINIO} {
+	# Las canciones y los ZIP pasan tal cual (sin comprimir otra vez y sin esperar a tenerlos enteros)
+	reverse_proxy motor:8000 {
+		flush_interval -1
+	}
+	header -Server
+}
