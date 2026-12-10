@@ -73,6 +73,21 @@ Si YouTube empieza a fallar, actualiza: `pip install -U "yt-dlp[default]"`.
 
 Este mismo servidor también es el **motor** de la pestaña *Copiar* de Liquid. Liquid le pide una playlist de YouTube o de Spotify. El motor busca los datos de cada canción en Deezer (álbum, género, año, número de pista, ISRC, portada de 1000 px), baja el audio de YouTube con yt-dlp, escribe todo dentro del archivo y se lo pasa a Liquid canción a canción. Si se lo pides, también lo empaqueta en ZIPs de hasta 100 canciones con un `liquid.json` que Liquid reconoce solo. El código está en `liquid_motor.py` y la API, en `/api/liquid/*`.
 
+### En tu laptop o PC con Windows (gratis, sin tarjeta)
+
+Abre PowerShell en la laptop que hará de motor y pega:
+
+```powershell
+irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/feat/liquid-motor/playlist-mp3/windows/instalar.ps1 | iex
+```
+
+El comando instala con winget lo que falte (Python, ffmpeg, Deno y Tailscale), baja el motor, crea dos claves y deja en el escritorio el acceso directo **Motor de Liquid**. Si quieres, también arranca solo al encender la laptop. Al abrirlo, el motor se publica con **Tailscale Funnel** en `https://<laptop>.<tu-red>.ts.net`: una dirección https gratis, sin abrir puertos. En pantalla salen la dirección y las claves para Liquid → Copiar → Motor.
+
+- Mientras esa ventana esté abierta, el motor funciona y la laptop no se duerme. Si cierras la tapa, Windows puede suspenderla igual: en *Opciones de energía*, elige que al cerrar la tapa conectada no haga nada.
+- Una conexión de casa la bloquea YouTube mucho menos que un servidor.
+- El motor solo escucha en la propia laptop (127.0.0.1). Desde internet entra únicamente por Tailscale y pide clave.
+- Para actualizar, vuelve a pegar el mismo comando. Respeta tus claves y tus copias, que están en `%LOCALAPPDATA%\LiquidMotor`.
+
 ### Gratis en Oracle Cloud
 
 Guía paso a paso en [`oracle/README.md`](oracle/README.md). Un solo comando (`oracle/instalar.sh`) instala Docker, genera las claves, saca el https gratis sin dominio (`<ip>.sslip.io`, con Caddy) y deja el motor funcionando.

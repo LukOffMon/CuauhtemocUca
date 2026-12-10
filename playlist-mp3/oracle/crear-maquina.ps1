@@ -19,7 +19,9 @@ param(
   [ValidateRange(1, 4)][int]$Ocpus = 2,
   [switch]$Micro,
   [string]$Rama = 'feat/liquid-motor',
-  [string]$Perfil = 'liquid'
+  [string]$Perfil = 'liquid',
+  # api_key: con una llave de API en ~/.oci/config (si el inicio de sesión del navegador no funciona)
+  [ValidateSet('security_token', 'api_key')][string]$Auth = 'security_token'
 )
 $ErrorActionPreference = 'Stop'
 $Nombre = 'liquid-motor'
@@ -46,7 +48,7 @@ function Invoke-Oci {
   # programa con «Stop» se volvería una excepción: se relaja solo aquí.
   $errores = Join-Path $Tmp 'stderr.txt'
   $antes = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-  try { $salida = & $Oci @Argumentos --auth security_token --profile $Perfil --region $Region 2>$errores }
+  try { $salida = & $Oci @Argumentos --auth $Auth --profile $Perfil --region $Region 2>$errores }
   finally { $ErrorActionPreference = $antes }
   $texto = ($salida | ForEach-Object { "$_" }) -join "`n"
   if ($LASTEXITCODE -ne 0) { throw ((Get-Content $errores -Raw -ErrorAction SilentlyContinue) + $texto) }
@@ -62,6 +64,7 @@ function Write-Json($nombre, $obj) {
 
 # ── 1. Entrar (en el navegador) ──
 Write-Paso 'Comprobando tu sesión de Oracle'
+if ($Auth -eq 'security_token') {
 $ErrorActionPreference = 'Continue'
 & $Oci session validate --auth security_token --profile $Perfil --region $Region 2>$null | Out-Null
 $valida = $LASTEXITCODE -eq 0
@@ -71,11 +74,19 @@ if (-not $valida) {
   & $Oci session authenticate --region $Region --profile-name $Perfil
   if ($LASTEXITCODE -ne 0) { Stop-Error 'No se completó el inicio de sesión.' }
 }
+}
 $config = Get-Content (Join-Path $HOME '.oci\config') -Raw
 $bloque = [regex]::Match($config, "(?ms)^\[$Perfil\](.*?)(?=^\[|\z)").Groups[1].Value
 $Tenancy = [regex]::Match($bloque, '(?m)^tenancy\s*=\s*(\S+)').Groups[1].Value
 if (-not $Tenancy) { Stop-Error "No encuentro la tenancy del perfil [$Perfil] en ~/.oci/config." }
 $Comp = $Tenancy   # todo en el compartimento raíz
+
+# La máquina gratis solo existe en la región principal (Home Region): si se pidió otra, se usa la buena
+$casa = ((Invoke-Oci iam region-subscription list --tenancy-id $Tenancy).data | Where-Object { $_.'is-home-region' } | Select-Object -First 1).'region-name'
+if ($casa -and $casa -ne $Region) {
+  Write-Aviso "Tu región principal es $casa (no $Region): uso $casa, que es donde está lo gratis."
+  $Region = $casa
+}
 
 # ── 2. Red: VCN, salida a internet y puertos 22, 80 y 443 ──
 Write-Paso 'Preparando la red'

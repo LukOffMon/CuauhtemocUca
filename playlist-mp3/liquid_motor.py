@@ -916,8 +916,9 @@ def _limpieza():
 # ---------------------------------------------------------------- HTTP
 
 def es_local(handler):
-    """Solo cuenta como local una conexión directa desde este equipo (no la de un proxy o túnel)."""
-    if any(handler.headers.get(h) for h in ("X-Forwarded-For", "Cf-Connecting-Ip", "Forwarded", "X-Real-Ip")):
+    """Solo cuenta como local una conexión directa desde este equipo (no la de un proxy o túnel: Caddy,
+    Cloudflare o Tailscale Funnel, que llegan desde 127.0.0.1 pero con sus cabeceras)."""
+    if any(handler.headers.get(h) for h in ("X-Forwarded-For", "Cf-Connecting-Ip", "Forwarded", "X-Real-Ip", "Tailscale-Funnel-Request")):
         return False
     return handler.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
 

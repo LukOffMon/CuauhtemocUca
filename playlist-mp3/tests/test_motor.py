@@ -157,6 +157,8 @@ class Seguridad(Base):
         self.assertEqual(code, 403)
         code, _, _ = self.pedir("/api/spotify/login", clave=None, cabeceras={"X-Forwarded-For": "8.8.8.8"})
         self.assertEqual(code, 403)
+        code, _, _ = self.pedir("/", clave=None, cabeceras={"Tailscale-Funnel-Request": "?1"})  # Tailscale Funnel
+        self.assertEqual(code, 403)
         code, _, _ = self.pedir("/", clave=None)  # desde el propio equipo sigue funcionando
         self.assertEqual(code, 200)
 
