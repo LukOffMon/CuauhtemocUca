@@ -12,13 +12,13 @@
             us-phoenix-1, us-ashburn-1, sa-saopaulo-1
   -Ocpus    núcleos ARM (1-4; gratis hasta 4 y 24 GB entre todas tus máquinas). La RAM es 6 GB por núcleo
   -Micro    usar la máquina AMD de 1 GB (si las ARM están agotadas)
-  -Rama     rama del repo que instala (feat/liquid-motor hasta que se fusione el PR; luego main)
+  -Rama     rama del repo que instala (main)
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Region,
   [ValidateRange(1, 4)][int]$Ocpus = 2,
   [switch]$Micro,
-  [string]$Rama = 'feat/liquid-motor',
+  [string]$Rama = 'main',
   [string]$Perfil = 'liquid',
   # api_key: con una llave de API en ~/.oci/config (si el inicio de sesión del navegador no funciona)
   [ValidateSet('security_token', 'api_key')][string]$Auth = 'security_token'

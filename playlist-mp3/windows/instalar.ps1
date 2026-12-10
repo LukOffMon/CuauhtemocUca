@@ -1,7 +1,7 @@
 # Motor de Liquid en una laptop o PC con Windows 10/11.
 # Abre PowerShell (no hace falta como administrador) y pega:
 #
-#   irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/feat/liquid-motor/playlist-mp3/windows/instalar.ps1 | iex
+#   irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/main/playlist-mp3/windows/instalar.ps1 | iex
 #
 # Instala lo que falte (Python, ffmpeg, Deno y Tailscale, con winget), baja el motor, crea las claves y
 # deja en el escritorio el acceso directo "Motor de Liquid". Se puede repetir: actualiza sin tocar
@@ -9,7 +9,7 @@
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Rama = if ($env:LM_RAMA) { $env:LM_RAMA } else { 'feat/liquid-motor' }
+$Rama = if ($env:LM_RAMA) { $env:LM_RAMA } else { 'main' }
 $Base = if ($env:LM_BASE) { $env:LM_BASE } else { Join-Path $env:LOCALAPPDATA 'LiquidMotor' }
 
 function Write-Paso($t) { Write-Host "`n> $t" -ForegroundColor Green }

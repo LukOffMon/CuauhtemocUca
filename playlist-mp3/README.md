@@ -78,7 +78,7 @@ Este mismo servidor también es el **motor** de la pestaña *Copiar* de Liquid. 
 Abre PowerShell en la laptop que hará de motor y pega:
 
 ```powershell
-irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/feat/liquid-motor/playlist-mp3/windows/instalar.ps1 | iex
+irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/main/playlist-mp3/windows/instalar.ps1 | iex
 ```
 
 El comando instala con winget lo que falte (Python, ffmpeg, Deno y Tailscale), baja el motor, crea dos claves y deja en el escritorio el acceso directo **Motor de Liquid**. Si quieres, también arranca solo al encender la laptop. Al abrirlo, el motor se publica con **Tailscale Funnel** en `https://<laptop>.<tu-red>.ts.net`: una dirección https gratis, sin abrir puertos. En pantalla salen la dirección y las claves para Liquid → Copiar → Motor.

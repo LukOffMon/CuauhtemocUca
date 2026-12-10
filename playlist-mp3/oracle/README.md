@@ -73,10 +73,8 @@ ssh -i C:\ruta\a\ssh-key.key ubuntu@<IP-PUBLICA>
 y dentro de la máquina:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/feat/liquid-motor/playlist-mp3/oracle/instalar.sh | sudo RAMA=feat/liquid-motor bash
+curl -fsSL https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/main/playlist-mp3/oracle/instalar.sh | sudo bash
 ```
-
-(Cuando el PR del motor se fusione, cambia las dos `feat/liquid-motor` por `main`.)
 
 ## 5. Conectar Liquid
 
