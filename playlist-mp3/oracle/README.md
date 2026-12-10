@@ -16,6 +16,19 @@ Oracle regala para siempre (*Always Free*) una máquina ARM de hasta **4 núcleo
 
 ## 2. Crear la máquina
 
+### Opción rápida: desde Windows, con un comando
+
+Hace los pasos 2, 3 y 4 solo: red, puertos, llave SSH y máquina ARM con el motor instalado. Si una zona está llena, prueba la siguiente. Al final muestra la dirección y las claves.
+
+```powershell
+py -m venv $HOME\.oci-cli; & $HOME\.oci-cli\Scripts\python.exe -m pip install oci-cli
+powershell -ExecutionPolicy Bypass -File crear-maquina.ps1 -Region mx-queretaro-1
+```
+
+`-Region` es la *Home Region* de tu cuenta: sale arriba a la derecha en la consola. Se abre el navegador para que entres con tu cuenta; la contraseña la escribes tú en la página de Oracle y el script nunca la ve. Si ya creaste todo antes, lo reutiliza. Con `-Micro` usa la máquina AMD de 1 GB.
+
+### Opción a mano, en la consola web
+
 En la consola: menú ☰ → **Compute → Instances → Create instance**.
 
 | Campo | Qué poner |
