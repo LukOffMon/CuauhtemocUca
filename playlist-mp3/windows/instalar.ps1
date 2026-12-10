@@ -48,8 +48,12 @@ if (-not (Test-Comando py)) { throw 'No encuentro Python. Cierra esta ventana, a
 Write-Paso "Bajando el motor (rama $Rama)"
 $zip = Join-Path $env:TEMP 'liquid-motor.zip'
 $tmp = Join-Path $env:TEMP 'liquid-motor-zip'
+$local = if ($PSScriptRoot) { Split-Path -Parent $PSScriptRoot } else { $null }
 if ($env:LM_ORIGEN) {
-  $origen = $env:LM_ORIGEN   # pruebas: una carpeta local con playlist-mp3
+  $origen = $env:LM_ORIGEN   # una carpeta local con el motor
+} elseif ($local -and (Test-Path (Join-Path $local 'liquid_motor.py')) -and $local -ne (Join-Path $Base 'app')) {
+  $origen = $local           # se ejecuto desde el ZIP descomprimido: se usa esa copia
+  Write-Host "Uso el motor de esta carpeta: $origen"
 } else {
   Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/LukOffMon/CuauhtemocUca/zip/refs/heads/$Rama" -OutFile $zip
   if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
