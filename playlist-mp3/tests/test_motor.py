@@ -329,6 +329,33 @@ class Copia(Base):
         _, s = self.js("/api/liquid/salud")
         self.assertTrue(s["tandas"])
 
+    def test_saltar_las_que_ya_tiene(self):
+        """Con revisar, el motor espera a que Liquid diga cuáles ya tiene y solo baja el resto."""
+        texto = "\n".join(f"Artista {i} - Tema {i}" for i in range(1, 5))
+        code, r = self.js("/api/liquid/trabajos", "POST", {"texto": texto, "formato": "m4a", "revisar": True})
+        self.assertEqual(code, 201, r)
+        tid = r["id"]
+        fin = time.time() + 20
+        while time.time() < fin:
+            _, e = self.js(f"/api/liquid/trabajos/{tid}")
+            if e["estado"] == "revisando":
+                break
+            time.sleep(0.1)
+        self.assertEqual([x["titulo"] for x in e["lista"]], ["Tema 1", "Tema 2", "Tema 3", "Tema 4"])
+        code, r = self.js(f"/api/liquid/trabajos/{tid}/saltar", "POST", {"ns": [1, 3]})
+        self.assertEqual((code, r["ya_tenia"]), (200, 2))
+        e = self.esperar(tid)
+        self.assertEqual((e["estado"], e["listas"], e["ya_tenia"], e["faltan"]), ("listo", 2, 2, 0))
+        self.assertEqual(sorted(c["n"] for c in e["canciones"]), [2, 4])
+        # Si ya las tenía todas, la copia termina bien sin bajar nada
+        code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Artista 1 - Tema 1", "revisar": True})
+        tid = r["id"]
+        while self.js(f"/api/liquid/trabajos/{tid}")[1]["estado"] != "revisando":
+            time.sleep(0.1)
+        self.js(f"/api/liquid/trabajos/{tid}/saltar", "POST", {"ns": [1]})
+        e = self.esperar(tid)
+        self.assertEqual((e["estado"], e["listas"], e["ya_tenia"]), ("listo", 0, 1))
+
     def test_partes_por_peso(self):
         t = lm.Trabajo(formato="m4a", canciones=[{"n": i, "estado": "ok", "bytes": 120 * 2 ** 20} for i in range(1, 6)])
         partes = t.planear_partes(t.canciones)

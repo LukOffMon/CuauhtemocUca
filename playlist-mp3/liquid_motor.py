@@ -51,7 +51,7 @@ FORMATOS = {
 }
 
 # Estados de un trabajo
-EN_MARCHA = ("en_cola", "leyendo", "bajando", "reintentando")
+EN_MARCHA = ("en_cola", "leyendo", "revisando", "bajando", "reintentando")
 TERMINADOS = ("listo", "error", "cancelado")
 
 BOT_RE = re.compile(r"confirm you.?re not a bot|sign in to confirm|429|too many requests|rate.?limit", re.I)
@@ -99,6 +99,7 @@ class Config:
         self.prioridad_baja = os.environ.get("MOTOR_PRIORIDAD_BAJA", "1") != "0"
         self.vueltas = _env_num("MOTOR_REINTENTOS", 2)
         self.pausa = _env_num("MOTOR_PAUSA", 20)
+        self.espera_revision = _env_num("MOTOR_ESPERA_REVISION", 90)
         cookies = os.environ.get("YTDLP_COOKIES", "")
         self.cookies = cookies if cookies and os.path.isfile(cookies) else None
         self.pot_url = os.environ.get("MOTOR_POT_URL", "").strip() or None
@@ -499,7 +500,7 @@ def id_cancion(c, fmt):
 class Trabajo:
     CAMPOS = ("id", "dueno", "estado", "formato", "texto", "nombre_pedido", "creado", "actualizado", "playlist",
               "canciones", "aviso", "error", "error_tipo", "seq", "partes", "vuelta", "cancelado", "token",
-              "desde", "tanda", "lista_total")
+              "desde", "tanda", "lista_total", "revisar")
 
     def __init__(self, **kw):
         self.id = kw.get("id") or uuid.uuid4().hex
@@ -523,6 +524,9 @@ class Trabajo:
         self.desde = max(0, int(kw.get("desde") or 0))
         self.tanda = max(0, int(kw.get("tanda") or 0))
         self.lista_total = kw.get("lista_total")
+        # Revisar: antes de bajar, Liquid dice qué canciones ya tiene (biblioteca o ATK) y esas no se bajan
+        self.revisar = bool(kw.get("revisar"))
+        self.revisada = threading.Event()
         # Enlace de descarga de esta copia (?t=…): el gestor de descargas del teléfono no puede mandar la clave
         self.token = kw.get("token") or secrets.token_urlsafe(18)
         self.actual = None
@@ -575,6 +579,13 @@ class Trabajo:
                 self.estado = "leyendo"
                 self.guardar()
                 self.leer()
+            if self.revisar and any(c["estado"] == "pendiente" for c in self.canciones):
+                self.estado = "revisando"
+                self.actual = "Viendo cuáles ya tienes en Liquid…"
+                self.guardar()
+                # Si Liquid no contesta (se cerró), se baja todo igual
+                self.revisada.wait(CFG.espera_revision)
+                self.actual = None
             self.estado = "bajando"
             self.guardar()
             self.bajar_pendientes()
@@ -797,6 +808,10 @@ class Trabajo:
 
     def terminar(self):
         ok = [c for c in self.canciones if c["estado"] == "ok"]
+        if not ok and any(c["estado"] == "tengo" for c in self.canciones):  # ya las tenía todas: nada que bajar
+            self.partes = []
+            self.estado = "listo"
+            return
         if not ok:
             todas_bot = all(BOT_RE.search(c.get("motivo") or "") or "frenó" in (c.get("motivo") or "") for c in self.canciones)
             self.estado = "error"
@@ -899,10 +914,13 @@ class Trabajo:
             "id": self.id, "estado": self.estado, "formato": self.formato, "version": VERSION,
             "creado": iso(self.creado), "caduca": iso(self.caduca()),
             "playlist": self.playlist, "total": len(cs), "listas": len(ok), "faltan": len(faltan),
-            "pendientes": len(cs) - len(ok) - len(faltan), "actual": self.actual, "aviso": self.aviso,
+            "pendientes": sum(1 for c in cs if c["estado"] == "pendiente"), "actual": self.actual, "aviso": self.aviso,
             "error": self.error, "error_tipo": self.error_tipo, "seq": self.seq, "vuelta": self.vuelta, "descarga": self.token,
             "orden": [c["n"] for c in cs],
             "desde": self.desde, "lista_total": self.lista_total or len(cs),
+            "ya_tenia": sum(1 for c in cs if c["estado"] == "tengo"),
+            "lista": [{"n": c["n"], "artista": c.get("artista"), "titulo": c.get("titulo"), "segundos": c.get("segundos"),
+                       "album": c.get("album"), "isrc": c.get("isrc")} for c in cs] if self.estado == "revisando" else [],
             "siguiente": self.siguiente(),
             "canciones": [self.cancion_publica(c) for c in nuevas],
             "mas": len([c for c in ok if c.get("seq", 0) > desde]) > len(nuevas),
@@ -1107,7 +1125,7 @@ def atender(handler):
                                    "formatos": list(FORMATOS), "clave": bool(CFG.claves), "autorizado": bool(dueno),
                                    "spotify": bool(SRV.spotify_keys()), "espacio": hay_espacio(),
                                    "parte_canciones": CFG.parte_canciones, "parte_mb": CFG.parte_mb,
-                                   "max_canciones": CFG.max_canciones, "horas": CFG.horas, "tandas": True})
+                                   "max_canciones": CFG.max_canciones, "horas": CFG.horas, "tandas": True, "revisar": True})
 
     dueno = autorizar(handler)
     if not dueno:
@@ -1148,7 +1166,7 @@ def atender(handler):
         except (TypeError, ValueError):
             return fallo(handler, 400, "desde y tanda deben ser números.")
         t = Trabajo(dueno=dueno, formato=fmt, texto=texto, nombre_pedido=str(datos.get("nombre") or "")[:80],
-                    desde=desde, tanda=tanda)
+                    desde=desde, tanda=tanda, revisar=bool(datos.get("revisar")))
         with TRABAJOS_LOCK:
             TRABAJOS[t.id] = t
         t.guardar()
@@ -1160,7 +1178,7 @@ def atender(handler):
         return responder(handler, {"trabajos": [{"id": t.id, "estado": t.estado, "nombre": (t.playlist or {}).get("nombre"),
                                                  "total": len(t.canciones or []), "creado": iso(t.creado)} for t in mios]})
 
-    m = re.fullmatch(r"/trabajos/([0-9a-f]{32})(?:/(cancion|parte|portada)/(\d{1,5})|/(reintentar))?", resto)
+    m = re.fullmatch(r"/trabajos/([0-9a-f]{32})(?:/(cancion|parte|portada)/(\d{1,5})|/(reintentar|saltar))?", resto)
     if not m:
         return fallo(handler, 404, "No existe.")
     t = TRABAJOS.get(m.group(1))
@@ -1182,6 +1200,22 @@ def atender(handler):
             with TRABAJOS_LOCK:
                 TRABAJOS.pop(t.id, None)
             return responder(handler, {"ok": True})
+    if accion == "saltar" and metodo == "POST":
+        # Liquid ya tiene estas canciones: no se bajan (solo mientras la copia se está revisando)
+        datos = leer_json(handler) or {}
+        try:
+            ns = {int(n) for n in (datos.get("ns") or [])[:20000]}
+        except (TypeError, ValueError):
+            return fallo(handler, 400, "ns debe ser una lista de números.")
+        with t.lock:
+            if t.estado in ("leyendo", "revisando", "en_cola"):
+                for c in t.canciones or []:
+                    if c["n"] in ns and c["estado"] == "pendiente":
+                        c["estado"] = "tengo"
+            t.guardar()
+        t.revisada.set()
+        return responder(handler, {"ok": True, "ya_tenia": sum(1 for c in t.canciones or [] if c["estado"] == "tengo")})
+
     if accion == "reintentar" and metodo == "POST":
         if t.estado not in ("listo", "error") or not any(c["estado"] == "falta" for c in t.canciones or []):
             return fallo(handler, 409, "No hay canciones que reintentar.")
