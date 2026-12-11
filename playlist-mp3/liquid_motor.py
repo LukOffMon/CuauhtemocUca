@@ -136,8 +136,13 @@ def bajar_prioridad():
     try:
         if os.name == "nt":
             import ctypes
+            from ctypes import wintypes
             BELOW_NORMAL = 0x00004000
-            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL)
+            # Con tipos: sin ellos, en 64 bits el handle -1 llega truncado y la llamada falla (error 6) en silencio
+            k32 = ctypes.WinDLL("kernel32")
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            k32.SetPriorityClass.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+            k32.SetPriorityClass(k32.GetCurrentProcess(), BELOW_NORMAL)
         else:
             os.nice(10)
     except Exception:  # noqa: BLE001  si el sistema no deja, sigue igual
