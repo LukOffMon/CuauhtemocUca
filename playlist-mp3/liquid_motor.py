@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 
 import yt_dlp
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PREFIJO = "/api/liquid"
 FORMATO_PAQUETE = "liquid-paquete"
 VERSION_PAQUETE = 1
