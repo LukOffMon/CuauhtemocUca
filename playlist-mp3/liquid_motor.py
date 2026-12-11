@@ -91,7 +91,12 @@ class Config:
         self.max_segundos = _env_num("MOTOR_MAX_SEGUNDOS", 20 * 60)
         self.max_activos = _env_num("MOTOR_MAX_ACTIVOS", 2)
         self.max_canciones = _env_num("MOTOR_MAX_CANCIONES", 2000)
-        self.hilos = max(1, min(12, _env_num("MOTOR_HILOS", 6)))
+        # 3 descargas a la vez: rápido sin ahogar una laptop (MOTOR_HILOS sube o baja)
+        self.hilos = max(1, min(12, _env_num("MOTOR_HILOS", 3)))
+        # Tanda por defecto cuando Liquid no pide otra (0 = la lista entera)
+        self.tanda = max(0, _env_num("MOTOR_TANDA", 0))
+        # Prioridad baja: el equipo sigue respondiendo mientras baja canciones (MOTOR_PRIORIDAD_BAJA=0 la quita)
+        self.prioridad_baja = os.environ.get("MOTOR_PRIORIDAD_BAJA", "1") != "0"
         self.vueltas = _env_num("MOTOR_REINTENTOS", 2)
         self.pausa = _env_num("MOTOR_PAUSA", 20)
         cookies = os.environ.get("YTDLP_COOKIES", "")
@@ -106,6 +111,8 @@ def iniciar(server_module, base):
     SRV = server_module
     CFG = Config(base)
     SLOTS = threading.Semaphore(CFG.hilos)
+    if CFG.prioridad_baja:
+        bajar_prioridad()
     os.makedirs(os.path.join(CFG.datos, "trabajos"), exist_ok=True)
     for nombre in sorted(os.listdir(os.path.join(CFG.datos, "trabajos"))):
         t = Trabajo.cargar(nombre)
@@ -121,6 +128,19 @@ def iniciar(server_module, base):
 
 
 # ---------------------------------------------------------------- utilidades
+
+def bajar_prioridad():
+    """Pone el motor (y los yt-dlp/ffmpeg que lanza, que la heredan) por debajo de lo que usa la persona."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            BELOW_NORMAL = 0x00004000
+            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL)
+        else:
+            os.nice(10)
+    except Exception:  # noqa: BLE001  si el sistema no deja, sigue igual
+        pass
+
 
 def ahora():
     return time.time()
@@ -424,9 +444,11 @@ def bajar_audio(video_id, carpeta, base, fmt, log):
     opts = {
         "logger": log, "format": f["formato"], "retries": 10, "fragment_retries": 10, "extractor_retries": 3,
         "socket_timeout": 30, "noplaylist": True, "http_chunk_size": 10 * 1024 * 1024,
-        "concurrent_fragment_downloads": 4, "js_runtimes": {"deno": {}, "node": {}},
+        "concurrent_fragment_downloads": 2, "js_runtimes": {"deno": {}, "node": {}},
         "outtmpl": os.path.join(carpeta, base + ".%(ext)s"), "windowsfilenames": True, "ignoreerrors": True,
         "quiet": True, "noprogress": True, "postprocessors": [proc],
+        # ffmpeg con un solo hilo: convertir una canción es rápido y así no se come todos los núcleos
+        "postprocessor_args": {"ffmpeg": ["-threads", "1"]},
         "match_filter": yt_dlp.utils.match_filter_func(f"duration <=? {CFG.max_segundos}"),  # <=? deja pasar si no se sabe
     }
     if CFG.cookies:  # cada descarga con su copia: yt-dlp reescribe el archivo al terminar
@@ -476,7 +498,8 @@ def id_cancion(c, fmt):
 
 class Trabajo:
     CAMPOS = ("id", "dueno", "estado", "formato", "texto", "nombre_pedido", "creado", "actualizado", "playlist",
-              "canciones", "aviso", "error", "error_tipo", "seq", "partes", "vuelta", "cancelado", "token")
+              "canciones", "aviso", "error", "error_tipo", "seq", "partes", "vuelta", "cancelado", "token",
+              "desde", "tanda", "lista_total")
 
     def __init__(self, **kw):
         self.id = kw.get("id") or uuid.uuid4().hex
@@ -496,6 +519,10 @@ class Trabajo:
         self.partes = kw.get("partes")
         self.vuelta = kw.get("vuelta", 0)
         self.cancelado = kw.get("cancelado", False)
+        # Tandas: de la lista completa se baja solo [desde, desde + tanda); Liquid pide la siguiente al terminar
+        self.desde = max(0, int(kw.get("desde") or 0))
+        self.tanda = max(0, int(kw.get("tanda") or 0))
+        self.lista_total = kw.get("lista_total")
         # Enlace de descarga de esta copia (?t=…): el gestor de descargas del teléfono no puede mandar la clave
         self.token = kw.get("token") or secrets.token_urlsafe(18)
         self.actual = None
@@ -633,9 +660,11 @@ class Trabajo:
                     playlist["nombre"] = playlist["nombre"] or entradas[0].get("title")
         if not canciones:
             raise RuntimeError("Esa lista no tiene canciones que se puedan copiar.")
-        if len(canciones) > CFG.max_canciones:
-            avisos.append(f"La copia se quedó en las primeras {CFG.max_canciones} canciones (el máximo por copia).")
-            canciones = canciones[:CFG.max_canciones]
+        # Por tandas solo se baja un trozo cada vez: la lista puede ser mucho más larga
+        tope = 20000 if self.tanda else CFG.max_canciones
+        if len(canciones) > tope:
+            avisos.append(f"La copia se quedó en las primeras {tope} canciones (el máximo por copia).")
+            canciones = canciones[:tope]
         # Sin repetidas (la misma canción dos veces en la lista)
         vistas, limpias = set(), []
         for c in canciones:
@@ -644,7 +673,14 @@ class Trabajo:
                 continue
             vistas.add(clave)
             limpias.append(c)
-        for n, c in enumerate(limpias, 1):
+        self.lista_total = len(limpias)
+        if self.desde or self.tanda:
+            fin = self.desde + self.tanda if self.tanda else None
+            limpias = limpias[self.desde:fin]
+            if not limpias:
+                raise RuntimeError("Ya no quedan canciones por copiar en esa lista.")
+        # El número sigue el de la lista completa: las tandas encajan en el mismo orden
+        for n, c in enumerate(limpias, self.desde + 1):
             c.update(n=n, estado="pendiente", motivo=None)
         nombre = (self.nombre_pedido or "").strip() or playlist["nombre"] or "Playlist"
         playlist["nombre"] = nombre[:80]
@@ -866,6 +902,8 @@ class Trabajo:
             "pendientes": len(cs) - len(ok) - len(faltan), "actual": self.actual, "aviso": self.aviso,
             "error": self.error, "error_tipo": self.error_tipo, "seq": self.seq, "vuelta": self.vuelta, "descarga": self.token,
             "orden": [c["n"] for c in cs],
+            "desde": self.desde, "lista_total": self.lista_total or len(cs),
+            "siguiente": self.siguiente(),
             "canciones": [self.cancion_publica(c) for c in nuevas],
             "mas": len([c for c in ok if c.get("seq", 0) > desde]) > len(nuevas),
             "fallidas": [{"n": c["n"], "artista": c.get("artista"), "titulo": c.get("titulo"), "motivo": c.get("motivo")} for c in faltan]
@@ -873,6 +911,13 @@ class Trabajo:
             "partes": [{"n": p["n"], "canciones": len(p["canciones"]), "bytes": p["bytes"], "nombre": self.nombre_parte(p["n"])}
                        for p in self.partes or []] if self.estado == "listo" else [],
         }
+
+    def siguiente(self):
+        """Dónde empieza la próxima tanda, o None si esta es la última."""
+        if not self.tanda or self.lista_total is None:
+            return None
+        fin = self.desde + self.tanda
+        return fin if fin < self.lista_total else None
 
     def borrar(self):
         self.cancelado = True
@@ -1062,7 +1107,7 @@ def atender(handler):
                                    "formatos": list(FORMATOS), "clave": bool(CFG.claves), "autorizado": bool(dueno),
                                    "spotify": bool(SRV.spotify_keys()), "espacio": hay_espacio(),
                                    "parte_canciones": CFG.parte_canciones, "parte_mb": CFG.parte_mb,
-                                   "max_canciones": CFG.max_canciones, "horas": CFG.horas})
+                                   "max_canciones": CFG.max_canciones, "horas": CFG.horas, "tandas": True})
 
     dueno = autorizar(handler)
     if not dueno:
@@ -1097,7 +1142,13 @@ def atender(handler):
             return fallo(handler, 429, f"Ya tienes {CFG.max_activos} copias en marcha: espera a que termine alguna.", "ocupado")
         if not hay_espacio():
             return fallo(handler, 507, "El servidor no tiene espacio ahora mismo. Prueba en unas horas.", "espacio")
-        t = Trabajo(dueno=dueno, formato=fmt, texto=texto, nombre_pedido=str(datos.get("nombre") or "")[:80])
+        try:
+            desde = max(0, int(datos.get("desde") or 0))
+            tanda = max(0, min(CFG.max_canciones, int(datos.get("tanda") if datos.get("tanda") is not None else CFG.tanda)))
+        except (TypeError, ValueError):
+            return fallo(handler, 400, "desde y tanda deben ser números.")
+        t = Trabajo(dueno=dueno, formato=fmt, texto=texto, nombre_pedido=str(datos.get("nombre") or "")[:80],
+                    desde=desde, tanda=tanda)
         with TRABAJOS_LOCK:
             TRABAJOS[t.id] = t
         t.guardar()

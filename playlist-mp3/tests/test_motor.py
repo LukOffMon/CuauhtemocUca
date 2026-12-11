@@ -307,6 +307,28 @@ class Copia(Base):
         code, _, _ = self.pedir(f"/api/liquid/trabajos/{tid}/parte/9")
         self.assertEqual(code, 404)
 
+    def test_tandas(self):
+        """Una lista larga se baja por tandas: cada copia trae su trozo, numerado como en la lista completa."""
+        texto = "\n".join(f"Artista {i} - Tema {i}" for i in range(1, 8))
+        vistos, desde = [], 0
+        while desde is not None:
+            code, r = self.js("/api/liquid/trabajos", "POST", {"texto": texto, "formato": "m4a", "desde": desde, "tanda": 3})
+            self.assertEqual(code, 201, r)
+            e = self.esperar(r["id"])
+            self.assertEqual(e["estado"], "listo")
+            self.assertEqual(e["lista_total"], 7)
+            self.assertEqual(e["desde"], desde)
+            vistos += e["orden"]
+            desde = e["siguiente"]
+        self.assertEqual(vistos, list(range(1, 8)))
+        code, r = self.js("/api/liquid/trabajos", "POST", {"texto": texto, "desde": 99, "tanda": 3})
+        self.assertEqual(code, 201)
+        self.assertEqual(self.esperar(r["id"])["estado"], "error")
+        code, r = self.js("/api/liquid/trabajos", "POST", {"texto": texto, "tanda": "mucho"})
+        self.assertEqual(code, 400)
+        _, s = self.js("/api/liquid/salud")
+        self.assertTrue(s["tandas"])
+
     def test_partes_por_peso(self):
         t = lm.Trabajo(formato="m4a", canciones=[{"n": i, "estado": "ok", "bytes": 120 * 2 ** 20} for i in range(1, 6)])
         partes = t.planear_partes(t.canciones)
