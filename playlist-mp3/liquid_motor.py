@@ -100,6 +100,7 @@ class Config:
         self.vueltas = _env_num("MOTOR_REINTENTOS", 2)
         self.pausa = _env_num("MOTOR_PAUSA", 20)
         self.espera_revision = _env_num("MOTOR_ESPERA_REVISION", 90)
+        self.formatos = {f.strip().lower() for f in os.environ.get("MOTOR_FORMATOS", "m4a").split(",") if f.strip()} | {"m4a"}
         cookies = os.environ.get("YTDLP_COOKIES", "")
         self.cookies = cookies if cookies and os.path.isfile(cookies) else None
         self.pot_url = os.environ.get("MOTOR_POT_URL", "").strip() or None
@@ -1122,7 +1123,7 @@ def atender(handler):
     if resto == "/salud" and metodo in ("GET", "HEAD"):
         dueno = autorizar(handler)
         return responder(handler, {"ok": True, "version": VERSION, "ytdlp": yt_dlp.version.__version__,
-                                   "formatos": list(FORMATOS), "clave": bool(CFG.claves), "autorizado": bool(dueno),
+                                   "formatos": [f for f in FORMATOS if f in CFG.formatos], "clave": bool(CFG.claves), "autorizado": bool(dueno),
                                    "spotify": bool(SRV.spotify_keys()), "espacio": hay_espacio(),
                                    "parte_canciones": CFG.parte_canciones, "parte_mb": CFG.parte_mb,
                                    "max_canciones": CFG.max_canciones, "horas": CFG.horas, "tandas": True, "revisar": True})
@@ -1144,9 +1145,11 @@ def atender(handler):
         if datos is None:
             return fallo(handler, 400, "Petición no válida.")
         texto = str(datos.get("texto") or "")[:200_000]
+        # Las copias para Liquid van siempre en M4A: el audio original sin recodificar (lo más rápido y
+        # ligero para el servidor) y que suena en todos los teléfonos. MOTOR_FORMATOS abre otros si hace falta
         fmt = str(datos.get("formato") or "m4a").lower()
-        if fmt not in FORMATOS:
-            return fallo(handler, 400, "Formato no válido. Usa m4a, opus, mp3 o flac.")
+        if fmt not in CFG.formatos:
+            fmt = "m4a"
         fuentes, enlaces, malas = SRV.parse_sources(texto)
         if not fuentes and not malas:
             return fallo(handler, 400, "Pega un enlace de YouTube o de Spotify, o canciones con el formato Artista – Título.", "vacio")
