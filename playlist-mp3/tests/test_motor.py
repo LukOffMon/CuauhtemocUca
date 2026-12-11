@@ -567,6 +567,16 @@ class Piezas(unittest.TestCase):
         self.assertEqual([(c["artista"], c["titulo"], c["yt"]) for c in t.canciones],
                          [("Karol G", "Provenza", "id1"), ("Miley Cyrus", "Flowers", "id3")])
 
+    @unittest.skipUnless(os.name == "nt", "la prioridad de Windows solo se prueba en Windows")
+    def test_bajar_prioridad_windows(self):
+        """En Windows de 64 bits el motor de verdad queda por debajo de lo normal (antes fallaba en silencio)."""
+        codigo = ("import ctypes, liquid_motor as lm; lm.bajar_prioridad(); k = ctypes.WinDLL('kernel32');"
+                  "k.GetCurrentProcess.restype = ctypes.c_void_p; k.GetPriorityClass.argtypes = (ctypes.c_void_p,);"
+                  "print(k.GetPriorityClass(k.GetCurrentProcess()))")
+        salida = subprocess.run([sys.executable, "-c", codigo], cwd=os.path.dirname(AQUI), capture_output=True,
+                                text=True, check=True, stdin=subprocess.DEVNULL).stdout.strip()
+        self.assertEqual(salida, str(0x00004000))  # BELOW_NORMAL_PRIORITY_CLASS
+
 
 def tearDownModule():
     shutil.rmtree(DATOS, ignore_errors=True)
