@@ -167,8 +167,10 @@ class Seguridad(Base):
         self.assertEqual((code, r["tipo"]), (400, "vacio"))
         code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "hola que tal"})
         self.assertEqual((code, r["tipo"]), (400, "linea"))
+        # Un formato que no existe no falla: la copia va en M4A
         code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "A - B", "formato": "wav"})
-        self.assertEqual(code, 400)
+        self.assertEqual(code, 201)
+        self.assertEqual(self.esperar(r["id"])["formato"], "m4a")
         code, r = self.js("/api/liquid/trabajos/" + "0" * 32)
         self.assertEqual((code, r["tipo"]), (404, "caducado"))
 
