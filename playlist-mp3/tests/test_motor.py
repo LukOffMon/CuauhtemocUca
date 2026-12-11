@@ -24,7 +24,7 @@ DATOS = tempfile.mkdtemp(prefix="motor-pruebas-")
 CLAVE = "clave-de-prueba-1234567890"
 OTRA = "otra-clave-de-prueba-0987654321"
 os.environ.update(MOTOR_DATOS=DATOS, MOTOR_CLAVES=f"{CLAVE},{OTRA},corta", MOTOR_PAUSA="0", MOTOR_REINTENTOS="1",
-                  MOTOR_ORIGENES="https://lukoffmon.github.io", MOTOR_HILOS="3")
+                  MOTOR_ORIGENES="https://lukoffmon.github.io", MOTOR_HILOS="3", MOTOR_FORMATOS="m4a,opus,mp3,flac")
 
 import server  # noqa: E402
 import liquid_motor as lm  # noqa: E402
@@ -167,8 +167,10 @@ class Seguridad(Base):
         self.assertEqual((code, r["tipo"]), (400, "vacio"))
         code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "hola que tal"})
         self.assertEqual((code, r["tipo"]), (400, "linea"))
+        # Un formato que no existe no falla: la copia va en M4A
         code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "A - B", "formato": "wav"})
-        self.assertEqual(code, 400)
+        self.assertEqual(code, 201)
+        self.assertEqual(self.esperar(r["id"])["formato"], "m4a")
         code, r = self.js("/api/liquid/trabajos/" + "0" * 32)
         self.assertEqual((code, r["tipo"]), (404, "caducado"))
 
@@ -355,6 +357,19 @@ class Copia(Base):
         self.js(f"/api/liquid/trabajos/{tid}/saltar", "POST", {"ns": [1]})
         e = self.esperar(tid)
         self.assertEqual((e["estado"], e["listas"], e["ya_tenia"]), ("listo", 0, 1))
+
+    def test_solo_m4a_de_serie(self):
+        """Sin MOTOR_FORMATOS, cualquier formato pedido se copia en M4A."""
+        antes = lm.CFG.formatos
+        lm.CFG.formatos = {"m4a"}
+        try:
+            code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Artista 1 - Tema 1", "formato": "flac"})
+            self.assertEqual(code, 201, r)
+            self.assertEqual(self.esperar(r["id"])["formato"], "m4a")
+            _, s = self.js("/api/liquid/salud")
+            self.assertEqual(s["formatos"], ["m4a"])
+        finally:
+            lm.CFG.formatos = antes
 
     def test_partes_por_peso(self):
         t = lm.Trabajo(formato="m4a", canciones=[{"n": i, "estado": "ok", "bytes": 120 * 2 ** 20} for i in range(1, 6)])
