@@ -57,6 +57,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Limpia muletillas y errores del dictado, y acepta correcciones: «a las 5, no, a las 6» o, después de guardar, «mejor el jueves», «bórrala», «y también el viernes». Lo que no entiende queda en *Por revisar*.
 - **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
 - **Nada se pierde**: cada palabra se guarda mientras dictas o escribes; si la app se cierra, al volver ofrece terminar la nota. Si el dictado del teléfono no responde, abre el teclado.
+- **Lo que se te pasó**: la entrada lo dice en una línea y lo pasa a hoy con un toque o diciendo «pásalas a hoy». En la mañana y en la noche muestra un resumen corto; también responde a «dame el resumen».
 - **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
 - Pruebas: `node --test anysign/tests/*.test.mjs` (incluye 130 frases como habla la gente) y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
 
