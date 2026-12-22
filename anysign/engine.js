@@ -138,6 +138,31 @@ function reminders(tasks, from, days, defLead = 10){
 }
 function streak(t, today){ let d = isDone(t, today) ? today : addD(today, -1), n = 0; for(let i = 0; i < 800 && d >= t.date; i++, d = addD(d, -1)){ if(!occursOn(t, d)) continue; if(!isDone(t, d)) break; n++; } return n; }
 
+/* ---------- calendario del teléfono ---------- */
+/* horas «flotantes», sin zona: el evento queda a la misma hora local que en AnySign */
+const RD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], cd = d => d.replace(/-/g, ''), ct = (d, t) => `${cd(d)}T${t.replace(':', '')}00`;
+function rrule(t){ const r = t.rep; if(!r) return ''; const n = r.n > 1 ? `;INTERVAL=${r.n}` : '', x = pd(t.date), day = r.day || x.getDate(); let s;
+  if(r.f === 'd') s = `FREQ=DAILY${n}`;
+  else if(r.f === 'w') s = `FREQ=WEEKLY${n};WKST=MO;BYDAY=${(r.days && r.days.length ? r.days : [dow(t.date)]).map(d => RD[d]).join(',')}`;
+  /* día 29, 30 o 31: en meses cortos cae en el último día, igual que en la app */
+  else if(r.f === 'm') s = `FREQ=MONTHLY${n};BYMONTHDAY=${day < 29 ? day : Array.from({length: day - 27}, (_, i) => 28 + i).join(',') + ';BYSETPOS=-1'}`;
+  else s = `FREQ=YEARLY${n};BYMONTH=${x.getMonth() + 1};BYMONTHDAY=${x.getMonth() === 1 && x.getDate() === 29 ? -1 : x.getDate()}`;
+  return s + (r.until ? `;UNTIL=${t.time ? ct(r.until, '23:59') : cd(r.until)}` : ''); }
+const calSig = (t, lead) => [t.date, t.time || '', t.dur, t.rep ? rrule(t) : '', t.lead ?? lead, t.title].join('|').slice(0, 300);
+function ics(tasks, now, defLead = 10){
+  const txt = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n'), stamp = now.toISOString().replace(/[-:]|\.\d+/g, ''), size = c => { const k = c.codePointAt(0); return k < 128 ? 1 : k < 2048 ? 2 : k < 65536 ? 3 : 4; };
+  /* las líneas de más de 75 bytes se parten sin cortar letras */
+  const fold = l => { let o = '', n = 0; for(const c of l){ if(n + size(c) > 74){ o += '\r\n '; n = 1; } o += c; n += size(c); } return o; };
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AnySign//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for(const t of tasks){ const d = t.date && nextDate(t, ds(now), true); if(!d) continue; const lead = t.lead ?? defLead;
+    L.push('BEGIN:VEVENT', `UID:${t.id}@anysign`, `DTSTAMP:${stamp}`, t.time ? `DTSTART:${ct(d, t.time)}` : `DTSTART;VALUE=DATE:${cd(d)}`, t.time ? `DURATION:PT${t.dur || 30}M` : 'DURATION:P1D', `SUMMARY:${txt(t.title)}`);
+    if(t.rep){ L.push(`RRULE:${rrule(t)}`); const no = Object.keys(t.skip || {}).filter(x => x >= d).sort(); if(no.length) L.push(t.time ? `EXDATE:${no.map(x => ct(x, t.time)).join(',')}` : `EXDATE;VALUE=DATE:${no.map(cd).join(',')}`); }
+    if(t.time) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt(t.title)}`, `TRIGGER:${lead ? `-PT${lead}M` : 'PT0S'}`, 'END:VALARM');
+    L.push('END:VEVENT'); }
+  return L.concat('END:VCALENDAR', '').map(fold).join('\r\n'); }
+function gcal(t, now){ const d = nextDate(t, ds(now), true) || t.date; let dates; if(t.time){ const z = new Date(at(d, t.time).getTime() + (t.dur || 30) * 6e4); dates = `${ct(d, t.time)}/${ct(ds(z), hm(z.getHours() * 60 + z.getMinutes()))}`; } else dates = `${cd(d)}/${cd(addD(d, 1))}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.title)}&dates=${encodeURIComponent(dates)}${t.rep ? '&recur=' + encodeURIComponent('RRULE:' + rrule(t)) : ''}`; }
+
 /* ---------- huecos y choques ---------- */
 function busyOn(date, tasks, classes, exceptId){
   const b = tasks.filter(t => t.id !== exceptId && t.time && occursOn(t, date) && !isDone(t, date)).map(t => ({s: mins(t.time), e: mins(t.time) + (t.dur || 30), title: t.title, task: t}));
@@ -458,5 +483,5 @@ function repText(t){ const r = t.rep; if(!r) return ''; const n = r.n || 1; let 
   return s + (r.until ? `, hasta el ${pd(r.until).getDate()} de ${MONTHS[pd(r.until).getMonth()]}` : ''); }
 const leadText = m => !m ? 'a la hora exacta' : m % 1440 === 0 ? `${m / 1440} ${m === 1440 ? 'día' : 'días'} antes` : m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hora' : 'horas'} antes` : `${m} min antes`;
 
-return {interpret, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
+return {interpret, ics, gcal, calSig, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
 });
