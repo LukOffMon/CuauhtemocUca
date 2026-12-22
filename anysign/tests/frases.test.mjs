@@ -1,0 +1,22 @@
+// Mide cuántas frases reales entiende bien sin corregir.
+import test from 'node:test'; import assert from 'node:assert/strict'; import {createRequire} from 'node:module'; import {F, H30} from './frases.mjs';
+const E = createRequire(import.meta.url)('../engine.js'), now = new Date(2026, 11, 21, 10, 0);
+const T=()=>[['d','Dentista','2026-12-22','17:00'],['j','Junta con el cliente','2026-12-23','10:00'],['g','Gym','2026-12-21','19:00',{f:'w',n:1,days:[1,3]}],['v','Tomar la vitamina','2026-12-21','08:00',{f:'d',n:1}],['e','Entregar el ensayo','2026-12-25','09:00'],['l','Comprar leche','2026-12-21','17:00']].map(([id,title,date,time,rep])=>({id,title,date,time,rep:rep||null,dur:30,cat:'personal',pri:1,lead:null,doneOn:{},skip:{},done:0}));
+const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+function add(x,L){ const i=L.findIndex(a=>{ if(a.type!=='add')return false; const t=a.task; if(!x.t.test(t.title)||x.no&&x.no.test(t.title))return false;
+  if(x.d==='none'){ if(t.date)return false; } else if(x.d&&!x.d.split('|').some(d=>(t.date||'').startsWith(d)))return false;
+  if(x.h===null){ if(t.time&&!t.suggested)return false; } else if(x.h==='~am'){ if(!t.time||t.time>='12:00')return false; } else if(x.h==='~pm'){ if(!t.time||t.time<'12:00')return false; } else if(x.h!=='*'&&t.time!==x.h)return false;
+  if(x.r){ if(!t.rep||x.r!=='*'&&t.rep.f!==x.r||(x.n||1)!==(t.rep.n||1)&&x.r!=='*')return false; if(x.dd&&!same(x.dd,t.rep.days||[]))return false; if(x.till&&t.rep.until!==x.till)return false; } else if(t.rep)return false;
+  if(x.l!=null&&t.lead!==x.l)return false; if(x.u&&t.dur!==x.u)return false; if(x.p&&t.pri!==x.p)return false; return true; }); if(i<0)return false; L.splice(i,1); return true; }
+function ok(exp,acts){ const L=acts.slice(); for(const x of exp){ if(x.k==='add'){ for(let n=x.x||1;n--;)if(!add(x,L))return false; continue; }
+  const i=L.findIndex(a=>{ if(x.k==='query')return a.type==='query'&&(!x.from||a.from===x.from)&&(!x.id||JSON.stringify(a).includes(`"${x.id}"`)); if(x.k==='done')return a.type==='done'&&a.id===x.id; if(x.k==='delete')return a.type==='delete'&&same(a.ids,x.ids);
+    if(a.type==='shift')return a.id===x.id&&x.id==='d'&&a.min===60; return a.type==='move'&&a.id===x.id&&(!x.d||a.date===x.d)&&(!x.h||a.time===x.h)&&(!x.r||a.rep?.f===x.r)&&(!x.l||a.lead===x.l)&&(!x.p||a.pri===x.p)&&(!x.t||x.t.test(a.title||'')); }); if(i<0)return false; L.splice(i,1); } return !L.length; }
+const tarea = {...T()[0], id: 'last', title: 'Cita con el doctor'}, CONV = ['perdón a las 7', 'cámbiala al sábado'];
+const run = ([s, x], conv) => ok(x, E.interpret(s, {now, tasks: conv ? [...T(), tarea] : T(), last: conv ? ['last'] : []}).actions);
+const malas = Object.entries(F).flatMap(([g, L]) => L.filter(f => !run(f, g === 'conversacion')).map(f => `${g}: ${f[0]}`));
+test('entiende al menos 95 de 100 frases', t => { t.diagnostic(`${100 - malas.length}/100`); malas.forEach(m => t.diagnostic(m)); assert.ok(malas.length <= 5, malas.join('\n')); });
+test('frases de reserva: al menos 25 de 30', t => { const b = H30.filter(f => !run(f, CONV.includes(f[0]))).map(f => f[0]); t.diagnostic(`${30 - b.length}/30`); b.forEach(m => t.diagnostic(m)); assert.ok(b.length <= 5); });
+const notas = s => E.interpret(s, {now, tasks: T(), last: ['d']}).actions;
+for(const [s, title, date] of [['comprar el mejor regalo para mi mamá mañana', 'Comprar el mejor regalo para mi mamá', '2026-12-22'], ['pedir perdón a Laura mañana', 'Pedir perdón a Laura', '2026-12-22'], ['no comer carne el viernes', 'No comer carne', '2026-12-25'], ['hablar con mi mejor amigo el sábado a las 5', 'Hablar con mi mejor amigo', '2026-12-26'], ['comprar regalos de Navidad mañana', 'Comprar regalos de Navidad', '2026-12-22'], ['mandar a lavar el traje el jueves', 'Mandar a lavar el traje', '2026-12-24'], ['este sábado comida con la abuela', 'Comida con la abuela', '2026-12-26'], ['martes 5 de enero dentista a las 10', 'Dentista', '2027-01-05']])
+  test(`no confunde: ${s}`, () => { const a = notas(s); assert.equal(a.length, 1); assert.equal(a[0].type, 'add'); assert.equal(a[0].task.title, title); assert.equal(a[0].task.date, date); });
+test('una nota nueva no toca la anterior', () => { for(const s of ['mañana a las 5', 'y el jueves a las 5', 'mejor comprar pan', 'no olvidar las llaves']) assert.ok(!notas(s).some(a => a.type === 'move' || a.type === 'delete'), s); });

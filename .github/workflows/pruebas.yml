@@ -18,7 +18,7 @@ jobs:
       - name: Motor de ArticFit
         run: node --test articfit/tests/engine.test.mjs
       - name: Intérprete de AnySign
-        run: node --test anysign/tests/engine.test.mjs
+        run: node --test anysign/tests/*.test.mjs
       - name: Instalar Playwright con Chromium
         run: |
           npm init -y >/dev/null
