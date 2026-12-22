@@ -1,4 +1,4 @@
-/* AnySign · interfaz, voz, guardado, avisos y sincronización. El intérprete vive en engine.js. */
+/* AnySign · interfaz, voz, guardado y avisos. Todo queda en este navegador: no hay cuenta ni servidor. El intérprete vive en engine.js. */
 (() => { 'use strict';
 const E = window.AnyEngine, $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), today = () => E.ds(new Date()), clone = x => JSON.parse(JSON.stringify(x));
@@ -7,7 +7,7 @@ const I = {mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
 /* ---------- datos ---------- */
-const DEF = () => ({v: 1, tasks: [], notes: [], set: {lead: 10, voice: true, auto: true, quiet: false, q1: '23:00', q2: '07:00', classes: true, ai: true}});
+const DEF = () => ({v: 1, tasks: [], notes: [], set: {lead: 10, voice: true, auto: true, quiet: false, q1: '23:00', q2: '07:00', classes: true}});
 let S = DEF();
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^([01]\d|2[0-3]):[0-5]\d$/, ID = /^[\w-]{1,40}$/, okDate = d => DATE.test(d) && E.ds(E.pd(d)) === d ? d : null, int = (v, a, b, d) => v !== null && v !== '' && Number.isFinite(+v) ? Math.min(b, Math.max(a, Math.round(+v))) : d;
 const dmap = o => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).filter(k => DATE.test(k)).slice(-800).map(k => [k, 1]));
@@ -20,12 +20,14 @@ function cleanTask(t){
 function cleanState(x){ const d = DEF(); if(!x || typeof x !== 'object') return d; const seen = new Set();
   d.tasks = (Array.isArray(x.tasks) ? x.tasks : []).slice(0, 5000).map(cleanTask).filter(t => t && !seen.has(t.id) && seen.add(t.id));
   d.notes = (Array.isArray(x.notes) ? x.notes : []).filter(n => n && n.text).slice(-500).map(n => ({id: ID.test(n.id) ? n.id : uid(), text: String(n.text).slice(0, 2000), at: int(n.at, 0, 9e15, Date.now()), ids: (Array.isArray(n.ids) ? n.ids : []).filter(i => ID.test(i)), review: !!n.review}));
-  const s = x.set || {}; for(const k of ['voice', 'auto', 'quiet', 'classes', 'ai']) if(typeof s[k] === 'boolean') d.set[k] = s[k]; for(const k of ['q1', 'q2']) if(TIME.test(s[k])) d.set[k] = s[k]; d.set.lead = int(s.lead, 0, 1440, 10); return d; }
+  const s = x.set || {}; for(const k of ['voice', 'auto', 'quiet', 'classes']) if(typeof s[k] === 'boolean') d.set[k] = s[k]; for(const k of ['q1', 'q2']) if(TIME.test(s[k])) d.set[k] = s[k]; d.set.lead = int(s.lead, 0, 1440, 10); return d; }
 let dbp; const idb = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('anysign', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('acts', {autoIncrement: true}); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
 const tx = async (st, mode, f) => { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction(st, mode), q = f(t.objectStore(st)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); };
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('anysign') : null; let saveBad = false, saving = Promise.resolve();
 function store(){ const d = clone(S); saving = tx('kv', 'readwrite', s => s.put(d, 'state')).catch(() => { try{ localStorage.setItem('anysign-state', JSON.stringify(d)); }catch(e){ if(!saveBad){ saveBad = true; toast('No se pudo guardar: el almacenamiento está lleno o bloqueado.'); } } }); return saving; }
-function save(){ store(); bc && bc.postMessage(clone(S)); pushSoon(); }
+function save(){ store(); bc && bc.postMessage(clone(S)); keep(); }
+/* pide al navegador que no borre los datos si le falta espacio */
+let kept = false, asked = false; const keep = async ask => { try{ kept = await navigator.storage.persisted(); if(!kept && !asked && ask !== false){ asked = true; kept = await navigator.storage.persist(); } }catch(e){} };
 if(bc) bc.onmessage = e => { S = cleanState(e.data); render(); };
 const byId = id => S.tasks.find(t => t.id === id);
 function classes(){ if(!S.set.classes) return []; try{ const d = JSON.parse(ls.get('schedule_db') || 'null'); return (d && Array.isArray(d.classes) ? d.classes : []).filter(c => c && TIME.test(c.start) && TIME.test(c.end) && c.day >= 0 && c.day < 7).map(c => ({day: +c.day, start: c.start, end: c.end, subject: String(c.subject || 'Clase').slice(0, 80), room: String(c.room || '').slice(0, 30)})); }catch(e){ return []; } }
@@ -46,14 +48,13 @@ const snooze = (id, date, min) => { const t = byId(id); return t && change([id],
 function tomorrow(id, date){ const t = byId(id); if(!t) return null; const d = E.addD(today(), 1); if(!t.rep) return moveTask(t, d); const n = uid(); return change([id, n], () => { if(date) t.skip[date] = 1; S.tasks.push(cleanTask({...clone(t), id: n, rep: null, date: d, doneOn: {}, skip: {}})); }); }
 
 /* ---------- convertir una nota en acciones ---------- */
-let cards = [], pend = null, liveText = '', hint = '', thinking = false;
+let cards = [], pend = null, liveText = '', hint = '';
 const when = t => !t.date ? 'Sin fecha' : [E.dayName(E.nextDate(t, today()) || t.date, new Date()), t.time ? E.time12(t.time) : 'todo el día'].join(', ');
 async function handle(text, src){
   text = String(text || '').trim().slice(0, 1500); if(!text) return; const said = text;
   if(pend && pend.resume) text = `${text} ${pend.resume}`; const edit = pend && pend.edit; pend = null; liveText = ''; cards = [];
   if(edit && byId(edit)){ const x = E.extract(text, ctx()); if(x.dates.length || x.times.length || x.rep) text = `pasa ${byId(edit).title} para ${text.replace(/^(?:para|a|al)\s+/i, '')}`; }
-  let r = E.interpret(text, ctx());
-  if(r.low && aiReady()){ thinking = true; render(); const a = await askAI(text); thinking = false; if(a) r = {actions: a}; }
+  const r = E.interpret(text, ctx());
   const note = {id: uid(), text: said, at: Date.now(), ids: [], review: false}, us = [], speak = [];
   if(src && src.note){ S.notes = S.notes.filter(n => n.id !== src.note); }
   for(const a of r.actions) run(a, note, us, speak, text);
@@ -80,23 +81,6 @@ function answer(a){
   const rows = [], days = Math.min(62, E.diffD(a.from, a.to)); for(let i = 0; i <= days; i++){ const d = E.addD(a.from, i); for(const t of E.onDay(S.tasks, d)) if(!E.isDone(t, d)) rows.push([t, d]); }
   const cls = days === 0 ? classes().filter(c => c.day === E.dow(a.from)).length : 0, n = rows.length, lab = a.label[0].toUpperCase() + a.label.slice(1);
   return {title: n ? `${lab}: ${n} ${n === 1 ? 'pendiente' : 'pendientes'}` : `${lab}: nada pendiente`, sub: cls ? `Además tienes ${cls} ${cls === 1 ? 'clase' : 'clases'}.` : '', rows, say: n ? `${lab} tienes ${n}: ${rows.slice(0, 6).map(([t, d]) => `${t.title}${days ? ' ' + E.dayName(d, new Date()) : ''}${t.time ? ' a las ' + E.time12(t.time) : ''}`).join('; ')}` : `${lab} no tienes nada pendiente`}; }
-
-/* ---------- IA (opcional): solo con cuenta y si el servidor la tiene activa ---------- */
-const FN = 'https://lsvyryanshcuysowlysp.supabase.co/functions/v1/anysign';
-const session = () => { try{ return JSON.parse(ls.get('cu-session') || 'null'); }catch(e){ return null; } };
-let aiOff = false; const aiReady = () => S.set.ai && !aiOff && navigator.onLine && !!session();
-async function askAI(text){
-  const c = new AbortController(), to = setTimeout(() => c.abort(), 15000);
-  try{ const now = new Date(), d0 = today(), list = S.tasks.filter(t => t.rep || !t.done).map(t => ({id: t.id, title: t.title, date: E.nextDate(t, d0) || t.date, time: t.time, rep: E.repText(t)})).slice(0, 80);
-    const r = await fetch(FN, {method: 'POST', signal: c.signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({op: 'ai', token: session().token, text, now: `${d0} ${E.hm(now.getHours() * 60 + now.getMinutes())} (${E.WDL[now.getDay()]})`, tasks: list})});
-    if(r.status === 503 || r.status === 404){ aiOff = true; return null; } if(!r.ok) return null; return fromAI((await r.json()).actions); }catch(e){ return null; }finally{ clearTimeout(to); } }
-function fromAI(L){ if(!Array.isArray(L)) return null; const out = [];
-  for(const a of L.slice(0, 20)){ const date = okDate(a.date || ''), time = TIME.test(a.time) ? a.time : null, rep = 'dwmy'.includes(a.rep_f) && a.rep_f ? {f: a.rep_f, n: a.rep_n || 1, days: a.rep_days, until: a.rep_until} : null;
-    if(a.type === 'add' && a.title){ const t = cleanTask({title: a.title, date: date || (rep || time ? today() : null), time, dur: a.dur > 0 ? a.dur : 30, rep, cat: a.cat, pri: a.pri, lead: a.lead >= 0 ? a.lead : null}); if(t){ if(t.date && !t.time){ t.time = E.freeSlot(t.date, t.dur, 720, ctx()); t.suggested = !!t.time; } out.push({type: 'add', task: t}); } }
-    else if(['move', 'done'].includes(a.type) && byId(a.id)){ if(a.type === 'done' || date || time || rep) out.push({type: a.type, id: a.id, date, time, rep}); }
-    else if(a.type === 'delete' && byId(a.id)){ const p = out.find(x => x.type === 'delete'); p ? p.ids.push(a.id) : out.push({type: 'delete', ids: [a.id]}); }
-    else if(a.type === 'query' && date){ const to = okDate(a.date_to || '') || date; out.push({type: 'query', kind: 'range', from: date, to: to < date ? date : to, label: to > date ? 'esos días' : E.dayName(date, new Date()).toLowerCase()}); } }
-  return out.length ? out : null; }
 
 /* ---------- voz ---------- */
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, mobile = /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
@@ -155,7 +139,7 @@ function card(c, i){
   if(c.k === 'unknown') return `<section class="res" style="--c:var(--mark)"><b class="t">${esc(c.why || 'No entendí esa nota')}</b><p class="small muted">Tu nota quedó en Por revisar: “${esc(c.text)}”</p><div class="row"><button class="btn" data-act="asis" data-note="${c.note}">Guardar como tarea</button><button class="btn plain" data-act="fix" data-note="${c.note}">Corregir texto</button></div></section>`;
   return `<section class="res"><b class="t">${esc(c.t)}</b>${c.s ? `<p class="small muted">${esc(c.s)}</p>` : ''}</section>`; }
 V.home = () => `<div class="top"><span class="logo">AnySign</span><button class="btn plain" data-act="menu">Menú</button></div>
-  <h1 class="ask ${liveText ? 'live' : ''}" aria-live="polite">${thinking ? 'Pensando…' : rec ? esc(liveText) || 'Te escucho…' : cards.length ? '¿Algo más?' : '¿Qué quieres recordar?'}</h1>${dial()}
+  <h1 class="ask ${liveText ? 'live' : ''}" aria-live="polite">${rec ? esc(liveText) || 'Te escucho…' : cards.length ? '¿Algo más?' : '¿Qué quieres recordar?'}</h1>${dial()}
   <p class="hint" ${!hint && !rec && cards.length ? 'hidden' : ''}>${esc(hint) || (rec ? 'Haz una pausa y lo guardo.' : cards.length || S.tasks.length ? '' : 'Di, por ejemplo: “mañana a las 5 tengo dentista”.')}</p>
   <div class="cards">${cards.map(card).join('')}</div><div class="foot"><button class="btn plain" data-act="type">Prefiero escribir</button></div>`;
 function item(t, d, showDay){ const done = E.isDone(t, d), late = !done && !t.rep && t.date && (d < today() || (d === today() && t.time && E.at(d, t.time) < new Date()));
@@ -186,21 +170,10 @@ V.notas = () => { const L = S.notes.slice().reverse(), rv = L.filter(n => n.revi
 
 /* ---------- avisos ---------- */
 const ios = /iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)), alone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-let pushOn = false, pushErr = '';
 function notifState(){ if(!('Notification' in window) || !('serviceWorker' in navigator)) return ios && !alone ? ['Desactivados', 'En iPhone primero instala la app: toca Compartir en Safari, elige “Agregar a inicio” y ábrela desde ahí.', ''] : ['No disponibles', 'Este navegador no permite avisos. Solo los verás dentro de AnySign mientras esté abierta.', ''];
   if(Notification.permission === 'denied') return ['Bloqueados', 'Actívalos en los permisos del sitio de tu navegador. Mientras tanto solo los verás con AnySign abierta.', '']; if(Notification.permission !== 'granted') return ['Desactivados', 'Ahora mismo solo te aviso si tienes AnySign abierta.', 'Activar avisos'];
-  if(pushOn) return ['Activos', 'Te aviso aunque AnySign esté cerrada. Abre la app al menos una vez al mes para renovar las tareas que se repiten.', 'Probar aviso']; if(!session()) return ['Solo con la app abierta', 'Para recibirlos con AnySign cerrada, entra a tu cuenta.', 'Entrar a mi cuenta']; return ['Solo con la app abierta', pushErr || 'Falta conectar este dispositivo.', 'Conectar este dispositivo']; }
-const b64u = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-const rpc = (f, a) => window.Cuenta._rpc(f, {p_token: session().token, ...a});
-async function connectPush(ask){
-  if(!('Notification' in window)) return; if(ask && Notification.permission === 'default') await Notification.requestPermission(); if(Notification.permission !== 'granted' || !session() || !('PushManager' in window)) return; pushErr = '';
-  try{ const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
-    if(!sub){ if(!ask) return; const r = await fetch(FN, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"op":"key"}'}); if(!r.ok) throw new Error('servidor'); sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u((await r.json()).key)}); }
-    const j = sub.toJSON(); await rpc('as_push_save', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth}); pushOn = true; await sendDue(); }catch(e){ pushOn = false; pushErr = 'No se pudo conectar este dispositivo. Revisa tu conexión e intenta otra vez.'; } }
-let pushT = 0; const pushSoon = () => { if(!pushOn) return; clearTimeout(pushT); pushT = setTimeout(() => sendDue().catch(() => {}), 2500); };
+  return ['Activos con la app abierta', 'Te aviso mientras AnySign siga abierta, aunque estés en otra pestaña. Si la cierras o el teléfono la suspende, no puede avisarte.', 'Probar aviso']; }
 const body = r => { const t = byId(r.id), lead = t.lead ?? S.set.lead; return !r.time ? 'Recordatorio' : r.k.includes('@s') || !lead ? 'Es la hora' : `Empieza ${E.dayName(r.date, new Date(r.at)).toLowerCase()} a las ${E.time12(r.time)}`; };
-async function sendDue(){ if(!session()) return; const q = d => { if(!S.set.quiet) return false; const n = E.hm(d.getHours() * 60 + d.getMinutes()), {q1, q2} = S.set; return q1 < q2 ? n >= q1 && n < q2 : n >= q1 || n < q2; };
-  await rpc('as_sync', {p_items: E.reminders(S.tasks, Date.now(), 35, S.set.lead).slice(0, 400).map(r => ({k: r.k, id: r.id, d: r.date, at: new Date(r.at).toISOString(), t: r.title, b: body(r), q: q(new Date(r.at))}))}); }
 let last = Date.now() - 6e4, alerts = []; const fired = new Set();
 function tick(){ const n = Date.now(), L = E.reminders(S.tasks, Math.max(last, n - 36e5), 1, S.set.lead).filter(r => r.at <= n && !fired.has(r.k)); last = n - 1000;
   for(const r of L){ fired.add(r.k); alerts.push({...r, body: body(r)}); if(!quietNow()) beep(); if(document.hidden && window.Notification && Notification.permission === 'granted') navigator.serviceWorker?.ready.then(g => g.showNotification(r.title, {body: body(r), tag: r.k, icon: 'icons/icon-192.png', badge: 'icons/badge.png', silent: quietNow(), data: {id: r.id, d: r.date}, actions: [{action: 'done', title: 'Hecho'}, {action: 'snooze', title: '10 min más'}, {action: 'tomorrow', title: 'Mañana'}]})).catch(() => {}); }
@@ -211,14 +184,13 @@ function act(k, id, d){ if(!byId(id)) return; const t = byId(id).title; const u 
 async function drainActs(){ try{ const L = await tx('acts', 'readonly', s => s.getAll()); if(!L.length) return; await tx('acts', 'readwrite', s => s.clear()); for(const a of L) act(a.k, a.id, a.d); render(); }catch(e){} }
 
 /* ---------- ajustes ---------- */
-const synced = () => { try{ return JSON.parse(ls.get('cu-sync-anysign') || '{}').at || 0; }catch(e){ return 0; } };
 const sw = (k, l, s) => `<label class="set"><div><b>${l}</b>${s ? `<p class="small muted">${s}</p>` : ''}</div><input class="sw" type="checkbox" role="switch" data-set="${k}" ${S.set[k] ? 'checked' : ''}></label>`;
-V.ajustes = () => { const [a, b, c] = notifState(), th = ls.get('anysign-theme') || 'auto', u = session(), hc = !!ls.get('schedule_db');
+V.ajustes = () => { const [a, b, c] = notifState(), th = ls.get('anysign-theme') || 'auto', hc = !!ls.get('schedule_db');
   return `<div class="head"><h1>Ajustes</h1></div><h2>Avisos</h2><div class="warn"><b>${a}</b><p class="small">${b}</p>${c ? `<button class="btn main" style="margin-top:10px" data-act="notif">${c}</button>` : ''}</div>
   <label class="set"><b>Avisarme</b><select data-set="lead">${[0, 5, 10, 15, 30, 60, 1440].map(m => `<option value="${m}" ${S.set.lead === m ? 'selected' : ''}>${m ? E.leadText(m) : 'A la hora exacta'}</option>`).join('')}</select></label>${sw('quiet', 'Horas de silencio', 'El aviso llega sin sonido ni voz.')}${S.set.quiet ? `<div class="set"><span>De <input type="time" aria-label="Inicio del silencio" data-set="q1" value="${S.set.q1}"> a <input type="time" aria-label="Fin del silencio" data-set="q2" value="${S.set.q2}"></span></div>` : ''}
-  <h2>Voz</h2>${sw('auto', 'Escuchar al abrir', 'Empieza a grabar solo, si ya diste permiso al micrófono y el navegador lo deja.')}${sw('voice', 'Responder en voz alta')}${sw('ai', 'Ayuda de IA para frases difíciles', 'Solo con tu cuenta. Envía esa nota y los títulos de tus pendientes a Claude, de Anthropic.')}<p class="small muted" style="padding-top:10px">Tu navegador convierte la voz en texto y puede usar los servidores de su fabricante para hacerlo.</p>
+  <h2>Voz</h2>${sw('auto', 'Escuchar al abrir', 'Empieza a grabar solo, si ya diste permiso al micrófono y el navegador lo deja.')}${sw('voice', 'Responder en voz alta')}<p class="small muted" style="padding-top:10px">Tu navegador convierte la voz en texto y puede usar los servidores de su fabricante para hacerlo.</p>
   <h2>Apariencia</h2><label class="set"><b>Tema</b><select id="theme">${[['auto', 'Como el dispositivo'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<option value="${k}" ${th === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('classes', 'Mostrar mis clases', hc ? 'Se leen de Mi Horario Escolar en este navegador, sin cambiarlas.' : 'No encontré clases. Abre Mi Horario Escolar una vez en este navegador.')}
-  <h2>Cuenta y respaldo</h2><div class="set"><div><b>${u ? esc(u.username) : 'Sin cuenta'}</b><p class="small muted">${u ? (synced() ? `Última sincronización: ${E.dayName(E.ds(new Date(synced())), new Date()).toLowerCase()}.` : 'Aún no se ha podido sincronizar: tus tareas están solo en este dispositivo.') : 'Tus tareas viven solo en este dispositivo. La cuenta es la misma de Astra, SBL~Tree y ArticFit.'}</p></div><button class="btn" data-act="account">${u ? 'Ver cuenta' : 'Entrar'}</button></div><div class="row" style="padding:14px 0"><button class="btn" data-act="export">Descargar respaldo</button><button class="btn" data-act="import">Restaurar respaldo</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Archivo de respaldo"></div>`; };
+  <h2>Tus datos</h2><div class="set"><div><b>Guardados en este navegador</b><p class="small muted">Tus tareas y notas no se suben a ningún servidor ni pasan a otros dispositivos. ${kept ? 'El navegador las protege si le falta espacio. ' : ''}Si borras los datos del sitio, se pierden: descarga un respaldo de vez en cuando.${ios && !alone ? ' En iPhone, agrega AnySign a la pantalla de inicio: Safari puede borrar los datos de sitios que no abres en varios días.' : ''}</p></div></div><div class="row" style="padding:14px 0"><button class="btn" data-act="export">Descargar respaldo</button><button class="btn" data-act="import">Restaurar respaldo</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Archivo de respaldo"></div>`; };
 
 /* ---------- hojas ---------- */
 const dlg = $('#dlg'), sheet = (t, h) => { dlg.innerHTML = `<h2 id="dlg-t">${t}</h2>${h}`; if(!dlg.open) dlg.showModal(); }, closeSheet = () => dlg.open && dlg.close();
@@ -253,9 +225,8 @@ const A = {
   fst: b => { flt.st = b.dataset.k; render(); }, fcat: b => { flt.cat = flt.cat === b.dataset.k ? '' : b.dataset.k; render(); },
   asis: b => { const n = S.notes.find(x => x.id === b.dataset.note); if(!n) return; const t = cleanTask({title: n.text, id: uid()}); n.review = false; n.ids = [t.id]; const u = change([t.id], () => S.tasks.push(t)); cards = cards.filter(c => c.note !== n.id); render(); toast('Guardada sin fecha', u); },
   fix: b => { const n = S.notes.find(x => x.id === b.dataset.note); n && typeSheet('', n.text, n.id); }, delnote: b => { S.notes = S.notes.filter(n => n.id !== b.dataset.note); save(); render(); },
-  notif: async b => { const p = window.Notification && Notification.permission; if(p === 'granted' && pushOn){ const g = await navigator.serviceWorker.ready; g.showNotification('AnySign', {body: 'Así se verán tus avisos.', icon: 'icons/icon-192.png', badge: 'icons/badge.png'}); return; } if(p === 'granted' && !session()) return A.account(); b.disabled = true; await connectPush(true); render(); },
+  notif: async b => { if(Notification.permission !== 'granted'){ b.disabled = true; await Notification.requestPermission(); return render(); } const g = await navigator.serviceWorker.ready; g.showNotification('AnySign', {body: 'Así se verán tus avisos.', icon: 'icons/icon-192.png', badge: 'icons/badge.png'}); },
   al: b => { const r = alerts.find(x => x.k === b.dataset.key); alerts = alerts.filter(x => x !== r); paintAlerts(); if(r && b.dataset.k !== 'x') act(b.dataset.k, r.id, r.date); render(); },
-  account: () => window.Cuenta ? Cuenta.open() : toast('La cuenta necesita internet la primera vez.'),
   export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app: 'anysign', ...S}, null, 1)], {type: 'application/json'})); a.download = `anysign-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, import: () => $('#file').click()};
 document.addEventListener('click', e => { const d = e.target.closest('[data-day]'); if(d){ d.setAttribute('aria-pressed', d.getAttribute('aria-pressed') !== 'true'); return; } const b = e.target.closest('[data-act]'); if(b && A[b.dataset.act]) A[b.dataset.act](b); });
 document.addEventListener('input', e => { if(e.target.id === 'q'){ flt.q = e.target.value; $('#list').innerHTML = todasList(); } });
@@ -274,8 +245,8 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden){ drai
 (async () => {
   try{ const d = await tx('kv', 'readonly', s => s.get('state')); S = cleanState(d || JSON.parse(ls.get('anysign-state') || 'null')); }catch(e){ try{ S = cleanState(JSON.parse(ls.get('anysign-state') || 'null')); }catch(x){} }
   render(); await drainActs(); tick(); setInterval(tick, 15000); setInterval(() => { if(!rec && !dlg.open && ['home', 'hoy'].includes(route()) && !document.hidden) render(); }, 60000);
-  if(window.Cuenta){ Cuenta.init({app: 'anysign', label: 'AnySign', collect: () => JSON.stringify(S), apply: raw => { S = cleanState(JSON.parse(raw)); undoStack = []; store(); bc && bc.postMessage(clone(S)); render(); pushSoon(); }, isEmpty: raw => { try{ const d = JSON.parse(raw); return !d.tasks.length && !d.notes.length; }catch(e){ return true; } }}); let who = Cuenta.user; Cuenta.onChange(() => { if(Cuenta.user !== who){ who = Cuenta.user; pushOn = false; if(who) connectPush(false).then(render); else render(); } }); }
-  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'acts') drainActs(); }); connectPush(false).then(() => route() === 'ajustes' && render()); }
+  keep(false).then(() => route() === 'ajustes' && render());
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'acts') drainActs(); }); }
   /* graba solo al entrar si el permiso ya está dado */
   if(route() === 'home' && S.set.auto && Rec){ try{ const p = await navigator.permissions.query({name: 'microphone'}); if(p.state === 'granted') listen(true); }catch(e){} }
 })();

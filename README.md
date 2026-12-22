@@ -54,9 +54,9 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 
 - **Una nota, varias tareas**: «mañana a las 5 dentista y el viernes entregar el ensayo». Si no dices hora, propone un hueco libre; si algo se cruza, avisa y ofrece otra hora. Se guarda sin confirmar y se puede deshacer; solo borrar varias pide confirmación. También puedes mover, completar, borrar y preguntar por voz, o escribir.
 - **Secciones**: Hoy, Calendario (semana y mes, con las clases de Mi Horario Escolar si están en el mismo navegador), Diarias con racha, Todas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
-- **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Las frases difíciles pueden ir a Claude si hay cuenta y el servidor tiene clave.
-- **Avisos**: con la app abierta funcionan siempre. Con la app cerrada necesitan cuenta, permiso de notificaciones y el servidor activo; en iPhone hay que agregarla antes a la pantalla de inicio. Se programan los próximos 35 días, así que conviene abrirla al menos una vez al mes.
-- **Servidor** (`anysign/servidor/`): `migracion.sql` y la Edge Function `index.ts` para Supabase. Pasos en [`anysign/servidor/README.md`](anysign/servidor/README.md).
+- **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Lo que no entiende queda en *Por revisar*.
+- **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
+- **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
 - Pruebas: `node --test anysign/tests/engine.test.mjs` y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
 
 ## Cuenta compartida (Astra, SBL~Tree y ArticFit)
