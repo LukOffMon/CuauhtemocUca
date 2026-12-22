@@ -174,7 +174,7 @@ function card(c, i){
 V.home = () => { const L = cards.length || liveText ? [] : late(), sum = hint || rec || cards.length || L.length ? '' : summary(); return `<div class="top"><span class="logo">AnySign</span><button class="btn plain" data-act="menu">Menú</button></div>
   <h1 class="ask ${liveText ? 'live' : ''}" aria-live="polite">${rec ? esc(liveText) || 'Te escucho…' : cards.length ? '¿Algo más?' : '¿Qué quieres recordar?'}</h1>${dial()}
   <p class="hint" ${!hint && !rec && (cards.length || L.length) ? 'hidden' : ''}>${esc(hint || sum.replace(/ ([ap])\. m\./g, '\u00a0$1.\u00a0m.')) || (rec ? 'Haz una pausa y lo guardo.' : cards.length || S.tasks.length ? '' : 'Di, por ejemplo: “mañana a las 5 tengo dentista”.')}</p>
-  ${L.length ? `<div class="late"><p>${esc(lateText(L))}</p><div class="row"><button class="btn" data-act="lateall">${L.length === 1 ? 'Pásala a hoy' : 'Pásalas a hoy'}</button><a class="btn plain" href="#/hoy">Ver</a></div></div>` : ''}
+  ${L.length ? `<div class="pasadas"><p>${esc(lateText(L))}</p><div class="row"><button class="btn" data-act="lateall">${L.length === 1 ? 'Pásala a hoy' : 'Pásalas a hoy'}</button><a class="btn plain" href="#/hoy">Ver</a></div></div>` : ''}
   <div class="cards">${cards.map(card).join('')}</div><div class="foot"><button class="btn plain" data-act="type">Prefiero escribir</button></div>`; };
 function item(t, d, showDay){ const done = E.isDone(t, d), late = !done && !t.rep && t.date && (d < today() || (d === today() && t.time && E.at(d, t.time) < new Date()));
   const sub = join([showDay && d ? E.dayName(d, new Date()) : '', E.CATS[t.cat][0], E.repText(t), t.suggested ? 'hora sugerida' : '', t.pri === 2 ? 'prioridad alta' : '']);
