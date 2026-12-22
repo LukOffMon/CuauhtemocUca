@@ -17,6 +17,8 @@ jobs:
         run: node --test sbl-tree/tests/engine.test.mjs
       - name: Motor de ArticFit
         run: node --test articfit/tests/engine.test.mjs
+      - name: Intérprete de AnySign
+        run: node --test anysign/tests/engine.test.mjs
       - name: Instalar Playwright con Chromium
         run: |
           npm init -y >/dev/null
@@ -28,3 +30,5 @@ jobs:
         run: node astra-hiks/tests/e2e.js
       - name: ArticFit de punta a punta
         run: node articfit/tests/e2e.js
+      - name: AnySign de punta a punta
+        run: node anysign/tests/e2e.js
