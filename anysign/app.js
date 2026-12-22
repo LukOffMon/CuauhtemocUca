@@ -31,7 +31,8 @@ let kept = false, asked = false; const keep = async ask => { try{ kept = await n
 if(bc) bc.onmessage = e => { S = cleanState(e.data); render(); };
 const byId = id => S.tasks.find(t => t.id === id);
 function classes(){ if(!S.set.classes) return []; try{ const d = JSON.parse(ls.get('schedule_db') || 'null'); return (d && Array.isArray(d.classes) ? d.classes : []).filter(c => c && TIME.test(c.start) && TIME.test(c.end) && c.day >= 0 && c.day < 7).map(c => ({day: +c.day, start: c.start, end: c.end, subject: String(c.subject || 'Clase').slice(0, 80), room: String(c.room || '').slice(0, 30)})); }catch(e){ return []; } }
-const ctx = () => ({now: new Date(), tasks: S.tasks, classes: classes()});
+/* lo último que guardó una nota: «no, mejor a las 6» se refiere a eso durante 10 minutos */
+let last = {ids: [], at: 0}; const ctx = () => ({now: new Date(), tasks: S.tasks, classes: classes(), last: Date.now() - last.at < 6e5 ? last.ids.filter(byId) : []});
 
 /* ---------- cambios con Deshacer ---------- */
 let undoStack = [];
@@ -67,12 +68,14 @@ async function handle(text, src){
   if(src && src.note){ S.notes = S.notes.filter(n => n.id !== src.note); }
   for(const a of r.actions) run(a, note, us, speak, text);
   if(!r.actions.some(a => a.type === 'query' || a.type === 'undo') || note.review) S.notes.push(note);
+  if(note.ids.length) last = {ids: note.ids.slice(), at: Date.now()};
   const u = merge(us); if(u) cards.forEach(c => { if(c.undo) c.undo = u; }); const many = cards.filter(c => c.undo).length; cards.forEach((c, i) => { if(c.undo && many > 1) c.many = i === cards.map(x => !!x.undo).lastIndexOf(true) ? 2 : 1; });
   save(); saving.then(() => { if(draft() === said) setDraft(''); if(using === said) using = ''; }); if(location.hash && location.hash !== '#/') location.hash = '#/'; render(); if(speak.length) say(speak.join('. '));
 }
 function run(a, note, us, speak, text){
   const T = a.id ? byId(a.id) : null, did = u => { if(u) us.push(u); return u; };
   if(a.type === 'add'){ const t = cleanTask({...a.task, id: uid()}); if(!t) return; did(change([t.id], () => S.tasks.push(t))); note.ids.push(t.id); cards.push({k: 'add', id: t.id, undo: true, clash: t.suggested ? null : E.conflict(t, ctx())}); speak.push(`${t.title}, ${when(t)}`); }
+  else if(a.type === 'move' && T && (a.title || a.pri != null || a.lead != null)){ did(change([T.id], () => { if(a.title) T.title = a.title; if(a.pri != null) T.pri = a.pri; if(a.lead != null) T.lead = a.lead; Object.assign(T, cleanTask(T)); })); note.ids.push(T.id); cards.push({k: 'move', id: T.id, undo: true}); speak.push(a.title ? `Ahora se llama ${T.title}` : a.pri != null ? `${T.title}, prioridad alta` : `${T.title}, aviso ${E.leadText(T.lead)}`); }
   else if(a.type === 'move' && T){ const u = did(moveTask(T, a.date, a.time, a.rep)); const id = u.b[u.b.length - 1][0]; note.ids.push(id); cards.push({k: 'move', id, undo: true, clash: E.conflict(byId(id), ctx())}); speak.push(`${T.title}, ${when(byId(id))}`); }
   else if(a.type === 'shift' && T){ if(!T.time){ cards.push({k: 'msg', t: `«${T.title}» no tiene hora`, s: 'Dime a qué hora la pongo.'}); return; }
     const d0 = E.nextDate(T, today()) || T.date, d = new Date(E.at(d0, T.time).getTime() + a.min * 6e4), nd = E.ds(d), nt = E.hm(d.getHours() * 60 + d.getMinutes()); did(moveTask(T, T.rep && nd === d0 ? null : nd, nt)); note.ids.push(T.id); cards.push({k: 'move', id: T.id, undo: true}); speak.push(`${T.title}, ${when(T)}`); }
@@ -191,8 +194,8 @@ function notifState(){ if(!('Notification' in window) || !('serviceWorker' in na
   if(Notification.permission === 'denied') return ['Bloqueados', 'Actívalos en los permisos del sitio de tu navegador. Mientras tanto solo los verás con AnySign abierta.', '']; if(Notification.permission !== 'granted') return ['Desactivados', 'Ahora mismo solo te aviso si tienes AnySign abierta.', 'Activar avisos'];
   return ['Activos con la app abierta', 'Te aviso mientras AnySign siga abierta, aunque estés en otra pestaña. Si la cierras o el teléfono la suspende, no puede avisarte.', 'Probar aviso']; }
 const body = r => { const t = byId(r.id), lead = t.lead ?? S.set.lead; return !r.time ? 'Recordatorio' : r.k.includes('@s') || !lead ? 'Es la hora' : `Empieza ${E.dayName(r.date, new Date(r.at)).toLowerCase()} a las ${E.time12(r.time)}`; };
-let last = Date.now() - 6e4, alerts = []; const fired = new Set();
-function tick(){ const n = Date.now(), L = E.reminders(S.tasks, Math.max(last, n - 36e5), 1, S.set.lead).filter(r => r.at <= n && !fired.has(r.k)); last = n - 1000;
+let lastTick = Date.now() - 6e4, alerts = []; const fired = new Set();
+function tick(){ const n = Date.now(), L = E.reminders(S.tasks, Math.max(lastTick, n - 36e5), 1, S.set.lead).filter(r => r.at <= n && !fired.has(r.k)); lastTick = n - 1000;
   for(const r of L){ fired.add(r.k); alerts.push({...r, body: body(r)}); if(!quietNow()) beep(); if(document.hidden && window.Notification && Notification.permission === 'granted') navigator.serviceWorker?.ready.then(g => g.showNotification(r.title, {body: body(r), tag: r.k, icon: 'icons/icon-192.png', badge: 'icons/badge.png', silent: quietNow(), data: {id: r.id, d: r.date}, actions: [{action: 'done', title: 'Hecho'}, {action: 'snooze', title: '10 min más'}, {action: 'tomorrow', title: 'Mañana'}]})).catch(() => {}); }
   if(L.length){ paintAlerts(); say(L.map(r => r.title).join('. ')); } }
 function paintAlerts(){ $('#alerts').innerHTML = alerts.slice(-3).map(r => { const t = byId(r.id); return t ? `<section class="res" style="${color(t)}"><b class="t">${esc(r.title)}</b><p class="w">${esc(r.body)}</p><div class="row">${[['done', 'Hecho'], ['snooze', '10 min más'], ['tomorrow', 'Mañana']].map(([k, l]) => `<button class="btn" data-act="al" data-k="${k}" data-key="${esc(r.k)}">${l}</button>`).join('')}<button class="btn plain" data-act="al" data-k="x" data-key="${esc(r.k)}">Cerrar</button></div></section>` : ''; }).join(''); }

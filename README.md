@@ -54,11 +54,11 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 
 - **Una nota, varias tareas**: «mañana a las 5 dentista y el viernes entregar el ensayo». Si no dices hora, propone un hueco libre; si algo se cruza, avisa y ofrece otra hora. Se guarda sin confirmar y se puede deshacer; solo borrar varias pide confirmación. También puedes mover, completar, borrar y preguntar por voz, o escribir.
 - **Secciones**: Hoy, Calendario (semana y mes, con las clases de Mi Horario Escolar si están en el mismo navegador), Diarias con racha, Todas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
-- **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Lo que no entiende queda en *Por revisar*.
+- **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Limpia muletillas y errores del dictado, y acepta correcciones: «a las 5, no, a las 6» o, después de guardar, «mejor el jueves», «bórrala», «y también el viernes». Lo que no entiende queda en *Por revisar*.
 - **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
 - **Nada se pierde**: cada palabra se guarda mientras dictas o escribes; si la app se cierra, al volver ofrece terminar la nota. Si el dictado del teléfono no responde, abre el teclado.
 - **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
-- Pruebas: `node --test anysign/tests/engine.test.mjs` y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
+- Pruebas: `node --test anysign/tests/*.test.mjs` (incluye 130 frases como habla la gente) y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
 
 ## Cuenta compartida (Astra, SBL~Tree y ArticFit)
 
