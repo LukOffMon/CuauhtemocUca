@@ -47,11 +47,19 @@ function moveTask(t, date, time, rep){
 const snooze = (id, date, min) => { const t = byId(id); return t && change([id], () => { t.snooze = Date.now() + min * 6e4; t.snoozeDate = date || t.date; }); };
 function tomorrow(id, date){ const t = byId(id); if(!t) return null; const d = E.addD(today(), 1); if(!t.rep) return moveTask(t, d); const n = uid(); return change([id, n], () => { if(date) t.skip[date] = 1; S.tasks.push(cleanTask({...clone(t), id: n, rep: null, date: d, doneOn: {}, skip: {}})); }); }
 
+/* ---------- borrador: lo dictado o escrito se guarda en cada palabra, por si la app se cierra ---------- */
+const DR = 'anysign-draft', draft = () => { try{ const d = JSON.parse(ls.get(DR) || 'null'); return d && typeof d.text === 'string' && d.text.trim() ? d.text.slice(0, 1500) : ''; }catch(e){ return ''; } };
+const setDraft = t => { if(t && t.trim()) ls.set(DR, JSON.stringify({text: t.trim().slice(0, 1500), at: Date.now()})); else try{ localStorage.removeItem(DR); }catch(e){} };
+let using = '';
+function showDraft(){ const t = draft(); cards = cards.filter(c => c.k !== 'draft'); if(t && t !== using && !rec) cards.unshift({k: 'draft', text: t}); }
+/* al empezar otra nota, la que quedó pendiente pasa a Por revisar */
+function shelve(){ const t = draft(); if(!t || t === using || rec) return; S.notes.push({id: uid(), text: t, at: Date.now(), ids: [], review: true}); cards = cards.filter(c => c.k !== 'draft'); save(); saving.then(() => { if(draft() === t) setDraft(''); }); }
+
 /* ---------- convertir una nota en acciones ---------- */
 let cards = [], pend = null, liveText = '', hint = '';
 const when = t => !t.date ? 'Sin fecha' : [E.dayName(E.nextDate(t, today()) || t.date, new Date()), t.time ? E.time12(t.time) : 'todo el día'].join(', ');
 async function handle(text, src){
-  text = String(text || '').trim().slice(0, 1500); if(!text) return; const said = text;
+  text = String(text || '').trim().slice(0, 1500); if(!text) return; const said = text; using = text;
   if(pend && pend.resume) text = `${text} ${pend.resume}`; const edit = pend && pend.edit; pend = null; liveText = ''; cards = [];
   if(edit && byId(edit)){ const x = E.extract(text, ctx()); if(x.dates.length || x.times.length || x.rep) text = `pasa ${byId(edit).title} para ${text.replace(/^(?:para|a|al)\s+/i, '')}`; }
   const r = E.interpret(text, ctx());
@@ -60,7 +68,7 @@ async function handle(text, src){
   for(const a of r.actions) run(a, note, us, speak, text);
   if(!r.actions.some(a => a.type === 'query' || a.type === 'undo') || note.review) S.notes.push(note);
   const u = merge(us); if(u) cards.forEach(c => { if(c.undo) c.undo = u; }); const many = cards.filter(c => c.undo).length; cards.forEach((c, i) => { if(c.undo && many > 1) c.many = i === cards.map(x => !!x.undo).lastIndexOf(true) ? 2 : 1; });
-  save(); if(location.hash && location.hash !== '#/') location.hash = '#/'; render(); if(speak.length) say(speak.join('. '));
+  save(); saving.then(() => { if(draft() === said) setDraft(''); if(using === said) using = ''; }); if(location.hash && location.hash !== '#/') location.hash = '#/'; render(); if(speak.length) say(speak.join('. '));
 }
 function run(a, note, us, speak, text){
   const T = a.id ? byId(a.id) : null, did = u => { if(u) us.push(u); return u; };
@@ -84,20 +92,28 @@ function answer(a){
 
 /* ---------- voz ---------- */
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, mobile = /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-let rec = null, silence = 0, level = 0, raf = 0, stream = null, ac = null, bars = new Array(60).fill(0);
+let rec = null, silence = 0, level = 0, raf = 0, stream = null, ac = null, bars = new Array(60).fill(0), mute = 0, priming = false;
+/* algunos iPhone dejan de entregar texto después del primer dictado; una frase breve hablada antes suele reactivarlo */
+function prime(go){ if(!ios || !mute || !window.speechSynthesis) return go(); if(priming) return; priming = true; let done = false; const f = () => { if(done) return; done = true; priming = false; go(); };
+  try{ const u = new SpeechSynthesisUtterance('Te escucho'); u.lang = 'es-MX'; u.onend = u.onerror = f; speechSynthesis.speak(u); setTimeout(f, 1800); }catch(e){ f(); } }
 function listen(auto){
-  if(rec) return stopRec(); if(window.speechSynthesis) speechSynthesis.cancel();
+  if(rec) return stopRec(); shelve(); if(window.speechSynthesis) speechSynthesis.cancel();
   if(!Rec){ if(!auto) typeSheet('Este navegador no convierte voz en texto. Escribe aquí o usa el micrófono de tu teclado.'); else hint = ''; return; }
-  let text = '', err = ''; const r = new Rec(); r.lang = 'es-MX'; r.interimResults = true; r.continuous = !mobile; r.maxAlternatives = 1;
+  prime(() => start(auto));
+}
+function start(auto){
+  if(rec || route() !== 'home') return; let text = '', err = '', heard = false; const r = new Rec(); r.lang = 'es-MX'; r.interimResults = true; r.continuous = !mobile; r.maxAlternatives = 1;
   const arm = ms => { clearTimeout(silence); silence = setTimeout(() => { try{ r.stop(); }catch(e){} }, ms); };
-  r.onresult = e => { text = ''; for(let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + ' '; text = text.replace(/\s+/g, ' ').trim(); liveText = text; level = 1; paintLive(); arm(1700); };
-  r.onspeechstart = () => { level = .8; };
+  r.onresult = e => { text = ''; for(let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + ' '; text = text.replace(/\s+/g, ' ').trim(); liveText = text; setDraft(text); mute = 0; level = 1; paintLive(); arm(1700); };
+  r.onspeechstart = () => { level = .8; heard = true; };
   r.onerror = e => { err = e.error; };
   r.onend = () => { if(rec !== r) return; clearTimeout(silence); rec = null; meter(false); document.querySelector('.dial')?.classList.remove('on');
     if(text){ hint = ''; handle(text); return; }
     liveText = ''; hint = {'not-allowed': auto ? '' : 'El micrófono está bloqueado. Actívalo en los permisos del sitio, o escribe tu recordatorio.', 'service-not-allowed': 'Aquí no se puede dictar. Escribe tu recordatorio o usa el micrófono del teclado.', network: 'El dictado necesita internet. Sin conexión puedes escribir.', 'audio-capture': 'No encontré un micrófono. Puedes escribir.', aborted: ''}[err] ?? 'No escuché nada. Toca el micrófono y vuelve a intentar.';
+    /* se oyó voz y no llegó texto, o pasó dos veces seguidas: el dictado no responde */
+    if(mobile && (!err || err === 'no-speech')){ mute++; if(heard || mute > 1){ hint = 'El dictado de este teléfono no respondió. Escribe con el micrófono del teclado.'; render(); typeSheet('El dictado no respondió. Toca el cuadro y usa el micrófono de tu teclado.'); return; } }
     render(); };
-  try{ r.start(); rec = r; arm(9000); hint = ''; cards = cards.filter(c => c.k === 'ask'); liveText = ''; render(); meter(true); }catch(e){ rec = null; }
+  try{ r.start(); rec = r; arm(7000); hint = ''; cards = cards.filter(c => c.k === 'ask'); liveText = ''; render(); meter(true); }catch(e){ rec = null; }
 }
 const stopRec = () => { try{ rec && rec.stop(); }catch(e){} };
 async function meter(on){
@@ -136,6 +152,7 @@ function card(c, i){
   if(c.k === 'confirm') return `<section class="res" style="--c:var(--bad)"><b class="t">¿Borrar ${c.ids.length} tareas?</b><p class="small muted">${esc(c.ids.map(byId).filter(Boolean).map(t => t.title).slice(0, 6).join(', '))}${c.ids.length > 6 ? '…' : ''}</p><div class="row"><button class="btn bad" data-act="delmany" data-i="${i}">Borrar ${c.ids.length}</button><button class="btn plain" data-act="drop" data-i="${i}">Conservar</button></div></section>`;
   if(c.k === 'query'){ const a = answer(c.a); return `<section class="res"><b class="t">${esc(a.title)}</b>${a.sub ? `<p class="w">${esc(a.sub)}</p>` : ''}${a.rows.slice(0, 12).map(([t, d]) => item(t, d, c.a.from !== c.a.to)).join('')}</section>`; }
   if(c.k === 'ask') return `<section class="res"><b class="t">${esc(c.a.q)}</b><div class="row">${(c.a.options || []).map(byId).filter(Boolean).map(t => `<button class="btn" data-act="pick" data-i="${i}" data-id="${t.id}">${esc(t.title)}, ${esc(when(t))}</button>`).join('') || '<button class="btn" data-act="mic">Responder</button><button class="btn plain" data-act="type">Escribir</button>'}</div></section>`;
+  if(c.k === 'draft') return `<section class="res" style="--c:var(--mark)"><b class="t">Tenías una nota sin terminar</b><p class="w">“${esc(c.text)}”</p><div class="row"><button class="btn" data-act="usedraft">Guardar</button><button class="btn plain" data-act="fixdraft">Completar</button><button class="btn plain" data-act="nodraft">Descartar</button></div></section>`;
   if(c.k === 'unknown') return `<section class="res" style="--c:var(--mark)"><b class="t">${esc(c.why || 'No entendí esa nota')}</b><p class="small muted">Tu nota quedó en Por revisar: “${esc(c.text)}”</p><div class="row"><button class="btn" data-act="asis" data-note="${c.note}">Guardar como tarea</button><button class="btn plain" data-act="fix" data-note="${c.note}">Corregir texto</button></div></section>`;
   return `<section class="res"><b class="t">${esc(c.t)}</b>${c.s ? `<p class="small muted">${esc(c.s)}</p>` : ''}</section>`; }
 V.home = () => `<div class="top"><span class="logo">AnySign</span><button class="btn plain" data-act="menu">Menú</button></div>
@@ -195,8 +212,9 @@ V.ajustes = () => { const [a, b, c] = notifState(), th = ls.get('anysign-theme')
 /* ---------- hojas ---------- */
 const dlg = $('#dlg'), sheet = (t, h) => { dlg.innerHTML = `<h2 id="dlg-t">${t}</h2>${h}`; if(!dlg.open) dlg.showModal(); }, closeSheet = () => dlg.open && dlg.close();
 dlg.addEventListener('click', e => { if(e.target === dlg) closeSheet(); });
+dlg.addEventListener('close', () => { const t = draft(); if(t && t !== using && !rec && route() === 'home' && !cards.some(c => c.k === 'draft')){ showDraft(); render(); } });
 const menu = () => { const n = S.notes.filter(x => x.review).length, l = E.onDay(S.tasks, today()).filter(t => !E.isDone(t, today())).length; sheet('Menú', `<div class="menu">${[['#/', 'mic', 'Hablar'], ['#/hoy', 'hoy', 'Hoy', l ? `${l} por hacer` : ''], ['#/calendario', 'cal', 'Calendario'], ['#/diarias', 'rep', 'Diarias'], ['#/todas', 'todas', 'Todas'], ['#/notas', 'notas', 'Notas de voz', n ? `${n} por revisar` : ''], ['#/ajustes', 'aj', 'Ajustes']].map(([h, i, t, x]) => `<a href="${h}" data-act="go">${ic(i)}${t}${x ? `<em>${x}</em>` : ''}</a>`).join('')}</div>`); };
-function typeSheet(msg, text, note){ sheet(note ? 'Corregir texto' : 'Escribir recordatorio', `<form class="stack" id="ft" data-note="${note || ''}">${msg ? `<p class="muted">${esc(msg)}</p>` : ''}<textarea class="inp" name="t" rows="3" aria-label="Recordatorio" placeholder="Mañana a las 5 tengo dentista" required maxlength="1500">${esc(text || '')}</textarea><button class="btn main">Guardar</button></form>`); const a = $('textarea', dlg); a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
+function typeSheet(msg, text, note){ if(!note && text !== draft()) shelve(); sheet(note ? 'Corregir texto' : 'Escribir recordatorio', `<form class="stack" id="ft" data-note="${note || ''}">${msg ? `<p class="muted">${esc(msg)}</p>` : ''}<textarea class="inp" name="t" rows="3" aria-label="Recordatorio" placeholder="Mañana a las 5 tengo dentista" required maxlength="1500">${esc(text || '')}</textarea><button class="btn main">Guardar</button></form>`); const a = $('textarea', dlg); a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
 function editSheet(t){ const n = !t; t = t || cleanTask({title: 'x', date: today()}); const r = t.rep || {}, L = [0, 5, 10, 15, 30, 60, 120, 1440, 2880]; if(t.lead != null && !L.includes(t.lead)) L.push(t.lead); const D = [15, 30, 45, 60, 90, 120, 180, 240]; if(!D.includes(t.dur)) D.push(t.dur);
   const opt = (L, v) => L.map(([k, l]) => `<option value="${k}" ${String(k) === String(v ?? '') ? 'selected' : ''}>${l}</option>`).join('');
   sheet(n ? 'Nueva tarea' : 'Editar tarea', `<form class="stack" id="fe" data-id="${n ? '' : t.id}"><label class="f">Título<input name="title" required maxlength="200" value="${n ? '' : esc(t.title)}"></label><div class="g2"><label class="f">Fecha<input type="date" name="date" value="${t.date || ''}"></label><label class="f">Hora<input type="time" name="time" value="${t.time || ''}"></label><label class="f">Se repite<select name="f">${opt([['', 'No'], ['d', 'Cada día'], ['w', 'Cada semana'], ['m', 'Cada mes'], ['y', 'Cada año']], r.f)}</select></label><label class="f">Cada cuántos<input type="number" name="n" min="1" max="99" value="${r.n || 1}"></label></div>
@@ -211,12 +229,13 @@ const route = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]
 let prev = '';
 function render(){ const r = route(), m = $('#m'); document.body.className = r === 'home' ? 'home' : ''; m.innerHTML = V[r](); $('nav').innerHTML = [['hoy', 'hoy', 'Hoy'], ['calendario', 'cal', 'Calendario'], 0, ['diarias', 'rep', 'Diarias']].map(x => x ? `<a href="#/${x[0]}" ${r === x[0] ? 'aria-current="page"' : ''}>${ic(x[1])}${x[2]}</a>` : `<button class="talk" data-act="talk" aria-label="Hablar"><span>${ic('mic')}</span></button>`).join('') + `<button data-act="menu" ${['todas', 'notas', 'ajustes'].includes(r) ? 'aria-current="true"' : ''}>${ic('menu')}Menú</button>`;
   if(r !== prev){ if(prev){ scrollTo(0, 0); m.focus({preventScroll: true}); } prev = r; } }
-addEventListener('hashchange', () => { closeSheet(); if(rec && route() !== 'home'){ const r = rec; rec = null; clearTimeout(silence); try{ r.abort(); }catch(e){} meter(false); liveText = ''; } render(); });
+addEventListener('hashchange', () => { closeSheet(); if(rec && route() !== 'home'){ const r = rec; rec = null; clearTimeout(silence); try{ r.abort(); }catch(e){} meter(false); liveText = ''; } if(route() === 'home') showDraft(); render(); });
 const A = {
   mic: () => listen(), talk: () => { cards = []; location.hash = '#/'; setTimeout(() => listen(), 30); }, menu, go: () => closeSheet(), type: () => { if(rec) stopRec(); typeSheet(); },
   undo: b => { const c = cards[+b.dataset.i]; undo(c.undo); cards = cards.filter(x => x.undo !== c.undo); hint = 'Deshecho.'; render(); hint = ''; }, tundo: () => { undo(toastU); $('#toast').hidden = true; render(); },
   alt: b => { const c = cards[+b.dataset.i], t = byId(c.id), u = moveTask(t, null, c.clash.alt); c.undo = merge([c.undo, u]); cards.forEach(x => { if(x !== c && x.undo && !undoStack.includes(x.undo)) x.undo = c.undo; }); c.clash = null; render(); },
   drop: b => { cards.splice(+b.dataset.i, 1); render(); }, delmany: b => { const c = cards[+b.dataset.i], us = []; cards = []; del(c.ids.filter(byId), c.date, u => us.push(u)); cards[0].undo = us[0]; render(); },
+  usedraft: () => handle(draft()), fixdraft: () => typeSheet('', draft()), nodraft: () => { setDraft(''); showDraft(); render(); },
   pick: b => { const c = cards[+b.dataset.i], th = c.a.then, us = [], n = S.notes.find(x => x.id === c.note) || {ids: []}; cards = []; run(th.type === 'delete' ? {type: 'delete', ids: [b.dataset.id]} : {...th, id: b.dataset.id}, n, us, [], ''); cards.forEach(x => { if(x.undo) x.undo = us[0]; }); save(); render(); },
   edit: b => { const t = byId(b.dataset.id); t && editSheet(t); }, new: () => editSheet(), done: b => { const v = b.getAttribute('aria-checked') !== 'true', u = setDone(b.dataset.id, b.dataset.d || today(), v); render(); if(v && u) toast('Hecha', u); },
   del: b => { const t = byId(b.dataset.id), u = change([t.id], () => { S.tasks = S.tasks.filter(x => x !== t); }); closeSheet(); cards = cards.filter(c => c.id !== t.id); render(); toast(`Borrada: ${t.title}`, u); },
@@ -229,7 +248,7 @@ const A = {
   al: b => { const r = alerts.find(x => x.k === b.dataset.key); alerts = alerts.filter(x => x !== r); paintAlerts(); if(r && b.dataset.k !== 'x') act(b.dataset.k, r.id, r.date); render(); },
   export: () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app: 'anysign', ...S}, null, 1)], {type: 'application/json'})); a.download = `anysign-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, import: () => $('#file').click()};
 document.addEventListener('click', e => { const d = e.target.closest('[data-day]'); if(d){ d.setAttribute('aria-pressed', d.getAttribute('aria-pressed') !== 'true'); return; } const b = e.target.closest('[data-act]'); if(b && A[b.dataset.act]) A[b.dataset.act](b); });
-document.addEventListener('input', e => { if(e.target.id === 'q'){ flt.q = e.target.value; $('#list').innerHTML = todasList(); } });
+document.addEventListener('input', e => { if(e.target.name === 't' && e.target.form?.id === 'ft' && !e.target.form.dataset.note) setDraft(e.target.value); if(e.target.id === 'q'){ flt.q = e.target.value; $('#list').innerHTML = todasList(); } });
 document.addEventListener('change', async e => { const t = e.target, k = t.dataset.set;
   if(k){ S.set[k] = t.type === 'checkbox' ? t.checked : k === 'lead' ? +t.value : TIME.test(t.value) ? t.value : S.set[k]; save(); if(k === 'quiet') render(); }
   if(t.id === 'theme'){ ls.set('anysign-theme', t.value); if(t.value === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t.value; }
@@ -244,10 +263,10 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden){ drai
 /* ---------- arranque ---------- */
 (async () => {
   try{ const d = await tx('kv', 'readonly', s => s.get('state')); S = cleanState(d || JSON.parse(ls.get('anysign-state') || 'null')); }catch(e){ try{ S = cleanState(JSON.parse(ls.get('anysign-state') || 'null')); }catch(x){} }
-  render(); await drainActs(); tick(); setInterval(tick, 15000); setInterval(() => { if(!rec && !dlg.open && ['home', 'hoy'].includes(route()) && !document.hidden) render(); }, 60000);
+  showDraft(); render(); await drainActs(); tick(); setInterval(tick, 15000); setInterval(() => { if(!rec && !dlg.open && ['home', 'hoy'].includes(route()) && !document.hidden) render(); }, 60000);
   keep(false).then(() => route() === 'ajustes' && render());
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){ navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'acts') drainActs(); }); }
   /* graba solo al entrar si el permiso ya está dado */
-  if(route() === 'home' && S.set.auto && Rec){ try{ const p = await navigator.permissions.query({name: 'microphone'}); if(p.state === 'granted') listen(true); }catch(e){} }
+  if(route() === 'home' && S.set.auto && Rec && !draft()){ try{ const p = await navigator.permissions.query({name: 'microphone'}); if(p.state === 'granted') listen(true); }catch(e){} }
 })();
 })();
