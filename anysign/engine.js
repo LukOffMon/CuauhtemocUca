@@ -376,6 +376,14 @@ function find(ref, tasks, now, includeDone){
 }
 
 /* ---------- interpretar ---------- */
+/* alarma sin «am» ni «pm»: hoy, la próxima vez que den esa hora; otro día o repetida, de 4 a 11 es de la mañana */
+function alarmTime(t, x, now){ const n = norm(x.src); if(/\b(?:[ap]m|tarde|noche|madrugada|mediodia|medianoche)\b|\b(?:de|en|por) la manana\b|\blas? (?:0\d|1[3-9]|2[0-3])\b/.test(n)) return t;
+  const h = mins(t) % 720, today = ds(now), nowM = now.getHours() * 60 + now.getMinutes();
+  if(x.rep || (x.dates.length && x.dates[0] !== today)) return hm(h >= 240 ? h : h + 720);
+  const left = m => (m - nowM + 1440) % 1440 || 1440; if(x.dates.length) return h > nowM ? hm(h) : hm(h + 720);
+  return hm(left(h) < left(h + 720) ? h : h + 720); }
+/* «alarma a las 7», «ponme una alarma…», «despiértame…»: suena a la hora exacta */
+const ALARM = /^(?:(?:oye|hola|por favor|porfa(?:vor)?|quiero|necesito|me|puedes|podrias) )*(?:(?:(?:pon|crea|programa|activa|agrega|haz|agenda)(?:me|r|rme)? )(?:la |las )?)?(?:una? |unas |otra )?(?:nueva )?alarmas?\b|^(?:(?:oye|por favor|porfa(?:vor)?|me|puedes|podrias) )*(?:despiertame|despertarme|levantame)\b/;
 function buildAdds(x, ctx){
   const now = ctx.now, today = ds(now), nowM = now.getHours() * 60 + now.getMinutes(), title = x.title, n = norm(title), cat = category(title);
   let rep = x.rep ? {...x.rep} : null, dates = x.dates.length ? [...new Set(x.dates)] : [null];
@@ -391,7 +399,7 @@ function buildAdds(x, ctx){
       time = freeSlot(date, dur, want * 60, {...ctx, tasks: (ctx.tasks || []).concat(ctx.pending || [])}); suggested = !!time;
       if(!time && !d0 && !rep){ date = addD(today, 1); time = freeSlot(date, dur, want * 60, ctx); suggested = !!time; } }
     const lead = x.lead != null ? x.lead : (x.relative || (rep && rep.f === 'd')) ? 0 : null;
-    out.push({title, date, time, dur, rep: rep ? {...rep} : null, cat, pri: x.pri != null ? x.pri : /\bexamen\b/.test(n) ? 2 : 1, lead, ...(x.also ? {also: x.also} : {}), suggested}); }
+    out.push({title, date, time, dur, rep: rep ? {...rep} : null, cat, pri: x.pri != null ? x.pri : /\bexamen\b/.test(n) ? 2 : 1, lead, ...(x.alarm ? {alarm: true} : {}), ...(x.also ? {also: x.also} : {}), suggested}); }
   return out;
 }
 /* listas: «agrega leche y pan a la lista del súper», «qué falta en la lista», «ya compré la leche de la lista» */
@@ -468,6 +476,10 @@ function interpret(text, opt = {}){
   adds.forEach((x, i) => { const p = adds[i - 1], t = ctx.tasks.find(z => z.id === ctx.last[ctx.last.length - 1]); if(x.sameTime && !x.times.length) x.times = p && p.times.length ? p.times.slice() : t && t.time ? [t.time] : []; if(x.sameDay && !x.dates.length) x.dates = p && p.dates.length ? p.dates.slice() : t && t.date ? [t.date] : []; });
   const out = [];
   for(const a of actions){ if(a.type !== '_add'){ out.push(a); continue; } const x = a.x;
+    const bare = !x.title || /^alarmas?$/.test(norm(x.title));
+    if(ALARM.test(norm(x.src)) || (bare && /\balarmas?\b/.test(norm(x.src)))){ x.alarm = true; if(bare) x.title = 'Alarma'; if(x.lead == null) x.lead = 0;
+      if(!x.times.length && !x.relative){ out.push({type: 'ask', q: '¿A qué hora la alarma?', resume: x.src}); continue; }
+      if(!x.relative) x.times = x.times.map(t => alarmTime(t, x, ctx.now)); }
     if(!x.title){ if(x.hasWhen) out.push({type: 'ask', q: '¿Qué quieres recordar?', resume: x.src}); else { out.push({type: 'unknown', text: x.src}); low = true; } continue; }
     if(!/[a-z]{2}/.test(norm(x.title)) || /^(?:no|si|mejor|ok|eh|este)$/.test(norm(x.title))){ out.push({type: 'unknown', text: x.src}); low = true; continue; }
     if(x.title.split(' ').length > 9 || new RegExp(`\\b(?:${WD}|manana|semana)\\b`).test(norm(x.title))) low = true;
