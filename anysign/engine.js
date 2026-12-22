@@ -121,6 +121,8 @@ const isDone = (t, date) => t.rep ? !!(t.doneOn && t.doneOn[date]) : !!t.done;
 function nextDate(t, from, pendingOnly){ if(!t.date) return null; if(!t.rep) return t.date;
   let d = from > t.date ? from : t.date; for(let i = 0; i < 800; i++, d = addD(d, 1)){ if(t.rep.until && d > t.rep.until) return null; if(occursOn(t, d) && !(pendingOnly && isDone(t, d))) return d; } return null; }
 const onDay = (tasks, date) => tasks.filter(t => occursOn(t, date)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || a.title.localeCompare(b.title));
+/* lo que se pasó: tareas de una sola vez, con fecha anterior a hoy y sin hacer */
+const overdue = (tasks, today) => tasks.filter(t => !t.rep && !t.done && t.date && t.date < today).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '99').localeCompare(b.time || '99'));
 /* avisos próximos: [{k, id, date, at (ms), title}] */
 function reminders(tasks, from, days, defLead = 10){
   const out = [], start = ds(new Date(from));
@@ -361,6 +363,7 @@ function follow(s, ctx){
   if(/^(?:no,? )?(?:mejor )?(?:borra|quita|elimina|cancela)(?:me)?(?:las|los)$/.test(n)) return [{type: 'delete', ids: L.map(x => x.id), confirm: L.length > 1}];
   if((m = n.match(/^(?:no,? )?(?:se llama|llamal[ao]|ponle de nombre|ponle(?= [a-z]+ (?:con|de) )|cambiale (?:el )?(?:nombre|titulo) (?:a|por)|(?:el )?(?:nombre|titulo) es)\s+/))) { const v = clean(s.trim().slice(m[0].length)); if(v) return ed({title: v}); }
   if(/^(?:y )?(?:(?:marcala|marcalo|ponla|ponlo|hazla|que sea|es)(?: como)? )?(?:muy |super )?(?:importante|urgente|prioritari[ao]|prioridad alta)$/.test(n)) return ed({pri: 2});
+  if(L.length > 1 && (m = n.match(/^(?:no,? )?(?:mejor )?(?:pasa|cambia|mueve|pon)(?:las|los)(?: tod[ao]s)? (?=(?:a|al|para|el)\b)/))){ const x = extract(s.trim().slice(m[0].length), ctx); if(!clean(x.title) && (x.dates.length || x.times.length)) return L.map(z => ({type: 'move', id: z.id, date: x.dates[0] || null, time: x.times[0] || null, rep: null})); }
   const also = n.match(/^(?:y )?tambien\s+/), pre = n.match(/^(?:(?:no|perdon|digo|bueno|espera|ay|mejor|mas bien|que sea|que|sea|quise decir|pasal[ao]|cambial[ao]|muevel[ao]|ponl[ao]|ponle|dejal[ao]|avisame|con|entonces|y)(?![a-z0-9])[\s,]*)+/);
   if(!also && !(pre && (/(?:^|[\s,])(?:no|perdon|digo|mejor|mas bien|que sea|quise decir|pasal[ao]|cambial[ao]|muevel[ao]|ponl[ao]|ponle|dejal[ao])(?![a-z0-9])/.test(pre[0]) || /antes$/.test(n)))) return null;
   const x = extract(s.trim().slice((also || pre)[0].length), ctx), left = norm(x.title).replace(/\b(?:aviso|avisame|recordatorio|alarma|el|la|un|una|con|de|que|me|ponle|avise)\b/g, '').trim();
@@ -375,6 +378,10 @@ function interpret(text, opt = {}){
   if(!text) return {actions, low: true};
   if(!CMD.undo.test(norm(text))){ const f = follow(text, ctx); if(f) return {actions: f, low: false}; }
   text = tidy(text) || text;
+  { const n = norm(text).replace(/[.!¡¿?]+/g, '').trim(), m = n.match(/^(?:si,? )?(?:pasa|mueve|cambia|pon)(?:me)?(?:l[ao]s(?: tod[ao]s)?|(?: tod[ao]s?)?(?: l[ao]s?)? (?:atrasad|vencid)[ao]s?| (?:todo )?lo que se me (?:paso|olvido)) (?:a|para) (hoy|manana)$/);
+    if(m){ const t0 = ds(ctx.now); return {actions: [{type: 'late', ids: overdue(ctx.tasks, t0).map(t => t.id), date: m[1] === 'hoy' ? t0 : addD(t0, 1)}], low: false}; }
+    if(/^(?:que|cuales|cuantas?|tengo)(?: (?:cosas|tareas|pendientes|algo))?(?: (?:es lo que|tengo|hay|son las|estan?))? (?:se me (?:paso|pasaron|olvido|olvidaron)|(?:atrasad|vencid)[ao]s?)$/.test(n)) return {actions: [{type: 'query', kind: 'late'}], low: false};
+    if(/^(?:dame |dime |quiero )?(?:el |un |mi )?resumen(?: (?:del|de mi) dia| de hoy)?$|^como (?:va|viene|esta) mi dia$/.test(n)) return {actions: [{type: 'query', kind: 'sum'}], low: false}; }
   const parts = split(text, ctx).map(s => { const n = lead0(norm(s)); return {s: s.slice(norm(s).length - n.length), n}; });
   const adds = [];
   for(const p of parts){
@@ -451,5 +458,5 @@ function repText(t){ const r = t.rep; if(!r) return ''; const n = r.n || 1; let 
   return s + (r.until ? `, hasta el ${pd(r.until).getDate()} de ${MONTHS[pd(r.until).getMonth()]}` : ''); }
 const leadText = m => !m ? 'a la hora exacta' : m % 1440 === 0 ? `${m / 1440} ${m === 1440 ? 'día' : 'días'} antes` : m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hora' : 'horas'} antes` : `${m} min antes`;
 
-return {interpret, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
+return {interpret, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
 });
