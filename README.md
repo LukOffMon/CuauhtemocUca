@@ -47,6 +47,18 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - **100 ideas** (`articfit/ideas.js`) con las que ya están hechas.
 - Motor: `articfit/engine.js` (pruebas: `node --test articfit/tests/engine.test.mjs`), e2e: `node articfit/tests/e2e.js`.
 
+## AnySign
+
+`anysign/`: recordatorios por voz. Al abrir solo pregunta *¿Qué quieres recordar?*; dices la nota y las tareas quedan con fecha, hora, repetición, categoría y aviso.
+**https://lukoffmon.github.io/CuauhtemocUca/anysign/**
+
+- **Una nota, varias tareas**: «mañana a las 5 dentista y el viernes entregar el ensayo». Si no dices hora, propone un hueco libre; si algo se cruza, avisa y ofrece otra hora. Se guarda sin confirmar y se puede deshacer; solo borrar varias pide confirmación. También puedes mover, completar, borrar y preguntar por voz, o escribir.
+- **Secciones**: Hoy, Calendario (semana y mes, con las clases de Mi Horario Escolar si están en el mismo navegador), Diarias con racha, Todas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
+- **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Lo que no entiende queda en *Por revisar*.
+- **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
+- **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
+- Pruebas: `node --test anysign/tests/engine.test.mjs` y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
+
 ## Cuenta compartida (Astra, SBL~Tree y ArticFit)
 
 `cuenta/cuenta.js`: una cuenta para las tres apps en Supabase, **sin correo**: usuario + contraseña, y recuperación con **3 preguntas de seguridad**. Las contraseñas y respuestas se guardan con bcrypt; las tablas `cu_*` no son accesibles desde el navegador (todo pasa por funciones RPC que validan un token de sesión). Límite de intentos (8 por 15 min al entrar, 5 por hora al recuperar). Los datos de cada app se suben **comprimidos con gzip** (≈ 17 % del tamaño) en una fila por app, solo cuando cambian, y si cambian en dos dispositivos se pregunta cuál conservar.
