@@ -59,7 +59,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - **Nada se pierde**: cada palabra se guarda mientras dictas o escribes; si la app se cierra, al volver ofrece terminar la nota. Si el dictado del teléfono no responde, abre el teclado.
 - **Lo que se te pasó**: la entrada lo dice en una línea y lo pasa a hoy con un toque o diciendo «pásalas a hoy». En la mañana y en la noche muestra un resumen corto; también responde a «dame el resumen».
 - **Tu dispositivo**: lo primero que pregunta es iPhone, Android o Windows, y con eso muestra solo los pasos y botones que sirven ahí. Se cambia en Ajustes.
-  - *iPhone*: cada tarea tiene botones para Recordatorios, Reloj (próximas 24 horas) y Calendario. Usan atajos de 1 o 2 acciones que se preparan una vez: AnySign copia el título y les pasa la fecha. Sin atajo, el calendario recibe un archivo .ics.
+  - *iPhone*: cada tarea tiene botones para Recordatorios, Reloj (próximas 24 horas) y Calendario. Usan tres atajos que se agregan una vez desde su enlace de iCloud (en `SC`, `anysign/app.js`): AnySign copia el título y les pasa la fecha. Al decir «alarma a las 7 am» se crea a esa hora exacta y, con el atajo listo, AnySign lo abre sola. Sin atajo, el calendario recibe un archivo .ics.
   - *Android*: Google Calendar; instalada, puede dar un resumen diario con la app cerrada si el navegador lo permite.
   - *Windows*: archivo de calendario, Outlook o Google Calendar; la barra espaciadora graba.
 - **Listas**: «lista del súper: leche, pan y huevo», «agrega jabón a la lista», «¿qué falta en la lista?», «ya compré la leche de la lista».
