@@ -1,5 +1,5 @@
 /* AnySign · intérprete en español (México). Funciones puras, sin DOM ni red.
-   AnyEngine.interpret(texto, {now, tasks, classes, last}) → {actions: [...], low}
+   AnyEngine.interpret(texto, {now, tasks, last}) → {actions: [...], low}
    Acciones: add · move · shift · done · delete · query · undo · ask · unknown.
    last: ids de la nota anterior, para «no, mejor a las 6» o «bórrala».
    Fechas 'AAAA-MM-DD' y horas 'HH:MM', siempre en la hora local del dispositivo. */
@@ -160,24 +160,31 @@ function ics(tasks, now, defLead = 10){
     if(t.time) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt(t.title)}`, `TRIGGER:${lead ? `-PT${lead}M` : 'PT0S'}`, 'END:VALARM');
     L.push('END:VEVENT'); }
   return L.concat('END:VCALENDAR', '').map(fold).join('\r\n'); }
+/* lo que se manda a Recordatorios de iPhone: una línea por aviso; de lo que se repite, los próximos 7 días */
+function outbox(tasks, now, defLead = 10, days = 7){ const T = ds(now), out = [];
+  for(const t of tasks){ if(!t.date || (!t.rep && t.done)) continue; const lead = t.time ? t.lead ?? defLead : 0;
+    const L = t.rep ? Array.from({length: days}, (_, i) => addD(T, i)).filter(d => occursOn(t, d) && !isDone(t, d)) : t.date >= T ? [t.date] : [];
+    for(const d of L){ const ev = at(d, t.time || '09:00').getTime(); if(ev <= now.getTime()) continue; let ms = ev - lead * 6e4; if(ms <= now.getTime()) ms = ev; const x = new Date(ms);
+      out.push({titulo: t.title + (t.time && ms !== ev ? ` (${time12(t.time)}${ds(x) !== d ? ', ' + dayName(d, x).toLowerCase() : ''})` : ''), fecha: `${ds(x)} ${hm(x.getHours() * 60 + x.getMinutes())}`}); } }
+  return out.sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 60); }
+const outlook = (t, now) => { const d = nextDate(t, ds(now), true) || t.date, a = at(d, t.time || '00:00'), z = new Date(a.getTime() + (t.time ? t.dur || 30 : 1440) * 6e4); return `https://outlook.live.com/calendar/0/action/compose?rru=addevent&subject=${encodeURIComponent(t.title)}&startdt=${encodeURIComponent(a.toISOString())}&enddt=${encodeURIComponent(z.toISOString())}${t.time ? '' : '&allday=true'}`; };
 function gcal(t, now){ const d = nextDate(t, ds(now), true) || t.date; let dates; if(t.time){ const z = new Date(at(d, t.time).getTime() + (t.dur || 30) * 6e4); dates = `${ct(d, t.time)}/${ct(ds(z), hm(z.getHours() * 60 + z.getMinutes()))}`; } else dates = `${cd(d)}/${cd(addD(d, 1))}`;
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.title)}&dates=${encodeURIComponent(dates)}${t.rep ? '&recur=' + encodeURIComponent('RRULE:' + rrule(t)) : ''}`; }
 
 /* ---------- huecos y choques ---------- */
-function busyOn(date, tasks, classes, exceptId){
+function busyOn(date, tasks, exceptId){
   const b = tasks.filter(t => t.id !== exceptId && t.time && occursOn(t, date) && !isDone(t, date)).map(t => ({s: mins(t.time), e: mins(t.time) + (t.dur || 30), title: t.title, task: t}));
-  for(const c of classes || []) if(c.day === dow(date)) b.push({s: mins(c.start), e: mins(c.end), title: c.subject, cls: true});
   return b.sort((a, z) => a.s - z.s);
 }
 function freeSlot(date, dur, want, ctx, exceptId){
-  const b = busyOn(date, ctx.tasks || [], ctx.classes, exceptId), today = ds(ctx.now), nowM = ctx.now.getHours() * 60 + ctx.now.getMinutes();
+  const b = busyOn(date, ctx.tasks || [], exceptId), today = ds(ctx.now), nowM = ctx.now.getHours() * 60 + ctx.now.getMinutes();
   const lo = date === today ? Math.max(480, Math.ceil((nowM + 20) / 30) * 30) : 480, hi = 1320;
   const ok = s => s >= lo && s + dur <= hi + 30 && !b.some(x => s < x.e && s + dur > x.s);
   for(let k = 0; k <= 28; k++) for(const s of k ? [want + k * 30, want - k * 30] : [want]) if(ok(s)) return hm(s);
   return null;
 }
 function conflict(task, ctx){ if(!task.time || !task.date) return null; const date = nextDate(task, ds(ctx.now)) || task.date;
-  const s = mins(task.time), e = s + (task.dur || 30), hit = busyOn(date, ctx.tasks || [], ctx.classes, task.id).find(x => s < x.e && e > x.s);
+  const s = mins(task.time), e = s + (task.dur || 30), hit = busyOn(date, ctx.tasks || [], task.id).find(x => s < x.e && e > x.s);
   return hit ? {title: hit.title, time: hm(hit.s), alt: freeSlot(date, task.dur || 30, Math.round(hit.e / 30) * 30, ctx, task.id)} : null; }
 
 /* ---------- extracción de fecha, hora, repetición… ---------- */
@@ -398,7 +405,7 @@ function follow(s, ctx){
   if(also){ const c = {title: t.title, date: x.dates[0] || t.date, time: time || t.time, dur: t.dur, rep: x.rep || null, cat: t.cat, pri: t.pri, lead: t.lead, suggested: false}; return [{type: 'add', task: c}]; }
   return ed({date: x.dates[0] || null, time, rep: x.rep ? {...x.rep, ...(x.rep.f === 'w' && !x.rep.days ? {days: [dow(t.date || ds(ctx.now))]} : {})} : null}); }
 function interpret(text, opt = {}){
-  const ctx = {now: opt.now || new Date(), tasks: opt.tasks || [], classes: opt.classes || [], last: opt.last || [], pending: []}, actions = []; let low = false;
+  const ctx = {now: opt.now || new Date(), tasks: opt.tasks || [], last: opt.last || [], pending: []}, actions = []; let low = false;
   text = String(text || '').normalize('NFC').replace(/\|/g, ' ').replace(/(\d|\b(?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce))\s*([ap])\s?\.?\s?m\b\.?/gi, '$1 $2m').replace(/\s+/g, ' ').trim();
   if(!text) return {actions, low: true};
   if(!CMD.undo.test(norm(text))){ const f = follow(text, ctx); if(f) return {actions: f, low: false}; }
@@ -483,5 +490,5 @@ function repText(t){ const r = t.rep; if(!r) return ''; const n = r.n || 1; let 
   return s + (r.until ? `, hasta el ${pd(r.until).getDate()} de ${MONTHS[pd(r.until).getMonth()]}` : ''); }
 const leadText = m => !m ? 'a la hora exacta' : m % 1440 === 0 ? `${m / 1440} ${m === 1440 ? 'día' : 'días'} antes` : m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hora' : 'horas'} antes` : `${m} min antes`;
 
-return {interpret, ics, gcal, calSig, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
+return {interpret, ics, gcal, outbox, outlook, calSig, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
 });
