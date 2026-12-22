@@ -6,7 +6,7 @@ import E from '../engine.js';
 // lunes 21 de diciembre de 2026, 10:00
 const NOW = new Date(2026, 11, 21, 10, 0);
 const REP = r => r ? r.f + (r.n || 1) + (r.days ? ':' + r.days.join('') : '') + (r.until ? '<' + r.until : '') : '';
-const show = (text, now = NOW, tasks = [], classes = []) => E.interpret(text, {now, tasks, classes}).actions.map(a => a.type === 'add' ? [a.task.title, a.task.date, a.task.suggested ? '~' : a.task.time, REP(a.task.rep)].join(' | ') : a);
+const show = (text, now = NOW, tasks = []) => E.interpret(text, {now, tasks}).actions.map(a => a.type === 'add' ? [a.task.title, a.task.date, a.task.suggested ? '~' : a.task.time, REP(a.task.rep)].join(' | ') : a);
 const adds = [
   // frases de la especificación
   ['Mañana a las 5 tengo dentista', 'Dentista | 2026-12-22 | 17:00 | '],
@@ -120,7 +120,7 @@ test('casi medianoche', () => { const n = new Date(2026, 11, 31, 23, 50);
   assert.equal(show('Brindis hoy a las 12 de la noche', n)[0], 'Brindis | 2027-01-01 | 00:00 | '); });
 test('aviso previo, prioridad y duración', () => { const [a] = E.interpret('Examen el jueves de 9 a 11 de la mañana, avísame un día antes, es urgente', {now: NOW}).actions;
   assert.deepEqual([a.task.title, a.task.time, a.task.dur, a.task.lead, a.task.pri, a.task.cat], ['Examen', '09:00', 120, 1440, 2, 'escuela']); });
-test('la hora sugerida evita lo ocupado', () => { const c = [{day: 2, start: '16:00', end: '18:30', subject: 'Clase'}]; const [a] = E.interpret('Mañana comprar leche', {now: NOW, classes: c}).actions; assert.equal(a.task.suggested, true); assert.ok(E.mins(a.task.time) + 30 <= 960 || E.mins(a.task.time) >= 1110, a.task.time); });
+test('la hora sugerida evita lo ocupado', () => { const day = E.addD(E.ds(NOW), 1), c = [{id: 'c', title: 'Curso', date: day, time: '16:00', dur: 150, rep: null, done: 0}]; const [a] = E.interpret('Mañana comprar leche', {now: NOW, tasks: c}).actions; assert.equal(a.task.suggested, true); assert.ok(E.mins(a.task.time) + 30 <= 960 || E.mins(a.task.time) >= 1110, a.task.time); });
 test('choques con alternativa', () => { const c = E.conflict({title: 'X', date: '2026-12-22', time: '17:15', dur: 30}, {now: NOW, tasks: T}); assert.equal(c.title, 'Dentista'); assert.ok(c.alt && c.alt !== '17:00'); });
 test('repeticiones: fin de mes, bisiesto, quincena', () => {
   const m = {date: '2027-01-31', rep: {f: 'm', n: 1, day: 31}}; assert.ok(E.occursOn(m, '2027-02-28')); assert.ok(E.occursOn(m, '2027-03-31')); assert.ok(!E.occursOn(m, '2027-03-28'));
