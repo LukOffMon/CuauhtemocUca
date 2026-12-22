@@ -53,7 +53,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 **https://lukoffmon.github.io/CuauhtemocUca/anysign/**
 
 - **Una nota, varias tareas**: «mañana a las 5 dentista y el viernes entregar el ensayo». Si no dices hora, propone un hueco libre; si algo se cruza, avisa y ofrece otra hora. Se guarda sin confirmar y se puede deshacer; solo borrar varias pide confirmación. También puedes mover, completar, borrar y preguntar por voz, o escribir.
-- **Secciones**: Hoy, Calendario (semana y mes), Diarias con racha, Todas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
+- **Secciones**: Hoy, Calendario (semana y mes), Diarias con racha, Todas, Listas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
 - **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Limpia muletillas y errores del dictado, y acepta correcciones: «a las 5, no, a las 6» o, después de guardar, «mejor el jueves», «bórrala», «y también el viernes». Lo que no entiende queda en *Por revisar*.
 - **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
 - **Nada se pierde**: cada palabra se guarda mientras dictas o escribes; si la app se cierra, al volver ofrece terminar la nota. Si el dictado del teléfono no responde, abre el teclado.
@@ -62,6 +62,11 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
   - *iPhone*: un atajo llamado «AnySign», que se prepara una vez, pasa las tareas a Recordatorios.
   - *Android*: Google Calendar; instalada, puede dar un resumen diario con la app cerrada si el navegador lo permite.
   - *Windows*: archivo de calendario, Outlook o Google Calendar; la barra espaciadora graba.
+- **Listas**: «lista del súper: leche, pan y huevo», «agrega jabón a la lista», «¿qué falta en la lista?», «ya compré la leche de la lista».
+- **Organiza mi día**: propone hora para lo atrasado y lo que no la tiene, sin mover lo que ya la tiene. Nada cambia hasta tocar *Aplicar*.
+- **¿Ya me la tomé?**: guarda la hora en que marcas cada cosa diaria y la responde; no la marca dos veces.
+- **Más avisos**: «avísame un día antes y una hora antes». Lo de prioridad alta insiste a los 5 y 10 minutos, con la app abierta.
+- **Buscar y moverse por voz**: «busca pasaporte», «¿qué dije de la boda?», «abre el calendario».
 - **Letra y entrada rápida**: Ajustes > Tamaño de letra (Normal, Grande, Muy grande); en iPhone parte del tamaño de texto del sistema. En Android, mantener presionado el ícono ofrece «Hablar», y se puede compartir texto a AnySign.
 - **Avisos con la app cerrada**: «Agregar al calendario» manda la tarea con su alarma al calendario del teléfono (archivo .ics) o abre Google Calendar. Hay que aceptarla ahí y los cambios posteriores no se sincronizan.
 - **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
