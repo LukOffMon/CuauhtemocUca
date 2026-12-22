@@ -1,6 +1,6 @@
 // AnySign: funciona sin internet y atiende los botones de los avisos. Al publicar cambios, sube VERSION y los ?v= de index.html.
-importScripts('engine.js?v=5');
-const VERSION = 'anysign-8';
+importScripts('engine.js?v=6');
+const VERSION = 'anysign-9';
 const CORE = ['./', 'index.html', 'engine.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge.png', 'fonts/archivo-400.woff2', 'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('anysign-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
