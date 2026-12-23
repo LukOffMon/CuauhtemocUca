@@ -26,26 +26,6 @@
             if (pf.reduceMotion) document.documentElement.classList.add('reduce-motion');
         } catch (e) {}
     </script>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        uca: { dark: '#1e3a8a', light: '#3b82f6', accent: '#f97316', bg: '#f3f4f6' }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         :root {
             --brand-dark: #1e3a8a;
@@ -115,6 +95,7 @@
 
         /* ---------- Overrides del modo oscuro para las clases Tailwind ya usadas ---------- */
         html.dark .bg-white { background-color: var(--surface) !important; }
+        html.dark #entry-screen button.bg-white { background-color: #fff !important; }
         html.dark .bg-gray-50, html.dark .bg-gray-100 { background-color: var(--surface-2) !important; }
         html.dark .text-gray-900, html.dark .text-gray-800 { color: var(--text-strong) !important; }
         html.dark .text-gray-700, html.dark .text-gray-600 { color: var(--text) !important; }
@@ -224,6 +205,8 @@
             z-index: 400; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; }
         body.in-app #toast-wrap { bottom: calc(5rem + var(--safe-b)); }
         @media (min-width: 768px) { body.in-app #toast-wrap { bottom: 1rem; } }
+        /* Con una ventana abierta los avisos van arriba para no tapar sus botones */
+        body:has(#modal-back) #toast-wrap { bottom: auto; top: calc(.75rem + env(safe-area-inset-top, 0px)); }
         .toast { pointer-events: auto; background: #111827; color: #fff; border-left: 4px solid var(--brand-light);
             padding: .75rem 1rem; border-radius: .75rem; box-shadow: 0 10px 30px rgba(0,0,0,.35);
             display: flex; gap: .75rem; align-items: flex-start; font-size: .85rem; animation: fadeIn .25s ease; }
@@ -345,7 +328,16 @@
             html.dark { --surface:#fff; --surface-2:#f9fafb; --text:#374151; --text-strong:#111827; --muted:#6b7280; --border:#e5e7eb; --brand-bg:#fff; }
             .wk-block, .rail-block, .wk-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+        .step-n { width: 1.6rem; height: 1.6rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 800; flex-shrink: 0;
+            background: var(--surface-2); border: 1px solid var(--border); color: var(--text-strong); }
+        .step-n.ok { background: #16a34a; border-color: #16a34a; color: #fff; }
+        .imp-row { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .5rem .6rem; padding: .7rem 0; border-top: 1px solid var(--border); }
+        .imp-row .field { padding: .35rem .5rem; font-size: 1rem; }
+        @media (min-width: 640px) { .imp-row .field { font-size: .85rem; } }
     </style>
+    <!-- Estilos, letra e íconos propios (se regeneran con mi-horario/build.sh) -->
+    <link rel="stylesheet" href="mi-horario/estilos.css?v=5.0.0">
+    <script src="mi-horario/motor.js?v=5.0.0"></script>
 </head>
 <body class="bg-[var(--brand-bg)] text-gray-800 font-sans min-h-screen flex flex-col">
 
@@ -462,96 +454,28 @@
         // =================================================================
         // CONFIGURACIÓN RÁPIDA (puedes editar estos valores)
         // =================================================================
-        const APP_VERSION = '4.0.0';          // Cambia este número para volver a mostrar la ventana de novedades
-        const DEFAULT_MOODLE_URL = '';        // <-- Pega aquí el enlace de Moodle de la prepa (o ponlo en ⚙ Ajustes)
+        const APP_VERSION = '5.0.0';          // Cambia este número para volver a mostrar la ventana de novedades
+        const DEFAULT_MOODLE_URL = 'https://aulasvirtualesuc.ucuauhtemoc.edu.mx/my/courses.php';
+        const UCONLINE_URL = 'https://uca.uconline.mx/app/home';
         const DEFAULT_ALEKS_URL = 'https://www.aleks.com/';
         const SEMESTER_WEEKS = 10;            // Semanas que se repiten las clases al exportar (si no defines fin de semestre)
         const DEFAULT_GEO = { lat: 21.8853, lon: -102.2916, label: 'Aguascalientes' }; // Para el clima
-        const DEFAULT_GROUP = '5A INF';
+        const DEFAULT_GROUP = '';
 
         // =================================================================
-        // DATOS DEL HORARIO (semilla). Si editas esto en GitHub, los cambios
-        // llegan solos a la app, salvo en lo que tú hayas editado desde la app.
+        // DATOS DEL HORARIO (semilla). Vacíos a propósito: cada semestre se
+        // captura desde la app (pegar horario, conectar Moodle o a mano).
+        // Si quieres dejar algo fijo desde GitHub, usa un id nuevo que no se
+        // haya usado antes. Ejemplos:
+        //   clases:   { id: 's27-c1', day: 1, start: '07:00', end: '09:00', subject: 'Filosofía', room: '411B', color: '#0f766e' }
+        //   exámenes: { id: 's27-e1', date: '2027-03-01', start: '07:00', end: '09:00', subject: 'Filosofía', room: '', color: '#0f766e', notes: '' }
+        //   tareas:   { id: 's27-t1', kind: 'moodle', subject: 'Filosofía', title: 'Ensayo', opens: '2027-02-01T06:00', due: '2027-02-07T22:59', finalDue: null, color: '#0f766e' }
+        //   periodos: { id: 's27-p1', label: 'Primer parcial', start: '2027-03-01', end: '2027-03-05', note: '' }
         // =================================================================
-        const SC = {
-            filo: '#0f766e', redes: '#ec4899', video: '#f97316', calc: '#16a34a', fund: '#fb923c', fran: '#dc2626',
-            dpp: '#312e81', eco: '#ef4444', admin: '#2563eb', inno: '#1e40af', foto: '#15803d', aleks: '#059669'
-        };
-        const cls = (id, day, start, end, subject, room, color) => ({ id, day, start, end, subject, room, color });
-        const SEED_CLASSES = [
-            cls('c1a', 1, '07:00', '09:00', 'Filosofía', '411B', SC.filo),
-            cls('c1b', 1, '09:00', '10:00', 'Redes Computacionales', '411B', SC.redes),
-            cls('c1c', 1, '11:00', '12:00', 'Diseño y Creación de Videojuegos', '411B', SC.video),
-            cls('c1d', 1, '13:00', '15:00', 'Cálculo Diferencial', '411B', SC.calc),
-            cls('c2a', 2, '07:00', '09:00', 'Filosofía', '411B', SC.filo),
-            cls('c2b', 2, '09:00', '11:00', 'Diseño y Creación de Videojuegos', '411B', SC.video),
-            cls('c2c', 2, '11:00', '13:00', 'Fundamentos de la Investigación', '411B', SC.fund),
-            cls('c2d', 2, '13:00', '15:00', 'Francés - Nivel 1 - Básico', '409B', SC.fran),
-            cls('c3a', 3, '07:00', '09:00', 'Desarrollo Personal y Profesional', '411B', SC.dpp),
-            cls('c3b', 3, '09:00', '11:00', 'Cálculo Diferencial', '411B', SC.calc),
-            cls('c3c', 3, '11:00', '13:00', 'Ecología', '411B', SC.eco),
-            cls('c3d', 3, '13:00', '15:00', 'Administración', '411B', SC.admin),
-            cls('c4a', 4, '07:00', '09:00', 'Innovación y Creatividad V', '411B', SC.inno),
-            cls('c4b', 4, '09:00', '11:00', 'Diseño y Creación de Videojuegos', '411B', SC.video),
-            cls('c4c', 4, '11:00', '13:00', 'Redes Computacionales', '411B', SC.redes),
-            cls('c4d', 4, '13:00', '15:00', 'Francés - Nivel 1 - Básico', '409B', SC.fran),
-            cls('c5a', 5, '07:00', '09:00', 'Redes Computacionales', '411B', SC.redes),
-            cls('c5b', 5, '09:00', '11:00', 'Ecología', '411B', SC.eco),
-            cls('c5c', 5, '11:00', '13:00', 'Administración', '411B', SC.admin),
-            cls('c5d', 5, '13:00', '15:00', 'Paraescolares - Fotografía', '409B', SC.foto)
-        ];
-
-        // Periodos de exámenes: esos días los exámenes sustituyen a las clases
-        const SEED_PERIODS = [
-            { id: 'ep2', label: 'Segundo parcial', start: '2026-10-19', end: '2026-10-23', note: 'HORARIO DE EXÁMENES — 5A INF y COMPACTADOS' }
-        ];
-        const EXAM_ROOM_LABEL = 'por confirmar';   // Cambia por el aula real cuando Coordinación la indique
-        const ex = (id, date, start, end, subject, color) => ({ id, date, start, end, subject, room: EXAM_ROOM_LABEL, color, notes: '' });
-        const SEED_EXAMS = [
-            ex('ex-1-0', '2026-10-19', '07:00', '09:00', 'Filosofía', SC.filo),
-            ex('ex-1-1', '2026-10-19', '13:00', '15:00', 'Cálculo Diferencial', SC.calc),
-            ex('ex-2-0', '2026-10-20', '11:00', '13:00', 'Fundamentos de la Investigación', SC.fund),
-            ex('ex-2-1', '2026-10-20', '13:00', '15:00', 'Lengua Extranjera V', SC.fran),
-            ex('ex-3-0', '2026-10-21', '07:00', '09:00', 'Desarrollo Personal y Profesional', SC.dpp),
-            ex('ex-3-1', '2026-10-21', '13:00', '15:00', 'Administración', SC.admin),
-            ex('ex-4-0', '2026-10-22', '07:00', '09:00', 'Innovación y Creatividad V', SC.inno),
-            ex('ex-4-1', '2026-10-22', '09:00', '11:00', 'Diseño y Creación de Videojuegos', SC.video),
-            ex('ex-4-2', '2026-10-22', '11:00', '13:00', 'Redes Computacionales', SC.redes),
-            ex('ex-5-0', '2026-10-23', '09:00', '11:00', 'Ecología', SC.eco),
-            ex('ex-5-1', '2026-10-23', '13:00', '15:00', 'Educación Física y Artística V', SC.foto)
-        ];
-
-        // Tareas de ALEKS (2do y 3er parcial). finalDue = plazo extra tras el cierre normal
-        const ak = (n, opens, due, finalDue) => ({ id: 'aleks-' + n, kind: 'aleks', subject: 'Cálculo Diferencial', title: 'Tarea ' + n, opens, due, finalDue, color: SC.aleks });
-        // Tareas de Moodle (tercer parcial)
-        const md = (id, subject, color, title, opens, due) => ({ id, kind: 'moodle', subject, title, opens, due, finalDue: null, color });
-        const SEED_TASKS = [
-            ak(5, '2026-09-28T00:00', '2026-10-11T23:59', '2026-10-18T23:59'),
-            ak(6, '2026-10-05T00:00', '2026-10-18T23:59', null),
-            ak(7, '2026-10-12T00:00', '2026-10-18T23:59', null),
-            ak(8, '2026-10-26T00:00', '2026-11-08T23:59', '2026-11-22T23:59'),
-            ak(9, '2026-11-02T00:00', '2026-11-15T23:59', '2026-11-22T23:59'),
-            ak(10, '2026-11-09T00:00', '2026-11-22T23:59', null),
-            ak(11, '2026-11-16T00:00', '2026-11-22T23:59', null),
-            md('p3-admin-1', 'Administración', SC.admin, '3.1. Simulación de un proceso administrativo', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-admin-2', 'Administración', SC.admin, '3.2. Análisis comparativo de estructuras organizacionales', '2026-11-02T06:00', '2026-11-08T22:59'),
-            md('p3-admin-3', 'Administración', SC.admin, '3.3. Diseño de indicadores para el control administrativo', '2026-11-09T06:00', '2026-11-15T22:59'),
-            md('p3-calc-1', 'Cálculo Diferencial', SC.calc, '3.1 Evidencias. Comportamiento de una función', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-calc-2', 'Cálculo Diferencial', SC.calc, '3.2 Evidencia de Actividades Semanales en ALEKS', '2026-11-16T06:00', '2026-11-22T22:59'),
-            md('p3-calc-3', 'Cálculo Diferencial', SC.calc, '3.3 Evaluación sumativa de la Unidad III: Ejercicios guía para el examen parcial', '2026-11-16T06:00', '2026-11-22T22:59'),
-            md('p3-dpp-1', 'Desarrollo Personal y Profesional', SC.dpp, '3.1 Reconoce tus fortalezas personales', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-dpp-2', 'Desarrollo Personal y Profesional', SC.dpp, '3.2 Identifica tus intereses y valores personales', '2026-11-02T06:00', '2026-11-08T22:59'),
-            md('p3-dpp-3', 'Desarrollo Personal y Profesional', SC.dpp, '3.3 Construye tu proyecto de vida académico y profesional', '2026-11-09T06:00', '2026-11-15T22:59'),
-            md('p3-eco-1', 'Ecología', SC.eco, '3.1 Investigación y reflexión. Contaminación del suelo y del agua en mi comunidad', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-eco-2', 'Ecología', SC.eco, '3.2 Línea del tiempo y análisis del crecimiento poblacional', '2026-11-02T06:00', '2026-11-08T22:59'),
-            md('p3-eco-3', 'Ecología', SC.eco, '3.3 Adaptación al cambio climático: Propuesta para una comunidad más resiliente', '2026-11-09T06:00', '2026-11-15T22:59'),
-            md('p3-filo-1', 'Filosofía', SC.filo, '3.1 Mapa conceptual: Modernidad y Posmodernidad', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-filo-2', 'Filosofía', SC.filo, '3.2 Análisis de caso: La existencia auténtica e inauténtica', '2026-11-02T06:00', '2026-11-08T22:59'),
-            md('p3-filo-3', 'Filosofía', SC.filo, '3.3. Ensayo argumentativo: El poder y la construcción de la identidad', '2026-11-09T06:00', '2026-11-15T22:59'),
-            md('p3-fund-1', 'Fundamentos de la Investigación', SC.fund, '3.1. Comparando el método inductivo y deductivo', '2026-10-26T06:00', '2026-11-01T22:59'),
-            md('p3-fund-2', 'Fundamentos de la Investigación', SC.fund, '3.2. Modelos cualitativo y cuantitativo en la investigación', '2026-11-02T06:00', '2026-11-08T22:59'),
-            md('p3-fund-3', 'Fundamentos de la Investigación', SC.fund, '3.3. Selección del método y modelo de investigación para un caso', '2026-11-09T06:00', '2026-11-15T22:59')
-        ];
+        const SEED_CLASSES = [];
+        const SEED_PERIODS = [];
+        const SEED_EXAMS = [];
+        const SEED_TASKS = [];
 
         // Días festivos oficiales (México) que puedes agregar con un toque en Ajustes → Calendario escolar
         const MX_HOLIDAYS = [
@@ -592,7 +516,9 @@
             // Nuevos en 4.0
             db: 'schedule_db', prefs: 'schedule_prefs', completedAt: 'schedule_completedAt', absLog: 'schedule_absLog',
             pomoLog: 'schedule_pomoLog', cards: 'schedule_cards', pin: 'schedule_pin', lastBackup: 'schedule_lastBackup',
-            lastDay: 'schedule_lastDay', activity: 'schedule_activity', achSeen: 'schedule_achSeen', onboarded: 'schedule_onboarded'
+            lastDay: 'schedule_lastDay', activity: 'schedule_activity', achSeen: 'schedule_achSeen', onboarded: 'schedule_onboarded',
+            // Nuevos en 5.0
+            plan: 'schedule_plan', archive: 'schedule_archive', term: 'schedule_term', setup: 'schedule_setup'
         };
 
         const THEMES = {
@@ -620,7 +546,8 @@
             alertSteps: [1440, 180, 60, 15], classAlert: 0, examAlerts: true, vibrate: true,
             quiet: false, quietStart: '22:00', quietEnd: '06:30', dailySummary: true,
             semesterStart: '', semesterEnd: '', parciales: 3, weights: [], dayView: 'rail', weekView: 'grid',
-            pomo: { focus: 25, short: 5, long: 15, auto: false, subject: '' }, confetti: true, backupEvery: 7
+            pomo: { focus: 25, short: 5, long: 15, auto: false, subject: '' }, confetti: true, backupEvery: 7, startToday: false, uconlineUrl: UCONLINE_URL,
+            study: { from: '17:00', to: '21:00', weekend: true, wfrom: '10:00', wto: '14:00', max: 120, session: 45 }
         };
 
         const daysOfWeek = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -696,6 +623,9 @@
             if (!['rail', 'cards'].includes(out.dayView)) out.dayView = 'rail';
             if (!['grid', 'list'].includes(out.weekView)) out.weekView = 'grid';
             out.pomo = { focus: clamp(parseInt(out.pomo.focus) || 25, 1, 180), short: clamp(parseInt(out.pomo.short) || 5, 1, 60), long: clamp(parseInt(out.pomo.long) || 15, 1, 90), auto: !!out.pomo.auto, subject: String(out.pomo.subject ?? '').slice(0, 80) };
+            const st = { ...DEFAULT_PREFS.study, ...(p.study && typeof p.study === 'object' ? p.study : {}) };
+            out.study = { from: t(st.from, '17:00'), to: t(st.to, '21:00'), weekend: !!st.weekend, wfrom: t(st.wfrom, '10:00'), wto: t(st.wto, '14:00'), max: clamp(parseInt(st.max) || 120, 15, 600), session: clamp(parseInt(st.session) || 45, 15, 120) };
+            out.startToday = !!out.startToday; out.uconlineUrl = String(out.uconlineUrl || UCONLINE_URL).slice(0, 300);
             return out;
         }
         let P = loadPrefs();
@@ -799,10 +729,11 @@
             return null;
         }
         function cleanDB(raw) {
-            const db = { classes: [], exams: [], tasks: [], examPeriods: [], holidays: [], subjects: {}, deleted: [] };
+            const db = { classes: [], exams: [], tasks: [], examPeriods: [], holidays: [], breaks: [], subjects: {}, deleted: [] };
             if (!raw || typeof raw !== 'object') return db;
             Object.keys(SEED_FIELDS).forEach(col => { db[col] = (Array.isArray(raw[col]) ? raw[col] : []).map(it => cleanItem(col, it)).filter(Boolean); });
             db.holidays = (Array.isArray(raw.holidays) ? raw.holidays : []).filter(h => h && DATE_RE.test(h.date)).map(h => ({ date: h.date, label: str(h.label, 80) }));
+            db.breaks = (Array.isArray(raw.breaks) ? raw.breaks : []).filter(b => b && ID_RE.test(String(b.id)) && DATE_RE.test(b.start) && DATE_RE.test(b.end) && b.end >= b.start).map(b => ({ id: String(b.id), label: str(b.label, 60) || 'Vacaciones', start: b.start, end: b.end }));
             db.deleted = (Array.isArray(raw.deleted) ? raw.deleted : []).filter(x => ID_RE.test(String(x))).map(String);
             if (raw.subjects && typeof raw.subjects === 'object') {
                 Object.entries(raw.subjects).slice(0, 80).forEach(([k, v]) => {
@@ -827,7 +758,45 @@
             });
             return db;
         }
-        let DB = mergeSeed(cleanDB(loadJSON(STORAGE_KEYS.db, null)));
+        // ---- Cierre de semestre: guarda lo anterior en Historial y deja las secciones en blanco ----
+        const TERM = '2027-1'; // marca de que los datos de la versión 4 ya se archivaron
+        const TERM_KEYS = ['grades', 'absences', 'absLog', 'notes', 'completed', 'completedAt'];
+        function loadArchive() {
+            const v = loadJSON(STORAGE_KEYS.archive, []);
+            return (Array.isArray(v) ? v : []).filter(a => a && typeof a === 'object' && ID_RE.test(String(a.id)) && a.db).map(a => ({ id: String(a.id), label: str(a.label, 60), group: str(a.group, 30), closed: str(a.closed, 30), passMin: +a.passMin || 70, weights: Array.isArray(a.weights) ? a.weights.map(Number) : [],
+                db: cleanDB(a.db), ...Object.fromEntries(TERM_KEYS.map(k => [k, a[k] && typeof a[k] === 'object' ? a[k] : (k === 'completed' ? [] : {})])) })).slice(-12);
+        }
+        // Devuelve la base ya en blanco. Con keepFuture se quedan las entregas y exámenes que aún no pasan
+        function closeTerm(db, label, keepFuture) {
+            const now = toLocalInput(new Date()), day = now.slice(0, 10);
+            const extra = Object.fromEntries(TERM_KEYS.map(k => [k, loadJSON(STORAGE_KEYS[k], k === 'completed' ? [] : {})]));
+            const has = ['classes', 'exams', 'tasks'].some(c => db[c].length) || TERM_KEYS.some(k => Object.keys(extra[k] || {}).length);
+            const live = keepFuture ? { tasks: db.tasks.filter(t => (t.finalDue || t.due) > now), exams: db.exams.filter(e => e.date >= day) } : { tasks: [], exams: [] };
+            if (has) {
+                const n = Number(P.parciales) || 3, w = (P.weights || []).slice(0, n).map(Number);
+                const archId = uid('sem');
+                saveJSON(STORAGE_KEYS.archive, [...loadArchive(), { id: archId, label, group: P.group || '', closed: day, passMin: +loadSetting(STORAGE_KEYS.passMin, '70') || 70, weights: w.length === n && w.every(x => x > 0) ? w : Array(n).fill(1), db, ...extra }].slice(-12));
+                if (!loadArchive().some(a => a.id === archId)) { storageFail(); return null; } // sin espacio: mejor no borrar nada
+            }
+            const ids = new Set(live.tasks.map(t => t.id));
+            TERM_KEYS.forEach(k => removeSetting(STORAGE_KEYS[k]));
+            const done = (Array.isArray(extra.completed) ? extra.completed : []).filter(id => ids.has(id));
+            if (done.length) saveJSON(STORAGE_KEYS.completed, done);
+            removeSetting(STORAGE_KEYS.plan); removeSetting(STORAGE_KEYS.setup);
+            if (P.semesterEnd && P.semesterEnd < day) { P.semesterStart = ''; P.semesterEnd = ''; }
+            P.group = ''; savePrefs();
+            return { ...cleanDB(null), ...live, holidays: db.holidays.filter(h => h.date >= day), breaks: db.breaks.filter(b => b.end >= day), deleted: db.deleted };
+        }
+        function loadDB() {
+            let db = cleanDB(loadJSON(STORAGE_KEYS.db, null));
+            // Datos de la versión 4 (segundo semestre de 2026): se archivan una sola vez
+            if (!loadSetting(STORAGE_KEYS.term, '')) {
+                const closed = loadSetting(STORAGE_KEYS.db, '') ? closeTerm(db, 'Agosto – diciembre 2026', true) : db;
+                if (closed) { db = closed; saveSetting(STORAGE_KEYS.term, TERM); }
+            }
+            return mergeSeed(db);
+        }
+        let DB = loadDB();
         function saveDB() { saveJSON(STORAGE_KEYS.db, DB); }
         saveDB();
 
@@ -843,7 +812,7 @@
             const i = DB[col].findIndex(x => x.id === id);
             if (i === -1) return;
             const [item] = DB[col].splice(i, 1);
-            if (SEED[col] && SEED[col].some(s => s.id === id) && !DB.deleted.includes(id)) DB.deleted.push(id);
+            if (((SEED[col] && SEED[col].some(s => s.id === id)) || id.startsWith('mdl-')) && !DB.deleted.includes(id)) DB.deleted.push(id);
             saveDB();
             lastDeleted = { col, item, index: i };
             showToast('Elemento eliminado.', 'info', 7000, { label: 'Deshacer', fn: undoDelete });
@@ -1013,13 +982,21 @@
         // ---------------------------------------------------------------
         // Modal genérico
         // ---------------------------------------------------------------
-        let modalOnClose = null;
+        let modalOnClose = null, modalOpener = null;
         function openModal(inner, { wide = false, sheet = true, onClose = null } = {}) {
+            if (!$('modal-root').innerHTML) {
+                modalOpener = document.activeElement;
+                // El botón Atrás del teléfono cierra la ventana en vez de salirse
+                if (!(history.state && history.state.modal)) history.pushState({ modal: 1 }, '', location.href);
+            }
             modalOnClose = onClose;
             $('modal-root').innerHTML = `
                 <div class="modal-back ${sheet ? 'sheet' : ''}" id="modal-back" role="dialog" aria-modal="true">
                     <div class="modal-box surface-card shadow-2xl p-5 sm:p-6 ${wide ? 'sm:max-w-2xl' : ''}" style="${wide ? 'max-width:42rem' : ''}">${inner}</div>
                 </div>`;
+            const h3 = $('modal-root').querySelector('h3');
+            if (h3) { h3.id = 'modal-title'; $('modal-back').setAttribute('aria-labelledby', 'modal-title'); } else $('modal-back').setAttribute('aria-label', 'Ventana');
+            const boxEl = $('modal-root').querySelector('.modal-box'); boxEl.tabIndex = -1; boxEl.style.outline = 'none'; boxEl.focus({ preventScroll: true });
             const first = $('modal-root').querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=color]), textarea, select');
             if (first && window.matchMedia('(min-width: 768px)').matches) setTimeout(() => first.focus(), 50);
         }
@@ -1027,6 +1004,8 @@
             if (!$('modal-root').innerHTML) return;
             $('modal-root').innerHTML = '';
             const cb = modalOnClose; modalOnClose = null;
+            if (modalOpener && document.contains(modalOpener)) modalOpener.focus({ preventScroll: true });
+            modalOpener = null;
             if (cb) cb();
         }
         function modalHead(title, icon = '') {
@@ -1082,15 +1061,21 @@
         // HORARIO: qué toca cada día
         // =================================================================
         function examPeriodFor(dt) { const k = dateKey(dt); return DB.examPeriods.find(p => k >= p.start && k <= p.end) || null; }
-        function holidayFor(dt) { const k = dateKey(dt); return DB.holidays.find(h => h.date === k) || null; }
+        function holidayFor(dt) {
+            const k = dateKey(dt), h = DB.holidays.find(x => x.date === k), b = DB.breaks.find(x => k >= x.start && k <= x.end);
+            if (h) return h;
+            if (b) return { date: k, label: b.label, until: b.end };
+            if (P.semesterEnd && k > P.semesterEnd && !(P.semesterStart > P.semesterEnd)) return { date: k, label: 'Vacaciones: ya terminó el semestre' };
+            if (P.semesterStart && k < P.semesterStart) return { date: k, label: `Vacaciones: el semestre empieza el ${fmtShort(fromKey(P.semesterStart))}`, until: dateKey(addDays(fromKey(P.semesterStart), -1)) };
+            return null;
+        }
         function examsOn(dt) { const k = dateKey(dt); return DB.exams.filter(e => e.date === k).sort((a, b) => toMin(a.start) - toMin(b.start)); }
         const asItem = (x, isExam) => ({ id: x.id, subject: x.subject, start: x.start, end: x.end, startMin: toMin(x.start), endMin: toMin(x.end), room: x.room, color: x.color, isExam, ref: x });
 
         // Horario efectivo de una fecha: exámenes en periodo de exámenes, nada en festivos, clases normales el resto
         function itemsForDate(dt) {
-            if (holidayFor(dt)) return [];
             const exams = examsOn(dt).map(e => asItem(e, true));
-            if (examPeriodFor(dt)) return exams;
+            if (examPeriodFor(dt) || holidayFor(dt)) return exams;
             const classes = DB.classes.filter(c => c.day === dt.getDay()).map(c => asItem(c, false));
             return [...classes, ...exams].sort((a, b) => a.startMin - b.startMin);
         }
@@ -1101,7 +1086,8 @@
             return { start: r.start, end: r.end, startMin: toMin(r.start), endMin: toMin(r.end) };
         }
         function nextItemAfter(now = new Date()) {
-            for (let off = 0; off <= 21; off++) {
+            if (!DB.classes.length && !DB.exams.length) return null;
+            for (let off = 0; off <= 90; off++) {
                 const day = addDays(now, off);
                 for (const it of itemsForDate(day)) {
                     const at = atTime(day, it.start);
@@ -1114,7 +1100,7 @@
         function getScheduleStatus(now = new Date()) {
             const items = itemsForDate(now), nm = nowMinutes(now), next = nextItemAfter(now), wd = now.getDay();
             const hol = holidayFor(now);
-            if (hol) return { state: 'holiday', holiday: hol, next };
+            if (hol && !items.length) return { state: 'holiday', holiday: hol, next };
             if (!items.length) return { state: (wd === 0 || wd === 6) ? 'weekend' : 'no_classes_today', next, exam: !!examPeriodFor(now) };
             const r = recessFor(now);
             if (r && nm >= r.startMin && nm < r.endMin) return { state: 'recess', recess: r, next };
@@ -1508,7 +1494,7 @@
             } else {
                 mainBlock = `
                     <i class="fa-solid fa-calendar-day text-4xl text-gray-400 mb-3"></i>
-                    <h2 class="text-2xl font-bold text-gray-900 mt-1">${status.exam ? 'Hoy no tienes examen' : 'Sin clases hoy'}</h2>`;
+                    <h2 class="text-2xl font-bold text-gray-900 mt-1">${status.exam ? 'Hoy no tienes examen' : DB.classes.length ? 'Sin clases hoy' : 'Semestre nuevo, hoja en blanco'}</h2>${DB.classes.length ? '' : '<p class="text-sm text-gray-500 mt-2">Agrega tu horario y conecta tus plataformas para empezar.</p>'}`;
             }
             const dayBar = prog && prog.pct > 0 && prog.pct < 100 && status.state !== 'class'
                 ? `<div class="mt-4"><div class="bar-track"><div class="bar-fill" style="width:${prog.pct.toFixed(1)}%;background:var(--brand-light)"></div></div><p class="text-[11px] text-gray-400 mt-1">Llevas ${Math.round(prog.pct)}% del día escolar</p></div>` : '';
@@ -1553,6 +1539,8 @@
 
             // ---- Extras: examen próximo, Mi día, respaldo, instalar ----
             const extra = [];
+            if (!DB.classes.length) extra.push(`<button onclick="enterApp(false); changeView('today')" class="w-full bg-white text-[var(--brand-dark)] font-bold py-3 px-4 rounded-xl shadow-md"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Preparar mi semestre</button>`);
+            else if (termLooksOver()) extra.push(termOverHtml());
             const nextExam = DB.exams.map(e => ({ e, ...examTimes(e) })).filter(x => x.end > now && x.start - now < 7 * DAY).sort((a, b) => a.start - b.start)[0];
             if (nextExam) extra.push(`<button onclick="enterApp(false); changeView('exams')" class="w-full surface-card rounded-xl shadow-lg p-4 flex items-center gap-3 text-left">
                 <i class="fa-solid fa-file-signature text-red-500 text-2xl"></i>
@@ -1648,7 +1636,8 @@
             if (LEGACY_VIEWS[view]) { tasksFilter.platform = LEGACY_VIEWS[view][1]; view = 'tasks'; }
             const v = VIEWS.find(x => x.id === view) || VIEWS[0];
             const target = '#' + v.hash + (param ? '/' + encodeURIComponent(param) : '');
-            if (location.hash !== target) { history.pushState(null, '', target); }
+            if (history.state && history.state.modal) history.replaceState(null, '', target);
+            else if (location.hash !== target) history.pushState(null, '', target);
             showView(v.id, param);
         }
         function showView(view, param = '') {
@@ -1670,14 +1659,15 @@
             updateNavBadge(); updateUrgentBar();
         }
         function routeFromHash() {
-            const h = decodeURIComponent(location.hash.replace(/^#/, ''));
-            if (!h || h.startsWith('sync=')) { if (isInApp()) showView('today'); return; }
+            let h = location.hash.replace(/^#/, ''); try { h = decodeURIComponent(h); } catch (e) { /* enlace mal copiado */ }
+            if (!h || h.startsWith('sync=') || h.startsWith('pegar=')) { if (isInApp()) showView('today'); return; }
             const [hash, ...rest] = h.split('/');
             const v = VIEWS.find(x => x.hash === hash || x.id === hash);
             if (v) showView(v.id, rest.join('/'));
             else showView('today');
         }
         window.addEventListener('popstate', () => {
+            if ($('modal-root').innerHTML) { closeModal(); return; }
             if (!location.hash || location.hash === '#') { if (isInApp()) goEntry(); return; }
             routeFromHash();
         });
@@ -1760,7 +1750,7 @@
                     const active = isToday && nm >= it.startMin && nm < it.endMin && !(recess && nm >= recess.startMin && nm < recess.endMin);
                     const past = isToday && nm >= it.endMin;
                     const h = (it.endMin - it.startMin) * k;
-                    return `<button type="button" ${active ? 'id="current-class-card"' : ''} onclick="${it.isExam ? `openExamDetail('${it.id}')` : `openClassEditor('${it.id}')`}"
+                    return `<button type="button" ${active ? 'id="current-class-card"' : ''} onclick="${it.isExam ? `openExamDetail('${it.id}')` : `openClassDetail('${it.id}', '${dateKey(day)}')`}"
                         class="rail-block ${active ? 'is-now' : ''} ${past ? 'is-past' : ''}" style="top:${y(it.startMin)}px;height:${(h - 4).toFixed(1)}px;${subjStyle(it.color)}"
                         aria-label="${esc(it.subject)}, ${it.start} a ${it.end}${active ? ', ahora' : ''}">
                         <span class="rt">${it.start}–${it.end}${active ? ' · AHORA' : ''}</span>
@@ -1775,7 +1765,7 @@
             const isToday = sameDay(day, new Date()), nm = nowMinutes();
             return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map(it => {
                 const isCurrent = isToday && nm >= it.startMin && nm < it.endMin;
-                return `<button type="button" onclick="${it.isExam ? `openExamDetail('${it.id}')` : `openClassEditor('${it.id}')`}" ${isCurrent ? 'id="current-class-card"' : ''}
+                return `<button type="button" onclick="${it.isExam ? `openExamDetail('${it.id}')` : `openClassDetail('${it.id}', '${dateKey(day)}')`}" ${isCurrent ? 'id="current-class-card"' : ''}
                     class="text-left bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow border overflow-hidden flex flex-col ${isCurrent ? 'border-[var(--brand-light)] ring-2 ring-[var(--brand-light)] ring-offset-2' : 'border-gray-100'}" style="--tw-ring-offset-color: var(--brand-bg)">
                     <div class="h-2 w-full" style="background:${safeColor(it.color)}"></div>
                     <div class="p-5 flex-grow flex flex-col justify-between w-full">
@@ -1829,7 +1819,8 @@
                     <button onclick="setDayView('cards')" class="tool-chip ${P.dayView === 'cards' ? 'active' : ''}" title="Tarjetas"><i class="fa-solid fa-table-cells-large"></i></button>
                 </div>
                 <button onclick="shareDay('${dateKey(day)}')" class="btn btn-ghost btn-sm" title="Compartir el horario de este día"><i class="fa-solid fa-share-nodes"></i></button>
-                <button onclick="openClassEditor(null, ${day.getDay()})" class="btn btn-ghost btn-sm"><i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Clase</span></button>
+                ${items.some(i => !i.isExam) && dateKey(day) <= todayKey() ? `<button onclick="openAbsences('${dateKey(day)}')" class="btn btn-ghost btn-sm" title="Registrar faltas de este día"><i class="fa-solid fa-user-xmark"></i><span class="hidden sm:inline">Falté</span></button>` : ''}
+                <button onclick="openClassEditor(null, ${day.getDay()})" class="btn btn-ghost btn-sm" aria-label="Agregar clase"><i class="fa-solid fa-plus"></i><span class="hidden sm:inline">Clase</span></button>
             </div>`;
 
             let notes = '';
@@ -1843,7 +1834,7 @@
                 <i class="fa-solid fa-mug-hot text-amber-500 text-xl"></i><p class="text-sm text-amber-800 font-medium">Ahorita es receso (${r.start} - ${r.end}), sin importar lo que diga el horario.</p></div>`;
 
             const schedule = items.length === 0
-                ? `<div class="surface-card rounded-xl p-8 text-center"><i class="fa-regular fa-calendar text-4xl text-gray-300 mb-3"></i><p class="text-gray-500">No hay clases registradas para este día.</p>
+                ? `<div class="surface-card rounded-xl p-8 text-center"><i class="fa-regular fa-calendar text-4xl text-gray-300 mb-3"></i><p class="text-gray-500">${hol ? 'Sin clases por descanso.' : 'No hay clases registradas para este día.'}</p>
                     <button onclick="openClassEditor(null, ${day.getDay()})" class="btn btn-ghost mt-4"><i class="fa-solid fa-plus"></i>Agregar clase</button></div>`
                 : (P.dayView === 'cards' ? cardsHtml(day, items) : `<div class="surface-card rounded-xl p-4 pt-6">${railHtml(day, items)}</div>`);
 
@@ -1857,7 +1848,7 @@
             const upcoming = getPendingDeadlines().filter(d => d.opens.getTime() <= nowMs && d.due.getTime() > nowMs && !myDay.some(m => m.id === d.id)).slice(0, 4);
             const nextExams = DB.exams.map(e => ({ e, ...examTimes(e) })).filter(x => x.end > nowMs && x.start - nowMs < 14 * DAY).sort((a, b) => a.start - b.start).slice(0, 3);
 
-            const side = `
+            const side = `${planDayHtml(dateKey(day), isRealDay)}
                 <div class="surface-card rounded-xl p-4 shadow-sm">
                     <div class="flex items-center justify-between mb-1">
                         <p class="font-bold text-gray-900"><i class="fa-solid fa-sun text-amber-500 mr-2"></i>Mi día</p>
@@ -1877,7 +1868,7 @@
                     ${nextExams.map(x => `<div class="flex items-center justify-between gap-2 py-1"><span class="text-sm font-semibold text-gray-800 truncate">${esc(x.e.subject)}<span class="block text-xs font-normal text-gray-500">${relDay(x.day)} · ${x.e.start}</span></span>${examChip(x.e)}</div>`).join('')}
                 </button>` : ''}`;
 
-            container.innerHTML = `${dayNav}${isRealDay ? heroHtml(st) : ''}${notes}
+            container.innerHTML = `${realToday ? captureHtml() : ''}${dayNav}${realToday ? heroHtml(st) + (setupPending() ? setupHtml() : '') + (termLooksOver() ? termOverHtml() : '') + nextStepHtml() : ''}${notes}
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                     <div class="lg:col-span-2" id="day-swipe">${schedule}</div>
                     <div class="space-y-4">${side}</div>
@@ -1924,6 +1915,7 @@
             const period = DB.examPeriods.find(p => fromKey(p.end).getTime() + DAY > nowMs && fromKey(p.start).getTime() - nowMs < 14 * DAY);
             let html = `<div class="flex flex-wrap gap-2 mb-4 no-print">
                 <button onclick="openClassEditor()" class="btn btn-brand"><i class="fa-solid fa-plus"></i>Agregar clase</button>
+                <button onclick="openImport('schedule')" class="btn btn-ghost"><i class="fa-solid fa-paste"></i>Pegar horario</button>
                 <span class="flex-grow"></span>
                 <button onclick="setWeekView('grid')" class="tool-chip ${P.weekView === 'grid' ? 'active' : ''}"><i class="fa-solid fa-table-columns mr-1"></i>Cuadrícula</button>
                 <button onclick="setWeekView('list')" class="tool-chip ${P.weekView === 'list' ? 'active' : ''}"><i class="fa-solid fa-list mr-1"></i>Lista</button>
@@ -1935,9 +1927,7 @@
                 <span class="text-sm text-red-800 font-medium">Del ${fmtShort(fromKey(period.start))} al ${fmtShort(fromKey(period.end))}: ${esc(period.label)} (exámenes en lugar de clases). Toca para ver el horario.</span>
                 <i class="fa-solid fa-chevron-right text-red-300 ml-auto"></i></button>`;
             if (!DB.classes.length) {
-                container.innerHTML = html + `<div class="surface-card rounded-xl p-10 text-center"><i class="fa-solid fa-calendar-week text-5xl text-gray-300 mb-3"></i>
-                    <p class="font-bold text-gray-900">Tu horario está vacío</p><p class="text-sm text-gray-500 mt-1">Agrega tus clases o restaura el horario de ${esc(DEFAULT_GROUP)}.</p>
-                    <button onclick="restoreSeed('classes'); renderView('week')" class="btn btn-ghost mt-4">Restaurar horario original</button></div>`;
+                container.innerHTML = html + setupHtml();
                 return;
             }
             const useGrid = P.weekView === 'grid' && window.matchMedia('(min-width: 768px)').matches;
@@ -1956,7 +1946,7 @@
                         return `<div class="wk-col ${d === todayIdx ? 'today' : ''}">
                             ${hours.map(m => `<span class="wk-line" style="top:${y(m)}px"></span>`).join('')}
                             ${r.on && list.length ? `<span class="wk-recess" style="top:${y(toMin(r.start))}px;height:${((toMin(r.end) - toMin(r.start)) * k).toFixed(1)}px" title="Receso"></span>` : ''}
-                            ${list.map(c => `<button type="button" onclick="openClassEditor('${c.id}')" class="wk-block" style="top:${y(toMin(c.start))}px;height:${((toMin(c.end) - toMin(c.start)) * k - 3).toFixed(1)}px;${subjStyle(c.color)}" title="${esc(c.subject)} · ${c.start}-${c.end} · ${esc(c.room)}">
+                            ${list.map(c => `<button type="button" onclick="openClassDetail('${c.id}')" class="wk-block" style="top:${y(toMin(c.start))}px;height:${((toMin(c.end) - toMin(c.start)) * k - 3).toFixed(1)}px;${subjStyle(c.color)}" title="${esc(c.subject)} · ${c.start}-${c.end} · ${esc(c.room)}">
                                 <span class="opacity-90">${c.start}–${c.end}</span><b>${esc(c.subject)}</b>${c.room ? `<span class="opacity-90">${esc(c.room)}</span>` : ''}</button>`).join('')}
                             ${d === todayIdx && nm >= startM && nm <= endM ? `<span class="wk-now" style="top:${y(nm)}px"></span>` : ''}
                         </div>`;
@@ -1969,7 +1959,7 @@
                     html += `<div class="bg-white rounded-lg shadow-sm border ${i === todayIdx ? 'border-[var(--brand-light)] ring-2 ring-[var(--brand-light)]' : 'border-gray-200'} overflow-hidden">
                         <div class="app-header-bg text-white p-3 text-center font-semibold">${daysOfWeek[i].toUpperCase()}${i === todayIdx ? ' · HOY' : ''}</div>
                         <div class="p-2 space-y-2">
-                        ${list.length ? list.map(c => `<button type="button" onclick="openClassEditor('${c.id}')" class="w-full text-left p-3 rounded-md flex flex-col gap-1 shadow-sm text-sm" style="${subjStyle(c.color)}">
+                        ${list.length ? list.map(c => `<button type="button" onclick="openClassDetail('${c.id}')" class="w-full text-left p-3 rounded-md flex flex-col gap-1 shadow-sm text-sm" style="${subjStyle(c.color)}">
                             <span class="font-bold opacity-90"><i class="fa-regular fa-clock mr-1"></i>${c.start} - ${c.end}</span>
                             <span class="font-semibold leading-tight line-clamp-2" title="${esc(c.subject)}">${esc(c.subject)}</span>
                             ${c.room ? `<span class="text-xs bg-white/20 px-2 py-0.5 rounded-full w-max mt-1 border border-white/30">Aula ${esc(c.room)}</span>` : ''}</button>`).join('')
@@ -1989,7 +1979,7 @@
                     <div class="flex items-center gap-3 text-sm"><span class="w-44 sm:w-64 truncate text-gray-700" title="${esc(s)}">${esc(s)}</span>
                     <div class="flex-grow bar-track" style="height:10px"><div class="bar-fill" style="width:${(m / maxH * 100).toFixed(0)}%;background:${safeColor(subjectColor(s))}"></div></div>
                     <span class="w-14 text-right tabular-nums text-gray-500">${formatMinutes(m)}</span></div>`).join('')}</div>
-                <p class="text-xs text-gray-400 mt-3 no-print">Toca cualquier clase para editarla o eliminarla.</p></div>`;
+                <p class="text-xs text-gray-400 mt-3 no-print">Toca cualquier clase para ver sus detalles, registrar una falta o editarla.</p></div>`;
             container.innerHTML = html;
         }
 
@@ -2098,7 +2088,7 @@
             if (d.subtasks.length) details += `<span><i class="fa-solid fa-list-ul mr-1"></i>${subDone}/${d.subtasks.length} pasos</span>`;
             if (d.notes) details += `<span><i class="fa-regular fa-note-sticky mr-1"></i>Con notas</span>`;
             const heading = d.kind === 'aleks' ? d.title : d.subject;
-            const body = d.kind === 'aleks' ? `Tarea de ALEKS (${d.subject || 'Cálculo Diferencial'})` : d.title;
+            const body = d.kind === 'aleks' ? `Tarea de ALEKS (${d.subject || 'Matemáticas'})` : d.title;
             const inMyDay = d.myDay === todayKey();
 
             return `
@@ -2162,8 +2152,8 @@
             const chip = (k, v, lb) => `<button onclick="setTF('${k}','${v}')" class="tool-chip ${tasksFilter[k] === v ? 'active' : ''}">${lb}</button>`;
             const count = k => all.filter(d => d.kind === k && !d.completed).length;
 
-            container.innerHTML = `
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+            container.innerHTML = `${captureHtml()}${syncBarHtml()}
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5 ${all.length ? '' : 'hidden'}">
                     <div class="surface-card rounded-xl p-4 shadow-sm col-span-2 md:col-span-1">
                         <p class="sec-title mb-2">Próximo vencimiento</p>
                         ${next ? `<p class="font-semibold text-gray-900 leading-snug mb-2 text-sm">${esc(next.kind === 'aleks' ? 'ALEKS · ' + next.title : next.subject + ' — ' + next.title)}</p>
@@ -2195,6 +2185,7 @@
                     <div class="flex flex-wrap gap-2 items-center">
                         ${nact === 'on' || nact === 'help' ? `<button onclick="requestNotifPermission()" class="btn btn-brand"><i class="fa-solid fa-bell"></i>Activar alertas</button>` : ''}
                         <button onclick="exportDeadlinesICS()" class="btn btn-ghost"><i class="fa-regular fa-calendar-plus"></i>Exportar a calendario</button>
+                        <button onclick="openImport('list')" class="btn btn-ghost"><i class="fa-solid fa-paste"></i>Pegar o importar</button>
                         <button onclick="openTaskEditor()" class="btn btn-brand"><i class="fa-solid fa-plus"></i>Nueva tarea</button>
                     </div>
                 </div>
@@ -2254,10 +2245,11 @@
                     ['Más adelante', 'fa-calendar', 'text-sky-500', pending.filter(d => d.due.getTime() - now > 168 * HOUR)]
                 ];
                 box.innerHTML = `
-                    ${pending.length === 0 ? `<div class="surface-card rounded-xl p-10 text-center mb-6"><p class="text-4xl mb-2">🎉</p><p class="font-bold text-gray-900">¡Todo al día!</p><p class="text-sm text-gray-500">No tienes pendientes en este filtro.</p></div>` : ''}
+                    ${!getDeadlines().length ? emptyTasksHtml() : pending.length === 0 ? `<div class="surface-card rounded-xl p-10 text-center mb-6"><p class="text-4xl mb-2">🎉</p><p class="font-bold text-gray-900">¡Todo al día!</p><p class="text-sm text-gray-500">No tienes pendientes en este filtro.</p></div>` : ''}
                     ${groups.filter(g => g[3].length).map(g => `
                         <section class="mb-6">
-                            <h3 class="font-bold text-gray-900 mb-3 flex items-center gap-2"><i class="fa-solid ${g[1]} ${g[2]}"></i>${g[0]} <span class="text-xs font-semibold text-gray-400">(${g[3].length})</span></h3>
+                            <h3 class="font-bold text-gray-900 mb-3 flex items-center gap-2"><i class="fa-solid ${g[1]} ${g[2]}"></i>${g[0]} <span class="text-xs font-semibold text-gray-400">(${g[3].length})</span>
+                                ${g[2] === 'text-red-500' && g[3].length > 1 ? '<span class="flex-grow"></span><button onclick="cleanOverdue()" class="btn btn-ghost btn-sm">Limpiar vencidas</button>' : ''}</h3>
                             <div class="space-y-3">${g[3].map(taskCard).join('')}</div>
                         </section>`).join('')}
                     ${done.length ? `<details class="mb-6"><summary class="cursor-pointer font-semibold text-gray-500 text-sm mb-3"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>Completadas (${done.length})</summary>
@@ -2376,7 +2368,7 @@
             document.querySelectorAll('#f-kind .tool-chip').forEach(b => b.classList.toggle('active', b.dataset.k === k));
             $('f-due-l').textContent = k === 'aleks' ? 'Cierra' : 'Entrega';
             $('f-final-w').classList.toggle('hidden', k !== 'aleks' && !val('f-final'));
-            if (k === 'aleks') { pickColor(SC.aleks); if (!val('f-subject')) $('f-subject').value = 'Cálculo Diferencial'; }
+            if (k === 'aleks') { pickColor('#059669'); if (!val('f-subject')) $('f-subject').value = aleksSubject(); }
         }
         function saveTask(id) {
             const title = val('f-title').trim(), subject = val('f-subject').trim(), opens = val('f-open'), due = val('f-due'), fin = val('f-final');
@@ -3034,8 +3026,9 @@
         // ---------------------------------------------------------------
         let toolsTab = 'grades';
         const TOOL_TABS = [
+            ['connect', 'Conexiones', 'fa-plug'],
             ['grades', 'Promedios', 'fa-calculator'], ['absences', 'Faltas', 'fa-user-xmark'], ['notes', 'Notas', 'fa-note-sticky'],
-            ['links', 'Enlaces', 'fa-link'], ['stats', 'Estadísticas', 'fa-chart-column'], ['achievements', 'Logros', 'fa-trophy'], ['data', 'Calendario y datos', 'fa-database']
+            ['links', 'Enlaces', 'fa-link'], ['stats', 'Estadísticas', 'fa-chart-column'], ['history', 'Historial', 'fa-box-archive'], ['achievements', 'Logros', 'fa-trophy'], ['data', 'Calendario y datos', 'fa-database']
         ];
         function setToolsTab(k) { toolsTab = k; renderView('tools'); }
         function renderTools(container, title) {
@@ -3047,7 +3040,7 @@
                 </div>
                 <div id="tools-body" class="mt-5"></div>`;
             const body = $('tools-body');
-            ({ links: renderToolsLinks, grades: renderToolsGrades, absences: renderToolsAbsences, notes: renderToolsNotes, stats: renderToolsStats, achievements: renderToolsAchievements, data: renderToolsData }[toolsTab] || renderToolsGrades)(body);
+            ({ connect: renderConnect, history: renderHistory, links: renderToolsLinks, grades: renderToolsGrades, absences: renderToolsAbsences, notes: renderToolsNotes, stats: renderToolsStats, achievements: renderToolsAchievements, data: renderToolsData }[toolsTab] || renderToolsGrades)(body);
         }
 
         // ---- Enlaces ----
@@ -3376,6 +3369,7 @@
                          <button onclick="exportBackupEncrypted()" class="btn btn-ghost"><i class="fa-solid fa-lock"></i>Con contraseña</button>
                          <label class="btn btn-ghost cursor-pointer">Restaurar
                             <input type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)"></label>`)}
+                    ${card('fa-clock-rotate-left', 'Copias automáticas', 'La app guarda sola las últimas 3 copias en este navegador (una al día y antes de restaurar, importar o cerrar el semestre).', copiesHtml())}
                     ${card('fa-file-csv', 'Exportar a Excel / Sheets', 'Descarga tus tareas o calificaciones en CSV para abrirlas en Excel o Google Sheets.',
                         `<button onclick="exportTasksCSV()" class="btn btn-ghost">Tareas (.csv)</button><button onclick="exportGradesCSV()" class="btn btn-ghost">Calificaciones (.csv)</button>`)}
                     ${card('fa-print', 'Imprimir', 'Abre una vista limpia lista para imprimir o guardar como PDF.',
@@ -3405,8 +3399,14 @@
         function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
         function icsLocal(d) { return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; }
         function icsStamp() { return new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; }
+        // El estándar pide renglones de 75 bytes como máximo
+        function icsFold(l) {
+            const enc = new TextEncoder(); let out = '', n = 0;
+            for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 74) { out += '\r\n '; n = 1; } out += ch; n += b; }
+            return out;
+        }
         function icsWrap(events, name) {
-            return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mi Horario Escolar//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...events.flat(), 'END:VCALENDAR'].join('\r\n');
+            return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mi Horario Escolar//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsEscape(name)}`, ...events.flat(), 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
         }
         const icsAlarm = (trigger, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(text)}`, `TRIGGER:${trigger}`, 'END:VALARM'];
         function exportDeadlinesICS() {
@@ -3482,10 +3482,11 @@
             return data;
         }
         function applyData(data) {
+            saveCopy('Antes de reemplazar los datos');
             try { Object.keys(localStorage).filter(k => k.startsWith('schedule_') && k !== STORAGE_KEYS.pin).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
             Object.entries(data).forEach(([k, v]) => { if (k.startsWith('schedule_') && k !== STORAGE_KEYS.pin && typeof v === 'string' && v.length < 4e6) saveSetting(k, v); });
             P = loadPrefs();
-            DB = mergeSeed(cleanDB(loadJSON(STORAGE_KEYS.db, null))); saveDB();
+            DB = loadDB(); saveDB(); PLAN = loadPlan();
             applyTheme(loadSetting(STORAGE_KEYS.theme, 'azul')); applyMode(loadSetting(STORAGE_KEYS.mode, 'auto')); applyLayoutPrefs();
             applyStudentName(loadSetting(STORAGE_KEYS.name, ''));
             lastFaviconN = -1;
@@ -3560,7 +3561,7 @@
         }
         function resetAll() {
             confirmBox('Se borrarán todos tus datos guardados en este navegador. Te recomendamos descargar un respaldo antes.', () => {
-                try { Object.keys(localStorage).filter(k => k.startsWith('schedule_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+                try { Object.keys(localStorage).filter(k => k.startsWith('schedule_') || k.startsWith('mihorario_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
                 location.href = location.pathname;
             }, { yes: 'Borrar todo' });
         }
@@ -3612,7 +3613,7 @@
                 <button onclick="shareText('Mis datos de Mi Horario', __syncUrl)" class="btn btn-ghost btn-sm"><i class="fa-solid fa-share-nodes"></i>Compartir</button></div>
                 <div id="sync-qr" class="mt-4 flex justify-center"></div>`;
             if (url.length > 2900) { $('sync-qr').innerHTML = '<p class="text-xs text-gray-500 text-center">Tus datos son muy grandes para un QR; usa “Copiar” o “Compartir”.</p>'; return; }
-            loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(() => {
+            loadScript('mi-horario/qrcode.min.js?v=5.0.0').then(() => {
                 const box = $('sync-qr'); if (!box || !window.QRCode) return;
                 box.innerHTML = '<div class="bg-white p-3 rounded-xl" id="sync-qr-in"></div>';
                 new QRCode($('sync-qr-in'), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
@@ -3709,7 +3710,7 @@
                 ${sec('fa-user', 'Perfil y enlaces', `
                     <div class="grid grid-cols-2 gap-3">
                         <div><label class="lbl" for="st-name">Nombre</label><input id="st-name" class="field w-full" maxlength="40" value="${esc(loadSetting(STORAGE_KEYS.name, ''))}" placeholder="Tu nombre"></div>
-                        <div><label class="lbl" for="st-group">Grupo</label><input id="st-group" class="field w-full" maxlength="30" value="${esc(P.group)}" placeholder="5A INF"></div>
+                        <div><label class="lbl" for="st-group">Grupo</label><input id="st-group" class="field w-full" maxlength="30" value="${esc(P.group)}" placeholder="6A INF"></div>
                         <div class="col-span-2"><label class="lbl" for="st-moodle">Enlace de Moodle de la prepa</label><input id="st-moodle" type="url" class="field w-full" value="${esc(loadSetting(STORAGE_KEYS.moodleUrl, DEFAULT_MOODLE_URL))}" placeholder="https://moodle.tuprepa.edu.mx"></div>
                         <div class="col-span-2"><label class="lbl" for="st-aleks">Enlace de ALEKS</label><input id="st-aleks" type="url" class="field w-full" value="${esc(getAleksUrl())}"></div>
                     </div>
@@ -3730,6 +3731,7 @@
                     <div class="flex gap-2 mb-3">${[[14, 'A-'], [16, 'A'], [18, 'A+'], [20, 'A++']].map(([n, l]) => `<button onclick="setFont(${n})" class="tool-chip ${P.fontSize === n ? 'active' : ''}">${l}</button>`).join('')}</div>
                     ${sw(P.compact, "setPref('compact', this.checked); applyLayoutPrefs()", 'Modo compacto', 'Menos espacio entre tarjetas para ver más a la vez')}
                     ${sw(P.reduceMotion, "setPref('reduceMotion', this.checked); applyLayoutPrefs()", 'Reducir animaciones')}
+                    ${sw(P.startToday, "setPref('startToday', this.checked)", 'Abrir directo en Hoy', 'Sin pasar por la pantalla de inicio')}
                     ${sw(P.confetti, "setPref('confetti', this.checked)", 'Confeti al completar tareas 🎉')}`)}
                 ${sec('fa-bell', 'Alertas', `
                     <div class="surface-2 rounded-xl p-3 mb-3 flex items-center justify-between gap-3 border hairline">
@@ -3753,7 +3755,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-4 text-sm"><label class="flex items-center gap-2"><input id="st-ron" type="checkbox" class="w-4 h-4" ${P.recess.on ? 'checked' : ''}>Activo</label>
                         <input id="st-rs" type="time" value="${esc(P.recess.start)}" class="field py-1"> a <input id="st-re" type="time" value="${esc(P.recess.end)}" class="field py-1">
                         <button onclick="saveRecess()" class="btn btn-ghost btn-sm">Guardar</button></div>
-                    <p class="lbl">Semestre (para el avance y para exportar clases)</p>
+                    <p class="lbl">Semestre (fuera de estas fechas no hay clases)</p>
                     <div class="flex flex-wrap items-center gap-2 mb-1 text-sm"><input id="st-ss" type="date" value="${esc(P.semesterStart)}" class="field py-1"> a <input id="st-se" type="date" value="${esc(P.semesterEnd)}" class="field py-1">
                         <button onclick="saveSemester()" class="btn btn-ghost btn-sm">Guardar</button></div>
                     ${sp ? `<div class="mb-4 mt-2"><div class="bar-track"><div class="bar-fill" style="width:${sp.pct.toFixed(1)}%;background:var(--brand-light)"></div></div><p class="text-xs text-gray-500 mt-1">Semana ${sp.week} de ${sp.weeks} · faltan ${plural(sp.daysLeft, 'día', 'días')}</p></div>` : '<p class="text-xs text-gray-400 mb-4">Pon las fechas para ver en qué semana vas.</p>'}
@@ -3765,10 +3767,14 @@
                     <div class="flex flex-wrap gap-2 items-center"><input id="st-hd" type="date" class="field py-1"><input id="st-hl" class="field py-1 flex-grow" maxlength="80" placeholder="Motivo (puente, festivo…)">
                         <button onclick="addHoliday()" class="btn btn-ghost btn-sm"><i class="fa-solid fa-plus"></i></button></div>
                     <button onclick="addMxHolidays()" class="text-xs font-semibold brand-text mt-2 hover:underline">+ Agregar festivos oficiales de México</button>
+                    <p class="lbl mt-4">Vacaciones</p>
+                    <div class="space-y-1 mb-2">${DB.breaks.map(x => `<button onclick="openBreakEditor('${x.id}')" class="w-full flex justify-between gap-2 text-sm py-1 hover:underline"><span>${esc(x.label)}</span><span class="text-gray-500 whitespace-nowrap">${fmtShort(fromKey(x.start))} – ${fmtShort(fromKey(x.end))}</span></button>`).join('') || '<p class="text-xs text-gray-400">Ninguna.</p>'}</div>
+                    <button onclick="openBreakEditor()" class="btn btn-ghost btn-sm"><i class="fa-solid fa-umbrella-beach"></i>Agregar vacaciones</button>
                     <div class="border-t hairline mt-4 pt-4 flex flex-wrap gap-2">
-                        <button onclick="confirmBox('Se restaurarán las clases originales de ${esc(DEFAULT_GROUP)} (se pierden tus cambios a clases).', () => { restoreSeed('classes'); showToast('Horario restaurado ✅', 'ok'); })" class="btn btn-ghost btn-sm">Restaurar clases originales</button>
-                        <button onclick="confirmBox('Se restaurarán las tareas y exámenes originales (las que agregaste tú se quedan).', () => { restoreSeed('tasks'); restoreSeed('exams'); restoreSeed('examPeriods'); showToast('Restaurado ✅', 'ok'); })" class="btn btn-ghost btn-sm">Restaurar tareas y exámenes</button>
+                        <button onclick="openNewTerm()" class="btn btn-brand btn-sm"><i class="fa-solid fa-box-archive"></i>Empezar semestre nuevo</button>
+                        <button onclick="toolsTab='history'; changeView('tools')" class="btn btn-ghost btn-sm">Semestres anteriores</button>
                     </div>`)}
+                ${sec('fa-brain', 'Plan de estudio', studySettingsHtml())}
                 ${sec('fa-shield-halved', 'Privacidad y datos', `
                     ${sw(hasPin, `this.checked ? setupPin() : removePin()`, 'Bloquear la app con PIN', 'Pide un PIN de 4 dígitos al abrir. Evita que otros vean tu información en este dispositivo.')}
                     <p class="text-xs text-gray-500 mt-2 mb-3">Todo se guarda solo en este navegador: no hay cuentas ni servidor. Para no perder nada, haz respaldos o pasa tus datos con un enlace.</p>
@@ -3840,6 +3846,8 @@
              ['fa-stopwatch', 'Iniciar Pomodoro', () => { studyTab = 'pomo'; changeView('study'); pomoStart(); }], ['fa-expand', 'Modo enfoque', openFocus], ['fa-moon', 'Cambiar claro/oscuro', toggleDark],
              ['fa-graduation-cap', 'Abrir Moodle', openMoodle], ['fa-laptop-code', 'Abrir ALEKS', () => window.open(getAleksUrl(), '_blank', 'noopener')],
              ['fa-calendar-plus', 'Exportar entregas a calendario', exportDeadlinesICS], ['fa-cloud-arrow-down', 'Descargar respaldo', exportBackup], ['fa-arrows-rotate', 'Pasar a otro dispositivo', openSyncLink],
+             ['fa-paste', 'Pegar o importar horario o tareas', () => openImport()], ['fa-plug', 'Conectar Moodle, UConline y ALEKS', () => { toolsTab = 'connect'; changeView('tools'); }], ['fa-wand-magic-sparkles', 'Planear mi semana de estudio', makePlan],
+             ['fa-user-xmark', 'Registrar faltas de hoy', () => openAbsences()], ['fa-umbrella-beach', 'Agregar vacaciones', () => openBreakEditor()], ['fa-box-archive', 'Empezar semestre nuevo', openNewTerm],
              ['fa-house', 'Pantalla de inicio', goEntry], ['fa-keyboard', 'Atajos de teclado', openShortcuts]].forEach(([icon, label, run]) => items.push({ icon, label, hint: 'Acción', run }));
             allSubjects().forEach(s => items.push({ icon: 'fa-book', label: s, hint: 'Materia', run: () => changeView('subject', s) }));
             getDeadlines().forEach(d => items.push({ icon: d.completed ? 'fa-circle-check' : 'fa-list-check', label: d.title, hint: (d.kind === 'aleks' ? 'ALEKS' : d.subject) + ' · ' + fmtShort(d.due), run: () => openTaskDetail(d.id) }));
@@ -3919,9 +3927,9 @@
         function openOnboarding() {
             openModal(`<div class="text-center"><i class="fa-solid fa-graduation-cap text-4xl brand-text"></i>
                 <h3 class="text-xl font-extrabold text-gray-900 mt-2">¡Bienvenido(a) a Mi Horario!</h3>
-                <p class="text-sm text-gray-500 mt-1 mb-5">Tu horario, tus entregas de Moodle y ALEKS y tus exámenes en un solo lugar. Tres datos y listo:</p></div>
+                <p class="text-sm text-gray-500 mt-1 mb-5">Tu horario, tus entregas de Moodle y ALEKS y tus exámenes en un solo lugar.</p></div>
                 <label class="lbl" for="ob-name">¿Cómo te llamas?</label><input id="ob-name" class="field w-full mb-3" maxlength="40" value="${esc(loadSetting(STORAGE_KEYS.name, ''))}" placeholder="Tu nombre">
-                <label class="lbl" for="ob-moodle">Enlace de Moodle de tu prepa (opcional)</label><input id="ob-moodle" type="url" class="field w-full mb-3" value="${esc(loadSetting(STORAGE_KEYS.moodleUrl, ''))}" placeholder="https://moodle.tuprepa.edu.mx">
+                <label class="lbl" for="ob-moodle">Enlace de Moodle de tu prepa (opcional)</label><input id="ob-moodle" type="url" class="field w-full mb-3" value="${esc(loadSetting(STORAGE_KEYS.moodleUrl, DEFAULT_MOODLE_URL))}" placeholder="https://moodle.tuprepa.edu.mx">
                 <label class="flex items-center gap-2 text-sm text-gray-700 mb-5"><input id="ob-notif" type="checkbox" class="w-4 h-4" ${notifSupported() && Notification.permission !== 'denied' ? 'checked' : ''}> Avisarme antes de cada entrega y examen</label>
                 <button onclick="finishOnboarding()" class="btn btn-brand w-full py-3">¡Empezar!</button>
                 <p class="text-[11px] text-gray-400 text-center mt-3">Todo se guarda solo en este navegador. Puedes cambiarlo después en Ajustes.</p>`, { sheet: false, onClose: () => saveSetting(STORAGE_KEYS.onboarded, '1') });
@@ -3942,20 +3950,17 @@
         // Novedades
         // ---------------------------------------------------------------
         const CHANGELOG = [
-            { icon: 'fa-pen-to-square', color: '#2563eb', title: 'Edita todo desde la app', text: 'Agrega, edita o borra clases, exámenes, periodos de exámenes y tareas (Moodle, ALEKS u otras) con color, enlace, prioridad, tiempo estimado y notas. Si te equivocas, “Deshacer”.' },
-            { icon: 'fa-timeline', color: '#ef4444', title: 'Hoy con línea de tiempo', text: 'Tu día dibujado por horas con una línea roja en la hora actual, barra de avance de la clase, receso y qué sigue. Navega entre días con flechas o deslizando.' },
-            { icon: 'fa-sun', color: '#f59e0b', title: 'Mi día', text: 'Elige qué tareas vas a hacer hoy con el ☀️ y táchalas desde la pantalla principal.' },
-            { icon: 'fa-calendar', color: '#ec4899', title: 'Calendario mensual', text: 'Todas tus entregas y exámenes del mes, con colores que indican los días más cargados.' },
-            { icon: 'fa-book', color: '#7c3aed', title: 'Materias', text: 'Una página por materia: profe, correo, enlace, clases, tareas, examen, promedio, faltas y apuntes.' },
-            { icon: 'fa-brain', color: '#65a30d', title: 'Estudio', text: 'Pomodoro con anillo, duración a tu gusto y por materia; tarjetas de estudio con repetición espaciada; cronómetro, temporizador y ruido para concentrarte.' },
-            { icon: 'fa-file-signature', color: '#dc2626', title: 'Exámenes con preparación', text: 'Lista de temas, nivel de preparación y plan de estudio sugerido por examen.' },
-            { icon: 'fa-arrows-rotate', color: '#0891b2', title: 'Pasa tus datos con un enlace o QR', text: 'Sin cuentas ni servidor: genera un enlace (opcionalmente con contraseña) y ábrelo en tu otro dispositivo. Respaldos cifrados con AES-256.' },
-            { icon: 'fa-mobile-screen', color: '#0f766e', title: 'Instálala como app', text: 'Funciona sin internet y se abre como app desde tu pantalla de inicio. Notificaciones mejoradas en Android.' },
-            { icon: 'fa-trophy', color: '#d97706', title: 'Estadísticas, rachas y logros', text: '17 logros por desbloquear, racha de días, entregas a tiempo y tiempo de estudio por materia.' },
-            { icon: 'fa-magnifying-glass', color: '#475569', title: 'Buscador y atajos', text: 'Busca cualquier cosa con Ctrl+K (o la lupa) y usa atajos de teclado.' },
-            { icon: 'fa-expand', color: '#1e40af', title: 'Modo enfoque', text: 'Reloj gigante con tu clase actual, lo que sigue y tu Pomodoro, sin que se apague la pantalla.' }
+            { icon: 'fa-box-archive', color: '#2563eb', title: 'Semestre nuevo, todo limpio', text: 'Las tareas de Moodle y ALEKS, los exámenes, las clases, las calificaciones y las faltas del semestre pasado ya no estorban. Siguen guardadas en Herramientas → Historial.' },
+            { icon: 'fa-plug', color: '#7c3aed', title: 'Conecta Moodle', text: 'Con tu usuario y contraseña, la app trae sola tus materias y entregas. La contraseña no se guarda.' },
+            { icon: 'fa-paste', color: '#0891b2', title: 'Pega tu horario o tus tareas', text: 'Copia una tabla, un mensaje o una lista de Moodle, UConline o ALEKS. Revisas lo que entendió y se agrega todo junto. También abre archivos .ics.' },
+            { icon: 'fa-bolt', color: '#f59e0b', title: 'Captura en una línea', text: 'Escribe “ensayo de filosofía viernes 10 pm” y queda con materia, fecha y hora.' },
+            { icon: 'fa-wand-magic-sparkles', color: '#65a30d', title: 'Plan de estudio', text: 'Reparte tus tareas y el repaso de exámenes en tus horas libres, y te dice con qué conviene empezar.' },
+            { icon: 'fa-umbrella-beach', color: '#0ea5e9', title: 'Vacaciones y fechas del semestre', text: 'Fuera del semestre la app ya no dice que tienes clases.' },
+            { icon: 'fa-user-xmark', color: '#dc2626', title: 'Faltas más rápido', text: 'Marca las faltas del día desde Hoy, o desde el detalle de cada clase.' },
+            { icon: 'fa-clock-rotate-left', color: '#475569', title: 'Más rápida y más segura', text: 'Abre sin depender de otros servidores, guarda copias automáticas y el botón Atrás cierra las ventanas.' }
         ];
         const ALL_FEATURES = [
+            ['Nuevo en 5.0', ['Cierre de semestre con historial y opción de restaurarlo', 'Conexión con Moodle (materias, entregas nuevas, cambios de fecha y entregadas)', 'Accesos y captura para UConline y ALEKS', 'Pegar horario desde tabla, lista o mensaje', 'Pegar tareas y exámenes', 'Importar calendarios .ics', 'Botón “Mandar a Mi Horario” para la compu', 'Recibir texto con Compartir (Android)', 'Captura en una línea', 'Plan de estudio de 14 días', 'Plan al calendario con aviso', 'Con qué empezar ahora', 'Vacaciones por rango de fechas', 'Fechas de semestre que apagan las clases', 'Detalle de clase con faltas y pendientes', 'Faltas del día en una ventana', 'Limpiar vencidas de un toque', 'Copias automáticas', 'Abrir directo en Hoy', 'Varias pestañas sin pisarse']],
             ['Hoy', ['Tarjeta “ahora” con barra de avance de la clase y cuenta regresiva al segundo', 'Línea de tiempo del día con hora actual', 'Vista de tarjetas opcional', 'Navegar entre días (flechas, fecha o deslizando)', 'Estado “aún no empiezan tus clases”', 'Receso configurable que tiene prioridad', 'Avance del día escolar en la pantalla de inicio', 'Próximas entregas y exámenes al lado', 'Mi día: tareas elegidas para hoy', 'Compartir el horario del día por WhatsApp', 'Saludo según la hora', 'Frase motivacional diaria', 'Días sin clases (festivos, puentes)', 'Periodos de exámenes que sustituyen a las clases']],
             ['Clima', ['Sensación térmica', 'Mínima y máxima del día', 'Pronóstico por horas', 'Aviso de frío, calor, lluvia y UV alto']],
             ['Semana y calendario', ['Cuadrícula proporcional por hora con receso y hora actual', 'Vista de lista', 'Horas de clase por materia', 'Agregar clase en cualquier día', 'Calendario mensual con entregas y exámenes', 'Mapa de calor de días cargados', 'Detalle del día al tocarlo', 'Crear tarea desde el calendario']],
@@ -3974,13 +3979,13 @@
             openModal(`<div class="-mx-5 -mt-5 sm:-mx-6 sm:-mt-6 mb-4 app-header-bg text-white px-6 py-5 rounded-t-2xl">
                     <p class="text-xs font-bold uppercase tracking-widest text-white/70">¡Actualización!</p>
                     <h3 class="text-2xl font-extrabold mt-1">Novedades <span class="text-white/70 text-lg font-semibold">v${APP_VERSION}</span></h3>
-                    <p class="text-sm text-white/80 mt-1">${total} mejoras nuevas. Tus datos se conservaron.</p></div>
+                    <p class="text-sm text-white/80 mt-1">Lista para el semestre que viene.</p></div>
                 <div class="space-y-3">${CHANGELOG.map(c => `
                     <div class="flex gap-3 items-start">
                         <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-white" style="background:${c.color}"><i class="fa-solid ${c.icon}"></i></span>
                         <div><p class="font-bold text-gray-900 leading-tight">${c.title}</p><p class="text-sm text-gray-500 mt-0.5">${c.text}</p></div>
                     </div>`).join('')}</div>
-                <details class="mt-4"><summary class="cursor-pointer text-sm font-semibold brand-text">Ver la lista completa (${total})</summary>
+                <details class="mt-4"><summary class="cursor-pointer text-sm font-semibold brand-text">Todo lo que hace la app (${total})</summary>
                     <div class="mt-3 space-y-3">${ALL_FEATURES.map(([g, l]) => `<div><p class="sec-title mb-1">${g}</p><ul class="text-sm text-gray-600 list-disc pl-5 space-y-0.5">${l.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></details>
                 <button onclick="closeModal()" class="w-full btn-brand font-semibold py-3 rounded-xl mt-5">¡Entendido, vamos!</button>`,
                 { sheet: false, onClose: () => saveSetting(STORAGE_KEYS.seenVersion, APP_VERSION) });
@@ -4044,7 +4049,7 @@
             const a = document.activeElement;
             if (a && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName)) return; // no interrumpir mientras escribe
             if ($('modal-root').innerHTML) return;
-            if (['today', 'tasks', 'exams', 'calendar', 'subject'].includes(currentView)) renderView(currentView);
+            if (['today', 'tasks', 'exams', 'calendar', 'subject'].includes(currentView)) { const q = $('cap-in'); if (!(q && q.value)) renderView(currentView); }
         }
 
         function boot() {
@@ -4061,7 +4066,9 @@
 
             handleSyncHash().then(isSync => {
                 if (isSync) return;
-                if (location.hash && location.hash !== '#') { routeFromHash(); }
+                const shared = readShared();
+                if (location.hash && location.hash !== '#') routeFromHash(); else if (P.startToday || shared) enterApp(false);
+                if (shared) { openImport('auto', shared); return; }
                 maybeShowChangelog();
                 dailySummary();
                 maybeBackupReminder();
@@ -4095,6 +4102,8 @@
             window.addEventListener('offline', syncNet);
             syncNet();
             registerSW();
+            dailyCopy();
+            autoSync();
         }
 
         window.onload = () => {
@@ -4116,6 +4125,14 @@
                 if (!$('focus-overlay').classList.contains('hidden')) { closeFocus(); return; }
                 return;
             }
+            if (e.key === 'Tab' && $('modal-root').innerHTML) {
+                const f = [...$('modal-root').querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, summary')].filter(x => !x.disabled && x.offsetParent !== null);
+                if (f.length) {
+                    const i = f.indexOf(document.activeElement);
+                    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+                }
+                return;
+            }
             const tag = (e.target && e.target.tagName) || '';
             const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (e.target && e.target.isContentEditable);
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
@@ -4132,5 +4149,6 @@
         });
 
     </script>
+    <script src="mi-horario/extras.js?v=5.0.0"></script>
 </body>
 </html>

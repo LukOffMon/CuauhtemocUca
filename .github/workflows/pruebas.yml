@@ -21,6 +21,8 @@ jobs:
         run: node --test anysign/tests/*.test.mjs
       - name: Motor e historias de Grey~Spell
         run: node --test grey-spell/tests/*.test.mjs
+      - name: Motor de Mi Horario
+        run: node --test mi-horario/tests/motor.test.mjs
       - name: Instalar Playwright con Chromium
         run: |
           npm init -y >/dev/null
@@ -36,3 +38,5 @@ jobs:
         run: node anysign/tests/e2e.js
       - name: Grey~Spell de punta a punta
         run: node grey-spell/tests/e2e.js
+      - name: Mi Horario de punta a punta
+        run: node mi-horario/tests/e2e.js
