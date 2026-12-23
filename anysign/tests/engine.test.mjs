@@ -138,3 +138,32 @@ test('alarma sin am ni pm: la próxima vez que den esa hora', () => { const h = 
   assert.equal(h('pon una alarma a las 6 y media', 2, 4), '22 06:30'); assert.equal(h('alarma a las 6 y media', 21), '23 06:30'); assert.equal(h('alarma a las 7', 10), '22 19:00'); assert.equal(h('alarma a las 3', 21), '23 03:00');
   assert.equal(h('alarma a las 7 pm', 2), '22 19:00'); assert.equal(h('alarma a las 7 de la mañana', 10), '23 07:00'); assert.equal(h('alarma a las 18:30', 2), '22 18:30'); assert.equal(h('alarma mañana a las 6', 10), '23 06:00'); assert.equal(h('alarma hoy a las 8', 10), '22 20:00');
   assert.equal(h('alarma a las 12', 23), '23 00:00'); assert.equal(h('alarma todos los días a las 6', 10), '23 06:00'); assert.equal(h('despiértame a las 5', 1), '22 05:00'); });
+/* ---------- varias peticiones en una nota ---------- */
+const M = (s, o = {}) => E.interpret(s, {now: new Date(2026, 11, 23, 10, 0), tasks: [{id: 'd', title: 'Dentista', date: '2026-12-26', time: '17:00', done: 0, skip: {}, doneOn: {}}], last: [], lists: [{id: 'l', name: 'Súper', items: [{id: 'a', t: 'Leche', done: false}]}], ...o}).actions;
+const corto = L => L.map(a => a.type === 'add' ? `${a.task.alarm ? '⏰' : ''}${a.task.title} ${a.task.date.slice(8)}${a.task.suggested ? '' : ' ' + a.task.time}` : a.type === 'list' ? `lista ${a.op} ${a.items.join('+')}` : a.type);
+const VARIAS = [
+  ['alarma a las 7 am, mañana a las 5 dentista, comprar leche, el viernes pagar la renta, llamar a mamá a las 8 de la noche, junta con Ana el lunes a las 10 en el calendario, recuérdame tomar la pastilla todos los días a las 9, gym martes y jueves a las 7 de la noche, sacar la basura en 20 minutos y estudiar para el examen del viernes',
+    ['⏰Alarma 24 07:00', 'Dentista 24 17:00', 'Comprar leche 24', 'Pagar la renta 25', 'Llamar a mamá 23 20:00', 'Junta con Ana 28 10:00', 'Tomar la pastilla 24 09:00', 'Gym 24 19:00', 'Sacar la basura 23 10:20', 'Estudiar para el examen del viernes 23']],
+  ['alarma a las 7 am y mañana a las 5 dentista y agrega leche y huevos a la lista del súper', ['⏰Alarma 24 07:00', 'Dentista 24 17:00', 'lista add Leche+Huevos']],
+  ['ponme una alarma a las 6 pm y otra a las 6 y media pm y recuérdame llevar la tarea', ['⏰Alarma 23 18:00', '⏰Alarma 23 18:30', 'Llevar la tarea 23']],
+  ['mañana a las 9 junta mañana a las 11 dentista', ['Junta 24 09:00', 'Dentista 24 11:00']],
+  ['dentista mañana a las 5 junta el lunes a las 10 gym el martes a las 7', ['Dentista 24 17:00', 'Junta 28 10:00', 'Gym 29 07:00']],
+  ['el lunes entregar el ensayo el martes examen de química a las 9 el miércoles cita con el dentista a las 4', ['Entregar el ensayo 28', 'Examen de química 29 09:00', 'Cita con el dentista 30 16:00']],
+  ['1. pagar el agua 2. llamar a Pedro a las 4 3. comprar croquetas', ['Pagar el agua 23', 'Llamar a Pedro 23 16:00', 'Comprar croquetas 23']],
+  ['primero comprar pan segundo lavar el coche tercero pagar la luz mañana', ['Comprar pan 23', 'Lavar el coche 23', 'Pagar la luz 24']],
+  ['alarma a las 7 am\ndentista mañana a las 5\ncomprar pan', ['⏰Alarma 24 07:00', 'Dentista 24 17:00', 'Comprar pan 23']],
+  ['pon tres alarmas a las 6, 6:15 y 6:30 de la mañana', ['⏰Alarma 24 06:00', '⏰Alarma 24 06:15', '⏰Alarma 24 06:30']],
+  ['alarmas de 6 a 7 de la mañana cada 30 minutos', ['⏰Alarma 24 06:00', '⏰Alarma 24 06:30', '⏰Alarma 24 07:00']],
+  ['alarma 5 30 am alarma 6 am', ['⏰Alarma 24 05:30', '⏰Alarma 24 06:00']],
+  ['necesito que me despiertes a las 6 de la mañana, luego a las 8 desayuno con Luis, después a las 12 junta de equipo', ['⏰Despertar 24 06:00', 'Desayuno con Luis 24 08:00', 'Junta de equipo 24 12:00']],
+  ['borra el dentista y pon gym mañana a las 7 y ya compré la leche', ['delete', 'Gym 24 07:00', 'lista check Leche']],
+  ['pasa el dentista al lunes, ponme alarma a las 7 am y recuérdame comprar pan', ['move', '⏰Alarma 24 07:00', 'Comprar pan 23']],
+  ['llamar a Pedro a las 4 y a Luis a las 5', ['Llamar a Pedro 23 16:00', 'Llamar a Luis 23 17:00']],
+  ['alarma a las 7 pm para ir al gym y mañana a las 5 dentista', ['⏰Ir al gym 23 19:00', 'Dentista 24 17:00']],
+  ['mañana a las 9 banco\ncomprar pan\nagrega huevo a la lista del súper', ['Banco 24 09:00', 'Comprar pan 24', 'lista add Huevo']],
+  ['pon una alarma y mañana dentista a las 5', ['ask', 'Dentista 24 17:00']]];
+for(const [s, x] of VARIAS) test(`varias: ${s.slice(0, 60).replace(/\n/g, ' / ')}`, () => assert.deepEqual(corto(M(s)), x));
+test('una sola petición no se parte', () => { for(const s of ['comprar tortillas, pan y queso', 'hoy a las 8 de la noche sacar la basura', 'mañana en la tarde a las 5 llamar a Pedro', 'el lunes a las 9 pagar la luz', 'todos los días a las 8 hacer ejercicio', 'cita con el doctor mañana a las 4 en el hospital', 'junta con Ana y Luis el lunes a las 10', 'alarma a las 7 am para ir al gym', 'clase de 9 a 11 mañana', 'cambiar la alarma del coche mañana a las 5', 'gym lunes, miércoles y viernes a las 7', 'cita el lunes a las 5 con el doctor Pérez']) assert.equal(M(s).length, 1, s); });
+test('el destino que se pide', () => { const v = s => { const t = M(s)[0].task; return [t.title, t.via]; }; assert.deepEqual(v('agrega al calendario junta con Ana el lunes a las 10'), ['Junta con Ana', 'cal']); assert.deepEqual(v('ponme un recordatorio para llamar al banco mañana a las 11'), ['Llamar al banco', 'rec']); assert.deepEqual(v('comprar un calendario mañana'), ['Comprar un calendario', undefined]); });
+test('una nota muy larga se separa rápido', () => { const L = Array.from({length: 30}, (_, i) => `tarea numero ${i} mañana a las ${i % 11 + 1}`).join(', '), t = Date.now(); const n = M(L).length; assert.ok(n >= 28, n); assert.ok(Date.now() - t < 1500, Date.now() - t); });
+test('corregir lo último sigue siendo una sola cosa', () => { for(const f of ['no, mejor a las 6', 'mejor el lunes a las 6']){ const L = M(f, {last: ['d']}); assert.equal(L.length, 1, f); assert.equal(L[0].type, 'move', f); } });

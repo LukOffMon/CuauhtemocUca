@@ -303,7 +303,7 @@ function extract(text, ctx){
   let nextDay = midnight;
   if(got.length){
     const soon = !r.rep && (!r.dates.length || r.dates[0] === today), nowM = now.getHours() * 60 + now.getMinutes();
-    for(const g of got){ if(soon && !g.sure && g.t <= nowM && g.t < 720 && g.t + 720 > nowM) g.t += 720; if(g.t < 0) g.t += 1440; r.times.push(hm(g.t)); if(g.next) nextDay = true; } }
+    for(const g of got){ if(soon && !g.sure && !got.some(z => z.sure && z.t >= 780) && g.t <= nowM && g.t < 720 && g.t + 720 > nowM) g.t += 720; if(g.t < 0) g.t += 1440; r.times.push(hm(g.t)); if(g.next) nextDay = true; } }
   if(hourly){ const n = num(hourly[1]); if(n >= 1 && n <= 24){ const s = r.times.length ? mins(r.times[0]) : 480; r.times = []; for(let k = 0; k < Math.floor(24 / n) && k < 24; k++) r.times.push(hm((s + k * n * 60) % 1440)); r.rep = r.rep || {f: 'd', n: 1}; r.times.sort(); } }
   if(perDay){ const n = num(perDay[1]), L = {1: ['09:00'], 2: ['09:00', '21:00'], 3: ['08:00', '14:00', '20:00'], 4: ['08:00', '12:00', '16:00', '20:00']}[n]; if(L){ if(r.times.length !== n){ r.times = L.slice(); r.guess = true; } r.rep = r.rep || {f: 'd', n: 1}; } }
   if(nextDay && !r.rep){ if(!r.dates.length) r.dates.push(today); r.dates = r.dates.map(d => addD(d, 1)); }
@@ -323,7 +323,7 @@ function extract(text, ctx){
 /* ---------- título ---------- */
 const START = `(?:oye|hola|ok|bueno|eh|este|mira|por favor|porfa(?:vor)?|(?:que )?no se me (?:vaya a )?olvid(?:e|ar)|no olvidar|no (?:me )?dejes que (?:se me )?olvide|(?:me )?(?:puedes |podrias )?(?:recuerda|acuerda|recordar|recuerde)(?:me)?|recuerdame(?:lo)?|acuerdame|avisame|hazme acordar|(?:agrega|agenda|anota|apunta|pon|crea|programa|agendar|agregar|anotar|apuntar|ponme|crear)(?:me|r)?|(?:una? )?(?:nueva )?(?:tarea(?! de\\b)|recordatorio|alarma|pendiente|evento)(?: (?:de|para|que))?|tengo que|tengo|tenemos|hay que|hay|necesito|debo(?: de)?|quiero|me toca|voy a|es|que|de)`;
 const STARTRE = new RegExp(`^${START}(?![a-z0-9])[\\s,:|]*`);
-const IMP = {sacame: 'Sacar', saca: 'Sacar', llamame: 'Llamar', despiertame: 'Despertar', levantame: 'Levantarme', comprame: 'Comprar', mandame: 'Mandar'};
+const IMP = {sacame: 'Sacar', saca: 'Sacar', llamame: 'Llamar', despiertame: 'Despertar', despiertes: 'Despertar', levantes: 'Levantarme', levantame: 'Levantarme', comprame: 'Comprar', mandame: 'Mandar'};
 function clean(s){
   s = s.replace(/[|\s]*\|[|\s]*/g, ' | ').replace(/[¿?¡!"«»]/g, '').trim();
   const TAIL = /[\s,;:.|-]+$|\s+(?:a|al|para|el|la|los|las|en|de|del|y|e|que|por|desde|como|tipo|con|este|es)$/i, HEAD = /^(?:[\s,;:.|-]+|(?:y|e|a|al|en|para|que|de|del|por|desde|pero|como)(?=\s|\|)[\s|]*)/i;
@@ -331,6 +331,7 @@ function clean(s){
   s = s.replace(/\s+(?:a|al|para|el|en|de|del|y|por)\s+\|/gi, ' |').replace(/\s*\|\s*/g, ' ').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim();
   if(/^(?:el|la|los|las|un|una)$/i.test(s)) s = '';
   s = s.replace(/^(?:la|el|los|las|una?|mi)\s+(?=\S)/i, (m0) => /^mi/i.test(m0) ? m0 : '');
+  if(/^me (?:despiertes|levantes)\b/i.test(s)) s = s.slice(3);
   const w = norm(s.split(' ')[0] || ''); if(IMP[w]) s = IMP[w] + s.slice(w.length);
   return s ? s[0].toUpperCase() + s.slice(1) : '';
 }
@@ -363,6 +364,79 @@ function split(text, ctx){
   function cut(){ out.push(text.slice(from, m.index)); from = m.index + m[0].length; }
 }
 
+/* ---------- varias peticiones en una sola nota ----------
+   El dictado casi no pone comas. Antes de interpretar se corta en peticiones completas: renglones, números, listas, alarmas, órdenes
+   («borra…», «recuérdame…») y cadenas como «mañana a las 9 junta mañana a las 11 dentista». Cada una se resuelve por su cuenta. */
+const HR = `(?:${NUM})(?::[0-5]\\d| y (?:media|cuarto|${NUM})(?: minutos)?)?(?: ?(?:am|pm|hrs|horas))?(?: (?:de|en|por) la (?:manana|tarde|noche|madrugada))?`;
+const WHEN = new RegExp(`(^|[^a-z0-9])(?:((?:de|desde) las? ${HR} (?:a|hasta) (?:las? )?${HR}|(?:(?:como |tipo )?(?:a |para )?las? )${HR}|(?:al|a) medio ?dia|a (?:la )?medianoche|(?:en|dentro de) (?:unos |unas )?(?:${DUR}))|((?:pasado )?manana(?: (?:en|por) la (?:manana|tarde|noche))?|hoy(?: (?:en|por) la (?:manana|tarde|noche))?|(?:(?:todos los|cada|el|los|este) )?(?:proximo )?(?:${WD})(?:(?:,| y|, y)? (?:el |los )?(?:${WD}))*(?: que viene| proximo)?|el (?:dia )?(?:${NUM}|primero) de (?:${MO})|el (?:dia )?\\d{1,2}|todos los dias|cada dia|diario|entre semana|(?:en la|esta) (?:manana|tarde|noche)))(?![a-z0-9])`, 'g');
+function moments(n){ const out = []; let m; WHEN.lastIndex = 0; while((m = WHEN.exec(n))){ const i = m.index + m[1].length; WHEN.lastIndex = Math.max(m.index + m[0].length, m.index + 1); if(/\bdel? $/.test(n.slice(0, i)) && m[3]) continue; out.push({i, e: m.index + m[0].length, clock: !!m[2]}); } return out; }
+const GAP = /^[\s,]*(?:(?:y|e|a)\s+)?$/, SEP = /^(?:[\s,.;]|(?:y|e)\s)+/, trimSep = s => { let b; do { b = s; s = s.replace(/^[\s,.;]+/, '').replace(/^(?:y|e)\s+/i, '').replace(/[\s,;]+$/, '').replace(/\s+(?:y|e)$/i, ''); } while(s !== b); return s; };
+const VERB = '(?:pon|crea|programa|activa|agrega|haz)(?:me)? ', ALW = new RegExp(`(^|[^a-z0-9])((?:${VERB})?(?:una |otra |la )?(?:nueva )?alarma)(?= (?:a|para|de|en|al|el|los|cada|todos|entre|manana|pasado|hoy|\\d|${WD})\\b)`, 'g');
+/* «alarmas a las 6, 6:15 y 6:30 am», «alarmas de 6 a 7 cada 15 minutos», «alarma 5 30 am» → una alarma por hora */
+function alarms(text){
+  text = swap(text, new RegExp(`\\balarma (?:las )?(\\d{1,2})(?:[ :]([0-5]\\d))?(?= ?(?:am|pm)\\b| de la (?:manana|tarde|noche))`), m => `alarma a las ${m[1]}${m[2] ? ':' + m[2] : ''}`);
+  let n = norm(text); const w = `(\\d{1,2}|${NUM})(?:(?::| )([0-5]\\d)| y (media|cuarto))?`, tail = '((?: ?(?:am|pm))|(?: (?:de|en|por) la (?:manana|tarde|noche|madrugada)))?', D = `((?: (?:hoy|manana|todos los dias|entre semana))?)`;
+  let m = n.match(new RegExp(`(?:${VERB})?(?:unas |varias |${NUM} )?alarmas${D} (?:de|desde) (?:las? )?${w}${tail} (?:a|hasta) (?:las? )?${w}${tail},? cada (${NUM}) (?:minutos|mins?)${D}`));
+  if(m){ const at = (h, mi, f) => num(h) * 60 + (mi ? +mi : f === 'media' ? 30 : f === 'cuarto' ? 15 : 0), a = at(m[2], m[3], m[4]), b = at(m[6], m[7], m[8]), st = num(m[10]), q = m[9] || m[5] || '', d = m[1] || m[11] || '', L = []; for(let t = a; t <= b && L.length < 12 && st > 0; t += st) L.push(`alarma${d.replace('manana', 'mañana')} a las ${Math.floor(t / 60)}:${p2(t % 60)}${q.replace('manana', 'mañana')}`); if(L.length) return text.slice(0, m.index) + L.join(SOH) + text.slice(m.index + m[0].length); }
+  m = n.match(new RegExp(`(?:${VERB})?(?:unas |${NUM} )?alarmas${D} (?:a|para) (?:las? )?(${w}${tail}(?:(?:, y |, | y )(?:a |para )?(?:las? )?${w}${tail})+)${D}`));
+  if(m){ const L = [...m[2].matchAll(new RegExp(`(?:^|, y |, | y )(?:a |para )?(?:las? )?${w}${tail}`, 'g'))].filter(x => num(x[1]) <= 24), q = (L[L.length - 1] || [])[4] || '', d = (m[1] || m[m.length - 1] || '').replace('manana', 'mañana'); if(L.length > 1) return text.slice(0, m.index) + L.map(x => `alarma${d} a las ${num(x[1])}${x[2] ? ':' + x[2] : x[3] ? ' y ' + x[3] : ''}${(x[4] || q).replace('manana', 'mañana')}`).join(SOH) + text.slice(m.index + m[0].length); }
+  if(/\balarma\b/.test(n)) text = swap(text, /\botra (?=(?:a|para) las? )/, 'otra alarma ');
+  return text; }
+const SOH = '\u0001';
+function pieces(raw, ctx, lists){
+  let text = raw.replace(/\s*[\n\r]+\s*/g, SOH), n = norm(text);
+  /* 1. … 2. … 3. … y «primero…, segundo…» */
+  const mark = (re, ok) => { const L = [...norm(text).matchAll(re)].filter(ok); if(L.length < 2) return; for(const m of L.reverse()) text = text.slice(0, m.index) + SOH + text.slice(m.index + m[0].length); };
+  let k = 1; mark(/(?:^|[\s\u0001])(\d{1,2})[.)]\s+(?=[a-z])/g, m => +m[1] === k && k++);
+  const ORD = ['primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'septimo', 'octavo', 'noveno', 'decimo']; k = 0; mark(/(?:^|[\s,.\u0001]+)(primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)[,:]?\s+(?=[a-z])/g, m => m[1] === ORD[k] && ++k);
+  text = swap(text, /[\s,.]+(?:y )?(?:por ultimo|finalmente|otra cosa|aparte(?! de\b)),?\s+/, SOH);
+  let out = text.split(SOH).map(s => s.replace(/^[\s\-–•*]+/, '').trim()).filter(Boolean); if(out.length > 1) out = out.map(s => listCmd(s, lists) ? s : tidy(s) || s);
+  out = out.flatMap(s => { const t = alarms(s); return t === s ? [s] : t.split(SOH); }).map(trimSep).filter(Boolean);
+  if(out.length === 1 && raw.indexOf('\n') < 0 && (/^(?:(?:haz|hazme|crea|creame|arma|armame|nueva|quiero|necesito)(?: una)?(?: nueva)? )?(?:la )?lista (?:de|para)/.test(norm(out[0])) || /\?\s*$/.test(out[0]) || CMD.query.test(lead0(norm(out[0]))))) return out;
+  return out.flatMap(s => listy(s, lists)).flatMap(p => p.list ? [p] : heads(p, ctx).flatMap(x => alarmTail(x, ctx)).flatMap(x => ALARM.test(norm(x)) ? [x] : halves(x, ctx).flatMap(y => chain(y, ctx)))).filter(p => p.list || p.trim()); }
+/* «agrega leche y huevos a la lista del súper» completa, aunque haya otras cosas alrededor */
+function listy(s, lists){ if(/^(?:la )?lista (?:del?|para) /.test(norm(s))){ const l = listCmd(s, lists); if(l) return [{list: l}]; }
+  const n = norm(s), V = '(?:agrega|anade|pon|mete|apunta|anota|suma)(?:me)?', m = n.match(new RegExp(`(^|[\\s,.])(${V} (?:(?!\\b(?:${V}|alarma|recuerdame|agendame)\\b)[^\\u0001])+? (?:a|en) (?:la |mi |una )?lista(?: (?:del?|para)(?: (?:la|el|las|los))? [a-z]+)?)(?![a-z])`)); if(!m) return [s];
+  const i = m.index + m[1].length, a = trimSep(s.slice(0, i)), b = trimSep(s.slice(i + m[2].length)); const l = listCmd(s.slice(i, i + m[2].length), lists); if(!l) return [s];
+  return [...(a ? [a] : []), {list: l}, ...(b ? listy(b, lists) : [])]; }
+const has = (s, ctx) => { const x = extract(s, ctx); return {t: !!x.title, w: x.hasWhen, c: x.times.length > 0, x}; };
+/* una alarma o una orden que empieza a media frase abre otra petición */
+function heads(s, ctx){ const n = norm(s), cuts = []; let m; ALW.lastIndex = 0;
+  while((m = ALW.exec(n))){ const i = m.index + m[1].length, L = n.slice(0, i).trim(); if(L && !/(?:^|\s)(?:[a-z]+(?:ar|er|ir)(?:me|le)?|la|mi|el|una?|su|quita|borra|cancela|apaga|elimina|cambia|mueve|pasa|de|con|si|que|quiero|necesito|oye|hola|favor|porfa|puedes)$/.test(L)) cuts.push(i); }
+  const C = /([\s,]+(?:y\s+|e\s+)?|\s+)((?:recuerdame|acuerdame|agendame|agenda|anota|anotame|apunta|apuntame|agrega|agregame|despiertame|borra|elimina|cancela|quita|pasa|mueve|cambia|reagenda|pon|ponme|ya [a-z]+e)\s)/g;
+  while((m = C.exec(n))){ C.lastIndex = m.index + m[1].length; const i = m.index + m[1].length, L = s.slice(0, i), hard = /,|\b[ye]\s+$/.test(m[1]); if(!trimSep(L)) continue; const soft = /^(?:recuerd|acuerd|agend|despiert|anotame|apuntame|agregame|ponme)/.test(m[2]);
+    if(/^(?:recuerdame|avisame) (?:un|una|unos|\d|media|dos|tres|cinco|diez|quince|veinte|treinta).{0,14} antes/.test(n.slice(i)) || (!hard && !soft)) continue; const h = has(L, ctx), cmd = [CMD.del, CMD.done, CMD.move].some(c => c.test(lead0(norm(L)))) || /\balarma\b/.test(norm(L)); if(cmd || (h.t && (hard || h.w))) cuts.push(i); }
+  const out = []; let from = 0; for(const i of [...new Set(cuts)].sort((a, b) => a - b)){ out.push(s.slice(from, i)); from = i; } out.push(s.slice(from)); return out.map(trimSep).filter(Boolean); }
+/* termina la alarma en su hora: lo que sigue es otra cosa, salvo «para…» o más días */
+function alarmTail(s, ctx){ const n = norm(s); if(!ALARM.test(n)) return [s]; { const b = n.match(/\balarma\s*(?:,|\sy\s)\s*/); if(b && has(s.slice(b.index + b[0].length), ctx).t) return [s.slice(0, b.index + 6), ...again(trimSep(s.slice(b.index + b[0].length)), ctx)]; }
+  const W = moments(n); if(!W.some(w => w.clock)) return [s]; let e = 0, c = false, st = 0;
+  for(const w of W){ if(e && !GAP.test(n.slice(e, w.i))) break; const rest = n.slice(w.e), nx = W.find(z => z.i >= w.e && z.clock);
+    if(c && w.clock && has(s.slice(w.e), ctx).t && !/^\s*(?:para|de) /.test(rest)) break;
+    if(c && !w.clock && nx && GAP.test(n.slice(w.e, nx.i))) break;
+    if(c && !w.clock && /[,]|\by\s+$/.test(n.slice(e, w.i)) && has(s.slice(w.e), ctx).t) break; if(!st && !w.clock && !e) st = w.i; e = w.e; c = c || w.clock; }
+  if(!c) return [s]; const tail = s.slice(e), nt = norm(tail); if(!trimSep(tail)) return [s]; const body = trimSep(tail), nb = norm(body);
+  if(/^\s*(?:para|que diga|que se llame|con el nombre)\b/.test(nt)){ const m = nt.match(/,\s*(?:y\s+)?|\s+y\s+(?=(?:manana|el |a las?|recuerd|agend|en \d))/); if(!m) return [s]; return [s.slice(0, e + m.index), ...again(trimSep(tail.slice(m.index)), ctx)]; }
+  if(!/^\s*(?:,|y\b|e\b|luego|despues|tambien)/.test(nt) && nb.split(' ').length <= 3 && !moments(nb).length && !starts(nb)) return [s];
+  return [s.slice(0, e), ...again(body, ctx)]; }
+const again = (s, ctx) => heads(s, ctx).flatMap(x => alarmTail(x, ctx));
+/* comas, «y» y «luego» entre dos peticiones completas */
+function halves(s, ctx){ if([CMD.move, CMD.del, CMD.query].some(c => c.test(lead0(norm(s))))) return [s]; const n = norm(s), re = /\s*,\s*(?:(?:y|e)\s+)?|\s+(?:y|e)\s+|\s+(?=(?:luego|despues(?! de\b))\s)/g, out = []; let from = 0, m; const M = [...n.matchAll(re)];
+  M.forEach((m, k) => { const L = s.slice(from, m.index), st = m.index + m[0].length, R = s.slice(st, M[k + 1] ? M[k + 1].index : s.length), a = has(L, ctx), b = has(R, ctx), W = moments(norm(R)); if(!a.t || !b.t) return;
+    if((a.c && b.c && W.length) || (a.c && W[0] && W[0].i === 0) || (/,/.test(m[0]) && b.w && W.length && !/^(?:con|para|en|de|del|por) /.test(norm(R)))){ out.push(L); from = st; } });
+  out.push(s.slice(from)); const vb = norm(out[0]).match(/^(?:.*\s)?([a-z]+(?:ar|er|ir)(?:le)?) a (?!las? )[a-z]/); return out.map((o, i) => i && vb && /^a (?!las? |medio)[a-z]/.test(norm(o)) ? `${vb[1]} ${o}` : o); }
+/* sin comas: «a las 9 junta a las 11 dentista» o «junta a las 9 dentista a las 11» */
+function chain(s, ctx){ const n = norm(s); if([CMD.move, CMD.del, CMD.query].some(c => c.test(lead0(n)))) return [s]; const G = [], Q = moments(n);
+  const v = Q.find(w => trimSep(s.slice(0, w.i)) && /^\s+(?:lavar|comprar|llamar|pagar|recoger|mandar|enviar|sacar|llevar|hacer|terminar|estudiar|revisar|imprimir|limpiar|regar|entregar|checar|contestar|ir|pasar)(?:le|les|me|lo|la)?\s/.test(n.slice(w.e)) && has(s.slice(0, w.i), ctx).t); if(v) return [...chain(trimSep(s.slice(0, v.e)), ctx), ...chain(trimSep(s.slice(v.e)), ctx)];
+  /* «el lunes ensayo el martes examen a las 9…»: cada día abre lo suyo */
+  const Dd = Q.filter((w, i) => !w.clock && !(i && !Q[i - 1].clock && GAP.test(n.slice(Q[i - 1].e, w.i)))); if(Dd.length > 1 && !clean(s.slice(0, Dd[0].i)) && Dd.every((w, i) => clean(s.slice(Q.filter(z => z.i >= w.i && z.i < (Dd[i + 1] || {i: 1e9}).i).reduce((e, z) => GAP.test(n.slice(e, z.i)) ? z.e : e, w.e), Dd[i + 1] ? Dd[i + 1].i : s.length)))) return Dd.map((w, i) => trimSep(s.slice(i ? w.i : 0, Dd[i + 1] ? Dd[i + 1].i : s.length)));
+  for(const w of Q){ const g = G[G.length - 1]; if(g && GAP.test(n.slice(g.e, w.i))){ if(g.clock && !w.clock) g.d = w.i; g.e = w.e; g.clock = g.clock || w.clock; } else G.push({...w}); }
+  const K = G.filter(g => g.clock); if(K.length < 2) return [s]; const ttl = (a, b) => !!clean(s.slice(a, b)), out = []; let from = 0;
+  const lead = G[0].clock ? 0 : G[0].e, first = !ttl(lead, K[0].i) || (!ttl(0, G[0].i) && G[0] === K[0]);
+  for(let i = 0; i < K.length - 1; i++){ const mid = trimSep(s.slice(K[i].e, K[i + 1].i)); if(!clean(mid) || GAP.test(n.slice(K[i].e, K[i + 1].i))) continue;
+    if(first){ const g = G.find(z => z.i > K[i].e && z.i <= K[i + 1].i && GAP.test(n.slice(z.e, K[i + 1].i))) || K[i + 1]; if(!clean(s.slice(K[i + 1].e, K[i + 2] ? K[i + 2].i : s.length))) continue; out.push(s.slice(from, g.i)); from = g.i; }
+    else if(!/^(?:con|en|de|del|para|por|al?|que) /.test(norm(mid))){ const c = K[i].d && G.some(g => !g.clock && g.i >= from && g.i < K[i].i) ? K[i].d : K[i].e; out.push(s.slice(from, c)); from = c; } }
+  out.push(s.slice(from)); return out.map(trimSep).filter(Boolean); }
+
 /* ---------- encontrar una tarea por lo que digo ---------- */
 const STOP = new Set('me se le te a al ante lo la el los las de del que mi mis un una y e en con por para ya es esta este eso tarea recordatorio cita cosa hice fui di hizo hecha hecho lista listo hoy manana'.split(' '));
 const toks = s => norm(s).split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
@@ -383,7 +457,7 @@ function alarmTime(t, x, now){ const n = norm(x.src); if(/\b(?:[ap]m|tarde|noche
   const left = m => (m - nowM + 1440) % 1440 || 1440; if(x.dates.length) return h > nowM ? hm(h) : hm(h + 720);
   return hm(left(h) < left(h + 720) ? h : h + 720); }
 /* «alarma a las 7», «ponme una alarma…», «despiértame…»: suena a la hora exacta */
-const ALARM = /^(?:(?:oye|hola|por favor|porfa(?:vor)?|quiero|necesito|me|puedes|podrias) )*(?:(?:(?:pon|crea|programa|activa|agrega|haz|agenda)(?:me|r|rme)? )(?:la |las )?)?(?:una? |unas |otra )?(?:nueva )?alarmas?\b|^(?:(?:oye|por favor|porfa(?:vor)?|me|puedes|podrias) )*(?:despiertame|despertarme|levantame)\b/;
+const ALARM = /^(?:(?:oye|hola|por favor|porfa(?:vor)?|quiero|necesito|me|puedes|podrias) )*(?:(?:(?:pon|crea|programa|activa|agrega|haz|agenda)(?:me|r|rme)? )(?:la |las )?)?(?:una? |unas |otra )?(?:nueva )?alarmas?\b|^(?:(?:oye|hola|por favor|porfa(?:vor)?|quiero|necesito|me|puedes|podrias) )*(?:que )?(?:me )?(?:despiertame|despertarme|levantame|despiertes|levantes)\b/;
 function buildAdds(x, ctx){
   const now = ctx.now, today = ds(now), nowM = now.getHours() * 60 + now.getMinutes(), title = x.title, n = norm(title), cat = category(title);
   let rep = x.rep ? {...x.rep} : null, dates = x.dates.length ? [...new Set(x.dates)] : [null];
@@ -399,7 +473,7 @@ function buildAdds(x, ctx){
       time = freeSlot(date, dur, want * 60, {...ctx, tasks: (ctx.tasks || []).concat(ctx.pending || [])}); suggested = !!time;
       if(!time && !d0 && !rep){ date = addD(today, 1); time = freeSlot(date, dur, want * 60, ctx); suggested = !!time; } }
     const lead = x.lead != null ? x.lead : (x.relative || (rep && rep.f === 'd')) ? 0 : null;
-    out.push({title, date, time, dur, rep: rep ? {...rep} : null, cat, pri: x.pri != null ? x.pri : /\bexamen\b/.test(n) ? 2 : 1, lead, ...(x.alarm ? {alarm: true} : {}), ...(x.also ? {also: x.also} : {}), suggested}); }
+    out.push({title, date, time, dur, rep: rep ? {...rep} : null, cat, pri: x.pri != null ? x.pri : /\bexamen\b/.test(n) ? 2 : 1, lead, ...(x.alarm ? {alarm: true} : {}), ...(x.via && !x.alarm ? {via: x.via} : {}), ...(x.also ? {also: x.also} : {}), suggested}); }
   return out;
 }
 /* listas: «agrega leche y pan a la lista del súper», «qué falta en la lista», «ya compré la leche de la lista» */
@@ -444,18 +518,22 @@ function follow(s, ctx){
   if(also){ const c = {title: t.title, date: x.dates[0] || t.date, time: time || t.time, dur: t.dur, rep: x.rep || null, cat: t.cat, pri: t.pri, lead: t.lead, suggested: false}; return [{type: 'add', task: c}]; }
   return ed({date: x.dates[0] || null, time, rep: x.rep ? {...x.rep, ...(x.rep.f === 'w' && !x.rep.days ? {days: [dow(t.date || ds(ctx.now))]} : {})} : null}); }
 function interpret(text, opt = {}){
-  const ctx = {now: opt.now || new Date(), tasks: opt.tasks || [], last: opt.last || [], pending: []}, actions = []; let low = false;
-  text = String(text || '').normalize('NFC').replace(/\|/g, ' ').replace(/(\d|\b(?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce))\s*([ap])\s?\.?\s?m\b\.?/gi, '$1 $2m').replace(/\s+/g, ' ').trim();
+  const ctx = {now: opt.now || new Date(), tasks: opt.tasks || [], last: opt.last || [], lists: opt.lists || [], pending: []}, actions = []; let low = false;
+  text = String(text || '').normalize('NFC').replace(/[|\u0001]/g, ' ').replace(/(\d|\b(?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce))\s*([ap])\s?\.?\s?m\b\.?/gi, '$1 $2m').replace(/[^\S\n]+/g, ' ').trim();
   if(!text) return {actions, low: true};
-  if(!CMD.undo.test(norm(text))){ const d = direct(text, ctx, opt.lists || []); if(d) return {actions: [d], low: false}; const f = follow(text, ctx); if(f) return {actions: f, low: false}; }
+  /* «no, mejor a las 6» corrige lo último: es una sola cosa */
+  const fix = ctx.last.length && /^(?:no\b|mejor\b|perdon\b|y? ?tambien (?:el|a|los|manana)\b)/.test(norm(text)) && moments(norm(text)).filter(w => w.clock).length < 2;
+  const many = fix ? [text] : pieces(/\n/.test(text) ? text : tidy(text) || text, ctx, ctx.lists); text = text.replace(/\s+/g, ' ');
+  if(many.length < 2 && !CMD.undo.test(norm(text))){ const d = direct(text, ctx, opt.lists || []); if(d) return {actions: [d], low: false}; const f = follow(text, ctx); if(f) return {actions: f, low: false}; }
   text = tidy(text) || text;
   { const n = norm(text).replace(/[.!¡¿?]+/g, '').trim(), m = n.match(/^(?:si,? )?(?:pasa|mueve|cambia|pon)(?:me)?(?:l[ao]s(?: tod[ao]s)?|(?: tod[ao]s?)?(?: l[ao]s?)? (?:atrasad|vencid)[ao]s?| (?:todo )?lo que se me (?:paso|olvido)) (?:a|para) (hoy|manana)$/);
     if(m){ const t0 = ds(ctx.now); return {actions: [{type: 'late', ids: overdue(ctx.tasks, t0).map(t => t.id), date: m[1] === 'hoy' ? t0 : addD(t0, 1)}], low: false}; }
     if(/^(?:que|cuales|cuantas?|tengo)(?: (?:cosas|tareas|pendientes|algo))?(?: (?:es lo que|tengo|hay|son las|estan?))? (?:se me (?:paso|pasaron|olvido|olvidaron)|(?:atrasad|vencid)[ao]s?)$/.test(n)) return {actions: [{type: 'query', kind: 'late'}], low: false};
     if(/^(?:dame |dime |quiero )?(?:el |un |mi )?resumen(?: (?:del|de mi) dia| de hoy)?$|^como (?:va|viene|esta) mi dia$/.test(n)) return {actions: [{type: 'query', kind: 'sum'}], low: false}; }
-  const parts = split(text, ctx).map(s => { const n = lead0(norm(s)); return {s: s.slice(norm(s).length - n.length), n}; });
+  const parts = (many.length > 1 ? many.flatMap(p => p.list || ALARM.test(norm(p)) ? [p] : split(p, ctx)) : many.length && !many[0].list && ALARM.test(norm(many[0])) ? many : split(text, ctx)).map(s => { if(s.list) return s; const n = lead0(norm(s)); return {s: s.slice(norm(s).length - n.length), n, seq: /^[\s,]*(?:luego|despues)\b/.test(norm(s))}; });
   const adds = [];
   for(const p of parts){
+    if(p.list){ actions.push(p.list); continue; }
     const {s, n} = p, rest = re => s.slice(n.match(re)[0].length).trim();
     if(CMD.undo.test(n)){ actions.push({type: 'undo'}); continue; }
     const cq = n.match(/^cuando (?:me |le )?[a-z]+o (.+)/), ch = cq && find(cq[1], ctx.tasks, ctx.now, true); if(ch && ch.length === 1){ actions.push({type: 'query', kind: 'when', ids: [ch[0].id], ref: cq[1]}); continue; }
@@ -464,28 +542,37 @@ function interpret(text, opt = {}){
     if(CMD.move.test(n)){ const a = move(rest(CMD.move), n, ctx); if(a){ actions.push(...[].concat(a)); continue; } }
     const dm = n.match(/^(?:el|la|los|las|lo del?) (.+?) ya (?:lo |la |los |las |le |me )?[a-z]+(?:e|i|ce|ice)$/); if(dm){ const h = find(dm[1], ctx.tasks, ctx.now); if(h.length === 1){ actions.push({type: 'done', id: h[0].id}); continue; } }
     if(CMD.done.test(n) && !/^ya no\b/.test(n)){
-      const refs = rest(CMD.done).split(/\s+y\s+|,\s*/), look = r => { const h = find(r, ctx.tasks, ctx.now), w = r.replace(/^(?:me|le|les|lo|la|se)\s+/i, '').split(' '); return h.length || w.length < 2 ? h : find(w.slice(1).join(' '), ctx.tasks, ctx.now); };
+      const refs = rest(CMD.done).replace(/^(?:compr[eé]|agarr[eé]|consegu[ií]|tengo)\s+/i, '').split(/\s+y\s+|,\s*/), look = r => { const h = find(r, ctx.tasks, ctx.now), w = r.replace(/^(?:me|le|les|lo|la|se)\s+/i, '').split(' '); return h.length || w.length < 2 ? h : find(w.slice(1).join(' '), ctx.tasks, ctx.now); };
       const hit = refs.map(look).filter(h => h.length);
       if(hit.length){ for(const h of hit) actions.push(h.length === 1 ? {type: 'done', id: h[0].id} : {type: 'ask', q: '¿Cuál ya hiciste?', options: h.map(t => t.id), then: {type: 'done'}}); }
+      else if(/^ya (?:compre|tengo|agarre|consegui)\b/.test(n) && ctx.lists.some(l => l.items.some(i => !i.done && refs.some(r => same2(clean(r), i.t))))){ const l = ctx.lists.find(l => l.items.some(i => !i.done && refs.some(r => same2(clean(r), i.t)))); actions.push({type: 'list', op: 'check', name: l.name, items: refs.map(clean).filter(Boolean)}); }
       else { actions.push({type: 'unknown', text: s, why: 'No encontré esa tarea para marcarla como hecha.'}); low = true; } continue; }
-    const x = extract(s, ctx); x.src = s; adds.push(x); actions.push({type: '_add', x});
+    const x = extract(s, ctx); x.src = s; x.seq = p.seq; dest(x); adds.push(x); actions.push({type: '_add', x});
   }
   /* «mañana ir al banco y comprar leche»: la fecha del inicio (o del final) vale para las dos */
-  adds.forEach((x, i) => { if(x.dates.length || x.rep || x.someday) return; const prev = adds[i - 1], next = adds[i + 1];
-    if(prev && prev.dates.length && !prev.rep && prev.first){ x.dates = prev.dates.slice(); x.first = true; } else if(!x.hasWhen && next && next.dates.length && !next.rep && !next.first && !next.relative) x.dates = next.dates.slice(0, 1); });
+  const own = new Set(adds.flatMap(x => x.dates)).size > 1;
+  adds.forEach((x, i) => { if(x.dates.length || x.rep || x.someday || (own && many.length > 1 && x.times.length)) return; const prev = adds[i - 1], next = adds[i + 1];
+    if(prev && prev.dates.length && !prev.rep && prev.first){ x.dates = prev.dates.slice(); x.first = true; } else if(!x.hasWhen && many.length < 2 && next && next.dates.length && !next.rep && !next.first && !next.relative) x.dates = next.dates.slice(0, 1); });
   adds.forEach((x, i) => { const p = adds[i - 1], t = ctx.tasks.find(z => z.id === ctx.last[ctx.last.length - 1]); if(x.sameTime && !x.times.length) x.times = p && p.times.length ? p.times.slice() : t && t.time ? [t.time] : []; if(x.sameDay && !x.dates.length) x.dates = p && p.dates.length ? p.dates.slice() : t && t.date ? [t.date] : []; });
-  const out = [];
+  const out = []; let lastAdd = null, woke = false;
   for(const a of actions){ if(a.type !== '_add'){ out.push(a); continue; } const x = a.x;
-    const bare = !x.title || /^alarmas?$/.test(norm(x.title));
+    const bare = !x.title || /^(?:(?:una|otra|la|nueva) )*alarmas?$/.test(norm(x.title));
     if(ALARM.test(norm(x.src)) || (bare && /\balarmas?\b/.test(norm(x.src)))){ x.alarm = true; if(bare) x.title = 'Alarma'; if(x.lead == null) x.lead = 0;
       if(!x.times.length && !x.relative){ out.push({type: 'ask', q: '¿A qué hora la alarma?', resume: x.src}); continue; }
       if(!x.relative) x.times = x.times.map(t => alarmTime(t, x, ctx.now)); }
     if(!x.title){ if(x.hasWhen) out.push({type: 'ask', q: '¿Qué quieres recordar?', resume: x.src}); else { out.push({type: 'unknown', text: x.src}); low = true; } continue; }
     if(!/[a-z]{2}/.test(norm(x.title)) || /^(?:no|si|mejor|ok|eh|este)$/.test(norm(x.title))){ out.push({type: 'unknown', text: x.src}); low = true; continue; }
     if(x.title.split(' ').length > 9 || new RegExp(`\\b(?:${WD}|manana|semana)\\b`).test(norm(x.title))) low = true;
-    for(const t of buildAdds(x, ctx)){ ctx.pending.push({...t, id: '_' + out.length}); out.push({type: 'add', task: t}); } }
+    /* «luego a las 8…», «después a las 12…»: sigue el mismo día y va más tarde que lo anterior */
+    if(lastAdd && lastAdd.alarm && /^(?:Despertar|Levantarme)$/.test(lastAdd.title)) woke = true; const amb = !/\b(?:am|pm|tarde|noche)\b|la manana/.test(norm(x.src));
+    if((x.seq || (woke && amb)) && !x.dates.length && !x.rep && !x.alarm && x.times.length && lastAdd && lastAdd.date && lastAdd.time){ const p0 = mins(lastAdd.time), h = mins(x.times[0]) % 720, o = [h, h + 720].filter(v => v > p0); if(o.length){ x.dates = [lastAdd.date]; x.times = [amb ? hm(o[0]) : x.times[0]]; } }
+    for(const t of buildAdds(x, ctx)){ lastAdd = t; ctx.pending.push({...t, id: '_' + out.length}); out.push({type: 'add', task: t}); } }
   return {actions: out, low};
 }
+const same2 = (a, b) => { a = toks(a); b = toks(b); return a.length > 0 && a.some(x => b.some(y => same(x, y))); };
+/* «agéndame en el calendario…», «ponme un recordatorio…»: el destino que se pidió */
+function dest(x){ const n = norm(x.src); if(/\b(?:en|a) (?:el |mi )?calendario\b|\bal calendario\b/.test(n) && !/\b(?:comprar|colgar|imprimir) /.test(n)) x.via = 'cal'; else if(/\b(?:un |en |a |mis )recordatorios?\b/.test(n) && !/^(?:comprar|revisar)/.test(n)) x.via = 'rec';
+  if(x.via){ const t = norm(x.title), m = x.via === 'cal' ? /\b(?:(?:en|a) (?:el |mi )?|al )?calendario\b(?: (?:de|para|que))?/ : /\b(?:(?:un|en|a|mis) )*recordatorios?\b(?: (?:de|para|que))?/, h = t.match(m); if(h){ const c = clean(x.title.slice(0, h.index) + ' ' + x.title.slice(h.index + h[0].length)); if(c) x.title = c; } } }
 function del(ref, ctx){
   const n = norm(ref), all = /^(?:todo|todas?|todos)\b/.test(n), x = extract(ref, ctx), today = ds(ctx.now);
   if(all){ let list; if(x.dates.length) list = onDay(ctx.tasks, x.dates[0]).filter(t => !isDone(t, x.dates[0])); else { const h = clean(x.title.replace(/^(?:todos?|todas?)\s*(?:lo|las?|los)?\s*(?:de)?\s*/i, '')); list = h ? ctx.tasks.filter(t => toks(h).some(a => toks(t.title).some(b => same(a, b)))) : ctx.tasks.filter(t => t.rep || !t.done); }
