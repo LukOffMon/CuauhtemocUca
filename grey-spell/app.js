@@ -1220,8 +1220,8 @@ function renderItem() {
   b.innerHTML = h;
   foot(it.t === 'pairs' ? 'none' : 'ask');
   if (it.t === 'pairs') $('#lfoot').innerHTML = '<div class="f-in"><div></div><div class="f-btns"><button class="btn" disabled>Encuentra todos los pares</button></div></div>';
-  if (it.t === 'type') { const t = $('#tbox'); setTimeout(() => t.focus({ preventScroll: true }), 60); t.addEventListener('input', () => ready(t.value.trim().length > 0)); t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (LS.state === 'ask' && t.value.trim()) check(); else if (LS.state !== 'ask') next(); } }); }
-  if (it.t === 'table') { const ins = $$('.ctable input'); setTimeout(() => ins[0].focus({ preventScroll: true }), 60); ins.forEach((inp, i) => { inp.addEventListener('focus', () => { LS.focusIn = inp; }); inp.addEventListener('input', () => ready(ins.every(x => x.value.trim()))); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (LS.state !== 'ask') return next(); if (i < 5) ins[i + 1].focus(); else if (ins.every(x => x.value.trim())) check(); } }); }); LS.focusIn = ins[0]; }
+  if (it.t === 'type') { const t = $('#tbox'); setTimeout(() => t?.focus({ preventScroll: true }), 60); t.addEventListener('input', () => ready(t.value.trim().length > 0)); t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (LS.state === 'ask' && t.value.trim()) check(); else if (LS.state !== 'ask') next(); } }); }
+  if (it.t === 'table') { const ins = $$('.ctable input'); setTimeout(() => ins[0]?.focus({ preventScroll: true }), 60); ins.forEach((inp, i) => { inp.addEventListener('focus', () => { LS.focusIn = inp; }); inp.addEventListener('input', () => ready(ins.every(x => x.value.trim()))); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (LS.state !== 'ask') return next(); if (i < 5) ins[i + 1].focus(); else if (ins.every(x => x.value.trim())) check(); } }); }); LS.focusIn = ins[0]; }
   if (it.audio && (it.listen || S.set.auto)) setTimeout(() => say(it.audio), 260);
 }
 function check() {
