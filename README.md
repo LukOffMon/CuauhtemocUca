@@ -21,7 +21,7 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 `astra-hiks/index.html`: bitácora de entrenamiento (ejercicios, series, peso en kg, lb, placas o indf). Sin cuentas: todo se guarda en el dispositivo.
 **https://lukoffmon.github.io/CuauhtemocUca/astra-hiks/**
 
-- Rutinas base: viene con **full Body x3**; al empezarla carga tus últimos números de cada ejercicio. Se pueden crear, editar, exportar y pegar rutinas.
+- Rutinas base: empieza vacía para crear la tuya; al empezar una carga tus últimos números de cada ejercicio. Se pueden crear, editar, exportar y pegar rutinas.
 - Notas por ejercicio (UNI, altura H12, agarre…), siempre visibles y copiadas a cada sesión.
 - Retro al terminar cada sesión (mejoró / igual / bajó) y resumen de la semana contra la anterior.
 - PDF detallado por sesión con retro y calendario del mes (asistencia y duración).
@@ -29,6 +29,11 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 - Récords personales en la retro y en el PDF; pestaña *Progreso* con la evolución de cada ejercicio.
 - En el celular, el PDF y los `.hiks` se abren en *Compartir* (Archivos, WhatsApp, Drive…). Borrar se puede deshacer.
 - Animación de entrada (nebulosa) solo al abrir la app.
+- **3.20**: series una por una, descanso libre (general o por ejercicio, −15/+15 en vivo), 30 temas en 4 familias, vista previa al importar y un intercambio de archivos rehecho:
+  - Se comparte como `.hiks.txt` / `.json.txt` (Android rechaza `.hiks` y `.json`), como **enlace** con los datos dentro (`#h=…`, no pasan por ningún servidor) o como texto. En Android la app instalada aparece en *Compartir* (`share_target` en el manifest, `recibir` en `sw.js`).
+  - Formato: `_` es un dato por llenar (`8 x _ kg`) y las líneas `#@ {json}` llevan lo que no se ve (rutina ligada, energía, músculo); `#@todo` lleva peso corporal, medidas, notas, descansos y preferencias. Las versiones anteriores las ignoran.
+  - Todo lo importado pasa por `readImport` → `cleanSession`/`cleanRoutine`/`cleanExtra` (solo campos y valores válidos) → `applyImport`.
+  - Para agregar un tema: una entrada en `THEMES` y su clave en `THEME_SETS`; la prueba e2e revisa el contraste.
 - **3.3**: la Bitácora y el Perfil abren ~40× más rápido con mucho historial (caché por dibujado e índice por ejercicio), Bitácora paginada, revisión de integridad de datos, registro de errores, aviso de espacio lleno y mejoras de accesibilidad.
 - **3.2**: plantillas verificadas (full body semi-maximalista y minimalista), análisis SBL de cada rutina, técnica por ejercicio, cambiar ejercicio, calentamiento automático, discos, aviso de estancamiento y de descarga, mesociclo, volumen de 4 semanas y medidas corporales.
 - **3.1 · Rutina SBL**: asistente que usa el motor de SBL~Tree (`sbl-tree/engine.js`, también guardado para usarse sin internet) para calcular el volumen por músculo y el RIR según experiencia, edad, sueño, estrés y dieta, y crear las rutinas de un split ya hecho (2 a 6 días). Se agregan aparte de la rutina base full Body, que no se toca. La semana muestra el volumen por músculo contra tu objetivo.

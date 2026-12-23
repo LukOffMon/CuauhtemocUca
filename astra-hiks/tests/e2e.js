@@ -177,6 +177,81 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     db.sessions = db.sessions.filter(x => x !== s); db.active = null; setUnavail([]); saveNow(); go('hoy'); return [has, rt]; });
   check('no disponible desde SBL~Tree se aplica al empezar', !r9b[0] && !r9b[1], r9b.join(' / '));
 
+  // 10. serie por serie: marcar una, completar todas, reabrir y guardar solo lo marcado
+  const r10 = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); closeSheets(); await wait(250);
+    const ex = n => ({id: uid(), name: n, note: '', sets: [1, 2, 3].map(() => ({reps: '10', w: '50', u: 'kg'}))});
+    const rt = {id: 'rt-series', name: 'Series', note: '', exercises: [ex('Prueba A'), ex('Prueba B'), ex('Prueba C')]}; db.routines.push(rt); newSession(rt, true); await wait(150);
+    const s = activeS(), [A, B] = s.exercises, tap = (e, i) => document.querySelector(`[data-act="set-ok"][data-ex="${e.id}"][data-i="${i}"]`).click(), out = [];
+    tap(A, 0); out.push(A.sets[0].ok === 1 && !A.done && !!rest && restIdx === 0 && document.querySelectorAll('.set-row.ok').length === 1);
+    tap(A, 0); out.push(!A.sets[0].ok && !rest);
+    tap(A, 0); tap(A, 2); out.push(nextSet(s).ex === A && nextSet(s).i === 1); tap(A, 1); await wait(50); out.push(A.done === true && nextSet(s).ex === B);
+    document.querySelector(`[data-act="done"][data-ex="${B.id}"]`).click(); await wait(50); document.querySelector(`[data-act="expand"][data-ex="${B.id}"]`).click(); await wait(50); out.push(!B.done && B.sets.every(x => !x.ok));
+    tap(B, 0); tap(B, 1); out.push(unmarked(s) === 4);
+    document.querySelector('[data-act="finish"]').click(); await wait(300); document.querySelector('.sheet [data-go="ok"]').click(); await wait(600);
+    out.push(s.finished && s.exercises.map(e => e.sets.length).join() === '3,2' && !JSON.stringify(s).includes('"ok"') && rt.exercises.length === 3 && rt.exercises[1].sets.length === 3);
+    closeSheets(); await wait(300); newSession(rt, true); out.push(activeS().exercises.map(e => e.sets.length).join() === '3,3,3');
+    db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); go('hoy'); return out; });
+  check('serie por serie: marcar, completar, reabrir y guardar solo lo marcado', r10.every(Boolean), r10.join(' / '));
+
+  // 11. descanso a tu gusto: general libre, propio por ejercicio, ajustar en vivo y sobrevivir a recargar
+  const r11 = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = []; newSession(getR('rt-series'), true); await wait(100); const [A, B] = activeS().exercises;
+    const set = async (id, m, sec, go) => { const w = showRest(id); w.querySelector('#rs-m').value = m; w.querySelector('#rs-s').value = sec; w.querySelector(`[data-go="${go}"]`).click(); await wait(350); };
+    await set(A.id, 2, 17, 'ex'); out.push(restFor(A) === 137 && restFor(B) !== 137); await set(null, 0, 40, 'all'); out.push(restFor(B) === 40 && restFor(A) === 137);
+    await set(B.id, 0, 40, 'none'); out.push(restOff(B) && !restOff(A)); await set(B.id, 0, 40, 'reset'); out.push(!restOff(B) && restFor(B) === 40);
+    await set(null, 1, 0, 'now'); addRest(-15); out.push(restLeft() === 45); addRest(15); out.push(restLeft() === 60); saveNow(); return out; });
+  await p.reload(); await p.waitForTimeout(1300);
+  r11.push(await p.evaluate(() => !!rest && restLeft() > 45 && restFor({name: 'Prueba A'}) === 137));
+  r11.push(await p.evaluate(() => { addRest(-60); const ok = !rest && !localStorage.getItem('astra-rest'); db.restBy = {}; db.profile.rest = 90; db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); render(); return ok; }));
+  check('descanso libre, por ejercicio, −15/+15 y sigue tras recargar', r11.every(Boolean), r11.join(' / '));
+
+  // 12. ida y vuelta de .hiks sin perder nada, y .hiks de una versión anterior
+  const r12 = await p.evaluate(() => { const out = [];
+    const s = {id: 'ses-ida', date: '2026-10-05', start: '07:15', end: '08:20', title: 'Ida: y vuelta', note: 'línea 1\nlínea 2', finished: true, routineId: 'rt-series', routineNote: 'RIR 2', energy: 4, exercises: [
+      {id: 'e1', name: 'Press #1 "raro"', note: 'UNI · H12', m: 'pecho', t: 'c', rx: 'x1', plan: 3, sets: [{reps: '8-10', w: '60.5', u: 'kg'}, {reps: '8', w: '', u: 'lb'}, {reps: '', w: '20+20', u: 'kg'}, {reps: '12', w: '', u: 'indf', t: 'f'}, {reps: '5', w: '7', u: 'pl', t: 'c'}]}]};
+    const back = readImport(toHiks([s])); const x = back.sessions[0], strip = o => JSON.stringify(o, (k, v) => ['id', 'noId'].includes(k) ? undefined : v);
+    const srt = o => JSON.stringify(Object.keys(o).filter(k => !['noId', 'exercises'].includes(k)).sort().map(k => [k, o[k]]));
+    out.push(srt(x) === srt(s)); out.push(JSON.stringify(x.exercises[0].sets) === JSON.stringify(s.exercises[0].sets) && x.exercises[0].m === 'pecho' && x.exercises[0].plan === 3 && x.exercises[0].name === s.exercises[0].name && !back.bad.length);
+    /* reimportar un archivo sin metadatos no borra la rutina ligada ni la energía */
+    db.sessions.push(JSON.parse(JSON.stringify(s))); applyImport(readImport(toHiks([s], {meta: false}).replace('60.5 kg', '65 kg'))); const g = getS('ses-ida'); out.push(g.routineId === 'rt-series' && g.energy === 4 && g.exercises[0].sets[0].w === '65' && g.exercises[0].m === 'pecho' && g.exercises[0].id === 'e1');
+    /* otra persona a la misma hora no pisa la mía */
+    const n = db.sessions.length; applyImport(readImport(toHiks([{...s, id: 'de-otra', title: 'Ajena'}]))); out.push(db.sessions.length === n + 1 && getS('ses-ida').title === 'Ida: y vuelta');
+    const o = readImport('#ASTRA-HIKS 1\r\nfecha: 11/11/2026\r\ninicio: 18:30\r\n\r\n## Sentadilla\r\n> prof\r\n1. 10 x 40 kg [c]\r\n2. 8 x 70 kg\r\nlínea rara\r\n—\r\nfecha: 2026-13-45\r\n## X\r\n1. 8 x indf'); out.push(o.sessions.length === 1 && o.sessions[0].date === '2026-11-11' && o.sessions[0].exercises.length === 1 && o.sessions[0].exercises[0].sets.length === 2 && o.bad.length === 2 && o.lost === 1);
+    const f = readImport('~> FullBody <~ RIR2\n\n• Matt Lats UNI\n6PLb x 8\n\n• Kelsos\n143Lb x 8\n\n• Remo\n3x10 60 kg\n4 x 8 @ 135 lb\n10 x 60 kg').routines[0]; out.push(f && f.exercises.map(e => e.sets.length).join() === '1,1,8' && f.exercises[2].sets[3].u === 'lb' && f.exercises[2].sets[7].w === '60' && f.exercises[0].note === 'UNI');
+    const evil = readImport(JSON.stringify({profile: {}, sessions: [{id: '"><img src=x>', date: '2026-01-02', start: '"><b>', exercises: [{id: '" onx="', name: 'a', m: '"><i>', sets: [{reps: 1, w: 2, u: '<i>'}]}]}, {date: 'nunca', exercises: []}], routines: [], body: [{date: '"', kg: 3}]})); out.push(!/[<>"]/.test(evil.sessions[0].id + evil.sessions[0].start + evil.sessions[0].exercises[0].id) && !evil.sessions[0].exercises[0].m && evil.lost === 1 && !evil.extra.body.length);
+    db.sessions = db.sessions.filter(q => !['ses-ida', 'de-otra'].includes(q.id)); saveNow(); return out; });
+  check('.hiks ida y vuelta, fusión, texto libre y datos maliciosos', r12.every(Boolean), r12.join(' / '));
+
+  // 13. compartir: extensión que Android acepta, caída a descarga, enlace y vista previa
+  const r13 = await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = [], sent = [], saved = []; const dl = download, r = getR('rt-series'); download = (n) => saved.push(n);
+    navigator.canShare = d => !!d.files && d.files.every(f => /\.(txt|csv|pdf)$/.test(f.name)); let fail = false; navigator.share = async d => { if(fail) throw new DOMException('x', 'NotAllowedError'); sent.push(d); };
+    let w = exportRoutine(r) || [...document.querySelectorAll('.sheet-wrap')].pop(); await wait(200); w.querySelector('[data-x="share"]').click(); await wait(400);
+    out.push(sent[0].files[0].name === 'astra-hiks_rutina_series.hiks.txt' && /^#ASTRA-HIKS/.test(await sent[0].files[0].text()));
+    fail = true; db.lastBackup = 0; exportAll(); await wait(200); w = [...document.querySelectorAll('.sheet-wrap')].pop(); out.push(db.lastBackup === 0); w.querySelector('[data-x="share"]').click(); await wait(400); out.push(/respaldo.*\.hiks$/.test(saved[0]) && db.lastBackup > 0);
+    const link = await makeLink(toHiks([{...r, isRoutine: true}], {meta: false})), back = readImport(await readLink(link)); out.push(back.routines[0].name === 'Series' && link.length < 600, link.length);
+    /* rutina ajena con el mismo nombre: entra como copia, la mía queda */
+    const n = db.routines.length; await handleImportText(toHiks([{...r, id: 'ajena', isRoutine: true, exercises: r.exercises.slice(0, 1)}])); await wait(200); out.push(document.querySelector('.sheet [data-mode="keep"]').getAttribute('aria-pressed') === 'true' && db.routines.length === n);
+    document.querySelector('.sheet [data-go="merge"]').click(); await wait(600); out.push(db.routines.length === n + 1 && getR('rt-series').exercises.length === 3 && db.routines.some(x => x.name === 'Series (2)'));
+    download = dl; delete navigator.share; delete navigator.canShare; db.routines = db.routines.filter(x => x.name !== 'Series (2)'); saveNow(); go('hoy'); return out; });
+  check('compartir en Android, caída a descarga, enlace y copia de rutina ajena', r13.every(Boolean), r13.join(' / '));
+
+  // 14. los dos respaldos restauran todo en un teléfono vacío
+  const r14 = await p.evaluate(() => { const snap = JSON.stringify(db), out = []; db.sessions = db.sessions.filter(s => s.finished); /* el .hiks solo lleva sesiones terminadas */
+    db.body = [{date: '2026-12-01', kg: 70}]; db.measures = [{date: '2026-12-01', k: 'cintura', v: 80}]; db.tech = {x: 'nota'}; db.restBy = {'prueba a': 75}; db.profile.goal = 5; db.profile.theme = 'jade';
+    let text = ''; const dl = deliver; const txt = []; deliver = (n, b) => txt.push(b); exportAll(); exportJSON(); deliver = dl;
+    return Promise.all(txt.map(b => b.text())).then(ts => { const ses = db.sessions.length, rts = db.routines.length;
+      for(const t of ts) for(const how of ['merge', 'replace']){ db = blankDB(); if(how === 'merge') applyImport(readImport(t)); else { db.sessions.push({id: 'sobra', date: '2026-01-01', exercises: []}); replaceAll(readImport(t)); }
+        out.push(db.sessions.length === ses && db.routines.length === rts && db.body.length === 1 && db.measures.length === 1 && db.tech.x === 'nota' && db.restBy['prueba a'] === 75 && db.profile.goal === 5 && db.profile.theme === 'jade' && db.sessions.some(s => s.routineId) || `${how} ${db.sessions.length}/${ses} ${db.routines.length}/${rts} ${db.body.length} ${db.measures.length} ${db.tech.x} ${JSON.stringify(db.restBy)} ${db.profile.goal} ${db.profile.theme}`); }
+      db = normalize(JSON.parse(snap)); saveNow(); applyTheme(); render(); return out; }); });
+  check('respaldo .hiks y .json restauran todo', r14.length === 4 && r14.every(x => x === true), r14.join(' / '));
+
+  // 15. 30 temas, cada uno en una familia y con texto legible (WCAG 4.5:1)
+  const r15 = await p.evaluate(() => { const ks = Object.keys(THEMES), g = THEME_SETS.flatMap(x => x[2]), low = [];
+    for(const k of ks){ const t = THEMES[k]; for(const [n, a, b] of [['fg', t.fg, t.bg], ['muted', t.muted, t.surface], ['muted2', t.muted, t.surface2], ['ink', t.ink, t.accent], ['link', readable(t.accent, t.surface, t.fg), t.surface]]) if(contrast(a, b) < 4.5) low.push(`${k}.${n} ${contrast(a, b).toFixed(2)}`); }
+    return [ks.length, new Set(g).size === 30 && g.every(k => THEMES[k]), low]; });
+  check('30 temas con textos legibles', r15[0] === 30 && r15[1] && !r15[2].length, r15[0] + ' ' + r15[2].join(', '));
+  const r15b = []; for(const w of [320, 390]){ await p.setViewportSize({width: w, height: 780}); r15b.push(...await p.evaluate(() => ['hoy', 'historial', 'calendario', 'ajustes'].map(v => { go(v); return document.documentElement.scrollWidth - innerWidth; }))); }
+  check('sin desbordes a 320 y 390 px', r15b.every(x => x <= 0), r15b.join(' '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');
