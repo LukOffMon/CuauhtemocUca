@@ -252,6 +252,15 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r15b = []; for(const w of [320, 390]){ await p.setViewportSize({width: w, height: 780}); r15b.push(...await p.evaluate(() => ['hoy', 'historial', 'calendario', 'ajustes'].map(v => { go(v); return document.documentElement.scrollWidth - innerWidth; }))); }
   check('sin desbordes a 320 y 390 px', r15b.every(x => x <= 0), r15b.join(' '));
 
+  // 16. lo extra de cada ejercicio va minimizado, se abre con un toque y sigue abierto al redibujar
+  const r16 = await p.evaluate(async () => { closeSheets(); newSession(getR('rt-series'), true); await new Promise(r => setTimeout(r, 200)); const ex = activeS().exercises[0], out = [];
+    const vis = q => { const e = document.querySelector(`[data-exid="${ex.id}"] ${q}`); return !!e && e.offsetHeight > 0; };
+    out.push(!vis('[data-f="note"]') && !vis('.ex-links') && !vis('.hint') && vis('.set-ok') && document.querySelectorAll('.ex-extra:not([hidden])').length === 0);
+    document.querySelector(`[data-act="ex-more"][data-ex="${ex.id}"]`).click(); out.push(vis('[data-f="note"]') && vis('.ex-links') && vis('.hint')); render(); out.push(vis('.ex-links'));
+    const i = document.querySelector(`[data-f="note"][data-ex="${ex.id}"]`); i.value = 'H9'; i.dispatchEvent(new Event('input', {bubbles: true})); out.push(/H9/.test(document.querySelector(`[data-sum="${ex.id}"]`).textContent));
+    document.querySelector(`[data-act="ex-more"][data-ex="${ex.id}"]`).click(); out.push(!vis('.ex-links')); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); go('hoy'); return out; });
+  check('lo extra del ejercicio minimizado y se abre con un toque', r16.every(Boolean), r16.join(' / '));
+
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
   console.log(failed ? `\n${failed} prueba(s) fallaron` : '\nTodo bien');

@@ -451,6 +451,12 @@ html[data-fx="light"]{--lift:0 1px 2px color-mix(in srgb,var(--fg) 8%,transparen
 .set-row.ok .set-i{color:var(--good)}
 .set-row.lv .icon-btn{width:26px}
 @media (max-width:360px){.set-row.lv{grid-template-columns:18px minmax(0,1fr) minmax(0,1.3fr) 38px 22px 40px;gap:4px}.set-row.lv .set-x,.set-row.lv.head span:nth-child(3){display:none}.set-row.lv .inp{font-size:16px;padding:6px 2px}.set-row.lv .icon-btn{width:22px}.set-ok{width:40px}}
+/* lo extra del ejercicio, minimizado */
+.ex-more{display:flex;align-items:center;gap:8px;width:calc(100% - 56px);margin:0 12px 2px 44px;padding:4px 0;min-height:40px;border:0;background:none;color:var(--muted);font-size:13px;text-align:left}
+.ex-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-sum b{color:var(--fg);font-weight:600}.ex-sum b.up{color:var(--good)}.ex-sum b.down{color:var(--bad)}
+.ex-more svg{width:18px;height:18px;flex:none;transition:transform .2s}.ex-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.rest-next{display:block;width:100%;border:0;background:none;text-align:left;min-height:34px}
 /* accesos del ejercicio: una sola fila que se desliza */
 .ex-links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -14px 0 0;padding:2px 14px 2px 0}
 .ex-links::-webkit-scrollbar{display:none}
@@ -604,7 +610,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.20.0';
+const APP_VERSION = '3.20.1';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -1423,7 +1429,7 @@ function backupCard(){
     <div style="min-width:0;flex:1"><b>Respalda tu bitácora</b><div class="muted" style="font-size:13px">${n} sesiones viven solo en este teléfono.${last ? ` Último respaldo: ${fdateShort(dstr(new Date(last)))}.` : ''}</div></div>
     <div class="stack" style="gap:6px"><button class="btn primary sm" data-act="export-all">Respaldar</button><button class="btn ghost sm" data-act="backup-later">Luego</button></div></section>`;
 }
-const ui = {view:'hoy', sid:null, cal:null, histTab:'ses', histR:'', q:'', pq:'', progSort:'cambios', pendingOnly:false};
+const ui = {view:'hoy', sid:null, cal:null, histTab:'ses', histR:'', q:'', pq:'', progSort:'cambios', pendingOnly:false, more:new Set(), cue:false};
 const ICON = {
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -1642,9 +1648,9 @@ function nextSet(s){ if(!s) return null;
   const nx = rest2.find(e => !e.done && !e.skip && e.sets.length); return nx ? {ex: nx, i: Math.max(0, open(nx, 0))} : null; }
 function restCueHTML(){ if(!rest) return ''; const n = nextSet(activeS()); let out = '';
   if(n){ const st = n.ex.sets[n.i], w = String(st.w ?? '').trim();
-    out += `<div class="rest-next"><b>Siguiente:</b> ${esc(n.ex.name || 'Ejercicio')} · serie ${n.i + 1} de ${n.ex.sets.length}${w && st.u !== 'indf' ? ` · ${esc(w)} ${esc(st.u || '')}` : ''}${techNote(n.ex.name) ? ` · <i>${esc(techNote(n.ex.name))}</i>` : ''}</div>`; }
+    out += `<button class="rest-next" data-act="rest-cue" aria-expanded="${ui.cue}"><b>Siguiente:</b> ${esc(n.ex.name || 'Ejercicio')} · serie ${n.i + 1} de ${n.ex.sets.length}${w && st.u !== 'indf' ? ` · ${esc(w)} ${esc(st.u || '')}` : ''}${techNote(n.ex.name) ? ` · <i>${esc(techNote(n.ex.name))}</i>` : ''}</button>`; }
   const cueOf = x => { const L = x && SBLE.libOf(x.name); return L && SBLE.cue(L.n); }; let e = n ? n.ex : restEx, c = cueOf(e); if(!c && e !== restEx){ e = restEx; c = cueOf(e); }
-  if(c) out += `<div class="rest-cue"><b>Clave · ${esc(e.name)}:</b> ${esc(c.cue)}</div>`;
+  if(c) out += `<div class="rest-cue" ${n && !ui.cue ? 'hidden' : ''}><b>Clave · ${esc(e.name)}:</b> ${esc(c.cue)}</div>`;
   return out; }
 function renderLivebar(){
   const s = activeS(), show = !!s && ui.view === 'hoy';
@@ -1851,6 +1857,16 @@ function setsTxt(sets){ const g = []; for(const st of sets){ const t = setTxt(st
 const volTxt = ex => { const v = exStats(ex).vol; return v ? `vol ${fw(v)}` : ''; };
 const NOTE_CHIPS = ['UNI', 'H', 'Agarre abierto', 'Agarre cerrado', 'Pausa', 'Lento', 'Asiento'];
 const SESSION_CHIPS = ['Dormí bien', 'Dormí poco', 'Comí bien', 'Con prisa', 'Molestia', 'Mucha energía'];
+/* lo extra (notas, vez anterior, técnica, accesos) va minimizado: una línea con lo esencial que se abre al tocarla */
+function exSummary(s, ex){
+  const out = [], p = ex.name.trim() ? prevExercise(s, ex.name) : null;
+  if(p && SBLE && stalled(s, ex.name)) out.push('<b class="down">Estancado</b>');
+  else if(p && suggestion(s, ex, p)) out.push('<b class="up">↑ Sube peso</b>');
+  if(ex.note.trim()) out.push(`<b>${esc(ex.note.trim())}</b>`);
+  if(p) out.push(`<span class="num">${esc(setsTxt(validSets(p.ex)))}</span>`);
+  return out.join(' · ') || 'Notas y opciones';
+}
+const syncSummary = (s, ex) => { const e = document.querySelector(`[data-sum="${ex.id}"]`); if(e) e.innerHTML = exSummary(s, ex); };
 function exCard(s, ex, i, n, mode, next){
   const live = mode === 'live';
   const doneBtn = live ? `<button class="done-btn" data-act="done" data-ex="${ex.id}" aria-pressed="${!!ex.done}" aria-label="${ex.done ? 'Marcar como pendiente' : 'Marcar como hecho'}">${ICON.check}</button>` : '';
@@ -1879,10 +1895,13 @@ function exCard(s, ex, i, n, mode, next){
       ${live ? `<span class="pr live-pr" data-pr="${ex.id}" ${pr ? '' : 'hidden'}>★ Récord</span>` : ''}
       ${doneBtn}
     </div>
+    <button class="ex-more" data-act="ex-more" data-ex="${ex.id}" aria-expanded="${ui.more.has(ex.id)}" aria-controls="x-${ex.id}"><span class="ex-sum" data-sum="${ex.id}">${exSummary(s, ex)}</span>${ICON.down}</button>
+    <div class="ex-extra" id="x-${ex.id}" ${ui.more.has(ex.id) ? '' : 'hidden'}>
     <div class="ex-note"><input class="inp" placeholder="Notas: UNI, H12, agarre…" value="${esc(ex.note)}" data-f="note" data-ex="${ex.id}" aria-label="Notas del ejercicio">
       <div class="note-chips">${NOTE_CHIPS.map(c => `<button type="button" class="chip-b" data-chip="${esc(c)}" data-ex="${ex.id}">${esc(c)}</button>`).join('')}</div></div>
     <div class="hint" data-hint="${ex.id}">${hintHTML(s, ex)}</div>
     ${exTools(s, ex, live)}
+    </div>
     <div class="sets">
       <div class="set-row head ${live ? 'lv' : ''}"><span></span><span style="text-align:center">Reps</span><span></span><span style="text-align:center">Peso</span><span style="text-align:center">${live ? 'Un.' : 'Unidad'}</span><span></span>${live ? '<span style="text-align:center">Hecha</span>' : ''}</div>
       ${ex.sets.map((st, j) => setRow(ex, st, j, live)).join('')}
@@ -2584,6 +2603,7 @@ function exportCSV(){
 }
 const NEWS = [
   ['Serie por serie, a tu ritmo y con tus colores', [
+    'Ejercicios más compactos: notas, vez anterior, técnica y accesos quedan en una línea; tócala para abrirlos',
     'Marca cada serie con su palomita: al completar todas, el ejercicio se cierra solo. El botón grande sigue marcando todo de una vez',
     'Si terminas con series sin marcar, eliges guardar solo las que hiciste o todas; tu rutina conserva todas sus series',
     'Descanso libre: de 5 segundos a 60 minutos, para todos o propio de cada ejercicio (toca el reloj)',
@@ -2773,6 +2793,8 @@ document.addEventListener('click', e => {
     case 'pending-only': ui.pendingOnly = !ui.pendingOnly; render(); break;
     case 'use-prev': { const p = prevExercise(s, ex.name); if(!p) break; const snap = JSON.stringify(db); ex.sets = validSets(p.ex).map(st => ({...st})); touch(s); saveNow(); render(); toastUndo('Números de la vez anterior cargados', snap); break; }
     case 'energy': { const v = +b.dataset.v; const cur = currentS(); if(!cur) break; cur.energy = cur.energy === v ? undefined : v; touch(cur); saveNow(); document.querySelectorAll('[data-act="energy"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === cur.energy))); buzz(6); break; }
+    case 'ex-more': { const on = !ui.more.has(ex.id); ui.more[on ? 'add' : 'delete'](ex.id); b.setAttribute('aria-expanded', String(on)); document.getElementById(`x-${ex.id}`).hidden = !on; break; }
+    case 'rest-cue': ui.cue = !ui.cue; renderLivebar(); break;
     case 'rest-start': buzz(8); startRest(); break;
     case 'rest-add': buzz(6); addRest(15); break;
     case 'rest-sub': buzz(6); addRest(-15); break;
@@ -2923,7 +2945,7 @@ document.addEventListener('input', e => {
   }
   const [s, ex] = findEx(el.dataset.ex); if(!ex) return;
   if(f === 'name'){ ex.name = el.value; }
-  else if(f === 'note'){ ex.note = el.value; }
+  else if(f === 'note'){ ex.note = el.value; syncSummary(s, ex); }
   else { const st = ex.sets[+el.dataset.i]; if(st) st[f] = el.value; }
   touch(s); save();
   if(f === 'reps' || f === 'w'){
@@ -2934,7 +2956,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if(el.dataset.f === 'name'){ const [s, ex] = findEx(el.dataset.ex); const h = document.querySelector(`[data-hint="${ex.id}"]`); if(h) h.innerHTML = hintHTML(s, ex); }
+  if(el.dataset.f === 'name'){ const [s, ex] = findEx(el.dataset.ex); const h = document.querySelector(`[data-hint="${ex.id}"]`); if(h) h.innerHTML = hintHTML(s, ex); syncSummary(s, ex); }
   if(el.dataset.f === 'reps' && el.value.trim()){ const [s, ex] = findEx(el.dataset.ex), i = +el.dataset.i; if(s && s.id === db.active && ui.view === 'hoy' && !ex.sets[i]?.ok && !restOff(ex)) autoRest(ex, i); }
   if(el.dataset.f === 's-end' || el.dataset.f === 's-start' || el.dataset.f === 's-date'){ if(ui.view === 'sesion') render(); }
 });
