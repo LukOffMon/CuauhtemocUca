@@ -25,7 +25,7 @@
 /* Layout: columna única pensada para el teléfono en el gym; barra de pestañas abajo, tarjetas por ejercicio. */
 :root{
   --bg:#100a24; --surface:#1a1236; --surface-2:#251a4a; --line:#35295f; --fg:#f7f4ff; --muted:#a99fcb;
-  --accent:#ffd447; --accent-2:#a77bff; --ink:#1d1300; --good:#4cd496; --same:#a99fcb; --bad:#ff7a8a; --new:#7fb2ff;
+  --accent:#ffd447; --accent-2:#a77bff; --link:#ffd447; --accent-2t:#b48fff; --on-2:#14101f; --ink:#1d1300; --good:#4cd496; --same:#a99fcb; --bad:#ff7a8a; --new:#7fb2ff;
   --display:'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
   --body:'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -78,7 +78,7 @@ main{max-width:760px;margin:0 auto;padding-block:16px calc(96px + env(safe-area-
 .tab{background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;
   color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.02em}
 .tab svg{width:22px;height:22px}
-.tab[aria-current="page"]{color:var(--accent)}
+.tab[aria-current="page"]{color:var(--link)}
 
 /* Piezas */
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -125,7 +125,7 @@ textarea.inp{resize:vertical;min-height:64px}
 
 .ex{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .ex-head{display:flex;gap:8px;align-items:flex-start;padding:12px 12px 6px 14px}
-.ex-num{font:800 22px/44px var(--display);color:var(--accent);min-width:22px}
+.ex-num{font:800 22px/44px var(--display);color:var(--link);min-width:22px}
 .ex-name{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:9px 0 7px;
   font:700 18px/1.25 var(--body);min-height:44px;resize:none;overflow:hidden;field-sizing:content;display:block}
 .ex-name:focus{outline:none;border-bottom-color:var(--accent)}
@@ -145,15 +145,16 @@ textarea.inp{resize:vertical;min-height:64px}
   background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
 .livebar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding-block:8px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.rest-next{max-width:760px;margin:-2px auto 0;padding:0 16px 2px;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rest-next b{color:var(--accent)}
-.rest-cue{max-width:760px;margin:-2px auto 0;padding:0 16px 8px;font-size:12.5px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rest-cue b{color:var(--accent)}
+.rest-next{max-width:760px;margin:-2px auto 0;padding:0 16px 2px;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rest-next b{color:var(--link)}
+.rest-cue{max-width:760px;margin:-2px auto 0;padding:0 16px 8px;font-size:12.5px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rest-cue b{color:var(--link)}
 .livebar .tm{font:700 18px var(--mono);font-variant-numeric:tabular-nums}
 .livebar .pg{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:600}
 .livebar .bar{height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .livebar .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:9px;transition:width .3s}
 .livebar .btn{min-height:42px;padding:8px 14px}
-body.is-live main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-body.is-live .toast{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+body.is-live main{padding-bottom:calc(86px + var(--barh,64px) + env(safe-area-inset-bottom,0px))}
+body.is-live .toast{bottom:calc(74px + var(--barh,64px) + env(safe-area-inset-bottom,0px))}
+body.typing.is-live main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .hint{padding:0 14px 8px 44px;font-size:12.5px;color:var(--muted);min-height:4px}
 .hint b{color:var(--fg);font-weight:600}
 .sets{padding:4px 12px 12px}
@@ -165,10 +166,10 @@ body.is-live .toast{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .set-row .inp:disabled{opacity:.45}
 .unit{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font:700 13px var(--mono);
   text-transform:uppercase;padding:0}
-.unit[data-u="kg"]{color:var(--accent)}
+.unit[data-u="kg"]{color:var(--link)}
 .unit[data-u="lb"]{color:var(--new)}
 .unit[data-u="indf"]{color:var(--muted)}
-.unit[data-u="pl"]{color:var(--accent-2)}
+.unit[data-u="pl"]{color:var(--accent-2t)}
 .ex-foot{display:flex;gap:4px;padding:0 8px 10px 12px;align-items:center}
 .ex-foot .spacer{flex:1}
 .ex-note{padding:0 12px 6px 44px}
@@ -182,7 +183,7 @@ body.is-live .toast{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .routine .s{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
 .routine .acts{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
 .tagline{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border-radius:999px;padding:3px 9px}
+  color:var(--accent-2t);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border-radius:999px;padding:3px 9px}
 .netpill{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;
   border:1px solid var(--line);color:var(--muted)}
 
@@ -341,10 +342,10 @@ html{scroll-padding-top:calc(var(--toph,57px) + 58px);scroll-padding-bottom:calc
 .chip-b[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .vol{font-size:11.5px;color:var(--muted);padding-left:6px;white-space:nowrap}
 .hint .sug{color:var(--good);font-weight:600;margin-top:3px}
-.link{background:none;border:0;padding:2px 0;color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.link{background:none;border:0;padding:2px 0;color:var(--link);font-weight:700;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
 button.set-i{background:none;border:1px solid transparent;border-radius:8px;min-height:46px;padding:0;width:100%}
 .set-row.t-c button.set-i{color:var(--new);border-color:color-mix(in srgb,var(--new) 40%,transparent)}
-.set-row.t-d button.set-i{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
+.set-row.t-d button.set-i{color:var(--accent-2t);border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
 .set-row.t-f button.set-i{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
 .set-row.t-c .inp{opacity:.75}
 .live-pr{align-self:center;flex:none}
@@ -362,7 +363,7 @@ button.set-i{background:none;border:1px solid transparent;border-radius:8px;min-
 .seg.wide.tri{grid-template-columns:1fr 1fr 1fr}
 .prog{width:100%;text-align:left}
 @media (hover:hover){.prog:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
-.rec{color:var(--accent);font-weight:700;white-space:nowrap}
+.rec{color:var(--link);font-weight:700;white-space:nowrap}
 .reo{display:flex;flex-direction:column;gap:4px}
 .reo-row{display:grid;grid-template-columns:28px minmax(0,1fr) repeat(4,36px);align-items:center;gap:2px;padding:4px 0;border-bottom:1px solid var(--line)}
 .reo-row .ex-num{font-size:18px;line-height:1}
@@ -412,6 +413,79 @@ table.tb td.low{color:var(--bad);font-weight:800}
 input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){#app.enter>*,.toast,.sheet,.sheet-wrap,.ex.just-done,.pr.pop,.pr-burst,.done-btn svg{animation:none!important}}
 
+/* ===== 3.20: series una por una, descanso a tu gusto, compartir y pulido visual ===== */
+:root{--r:16px;--lift:0 1px 0 color-mix(in srgb,var(--fg) 5%,transparent) inset,0 10px 24px -18px rgba(0,0,0,.65)}
+.card,.ex,.routine,.hist-item,.prog{box-shadow:var(--lift)}
+.ex.next{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 14px 34px -22px var(--accent)}
+/* textura del fondo según la familia del tema */
+html[data-fx="glow"] body::after,html[data-fx="light"] body::after{display:none}
+html[data-fx="glow"] body::before{background:radial-gradient(80% 42% at 50% -6%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 72%),radial-gradient(70% 46% at 0% 100%,color-mix(in srgb,var(--accent-2) 14%,transparent),transparent 70%)}
+html[data-fx="grid"] body::after{opacity:1;background-image:linear-gradient(color-mix(in srgb,var(--fg) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--fg) 4%,transparent) 1px,transparent 1px);background-size:32px 32px}
+html[data-fx="light"]{--lift:0 1px 2px color-mix(in srgb,var(--fg) 8%,transparent),0 10px 24px -20px color-mix(in srgb,var(--fg) 45%,transparent)}
+/* guardado: una línea bajo el encabezado, ya no tapa botones */
+.saved{right:0;left:0;top:auto;bottom:-1px;height:2px;padding:0;border:0;border-radius:0;font-size:0;background:var(--good);transform:scaleX(0);transform-origin:left;transition:opacity .4s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.saved.on{transform:scaleX(1)}
+/* pestañas */
+.tabs{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tab svg{box-sizing:content-box;padding:3px 16px;border-radius:999px;transition:background .2s}
+.tab{padding:7px 4px 9px;gap:2px}
+.tab[aria-current="page"] svg{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.tab.live::after{top:6px}
+/* inicio */
+.goal{flex-direction:row;align-items:center;gap:14px;font-size:14px;line-height:1.35}
+.ring-g{width:72px;height:72px;flex:none}
+.ring-g circle{fill:none;stroke:color-mix(in srgb,var(--fg) 12%,transparent);stroke-width:7}
+.ring-g .v{stroke:var(--accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.ring-g text{font:700 17px var(--mono);fill:var(--fg)}
+.hero-acts{display:flex;gap:8px;flex-wrap:wrap}.hero-acts .btn{flex:1 1 90px;padding-inline:10px;background:color-mix(in srgb,var(--surface-2) 70%,transparent)}
+.day.miss{background:none;border-color:var(--line)}.day.miss .n{color:var(--muted)}.day.miss .mins{color:color-mix(in srgb,var(--bad) 75%,var(--muted))}
+/* series */
+.set-row.lv{grid-template-columns:22px minmax(0,1fr) 10px minmax(0,1.3fr) 46px 26px 44px;gap:5px}
+.set-row.lv:not(.head){border-radius:12px;transition:background .2s}
+.set-ok{width:44px;height:46px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--fg) 26%,var(--line));background:none;display:grid;place-items:center;color:color-mix(in srgb,var(--muted) 60%,transparent);padding:0}
+.set-ok svg{width:20px;height:20px}
+.set-ok[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#06210f}
+.set-ok[aria-pressed="true"] svg{animation:checkPop .3s cubic-bezier(.2,1.6,.4,1)}
+.set-row.ok{background:color-mix(in srgb,var(--good) 11%,transparent)}
+.set-row.ok .inp{border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
+.set-row.ok .set-i{color:var(--good)}
+.set-row.lv .icon-btn{width:26px}
+@media (max-width:360px){.set-row.lv{grid-template-columns:18px minmax(0,1fr) minmax(0,1.3fr) 38px 22px 40px;gap:4px}.set-row.lv .set-x,.set-row.lv.head span:nth-child(3){display:none}.set-row.lv .inp{font-size:16px;padding:6px 2px}.set-row.lv .icon-btn{width:22px}.set-ok{width:40px}}
+/* accesos del ejercicio: una sola fila que se desliza */
+.ex-links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -14px 0 0;padding:2px 14px 2px 0}
+.ex-links::-webkit-scrollbar{display:none}
+.ex-links .link{flex:none;display:inline-flex;align-items:center;gap:5px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;min-height:34px;background:var(--surface-2)}
+.ex-links svg{width:15px;height:15px}
+/* descanso */
+.rest-row{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;padding:0 max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.rest-row .btn{padding:8px 11px;font:700 14px var(--mono)}.rest-row .btn:last-child{font-family:var(--body)}
+.rest-time{position:relative;overflow:hidden;border:0;border-radius:11px;background:var(--surface-2);color:var(--fg);min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font:700 20px var(--mono)}
+.rest-time i{position:absolute;inset:0;background:color-mix(in srgb,var(--accent-2) 42%,var(--surface-2));transform-origin:left;transition:transform .5s linear}
+.rest-time span,.rest-time small{position:relative}.rest-time small{font:600 11.5px var(--body)}
+.rest-pick{display:flex;align-items:center;justify-content:center;gap:12px}.rest-pick .btn{min-height:56px;font:700 16px var(--mono)}
+.rest-in{display:flex;align-items:center;gap:6px;font:700 34px var(--mono)}.rest-in .inp{width:74px;min-height:64px;text-align:center;font:700 32px var(--mono);padding:4px}
+.chip-b.num{font-family:var(--mono)}
+/* compartir e importar */
+.share-list{display:flex;flex-direction:column;gap:8px}.share-list .btn{min-height:50px}
+.file-card{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.file-card b{display:block;font-size:13px;overflow-wrap:anywhere}.file-card small{color:var(--muted);font-size:12.5px}
+.file-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--ink)}.file-ic svg{width:22px;height:22px}
+.imp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.imp-list li{display:flex;gap:10px;align-items:center}.imp-list .chip{min-width:34px;justify-content:center}
+.imp-ex{margin:0;padding:10px 12px 10px 34px;background:var(--surface-2);border-radius:12px;font-size:13.5px;line-height:1.7;max-height:34vh;overflow:auto}
+/* temas */
+.sheet .themes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.sheet .themes.one{grid-template-columns:1fr}
+.sheet .theme{border-color:var(--line);border-radius:14px}.sheet .theme[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.theme .sw{height:62px;padding:9px;align-items:stretch;position:relative}
+.theme .mc{display:flex;flex-direction:column;gap:4px;flex:1;max-width:120px;border:1px solid;border-radius:8px;padding:6px}
+.theme .mc i{height:4px;width:auto;border-radius:9px}.theme .mc span{height:12px;border-radius:5px;margin-top:auto}
+.theme em{position:absolute;right:5px;top:5px;width:12px;height:12px;border-radius:50%}
+.theme .nm{padding:7px 8px;font-size:12.5px}
+.theme-now{display:flex;align-items:center;gap:14px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px}
+.theme-now b,.theme-now small{display:block}.theme-now small{color:var(--muted)}
+.dots{display:flex}.dots i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);margin-left:-9px}.dots i:first-child{margin-left:0}
+@media (max-width:360px){.brand b{display:none}.seg{max-width:100%}.seg button{flex:1 1 auto;padding-inline:8px}.seg.energy button{min-width:0}.rest-row .btn{padding-inline:8px}.rest-pick{gap:6px}.rest-pick .btn{padding-inline:9px}.rest-in .inp{width:62px;font-size:28px}}
+@media (prefers-reduced-motion:reduce){.set-ok svg,.rest-time i,.saved{animation:none!important;transition:none!important}}
+
 /* Pantalla de entrada: nebulosa Astra (~1 s). Solo transform y opacity: fluida en cualquier teléfono. */
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0c0720;overflow:hidden;
   transition:opacity .38s ease, visibility .38s}
@@ -437,7 +511,7 @@ input[type="search"].inp{-webkit-appearance:none;appearance:none}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .ring{animation:none}}
 .figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new);--fig-bg:var(--surface)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}.photos figure{margin:0;position:relative}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--surface-2)}.photos figcaption{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
-.cu-slot{flex:none;margin-left:6px;display:inline-flex}.top-in .xlink+.xlink{margin-left:4px}.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
+.cu-slot{flex:none;margin-left:6px;display:inline-flex}.top-in .xlink+.xlink{margin-left:4px}.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--link);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
 @media (max-width:440px){.top-in .hello{display:none}.top-in .xlink{padding:5px 8px;font-size:11.5px;margin-left:4px}.top-in .xlink:first-of-type{margin-left:auto}.top-in .cu-pill{padding:5px 8px;font-size:11.5px;max-width:92px;overflow:hidden;text-overflow:ellipsis}.brand b{font-size:clamp(18px,5.2vw,22px)}}
 </style>
 </head>
@@ -475,7 +549,7 @@ window.__t0 = performance.now();</script>
   <button class="tab" data-act="nav" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </div></nav>
 
-<input type="file" id="file" hidden aria-hidden="true" tabindex="-1" accept=".hiks,.txt,.json,text/plain,application/json">
+<input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
 <script src="../sbl-tree/engine.js?v=12"></script>
 <script src="../sbl-tree/figures.js?v=5"></script>
@@ -499,12 +573,39 @@ const THEMES = {
   aurora:  {name:'Aurora',      dark:1, bg:'#0b120e', surface:'#121c16', surface2:'#19261e', line:'#26372d', fg:'#e8f3ec', muted:'#8aa595', accent:'#7ee08f', accent2:'#c49bff', ink:'#082311'},
   nebulosa:{name:'Nebulosa',    dark:1, bg:'#120d16', surface:'#1b1421', surface2:'#251c2d', line:'#372a42', fg:'#f2eaf6', muted:'#a493b0', accent:'#ff7ab8', accent2:'#9d8cff', ink:'#2a0718'},
   lunar:   {name:'Lunar',       dark:0, bg:'#f3f4f8', surface:'#ffffff', surface2:'#eceef4', line:'#d9dce6', fg:'#151925', muted:'#646c80', accent:'#3b5bdb', accent2:'#7048e8', ink:'#ffffff'},
-  solar:   {name:'Solar',       dark:0, bg:'#f8f5ef', surface:'#ffffff', surface2:'#f0ebe1', line:'#e2dacb', fg:'#221b10', muted:'#7a6f5c', accent:'#d9480f', accent2:'#7048e8', ink:'#ffffff'},
+  solar:   {name:'Solar',       dark:0, bg:'#f8f5ef', surface:'#ffffff', surface2:'#f0ebe1', line:'#e2dacb', fg:'#221b10', muted:'#675d4b', accent:'#bf3d09', accent2:'#7048e8', ink:'#ffffff'},
+  eclipse: {name:'Eclipse', dark:1, bg:'#000000', surface:'#0e0e10', surface2:'#1a1a1e', line:'#2c2c32', fg:'#f5f5f7', muted:'#9a9aa3', accent:'#ff9f43', accent2:'#8ea2ff', ink:'#1f1000'},
+  galaxia: {name:'Galaxia', dark:1, bg:'#0a0b1e', surface:'#14162f', surface2:'#1e2145', line:'#2f3364', fg:'#eef0ff', muted:'#9ba1cf', accent:'#ff8fd0', accent2:'#7ea6ff', ink:'#2b0a1e'},
+  cometa: {name:'Cometa', dark:1, bg:'#0b1220', surface:'#131d30', surface2:'#1c2942', line:'#2c3d5e', fg:'#eaf1fb', muted:'#8fa3c2', accent:'#ff9d5c', accent2:'#62c6ff', ink:'#2a1000'},
+  marte: {name:'Marte', dark:1, bg:'#170b08', surface:'#24130e', surface2:'#321c15', line:'#4c2c22', fg:'#fbeee8', muted:'#bf9b8d', accent:'#ff8a5c', accent2:'#f2c48d', ink:'#2b0d00'},
+  abismo: {name:'Abismo', dark:1, bg:'#04141c', surface:'#0a202b', surface2:'#10303f', line:'#1b4557', fg:'#e3f5fa', muted:'#7fa9b8', accent:'#4fe3c1', accent2:'#58b4ff', ink:'#00251d'},
+  glaciar: {name:'Glaciar', dark:1, bg:'#0c151b', surface:'#15222b', surface2:'#1f303c', line:'#304756', fg:'#eef7fb', muted:'#96afbd', accent:'#a5e4ff', accent2:'#c3b5ff', ink:'#05222e'},
+  bosque: {name:'Bosque', dark:1, bg:'#0c130b', surface:'#162013', surface2:'#202e1c', line:'#33452c', fg:'#eff5ea', muted:'#9cb091', accent:'#f0c35a', accent2:'#8fd07a', ink:'#261a00'},
+  jade: {name:'Jade', dark:1, bg:'#07140f', surface:'#0f2219', surface2:'#173125', line:'#254838', fg:'#e6f7ee', muted:'#86ae9b', accent:'#45dba0', accent2:'#e4c56a', ink:'#00261a'},
+  vino: {name:'Vino', dark:1, bg:'#160910', surface:'#24111b', surface2:'#331a27', line:'#4e293c', fg:'#faecf2', muted:'#bf96a8', accent:'#ff9fb2', accent2:'#e0b070', ink:'#300813'},
+  cacao: {name:'Cacao', dark:1, bg:'#140f0b', surface:'#211913', surface2:'#2e241c', line:'#463729', fg:'#f7efe6', muted:'#b3a08d', accent:'#e9b985', accent2:'#c79bff', ink:'#271706'},
+  neon: {name:'Neón', dark:1, bg:'#08090a', surface:'#121416', surface2:'#1c1f22', line:'#2f3438', fg:'#f4f7f5', muted:'#98a19c', accent:'#c6ff3d', accent2:'#3de8ff', ink:'#162000'},
+  synthwave: {name:'Synthwave', dark:1, bg:'#150726', surface:'#220f3b', surface2:'#311853', line:'#4c2878', fg:'#fdeeff', muted:'#b897d4', accent:'#ff6ec7', accent2:'#3fe0ff', ink:'#330020'},
+  terminal: {name:'Terminal', dark:1, bg:'#050a06', surface:'#0c140e', surface2:'#132018', line:'#21382a', fg:'#d6f7dc', muted:'#7ba486', accent:'#52f27a', accent2:'#f2d552', ink:'#00210a'},
+  carbono: {name:'Carbono', dark:1, bg:'#111213', surface:'#1b1c1e', surface2:'#272a2c', line:'#3b3f42', fg:'#f1f2f3', muted:'#a0a5a9', accent:'#ff7b72', accent2:'#79c0ff', ink:'#2b0503'},
+  hierro: {name:'Hierro', dark:1, bg:'#12161a', surface:'#1c2228', surface2:'#283038', line:'#3c4650', fg:'#edf1f4', muted:'#9aa7b2', accent:'#ffd60a', accent2:'#8fb7d9', ink:'#1f1900'},
+  papel: {name:'Papel', dark:0, bg:'#f6f1e6', surface:'#fffdf7', surface2:'#efe7d6', line:'#dccfb7', fg:'#2a2419', muted:'#6f6350', accent:'#9c4a1a', accent2:'#2f6f73', ink:'#ffffff'},
+  menta: {name:'Menta', dark:0, bg:'#eef8f3', surface:'#ffffff', surface2:'#e0f1e8', line:'#c5e0d3', fg:'#10261c', muted:'#557063', accent:'#0b7a55', accent2:'#5b57c9', ink:'#ffffff'},
+  cielo: {name:'Cielo', dark:0, bg:'#eef6fd', surface:'#ffffff', surface2:'#dfedf9', line:'#c3daee', fg:'#0f2233', muted:'#52687c', accent:'#0a68b8', accent2:'#b0541a', ink:'#ffffff'},
+  lavanda: {name:'Lavanda', dark:0, bg:'#f5f2fc', surface:'#ffffff', surface2:'#ebe5f8', line:'#d7cdee', fg:'#221a38', muted:'#6a6085', accent:'#7347c0', accent2:'#b83a78', ink:'#ffffff'},
+  sakura: {name:'Sakura', dark:0, bg:'#fdf2f5', surface:'#ffffff', surface2:'#fbe4ea', line:'#f0cad5', fg:'#331620', muted:'#7d5a66', accent:'#b92e5d', accent2:'#7a55b8', ink:'#ffffff'},
 };
 
+/* cómo se agrupan en el selector y qué textura lleva el fondo de cada familia */
+const THEME_SETS = [
+  ['Espacio', 'stars', ['astra', 'supernova', 'nocturno', 'orbita', 'nebulosa', 'eclipse', 'galaxia', 'cometa', 'marte']],
+  ['Naturaleza', 'glow', ['aurora', 'brasa', 'abismo', 'glaciar', 'bosque', 'jade', 'vino', 'cacao']],
+  ['Neón y acero', 'grid', ['neon', 'synthwave', 'terminal', 'carbono', 'hierro']],
+  ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
+];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '3.19.0';
-function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[]}; }
+const APP_VERSION = '3.20.0';
+function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
    (sin sesiones ligadas a ella y sin ediciones), se quita; si ya la usaste, se queda tal cual. */
@@ -525,6 +626,8 @@ function sanitize(d){
   if(d.active && !d.sessions.some(x => x.id === d.active)) d.active = null;
   return d;
 }
+/* descanso propio por ejercicio: nombre normalizado → segundos (0 = sin descanso) */
+function cleanRestBy(m){ const out = {}; if(m && typeof m === 'object' && !Array.isArray(m)) for(const [k, v] of Object.entries(m)) if(k && k !== '__proto__' && Number.isFinite(+v) && v !== null) out[k] = Math.max(0, Math.min(3600, Math.round(+v))); return out; }
 function normalize(d){
   if(!d || !Array.isArray(d.sessions)) return null;
   d.profile = Object.assign(blankDB().profile, d.profile||{});
@@ -534,6 +637,7 @@ function normalize(d){
   d.body = Array.isArray(d.body) ? d.body : [];
   d.trash = (Array.isArray(d.trash) ? d.trash : []).filter(t => t && t.item && Date.now() - (t.at||0) < 30*864e5);
   d.measures = Array.isArray(d.measures) ? d.measures : [];
+  d.restBy = cleanRestBy(d.restBy);
   d.unavail = d.unavail && Array.isArray(d.unavail.list) ? {at: +d.unavail.at || 0, list: d.unavail.list.map(String).filter(Boolean).slice(0, 300)} : {at: 0, list: []};
   return dropUnusedLegacyBase(sanitize(d));
 }
@@ -807,42 +911,56 @@ function trend(a, b){ if(!b && !a) return ['flat','sin cambios']; if(a > b*1.02 
 
 /* ================= Formato .hiks ================= */
 const oneLine = s => String(s||'').replace(/\s*\n\s*/g, ' ').trim();
-function toHiks(list){
-  const out = [
+/* Los datos que no se ven en el texto (rutina ligada, energía, músculo…) viajan en comentarios "#@ {json}": quien edita el
+   archivo los puede ignorar y las versiones anteriores de la app los saltan. opt.meta === false los omite (copiar como texto, enlace).
+   "_" = dato sin llenar: "8 x _ kg" conserva la unidad de una serie sin peso. */
+const pickDef = (o, keys) => { const r = {}; for(const k of keys) if(o[k] !== undefined && o[k] !== null && o[k] !== '') r[k] = o[k]; return r; };
+const metaLine = (o, keys) => { const m = pickDef(o, keys); return Object.keys(m).length ? [`#@ ${JSON.stringify(m)}`] : []; };
+const S_META = ['routineId', 'routineNote', 'energy', 'finishedAt', 'freq'], R_META = ['sbl', 'editedAt'], E_META = ['m', 't', 'rx', 'plan'];
+function toHiks(list, opt = {}){
+  const meta = opt.meta !== false;
+  const out = meta ? [
     '#ASTRA-HIKS 1',
     "# Bitácora de Astra Hik's. Edita este archivo con cualquier editor de texto y vuelve a importarlo.",
     '# Cada serie: repeticiones x peso unidad   (unidad: kg, lb, pl = placas, o indf)',
-    '#   10 x 60 kg      8 x 135 lb      8 x 6 pl      12 x indf',
+    '#   10 x 60 kg      8 x 135 lb      8 x 6 pl      12 x indf      8 x _ kg (peso por llenar)',
     '# "## Nombre" empieza un ejercicio, "> texto" es su nota (UNI, H12, agarre...) y "---" separa sesiones.',
-    '# Un bloque con "rutina: Nombre" en vez de "fecha:" es una rutina base.',
+    '# Un bloque con "rutina: Nombre" en vez de "fecha:" es una rutina base. Las líneas "#@" son datos de la app: no las edites.',
     ''
-  ];
+  ] : ['#ASTRA-HIKS 1', ''];
+  if(opt.extra) out.push(`#@todo ${JSON.stringify(opt.extra)}`, '');
   list.forEach((s, i) => {
     if(i) out.push('---', '');
-    if(s.isRoutine) out.push(`rutina: ${oneLine(s.name)}`);
+    if(s.isRoutine) out.push(`rutina: ${oneLine(s.name) || 'Rutina'}`);
     else out.push(`fecha: ${s.date}`, `inicio: ${s.start||''}`, `fin: ${s.end||''}`);
-    if(s.title) out.push(`titulo: ${oneLine(s.title)}`);
-    if(s.note) out.push(`nota: ${oneLine(s.note)}`);
-    out.push(`id: ${s.id}`, '');
+    if(!s.isRoutine && oneLine(s.title)) out.push(`titulo: ${oneLine(s.title)}`);
+    for(const l of String(s.note || '').split('\n')) if(l.trim()) out.push(`nota: ${l.trim()}`);
+    if(s.id) out.push(`id: ${s.id}`);
+    if(meta) out.push(...metaLine(s, s.isRoutine ? R_META : S_META));
+    out.push('');
     for(const ex of s.exercises){
       if(!ex.name.trim() && !validSets(ex).length) continue;
       out.push(`## ${oneLine(ex.name) || 'Ejercicio'}`);
-      if(ex.note) out.push(`> ${oneLine(ex.note)}`);
+      if(oneLine(ex.note)) out.push(`> ${oneLine(ex.note)}`);
+      if(meta) out.push(...metaLine(ex, E_META));
       validSets(ex).forEach((st, j) => {
-        const r = String(st.reps||'').trim() || '0';
-        out.push(`${j+1}. ${r} x ${st.u === 'indf' || !String(st.w).trim() ? 'indf' : `${String(st.w).trim()} ${st.u}`}${st.t ? ` [${st.t}]` : ''}`);
+        const w = oneLine(st.w).replace(/\s+/g, '');
+        out.push(`${j+1}. ${oneLine(st.reps).replace(/\s+/g, '') || '_'} x ${st.u === 'indf' ? 'indf' : `${w || '_'} ${st.u}`}${st.t ? ` [${st.t}]` : ''}`);
       });
       out.push('');
     }
   });
   return out.join('\n');
 }
+/* fecha real en AAAA-MM-DD o '' (no acepta 2026-13-45) */
+function validDate(y, m, d){ const t = new Date(+y, +m - 1, +d); return +y > 1900 && t.getMonth() === +m - 1 && t.getDate() === +d ? `${y}-${pad(m)}-${pad(d)}` : ''; }
 function parseDate(v){
-  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v); if(m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
-  m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v); if(m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  v = String(v ?? '').trim();
+  let m = /^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/.exec(v); if(m) return validDate(m[1], m[2], m[3]);
+  m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v); if(m) return validDate(m[3], m[2], m[1]);
   return '';
 }
-function parseTime(v){ const m = /^(\d{1,2})[:.h](\d{2})/.exec(v.trim()); return m ? `${pad(Math.min(23,+m[1]))}:${m[2]}` : ''; }
+function parseTime(v){ const m = /^(\d{1,2})[:.h](\d{2})(?:\s*([ap])\.?\s*m)?/i.exec(String(v ?? '').trim()); if(!m || +m[2] > 59 || +m[1] > 23) return ''; let h = +m[1]; if(m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); return `${pad(h)}:${m[2]}`; }
 const UNIT_RE = '(p\\s*lbs?|p\\s*kgs?|pl|placas?|p|kg|kgs|kilos?|lb|lbs|libras?)';
 function unitOf(t){ const uu = (t || '').toLowerCase(); return /^p/.test(uu) ? 'pl' : uu ? (/^l/.test(uu) ? 'lb' : 'kg') : (db.profile.unit === 'lb' ? 'lb' : 'kg'); }
 function parseSet(line){
@@ -852,7 +970,17 @@ function parseSet(line){
   if(st && t) st.t = t;
   return st;
 }
+/* varias series en una línea: "3x10 60 kg", "3 x 10 x 60 kg", "4x8 @ 135 lb" */
+function parseSets(line){
+  const l = line.replace(/^(\d+[.)]|[-*•])\s+/, '').trim();
+  const m = new RegExp('^(\\d{1,2})\\s*[x×*]\\s*(\\d{1,3})(?:\\s*reps?\\.?)?(?:\\s*(?:[x×*@]|con|de)\\s*|\\s+)(\\d+(?:[.,]\\d+)?)\\s*' + UNIT_RE + '$', 'i').exec(l);
+  if(m && +m[1] >= 1 && +m[1] <= 20) return Array.from({length: +m[1]}, () => ({reps: m[2], w: m[3].replace(',', '.'), u: unitOf(m[4])}));
+  const st = parseSet(line); return st ? [st] : [];
+}
 function parseSet0(line){
+  /* tal como lo escribe la app: "2. 8 x _ kg"; acepta reps y pesos escritos a mano ("8-10", "20+20") */
+  const own = /^\d+[.)]\s+(\S{1,12})\s+[x×*]\s+(?:(\S{1,12})\s+(kg|lb|pl)|(indf))$/i.exec(line.trim());
+  if(own && /\d|^_$/.test(own[1]) && (own[4] || /\d|^_$/.test(own[2]))) return {reps: own[1] === '_' ? '' : own[1], w: own[4] || own[2] === '_' ? '' : own[2].replace(',', '.'), u: own[4] ? 'indf' : own[3].toLowerCase()};
   const l = line.replace(/^(\d+[.)]|[-*])\s+/, '').trim();
   /* orden "peso x reps", como en "143Lb x 8" o "6PLb x 8" */
   const wf = new RegExp('^(\\d+(?:[.,]\\d+)?)\\s*' + UNIT_RE + '\\s*[x×*]\\s*(\\d+)$', 'i').exec(l);
@@ -868,42 +996,49 @@ function parseSet0(line){
   const u = unitOf(w[2]);
   return {reps, w:w[1].replace(',', '.'), u};
 }
+const readMeta = t => { try{ const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }catch(e){ return null; } };
+/* devuelve la lista de sesiones y rutinas; .bad = líneas que no se entendieron, .lost = bloques sin fecha válida, .extra = datos del respaldo */
 function fromHiks(text){
-  const sessions = []; let s = null, ex = null;
+  const sessions = [], bad = []; let s = null, ex = null, extra = null;
   const newS = () => { s = {id:'', date:'', start:'', end:'', title:'', note:'', exercises:[], finished:true}; sessions.push(s); ex = null; };
-  for(const raw of text.replace(/\r/g, '').split('\n')){
-    const line = raw.trim();
-    if(!line) continue;
-    if(/^-{3,}$/.test(line)){ s = null; ex = null; continue; }
-    if(line.startsWith('##')){ if(!s) newS(); ex = {id:uid(), name:line.replace(/^#+\s*/, ''), note:'', sets:[]}; s.exercises.push(ex); continue; }
-    if(line.startsWith('#')) continue;
+  const strict = /^\s*#ASTRA-HIKS/im.test(text); /* archivo de la app: lo que no se entiende se avisa, no se vuelve un ejercicio fantasma */
+  text.replace(/\r\n?/g, '\n').split('\n').forEach((raw, n) => {
+    const line = raw.replace(/[\u200b\u200e\u200f\ufeff]/g, '').replace(/\u00a0/g, ' ').trim();
+    if(!line) return;
+    if(/^(-{3,}|[–—][-–—]*)$/.test(line)){ s = null; ex = null; return; }
+    if(line.startsWith('##')){ if(!s) newS(); ex = {id:uid(), name:line.replace(/^#+\s*/, ''), note:'', sets:[]}; s.exercises.push(ex); return; }
+    if(line.startsWith('#@todo ')){ extra = readMeta(line.slice(7)); return; }
+    if(line.startsWith('#@')){ const m = readMeta(line.slice(2)); if(m && s) Object.assign(ex || s, pickDef(m, ex ? E_META : s.isRoutine ? R_META : S_META)); return; }
+    if(line.startsWith('#')) return;
     const kv = /^(fecha|rutina|inicio|fin|t[ií]tulo|nota|id)\s*:\s*(.*)$/i.exec(line);
     if(kv){
       const k = norm(kv[1]), v = kv[2].trim();
       if((k === 'fecha' || k === 'rutina') && (!s || ex || s.date || s.isRoutine)) newS();
-      if(k === 'rutina'){ s.isRoutine = true; s.name = v; continue; }
+      if(k === 'rutina'){ s.isRoutine = true; s.name = v; return; }
       if(!s) newS();
-      if(k === 'fecha') s.date = parseDate(v);
+      if(k === 'fecha'){ s.date = parseDate(v); if(!s.date) bad.push([n + 1, line]); }
       else if(k === 'inicio') s.start = parseTime(v);
       else if(k === 'fin') s.end = parseTime(v);
       else if(k === 'titulo') s.title = v;
-      else if(k === 'nota'){ if(ex) ex.note = v; else s.note = v; }
-      else if(k === 'id') s.id = v.replace(/[^\w-]/g, '');
-      continue;
+      else if(k === 'nota'){ const o = ex || s; o.note = o.note ? `${o.note}${ex ? ' ' : '\n'}${v}` : v; }
+      else if(k === 'id') s.id = safeId(v);
+      return;
     }
-    if(line.startsWith('>')){ const t = line.slice(1).trim(); if(ex) ex.note = ex.note ? `${ex.note} ${t}` : t; else if(s) s.note = s.note ? `${s.note} ${t}` : t; continue; }
-    const st = parseSet(line);
-    if(st){ if(ex) ex.sets.push(st); continue; }
+    if(line.startsWith('>')){ const t = line.slice(1).trim(); if(ex) ex.note = ex.note ? `${ex.note} ${t}` : t; else if(s) s.note = s.note ? `${s.note} ${t}` : t; return; }
+    const sts = parseSets(line);
+    if(sts.length){ if(ex) ex.sets.push(...sts); else bad.push([n + 1, line]); return; }
     /* texto libre: "• Nombre UNI H12" empieza un ejercicio; una línea suelta al inicio nombra la rutina */
-    if(/^[•·*]/.test(line) || (s && s.exercises.length && !/^[~>]/.test(line))){
+    if(/^[•·*]/.test(line) || (!strict && s && s.exercises.length && !/^[~>]/.test(line))){
       if(!s) newS();
-      const [name, note] = splitName(line.replace(/^[•·*]\s*/, ''));
-      ex = {id:uid(), name, note, sets:[]}; s.exercises.push(ex); continue;
+      const [name, note] = splitName(line.replace(/^([•·*]|\d+[.)])\s*/, ''));
+      ex = {id:uid(), name, note, sets:[]}; s.exercises.push(ex); return;
     }
+    if(strict){ bad.push([n + 1, line]); return; }
     if(!s){ newS(); s.isRoutine = true; s.name = line.replace(/[~<>]+/g, ' ').replace(/\s+/g, ' ').trim(); s.note = line; }
     else if(!s.exercises.length){ s.note = s.note ? `${s.note} ${line}` : line; }
-  }
-  return sessions.filter(x => (x.date || x.isRoutine) && x.exercises.length);
+  });
+  const ok = sessions.filter(x => (x.date || x.isRoutine) && (x.exercises.length || x.id));
+  return Object.assign(ok, {bad, extra, lost: sessions.filter(x => !ok.includes(x) && x.exercises.length).length});
 }
 /* separa marcas como UNI, H12, CUF o LigNeg del nombre y las pasa a la nota del ejercicio */
 function splitName(raw){
@@ -911,63 +1046,189 @@ function splitName(raw){
   for(const w of raw.trim().split(/\s+/)) (/^(UNI|H\d+[A-Z0-9]*|CUF|LigNeg|RIR\d*)$/i.test(w) ? tags : words).push(w);
   return [words.join(' ') || raw.trim(), tags.join(' · ')];
 }
+/* todo lo que llega de fuera pasa por aquí: solo campos conocidos, con ids, fechas y unidades válidas */
+const safeId = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 60);
+const cleanEx = e => ({id: safeId(e.id) || uid(), name: String(e.name ?? '').slice(0, 200), note: String(e.note ?? ''),
+  ...(e.m && /^[\w-]+$/.test(e.m) ? {m: e.m} : {}), ...(/^[csi]$/.test(e.t) ? {t: e.t} : {}), ...(safeId(e.rx) ? {rx: safeId(e.rx)} : {}), ...(e.plan > 0 && e.plan <= 20 ? {plan: Math.round(e.plan)} : {}),
+  sets: (Array.isArray(e.sets) ? e.sets : []).filter(st => st && typeof st === 'object').map(st => Object.assign({reps: String(st.reps ?? ''), w: String(st.w ?? ''), u: UNITS.includes(st.u) ? st.u : 'kg'}, SET_TYPES[st.t] ? {t: st.t} : {}))});
+const cleanExs = x => (Array.isArray(x.exercises) ? x.exercises : []).filter(e => e && typeof e === 'object').map(cleanEx);
 function cleanSession(x){
   return {
-    id: String(x.id||'') || uid(), date: x.date, start: x.start||'', end: x.end||'', title: x.title||'', note: x.note||'', finished: true,
-    ...(x.routineId ? {routineId: String(x.routineId)} : {}), ...(x.routineNote ? {routineNote: String(x.routineNote)} : {}),
-    ...(x.energy >= 1 && x.energy <= 5 ? {energy: +x.energy} : {}), ...(x.finishedAt ? {finishedAt: +x.finishedAt} : {}),
-    exercises: (x.exercises||[]).map(e => ({id: e.id || uid(), name: String(e.name||''), note: String(e.note||''),
-      sets: (e.sets||[]).map(st => Object.assign({reps: String(st.reps ?? ''), w: String(st.w ?? ''), u: UNITS.includes(st.u) ? st.u : 'kg'}, SET_TYPES[st.t] ? {t:st.t} : {}))}))
+    id: safeId(x.id) || uid(), date: parseDate(x.date), start: parseTime(x.start), end: parseTime(x.end), title: String(x.title || ''), note: String(x.note || ''), finished: true,
+    ...(safeId(x.routineId) ? {routineId: safeId(x.routineId)} : {}), ...(x.routineNote ? {routineNote: String(x.routineNote)} : {}),
+    ...(x.energy >= 1 && x.energy <= 5 ? {energy: Math.round(x.energy)} : {}), ...(+x.finishedAt > 0 ? {finishedAt: +x.finishedAt} : {}), ...(x.freq >= 1 && x.freq <= 7 ? {freq: Math.round(x.freq)} : {}),
+    exercises: cleanExs(x)
   };
 }
-function importRoutine(raw){
-  const x = cleanSession(raw);
-  const r = {id: raw.id || uid(), name: raw.name || 'Rutina', note: raw.note || '', exercises: x.exercises};
-  const i = db.routines.findIndex(o => o.id === r.id || norm(o.name) === norm(r.name));
-  if(i >= 0){ r.id = db.routines[i].id; db.routines[i] = r; return 'u'; }
-  db.routines.push(r); return 'a';
+const cleanRoutine = x => ({id: safeId(x.id) || uid(), name: String(x.name || 'Rutina').slice(0, 120), note: String(x.note || ''), ...(safeId(x.sbl) ? {sbl: safeId(x.sbl)} : {}), ...(+x.editedAt > 0 ? {editedAt: +x.editedAt} : {}), exercises: cleanExs(x)});
+/* peso corporal, medidas, notas de técnica, descansos y preferencias de un respaldo */
+function cleanExtra(j){
+  const arr = v => Array.isArray(v) ? v.filter(o => o && typeof o === 'object') : [], p = j.profile && typeof j.profile === 'object' ? j.profile : {}, base = blankDB().profile;
+  const tech = {}; if(j.tech && typeof j.tech === 'object') for(const [k, v] of Object.entries(j.tech)) if(k !== '__proto__' && typeof v === 'string' && v.trim()) tech[k] = v.slice(0, 300);
+  const profile = {}; for(const k of Object.keys(base)) if(typeof p[k] === typeof base[k]) profile[k] = p[k];
+  if(p.sbl && typeof p.sbl === 'object') profile.sbl = p.sbl;
+  if(profile.theme && profile.theme !== 'auto' && !THEMES[profile.theme]) delete profile.theme;
+  return {body: arr(j.body).filter(b => parseDate(b.date) && +b.kg > 0).map(b => ({date: parseDate(b.date), kg: +b.kg})),
+    measures: arr(j.measures).filter(m => parseDate(m.date) && +m.v > 0 && MEASURES.some(([k]) => k === m.k)).map(m => ({date: parseDate(m.date), k: m.k, v: +m.v})),
+    tech, restBy: cleanRestBy(j.restBy), profile, unavail: j.unavail && Array.isArray(j.unavail.list) ? j.unavail.list.map(String).filter(Boolean).slice(0, 300) : []};
 }
-function importSessions(list){
-  let added = 0, updated = 0, routines = 0;
-  for(const raw of list){
-    if(raw.isRoutine){ importRoutine(raw); routines++; continue; }
-    const x = cleanSession(raw);
-    if(db.active === x.id) continue;
-    const i = db.sessions.findIndex(s => s.id === x.id || (s.date === x.date && s.start && s.start === x.start && s.id !== db.active));
-    if(i >= 0){ x.id = db.sessions[i].id; db.sessions[i] = x; updated++; } else { db.sessions.push(x); added++; }
+/* lee lo que sea que hayas pegado, abierto o recibido (.hiks, .json o lista de notas) sin tocar tus datos */
+function readImport(txt){
+  txt = String(txt).replace(/^\ufeff/, '');
+  if(/^\s*[{[]/.test(txt)){
+    let j = JSON.parse(txt); if(Array.isArray(j)) j = {sessions: j};
+    const objs = v => Array.isArray(v) ? v.filter(o => o && typeof o === 'object') : [];
+    const ses = objs(j.sessions).filter(x => !(j.active && x.id === j.active && !x.finished)), ok = ses.filter(x => parseDate(x.date));
+    return {sessions: ok.map(cleanSession), routines: objs(j.routines).map(cleanRoutine), extra: cleanExtra(j), full: !!(j.profile || j.routines), bad: [], lost: ses.length - ok.length};
   }
-  saveNow();
-  return {added, updated, routines};
+  const l = fromHiks(txt);
+  return {sessions: l.filter(x => !x.isRoutine).map(x => ({...cleanSession(x), noId: !x.id})), routines: l.filter(x => x.isRoutine).map(x => ({...cleanRoutine(x), noId: !x.id})),
+    extra: l.extra ? cleanExtra(l.extra) : null, full: !!l.extra, bad: l.bad, lost: l.lost};
+}
+const contentSig = (x, isRoutine) => toHiks([{...x, id: '', isRoutine}], {meta: false});
+/* con qué registro tuyo coincide lo que llega. Un archivo con id solo coincide por id: la sesión de otra persona a la misma hora no pisa la tuya */
+const matchSession = x => db.sessions.find(o => o.id === x.id) || (x.noId ? db.sessions.find(o => o.date === x.date && o.start && o.start === x.start) : null);
+const matchRoutine = x => db.routines.find(o => o.id === x.id) || db.routines.find(o => norm(o.name) === norm(x.name));
+function importPlan(P){
+  const st = (x, o, r) => !o ? 'new' : contentSig(x, r) === contentSig(o, r) ? 'same' : 'diff';
+  const S = P.sessions.map(x => { const o = matchSession(x); return {x, o, st: st(x, o, false)}; }), T = P.routines.map(x => { const o = matchRoutine(x); return {x, o, st: st(x, o, true)}; });
+  const n = (l, k) => l.filter(i => i.st === k).length;
+  return {S, T, sNew: n(S, 'new'), sSame: n(S, 'same'), sDiff: n(S, 'diff'), rNew: n(T, 'new'), rSame: n(T, 'same'), rDiff: n(T, 'diff'),
+    foreign: T.some(i => i.st === 'diff' && !i.x.noId && i.o.id !== i.x.id)};
+}
+/* al actualizar se conserva lo que el archivo no trae (rutina ligada, músculo, ids) */
+function mergeExs(old, list){ const pool = [...old]; return list.map(e => { const i = pool.findIndex(b => norm(b.name) === norm(e.name)); if(i < 0) return e; const b = pool.splice(i, 1)[0]; return {...pickDef(b, ['m', 't', 'rx']), ...e, id: b.id}; }); }
+/* mode: 'update' (gana el archivo), 'keep' (gana lo tuyo; la rutina repetida entra como copia) */
+function applyImport(P, mode = 'update'){
+  const {S, T} = importPlan(P), out = {added: 0, updated: 0, routines: 0, ids: [], rids: []};
+  for(const {x: raw, o, st} of S){
+    const {noId, ...x} = raw;
+    if(!o){ db.sessions.push(x); out.added++; out.ids.push(x.id); continue; }
+    out.ids.push(o.id);
+    if(st === 'diff' && mode === 'update' && o.id !== db.active){ Object.assign(o, x, {id: o.id, exercises: mergeExs(o.exercises, x.exercises)}); out.updated++; }
+  }
+  for(const {x: raw, o, st} of T){
+    const {noId, ...x} = raw;
+    if(!o){ db.routines.push(x); out.routines++; out.rids.push(x.id); continue; }
+    if(st === 'same'){ out.rids.push(o.id); continue; }
+    if(mode === 'update'){ Object.assign(o, x, {id: o.id, exercises: mergeExs(o.exercises, x.exercises)}); out.routines++; out.rids.push(o.id); }
+    else if(o.id !== x.id || noId){ let n = 2; const free = t => !db.routines.some(r => norm(r.name) === norm(t)); while(!free(`${x.name} (${n})`)) n++; const c = {...x, id: uid(), name: `${x.name} (${n})`}; db.routines.push(c); out.routines++; out.rids.push(c.id); }
+    else out.rids.push(o.id);
+  }
+  const E = P.extra;
+  if(E){
+    const fresh = !hasContent(db) || (db.sessions.length === out.added && db.routines.length === out.routines);
+    for(const b of E.body) if(!db.body.some(x => x.date === b.date)) db.body.push(b);
+    for(const m of E.measures) if(!db.measures.some(x => x.date === m.date && x.k === m.k)) db.measures.push(m);
+    db.tech = {...E.tech, ...(db.tech || {})}; db.restBy = {...E.restBy, ...db.restBy};
+    if(!unavail().length && E.unavail.length) setUnavail(E.unavail);
+    if(fresh) db.profile = {...db.profile, ...E.profile, name: db.profile.name || E.profile.name || ''};
+    else if(!db.profile.name && E.profile.name) db.profile.name = E.profile.name;
+  }
+  sanitize(db); saveNow();
+  return out;
+}
+/* deja la app exactamente como el respaldo */
+function replaceAll(P){
+  const seen = db.seenVersion, bk = db.lastBackup, un = P.extra ? P.extra.unavail : [];
+  db = blankDB(); if(P.extra) Object.assign(db.profile, P.extra.profile);
+  db.seenVersion = seen; db.lastBackup = bk; db = normalize(db);
+  applyImport(P, 'update'); setUnavail(un); saveNow();
 }
 
 /* ================= Descargas ================= */
-/* En el celular abre "Compartir" (guardar en Archivos, WhatsApp, Drive…); si no se puede, descarga normal */
-async function deliver(name, blob, label){
-  try{
-    const file = new File([blob], name, {type: blob.type || 'application/octet-stream'});
-    if(matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:name});
-      toast(`${label} listo`); return;
-    }
-  }catch(e){ if(e && e.name === 'AbortError') return; }
-  download(name, blob); toast(`${label} descargado`);
+/* Compartir de verdad en cualquier teléfono:
+   - Android (Chrome) rechaza archivos .hiks y .json, así que se comparten como .hiks.txt / .json.txt (al importar da igual el nombre).
+   - "Compartir" exige un toque reciente: el archivo se prepara primero y se comparte al tocar el botón de esta ventana.
+   - Si el teléfono no deja, siempre queda guardar el archivo, el enlace o el texto. */
+function shareable(name, blob){
+  if(!navigator.share || !navigator.canShare || typeof File === 'undefined') return null;
+  const txt = /\.(hiks|json)$/i.test(name);
+  try{ const file = new File([blob], txt ? `${name}.txt` : name, {type: txt ? 'text/plain' : (blob.type || 'text/plain').split(';')[0]}); return navigator.canShare({files: [file]}) ? file : null; }catch(e){ return null; }
+}
+/* 'ok' | 'cancel' | 'fail' */
+async function tryShare(data){ try{ await navigator.share(data); return 'ok'; }catch(e){ if(e && e.name === 'AbortError') return 'cancel'; logError(`compartir: ${e && e.name} ${e && e.message}`); return 'fail'; } }
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; (document.querySelector('.sheet') || document.body).appendChild(ta);
+  ta.focus({preventScroll:true}); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
+}
+const fmtSize = b => b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b/1024)} KB` : `${(b/1048576).toFixed(1)} MB`;
+/* opt: {desc, text (para copiar), link (texto que viaja en el enlace), linkTitle, onDone} */
+function deliver(name, blob, label, opt = {}){
+  const file = shareable(name, blob);
+  if(!file && !opt.text){ download(name, blob); opt.onDone?.(); return toast(`${label} descargado`); }
+  const w = sheet(`<div class="row"><h2 class="h-sec">${esc(label)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="file-card"><span class="file-ic" aria-hidden="true">${ICON.pdf}</span><span style="min-width:0"><b class="num">${esc(name)}</b><small>${opt.desc ? esc(opt.desc) + ' · ' : ''}${fmtSize(blob.size)}</small></span></div>
+    <div class="share-list">
+      ${file ? `<button class="btn primary big" data-x="share">${ICON.share} Compartir archivo</button>` : ''}
+      ${opt.link ? `<button class="btn ${file ? '' : 'primary'}" data-x="link" disabled>${ICON.link} Compartir como enlace</button>` : ''}
+      <button class="btn ${file || opt.link ? '' : 'primary'}" data-x="save">${ICON.file} Guardar archivo</button>
+      ${opt.text ? `<button class="btn" data-x="copy">${ICON.copy} Copiar como texto</button>` : ''}
+    </div>
+    <p class="muted" style="margin:0;font-size:12.5px">${opt.link ? 'El enlace lleva los datos dentro: quien lo abra ve una vista previa y decide si lo agrega a su Astra. ' : ''}${/\.(hiks|json)$/.test(name) ? 'Para abrir el archivo: Entrenar → Importar.' : ''}</p>`, null, label);
+  let url = '';
+  if(opt.link) makeLink(opt.link).then(u => { const b = w.querySelector('[data-x="link"]'); if(!u) return b?.remove(); url = u; if(b) b.disabled = false; });
+  w.addEventListener('click', async e => {
+    const b = e.target.closest('[data-x]'); if(!b || b.disabled) return;
+    const end = msg => { opt.onDone?.(); if(msg) toast(msg); closeSheet(w); };
+    if(b.dataset.x === 'save'){ download(name, blob); return end(`${label}: guardado en Descargas`); }
+    if(b.dataset.x === 'copy') return await copyText(opt.text) ? end('Copiado: pégalo donde quieras') : toast('No se pudo copiar en este navegador');
+    b.disabled = true;
+    let r;
+    if(b.dataset.x === 'share'){ r = await tryShare({files: [file]}); if(r === 'fail'){ download(name, blob); return end('Tu teléfono no dejó compartirlo: lo guardé en Descargas'); } }
+    else { r = navigator.share && coarse.matches ? await tryShare({title: opt.linkTitle || label, url}) : 'fail'; if(r === 'fail'){ if(await copyText(url)) return end('Enlace copiado'); toast('No se pudo copiar el enlace'); } }
+    b.disabled = false; if(r === 'ok') end(`${label}: listo`);
+  });
+  return w;
 }
 function download(name, blob){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
+  /* tipo genérico: así el teléfono respeta la extensión .hiks y no le agrega .txt */
+  a.href = URL.createObjectURL(/\.hiks$/.test(name) ? new Blob([blob], {type: 'application/octet-stream'}) : blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+/* enlace con los datos dentro (comprimidos, después de #: no viajan a ningún servidor) */
+const LINK_MAX = 12000;
+const b64u = u8 => { let s = ''; for(let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function makeLink(text){
+  try{
+    const raw = new TextEncoder().encode(text); let kind = 'p', u8 = raw;
+    if(window.CompressionStream) try{ u8 = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); kind = 'z'; }catch(e){ u8 = raw; }
+    const url = `${location.origin}${location.pathname}#h=${kind}.${b64u(u8)}`;
+    return url.length > LINK_MAX ? '' : url;
+  }catch(e){ return ''; }
+}
+const LINK_RE = /#h=([zp])\.([\w-]+)/;
+async function readLink(t){
+  const m = LINK_RE.exec(t); if(!m || m[2].length > LINK_MAX * 4) throw new Error('enlace');
+  const u8 = unb64u(m[2]); if(m[1] === 'p') return new TextDecoder().decode(u8);
+  if(!window.DecompressionStream) throw new Error('viejo');
+  const rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), dec = new TextDecoder(); let out = '';
+  for(;;){ const {done, value} = await rd.read(); if(done) return out + dec.decode(); out += dec.decode(value, {stream: true}); if(out.length > 2e6){ rd.cancel(); throw new Error('grande'); } }
 }
 const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
 function fileBase(s){ return `astra-hiks_${s.date}${s.title ? '_' + slug(s.title) : ''}`; }
-function exportHiks(s){ deliver(`${fileBase(s)}.hiks`, new Blob([toHiks([s])], {type:'text/plain'}), 'Archivo .hiks'); }
+const hiksBlob = t => new Blob([t], {type: 'text/plain;charset=utf-8'});
+function exportHiks(s){
+  const plain = toHiks([s], {meta: false}), st = sessionStats(s);
+  deliver(`${fileBase(s)}.hiks`, hiksBlob(toHiks([s])), 'Exportar sesión', {desc: `${st.ex} ejercicios · ${st.sets} series`, text: plain, link: plain, linkTitle: `${s.title || 'Sesión'} · Astra Hik's`});
+}
+function exportRoutine(r){
+  const x = {...r, isRoutine: true}, plain = toHiks([x], {meta: false});
+  deliver(`astra-hiks_rutina_${slug(r.name) || 'rutina'}.hiks`, hiksBlob(toHiks([x])), 'Exportar rutina', {desc: `${r.exercises.length} ejercicios`, text: plain, link: plain, linkTitle: `${r.name || 'Rutina'} · Astra Hik's`});
+}
+/* la fecha del último respaldo solo cambia si el archivo de verdad salió */
+const markBackup = () => { db.lastBackup = Date.now(); saveNow(); if(ui.view === 'ajustes' || ui.view === 'hoy') safeRender(); };
 function exportAll(){
   const list = sorted().filter(s => s.finished);
   if(!list.length && !db.routines.length) return toast('Todavía no hay nada que respaldar');
-  /* el respaldo incluye también tus rutinas */
+  /* el respaldo incluye también tus rutinas, peso corporal, medidas, notas de técnica y descansos */
   const all = [...db.routines.map(r => ({...r, isRoutine:true})), ...list];
-  db.lastBackup = Date.now(); saveNow();
-  deliver(`astra-hiks_respaldo_${today()}.hiks`, new Blob([toHiks(all)], {type:'text/plain'}), `Respaldo (${list.length} sesiones)`);
+  const extra = {body: db.body, measures: db.measures, tech: db.tech || {}, restBy: db.restBy, unavail: {list: unavail()}, profile: db.profile};
+  deliver(`astra-hiks_respaldo_${today()}.hiks`, hiksBlob(toHiks(all, {extra})), 'Respaldo', {desc: `${list.length} sesiones · ${db.routines.length} rutinas`, onDone: markBackup});
 }
 
 /* ================= PDF ================= */
@@ -1138,7 +1399,7 @@ async function exportPDF(s){
     text(`Astra Hik's  ·  ${db.profile.name || 'Bitácora'}  ·  ${fdateShort(s.date)}`, M, H - 8, {s:8, c:MUTED});
     text(`Página ${p} de ${pages}`, W - M, H - 8, {s:8, c:MUTED, a:'right'});
   }
-  deliver(`${fileBase(s)}.pdf`, doc.output('blob'), 'PDF');
+  deliver(`${fileBase(s)}.pdf`, doc.output('blob'), 'PDF', {desc: `${doc.getNumberOfPages()} páginas`});
 }
 function sessionsByDate(){ const m = new Map(); for(const s of db.sessions){ if(!m.has(s.date)) m.set(s.date, []); m.get(s.date).push(s); } return m; }
 
@@ -1180,6 +1441,7 @@ const ICON = {
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
   flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
   skip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.3"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
   sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>',
   timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
@@ -1190,10 +1452,27 @@ const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 function themeKey(){ const k = db.profile.theme; return k === 'auto' ? (darkMQ.matches ? 'astra' : 'astradia') : (THEMES[k] ? k : 'astra'); }
 const curTheme = () => THEMES[themeKey()];
 try{ darkMQ.addEventListener('change', () => { if(db.profile.theme === 'auto'){ applyTheme(); render(); } }); }catch(e){}
+/* contraste WCAG: un color de acento usado como texto se acerca al del texto hasta leerse bien (4.5:1) */
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255).map(c => c <= .04045 ? c/12.92 : ((c + .055)/1.055)**2.4); return .2126*r + .7152*g + .0722*b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05)/(Math.min(x, y) + .05); };
+function readable(c, bg, fg){ const A = hex2rgb(c), B = hex2rgb(fg); for(let k = 0; k <= 10; k++){ const h = '#' + A.map((v, i) => Math.round(v + (B[i] - v)*k/10).toString(16).padStart(2, '0')).join(''); if(contrast(h, bg) >= 4.5) return h; } return fg; }
+function setTheme(k){ db.profile.theme = k; saveNow(); applyTheme(); render(); document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === k))); }
+/* selector: 30 temas en 4 familias; se aplican al tocarlos para verlos en vivo */
+const themeTile = (k, t) => `<button class="theme" data-act="theme" data-t="${k}" aria-pressed="${db.profile.theme === k}" aria-label="Tema ${t.name}">
+  <span class="sw" style="background:${t.bg};color:${t.fg}"><span class="mc" style="background:${t.surface};border-color:${t.line}"><i style="background:${t.fg};width:56%"></i><i style="background:${t.muted};width:78%"></i><span style="background:${t.accent}"></span></span><em style="background:${t.accent2}"></em></span>
+  <span class="nm">${t.name}</span></button>`;
+function showThemes(){
+  const all = Object.keys(THEMES);
+  sheet(`<div class="row"><h2 class="h-sec">${all.length} temas</h2><span class="spacer"></span><button class="btn sm" data-act="theme-random">Sorpréndeme</button><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="themes one">${themeTile('auto', {name: 'Automático (claro de día, oscuro de noche)', bg: 'linear-gradient(90deg,#100a24 50%,#f7f4ff 50%)', surface: '#1a1236', line: '#35295f', fg: '#f7f4ff', muted: '#a99fcb', accent: '#ffd447', accent2: '#6a3df0'})}</div>
+    ${THEME_SETS.map(([n, , ks]) => `<div class="stack" style="gap:8px"><h3 class="eyebrow">${n} · ${ks.length}</h3><div class="themes">${ks.map(k => themeTile(k, THEMES[k])).join('')}</div></div>`).join('')}`, null, 'Temas de color');
+}
 function applyTheme(){
   const t = curTheme(), r = document.documentElement.style;
   r.setProperty('--bg', t.bg); r.setProperty('--surface', t.surface); r.setProperty('--surface-2', t.surface2); r.setProperty('--line', t.line);
   r.setProperty('--fg', t.fg); r.setProperty('--muted', t.muted); r.setProperty('--accent', t.accent); r.setProperty('--ink', t.ink);
+  r.setProperty('--accent-2', t.accent2); r.setProperty('--accent-2t', readable(t.accent2, t.surface2, t.fg)); r.setProperty('--link', readable(t.accent, t.surface, t.fg)); r.setProperty('--on-2', contrast('#ffffff', t.accent2) >= 4.5 ? '#ffffff' : '#14101f');
+  document.documentElement.dataset.fx = (THEME_SETS.find(g => g[2].includes(themeKey())) || THEME_SETS[0])[1];
   r.setProperty('--same', t.muted); r.colorScheme = t.dark ? 'dark' : 'light';
   r.setProperty('--good', t.dark ? '#4cc38a' : '#1f8f5c'); r.setProperty('--bad', t.dark ? '#ef6b6b' : '#c92a2a'); r.setProperty('--new', t.dark ? '#6aa8ff' : '#1c64d1');
   $('meta[name="theme-color"]').content = t.bg;
@@ -1256,24 +1535,111 @@ async function toggleRestNotif(){ if(db.profile.restNotif){ db.profile.restNotif
   if(p !== 'granted') return toast('Sin permiso de notificaciones: actívalo en los ajustes del navegador');
   db.profile.restNotif = true; saveNow(); render(); toast('Te avisaré al terminar el descanso aunque estés en otra app'); }
 let restEx = null, restIdx = -1;
-function restFor(ex){ const p = db.profile.rest ?? 90; if(p !== -1) return p || 90; const L = ex && SBLE.libOf(ex.name); return REST_T[L ? L.t : ex && ex.t] || 90; }
+/* descanso de un ejercicio: el tuyo propio si lo definiste; si no, el general (fijo o «Auto») */
+const ownRest = ex => ex && ex.name.trim() ? db.restBy[norm(ex.name)] : undefined;
+function restFor(ex){ const own = ownRest(ex); if(own) return own; const p = db.profile.rest ?? 90; if(p !== -1) return p || 90; const L = ex && SBLE.libOf(ex.name); return REST_T[L ? L.t : ex && ex.t] || 90; }
+const restOff = ex => { const own = ownRest(ex); return own !== undefined ? own === 0 : (db.profile.rest ?? 90) === 0; };
+/* el descanso sobrevive si el teléfono cierra la app a medio descanso */
+const RESTKEY = 'astra-rest';
+function keepRest(){ try{ if(rest) localStorage.setItem(RESTKEY, JSON.stringify({...rest, ex: restEx && restEx.id, i: restIdx})); else localStorage.removeItem(RESTKEY); }catch(e){} }
+function reviveRest(){ try{ const r = JSON.parse(localStorage.getItem(RESTKEY) || 'null'); if(r && r.end > Date.now() && activeS()){ rest = {end: +r.end, total: +r.total || 90}; restEx = activeS().exercises.find(e => e.id === r.ex) || null; restIdx = r.i ?? -1; } else localStorage.removeItem(RESTKEY); }catch(e){} }
 function startRest(sec){
   sec = sec || restFor(restEx);
-  rest = {end: Date.now() + sec*1000};
+  rest = {end: Date.now() + sec*1000, total: sec}; keepRest();
   scheduleBeep(sec); renderLivebar();
 }
-function addRest(sec){ if(!rest) return startRest(sec); rest.end += sec*1000; scheduleBeep(restLeft()); renderLivebar(); }
-function stopRest(){ rest = null; try{ restCtx?.close(); }catch(e){} restCtx = null; renderLivebar(); }
-function restHTML(){
-  if(!rest) return `<button class="btn sm rest-btn" data-act="rest-start" aria-label="Empezar descanso">${ICON.timer}<span class="num">${fmtSec(restFor(restEx))}</span></button>`;
-  return `<div class="rest-run"><button class="btn sm rest-btn on" data-act="rest-add" aria-label="Sumar 15 segundos al descanso"><span class="num" data-rest>${fmtSec(restLeft())}</span><small>+15</small></button><button class="icon-btn" data-act="rest-stop" aria-label="Terminar descanso">${ICON.x}</button></div>`;
+/* empieza el descanso de una serie; si ya corre el de esa misma serie, no se reinicia */
+function autoRest(ex, i){
+  if(rest && restEx && restEx.id === ex.id && restIdx === i) return;
+  restEx = ex; restIdx = i;
+  if(restOff(ex) || !nextSet(activeS())) return rest ? stopRest() : renderLivebar();
+  startRest(restFor(ex));
+}
+function addRest(sec){ if(!rest) return startRest(sec); if(restLeft() + sec <= 0) return stopRest(); rest.end += sec*1000; rest.total = Math.max(rest.total + sec, restLeft()); keepRest(); scheduleBeep(restLeft()); renderLivebar(); }
+function stopRest(){ rest = null; keepRest(); try{ restCtx?.close(); }catch(e){} restCtx = null; renderLivebar(); }
+const restPct = () => rest ? Math.max(0, Math.min(100, (rest.end - Date.now())/10/rest.total)) : 0;
+function restHTML(){ return rest ? '' : `<button class="btn sm rest-btn" data-act="rest-start" aria-label="Empezar descanso">${ICON.timer}<span class="num">${fmtSec(restFor(restEx))}</span></button>`; }
+function restRowHTML(){ return !rest ? '' : `<div class="rest-row"><button class="btn" data-act="rest-sub" aria-label="Quitar 15 segundos">−15</button>
+  <button class="rest-time" data-act="rest-edit" aria-label="Ajustar el descanso"><i data-restbar style="transform:scaleX(${restPct()/100})"></i><span class="num" data-rest>${fmtSec(restLeft())}</span><small>Ajustar</small></button>
+  <button class="btn" data-act="rest-add" aria-label="Sumar 15 segundos">+15</button><button class="btn" data-act="rest-stop">Saltar</button></div>`; }
+/* ventana para poner el descanso que quieras: solo ahora, para este ejercicio o para todos */
+function showRest(exId){
+  const ex = (exId && findEx(exId)[1]) || null, named = ex && ex.name.trim(), p = db.profile.rest ?? 90, live = !!activeS() && ui.view === 'hoy';
+  let sec = rest && live && !exId ? rest.total : ex ? restFor(ex) : p > 0 ? p : 90;
+  const w = sheet(`<div class="row" style="flex-wrap:nowrap"><h2 class="h-sec" style="min-width:0;overflow-wrap:anywhere">${named ? `Descanso · ${esc(ex.name)}` : 'Descanso entre series'}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="rest-pick"><button class="btn" data-r="-15" aria-label="15 segundos menos">−15</button>
+      <div class="rest-in"><input class="inp num" id="rs-m" inputmode="numeric" maxlength="2" aria-label="Minutos"><span>:</span><input class="inp num" id="rs-s" inputmode="numeric" maxlength="2" aria-label="Segundos"></div>
+      <button class="btn" data-r="15" aria-label="15 segundos más">+15</button></div>
+    <div class="chips" style="justify-content:center">${[30, 45, 60, 90, 120, 150, 180, 240, 300].map(n => `<button class="chip-b num" data-p="${n}">${fmtSec(n)}</button>`).join('')}</div>
+    <div class="share-list">
+      ${live ? `<button class="btn primary big" data-go="now">${ICON.timer} Descansar ahora</button>` : ''}
+      ${named ? `<button class="btn ${live ? '' : 'primary'}" data-go="ex">Usar siempre en ${esc(ex.name)}</button>` : ''}
+      <button class="btn ${live || named ? '' : 'primary'}" data-go="all">Usar en todos los ejercicios</button>
+      ${named && ownRest(ex) !== 0 ? '<button class="btn ghost" data-go="none">Sin descanso automático en este ejercicio</button>' : ''}
+      ${named && ownRest(ex) !== undefined ? '<button class="btn ghost" data-go="reset">Volver al descanso general</button>' : ''}
+    </div>`, null, 'Ajustar descanso');
+  const M = w.querySelector('#rs-m'), S = w.querySelector('#rs-s');
+  const show = () => { M.value = Math.floor(sec/60); S.value = pad(sec%60); w.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === sec))); };
+  const read = () => { const n = (parseInt(M.value, 10) || 0)*60 + (parseInt(S.value, 10) || 0); sec = Math.max(5, Math.min(3600, n)); };
+  show();
+  w.addEventListener('focusin', e => { if(e.target === M || e.target === S) e.target.select(); });
+  w.addEventListener('change', () => { read(); show(); });
+  w.addEventListener('click', e => {
+    const r = e.target.closest('[data-r]'), c = e.target.closest('[data-p]'), g = e.target.closest('[data-go]');
+    if(r){ read(); sec = Math.max(5, Math.min(3600, sec + +r.dataset.r)); buzz(6); return show(); }
+    if(c){ sec = +c.dataset.p; buzz(6); return show(); }
+    if(!g) return; read();
+    const k = named && norm(ex.name), go = g.dataset.go;
+    if(go === 'now'){ if(ex && !rest){ restEx = ex; restIdx = ex.sets.reduce((a, st, i) => st.ok ? i : a, -1); } startRest(sec); }
+    else if(go === 'ex') db.restBy[k] = sec; else if(go === 'none') db.restBy[k] = 0; else if(go === 'reset') delete db.restBy[k];
+    else { db.profile.rest = sec; if(k) delete db.restBy[k]; }
+    if(go !== 'now'){ saveNow(); render(); toast(go === 'ex' ? `${ex.name}: ${fmtSec(sec)} de descanso` : go === 'none' ? `${ex.name}: sin descanso automático` : go === 'reset' ? 'Usa el descanso general' : `Descanso de ${fmtSec(sec)} en todos`); }
+    closeSheet(w);
+  });
+  return w;
+}
+/* ---- Series una por una ----
+   st.ok solo existe durante la sesión: 1 = la marcaste tú, 2 = se marcó al dar por hecho el ejercicio completo */
+const bare = ({ok, ...st}) => st;
+const setOn = (ex, st) => !!(ex.done || st.ok);
+function setDone(ex, on){ ex.done = on; if(on) ex.skip = false; for(const st of ex.sets){ if(on && !st.ok) st.ok = 2; else if(!on && st.ok === 2) delete st.ok; } }
+function setProgress(s){ let d = 0, n = 0; for(const e of liveList(s)) for(const st of e.sets){ n++; if(setOn(e, st)) d++; } return [d, n]; }
+function afterDone(s, ex){
+  document.querySelector(`[data-exid="${ex.id}"]`)?.classList.add('just-done');
+  const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done && !e.skip) || s.exercises.find(e => !e.done && !e.skip);
+  scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`));
+}
+function toggleSet(s, ex, i){
+  const st = ex.sets[i], row = document.querySelector(`[data-exid="${ex.id}"] .set-row[data-row="${i}"]`); if(!st) return;
+  if(!st.ok && !String(st.reps ?? '').trim()){ toast('Escribe primero las repeticiones de esta serie'); row?.querySelector('[data-f="reps"]')?.focus({preventScroll:true}); return; }
+  if(st.ok) delete st.ok; else st.ok = 1;
+  touch(s); buzz(st.ok ? 14 : 6);
+  if(!st.ok){ saveNow(); if(rest && restEx && restEx.id === ex.id && restIdx === i) stopRest(); }
+  else if(ex.sets.every(x => x.ok)){ ex.done = true; ex.skip = false; saveNow(); autoRest(ex, i); render(); return afterDone(s, ex); }
+  else { saveNow(); autoRest(ex, i); }
+  row?.classList.toggle('ok', !!st.ok); const b = row?.querySelector('.set-ok'); if(b){ b.setAttribute('aria-pressed', String(!!st.ok)); b.setAttribute('aria-label', setOkLabel(i, st.ok)); }
+  const j = document.querySelector(`.jump[data-ex="${ex.id}"] small`); if(j) j.textContent = jumpCount(ex);
+  renderLivebar();
+}
+const setOkLabel = (i, on) => `${on ? 'Desmarcar' : 'Marcar como hecha la'} serie ${i + 1}`;
+const jumpCount = ex => { const d = ex.sets.filter(st => st.ok).length; return !ex.done && d ? ` ${d}/${ex.sets.length}` : ''; };
+/* al terminar con series sin marcar se pregunta qué guardar (solo si usaste las marcas) */
+function unmarked(s){ const l = liveList(s); if(!l.some(e => e.done || e.sets.some(st => st.ok))) return 0; return l.reduce((t, e) => t + (e.done ? 0 : validSets(e).filter(st => !st.ok).length), 0); }
+function keepMarked(s){ for(const e of s.exercises){ if(e.done || e.skip) continue; const ok = e.sets.filter(st => st.ok); if(!ok.length) e.skip = true; else if(ok.length < e.sets.length){ e.plan = Math.min(20, e.sets.length); e.sets = ok; } } }
+function askFinish(endHM){
+  const s = activeS(); if(!s) return; const n = unmarked(s); if(!n) return finishSession(endHM);
+  const w = sheet(`<div class="row"><h2 class="h-sec">Quedan ${n} ${n === 1 ? 'serie' : 'series'} sin marcar</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <p class="muted" style="margin:0">¿Qué guardo en tu bitácora? Tu rutina conserva todas sus series.</p>
+    <div class="share-list"><button class="btn primary big" data-go="ok">${ICON.check} Solo lo que marqué</button><button class="btn" data-go="all">Todo, sí las hice</button><button class="btn ghost" data-close>Seguir entrenando</button></div>`, null, 'Terminar sesión');
+  w.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if(!g || w._used) return; w._used = true; closeSheet(w); setTimeout(() => { if(g.dataset.go === 'ok') keepMarked(s); finishSession(endHM); }, 200); });
 }
 /* durante el descanso: la clave de técnica del ejercicio que estás haciendo */
 function nextSet(s){ if(!s) return null;
+  const open = (e, from) => { for(let i = from; i < e.sets.length; i++) if(!e.sets[i].ok) return i; return -1; };
   const cur = restEx && s.exercises.find(e => e.id === restEx.id);
-  if(cur && !cur.done && !cur.skip && restIdx + 1 < cur.sets.length) return {ex: cur, i: restIdx + 1};
+  if(cur && !cur.done && !cur.skip){ let i = open(cur, restIdx + 1); if(i < 0 && cur.sets.some(st => st.ok)){ i = open(cur, 0); if(i === restIdx) i = -1; } if(i >= 0) return {ex: cur, i}; }
   const from = cur ? s.exercises.indexOf(cur) : -1, rest2 = [...s.exercises.slice(from + 1), ...s.exercises.slice(0, Math.max(from, 0))];
-  const nx = rest2.find(e => !e.done && !e.skip); return nx ? {ex: nx, i: 0} : null; }
+  const nx = rest2.find(e => !e.done && !e.skip && e.sets.length); return nx ? {ex: nx, i: Math.max(0, open(nx, 0))} : null; }
 function restCueHTML(){ if(!rest) return ''; const n = nextSet(activeS()); let out = '';
   if(n){ const st = n.ex.sets[n.i], w = String(st.w ?? '').trim();
     out += `<div class="rest-next"><b>Siguiente:</b> ${esc(n.ex.name || 'Ejercicio')} · serie ${n.i + 1} de ${n.ex.sets.length}${w && st.u !== 'indf' ? ` · ${esc(w)} ${esc(st.u || '')}` : ''}${techNote(n.ex.name) ? ` · <i>${esc(techNote(n.ex.name))}</i>` : ''}</div>`; }
@@ -1286,12 +1652,13 @@ function renderLivebar(){
   let bar = $('#livebar');
   if(!show){ bar?.remove(); return; }
   if(!bar){ bar = document.createElement('div'); bar.id = 'livebar'; bar.className = 'livebar'; document.body.appendChild(bar); }
-  const [d, n] = liveProgress(s);
+  const [d, n] = setProgress(s), [ed, en] = liveProgress(s);
   bar.innerHTML = `<div class="livebar-in">
     <span class="tm" data-timer>${clock(duration(s))}</span>
-    <div class="pg"><span>${d} de ${n} hechos</span><div class="bar"><i style="width:${n ? d/n*100 : 0}%"></i></div></div>
+    <div class="pg"><span title="${ed} de ${en} ejercicios">${d}/${n} series</span><div class="bar"><i style="width:${n ? d/n*100 : 0}%"></i></div></div>
     ${restHTML()}
-    <button class="btn primary" data-act="finish" aria-label="Terminar sesión">${ICON.flag}<span class="lbl">Terminar</span></button></div>${restCueHTML()}`;
+    <button class="btn primary" data-act="finish" aria-label="Terminar sesión">${ICON.flag}<span class="lbl">Terminar</span></button></div>${restRowHTML()}${restCueHTML()}`;
+  document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
   keepAwake(true);
 }
 /* pantalla encendida mientras entrenas (si el teléfono lo permite) */
@@ -1380,12 +1747,12 @@ function viewHoy(){
     <section class="hero">
       <div class="eyebrow">${esc(fdateLong(today()))}</div>
       <h1 class="h-display">${fin.length ? (daysOn >= goal ? 'Meta de la semana cumplida' : 'Listo para entrenar') : 'Tu primera sesión'}</h1>
-      ${fin.length ? `<div class="goal"><div class="row" style="gap:6px"><b class="num">${daysOn} / ${goal}</b><span class="muted">días esta semana</span>${weekStreak() ? `<span class="spacer"></span><span class="tagline">Racha: ${weekStreak()} sem.</span>` : ''}</div><div class="bar"><i style="width:${Math.min(100, daysOn/goal*100)}%"></i></div></div>` : ''}
+      ${fin.length ? `<div class="goal"><svg class="ring-g" viewBox="0 0 64 64" role="img" aria-label="${daysOn} de ${goal} días esta semana"><circle cx="32" cy="32" r="27"/><circle class="v" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${Math.min(100, daysOn/goal*100)} 100"/><text x="32" y="38" text-anchor="middle">${daysOn}/${goal}</text></svg>
+        <div class="stack" style="gap:5px;min-width:0"><span><b>${daysOn >= goal ? '¡Meta cumplida!' : `Te ${goal - daysOn === 1 ? 'falta 1 día' : `faltan ${goal - daysOn} días`}`}</b><br><span class="muted">de tu meta semanal</span></span>${weekStreak() ? `<span class="tagline" style="align-self:flex-start">Racha: ${weekStreak()} sem.</span>` : ''}</div></div>` : ''}
       ${mesoHTML()}
       ${sug ? `<button class="btn primary big" data-act="start-routine" data-id="${sug.id}">${ICON.play} ${db.routines.length > 1 ? 'Toca hoy: ' : 'Empezar '}${esc(sug.name)}</button>` : ''}
-      <button class="btn ${sug ? '' : 'primary big'}" data-act="start">${ICON.plus} Sesión libre</button>
-      ${last ? `<button class="btn big" data-act="repeat" data-id="${last.id}">${ICON.copy} Repetir la última: ${esc(last.title || fdateShort(last.date))}</button>` : ''}
-      <button class="btn ghost" data-act="import">${ICON.imp} Importar o pegar (.hiks / texto)</button>
+      ${sug ? '' : `<button class="btn primary big" data-act="start">${ICON.plus} Sesión libre</button>`}
+      <div class="hero-acts">${sug ? `<button class="btn" data-act="start">${ICON.plus} Libre</button>` : ''}${last ? `<button class="btn" data-act="repeat" data-id="${last.id}" title="Repetir ${esc(last.title || fdateShort(last.date))}">${ICON.copy} Repetir</button>` : ''}<button class="btn" data-act="import">${ICON.imp} Importar</button></div>
     </section>
     ${deloadCard()}
     ${routinesHTML()}
@@ -1453,7 +1820,7 @@ function hintHTML(s, ex){
   const p = prevExercise(s, ex.name);
   if(!p) return rt ? 'Aún no lo registras en una sesión.' : 'Primera vez: hoy marcas tu punto de partida.';
   const ps = exStats(p.ex), rm = best1rm(p.ex), eu = ps.unit === 'lb' || ps.unit === 'kg' ? ps.unit : undefined;
-  let h = `${rt ? 'Última vez' : 'Anterior'} (${fdateShort(p.s.date)}): <b class="num">${esc(validSets(p.ex).map(setTxt).join('  ·  '))}</b>`;
+  let h = `${rt ? 'Última vez' : 'Anterior'} (${fdateShort(p.s.date)}): <b class="num">${esc(setsTxt(validSets(p.ex)))}</b>`;
   if(eu && !isNaN(ps.top)) h += ` <span class="num">(${fw(ps.top, eu === 'lb' ? 'kg' : 'lb')})</span>`;
   if(!isNaN(rm)) h += ` · 1RM ≈ <span class="num">${fw(rm, eu)}</span>`;
   const sug = suggestion(s, ex, p); if(sug) h += `<div class="sug">↑ ${sug}</div>`;
@@ -1461,15 +1828,16 @@ function hintHTML(s, ex){
   return h;
 }
 const UNIT_TITLE = 'Cambiar unidad: kg, lb, pl (placas) o indf';
-function setRow(ex, st, i){
+function setRow(ex, st, i, live){
   const ind = st.u === 'indf';
-  return `<div class="set-row ${st.t ? 't-' + st.t : ''}">
+  return `<div class="set-row ${live ? 'lv' : ''} ${live && st.ok ? 'ok' : ''} ${st.t ? 't-' + st.t : ''}" data-row="${i}">
     <button class="set-i" data-act="set-type" data-ex="${ex.id}" data-i="${i}" title="Tipo de serie: normal, calentamiento, drop o al fallo" aria-label="Serie ${i+1}: ${SET_TYPES[st.t] || 'normal'}. Tocar para cambiar el tipo">${st.t ? st.t.toUpperCase() : i+1}</button>
     <input class="inp" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="reps" value="${esc(st.reps)}" data-f="reps" data-ex="${ex.id}" data-i="${i}" aria-label="Repeticiones serie ${i+1}">
     <span class="set-x">×</span>
     <input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${ind ? 'sin peso' : st.u === 'pl' ? 'placas' : 'peso'}" value="${ind ? '' : esc(st.w)}" ${ind ? 'disabled' : ''} data-f="w" data-ex="${ex.id}" data-i="${i}" aria-label="Peso serie ${i+1}">
     <button class="unit" data-act="unit" data-u="${st.u}" data-ex="${ex.id}" data-i="${i}" title="${UNIT_TITLE}">${st.u}</button>
     <button class="icon-btn" data-act="del-set" data-ex="${ex.id}" data-i="${i}" aria-label="Quitar serie ${i+1}">${ICON.x}</button>
+    ${live ? `<button class="set-ok" data-act="set-ok" data-ex="${ex.id}" data-i="${i}" aria-pressed="${!!st.ok}" aria-label="${setOkLabel(i, st.ok)}">${ICON.check}</button>` : ''}
   </div>`;
 }
 /* récord en el momento: superas tu mejor marca anterior de ese ejercicio */
@@ -1478,6 +1846,8 @@ function isLivePR(s, ex){
   const c = exStats(ex), b = priorBest(s, ex.name);
   return (c.weighted && !isNaN(b.top) && c.top > b.top + 0.05) || (!isNaN(c.pl) && !isNaN(b.pl) && c.pl > b.pl) || (!c.weighted && isNaN(c.pl) && c.maxReps > b.reps && b.reps > 0);
 }
+/* series iguales seguidas en una sola: "3 × (8×59 kg)" */
+function setsTxt(sets){ const g = []; for(const st of sets){ const t = setTxt(st), l = g[g.length - 1]; if(l && l.t === t) l.n++; else g.push({t, n: 1}); } return g.map(x => x.n > 1 ? `${x.n} × (${x.t})` : x.t).join(' · '); }
 const volTxt = ex => { const v = exStats(ex).vol; return v ? `vol ${fw(v)}` : ''; };
 const NOTE_CHIPS = ['UNI', 'H', 'Agarre abierto', 'Agarre cerrado', 'Pausa', 'Lento', 'Asiento'];
 const SESSION_CHIPS = ['Dormí bien', 'Dormí poco', 'Comí bien', 'Con prisa', 'Molestia', 'Mucha energía'];
@@ -1493,7 +1863,7 @@ function exCard(s, ex, i, n, mode, next){
   }
   if(live && ex.done){
     if(ui.pendingOnly) return '';
-    const sum = validSets(ex).map(setTxt).join(' · ') || 'sin series';
+    const sum = setsTxt(validSets(ex)) || 'sin series';
     return `<article class="ex done" data-exid="${ex.id}"><div class="row" style="gap:0;flex-wrap:nowrap;padding-right:10px">
       <button class="ex-mini" data-act="expand" data-ex="${ex.id}" aria-label="Abrir ${esc(ex.name)}">
         <span class="ex-num" style="line-height:1">${i+1}</span>
@@ -1514,8 +1884,8 @@ function exCard(s, ex, i, n, mode, next){
     <div class="hint" data-hint="${ex.id}">${hintHTML(s, ex)}</div>
     ${exTools(s, ex, live)}
     <div class="sets">
-      <div class="set-row head"><span></span><span style="text-align:center">Reps</span><span></span><span style="text-align:center">Peso</span><span style="text-align:center">Unidad</span><span></span></div>
-      ${ex.sets.map((st, j) => setRow(ex, st, j)).join('')}
+      <div class="set-row head ${live ? 'lv' : ''}"><span></span><span style="text-align:center">Reps</span><span></span><span style="text-align:center">Peso</span><span style="text-align:center">${live ? 'Un.' : 'Unidad'}</span><span></span>${live ? '<span style="text-align:center">Hecha</span>' : ''}</div>
+      ${ex.sets.map((st, j) => setRow(ex, st, j, live)).join('')}
     </div>
     <div class="ex-foot">
       <button class="btn sm" data-act="add-set" data-ex="${ex.id}">${ICON.plus} Serie</button>
@@ -1533,7 +1903,7 @@ function exCard(s, ex, i, n, mode, next){
 }
 function jumpsHTML(s){
   if(s.exercises.length < 4) return '';
-  const list = s.exercises.map((e, i) => `<button class="jump ${e.done ? 'ok' : ''} ${e.skip ? 'sk' : ''}" data-act="jump" data-ex="${e.id}">${i+1}. ${esc(e.name || 'Ejercicio')}</button>`).join('');
+  const list = s.exercises.map((e, i) => `<button class="jump ${e.done ? 'ok' : ''} ${e.skip ? 'sk' : ''}" data-act="jump" data-ex="${e.id}">${i+1}. ${esc(e.name || 'Ejercicio')}<small class="num">${jumpCount(e)}</small></button>`).join('');
   return `<nav class="jumps" aria-label="Ir a un ejercicio"><button class="jump tog" data-act="pending-only" aria-pressed="${ui.pendingOnly}">Solo pendientes</button>${list}</nav>`;
 }
 /* sesión olvidada: lleva horas abierta y no la tocas desde hace rato */
@@ -1652,7 +2022,7 @@ function retroText(s){
 }
 async function shareText(text, label){
   try{ if(navigator.share && matchMedia('(pointer:coarse)').matches){ await navigator.share({text}); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
-  try{ await navigator.clipboard.writeText(text); toast(`${label} copiado`); }catch(e){ toast('No se pudo copiar en este navegador'); }
+  toast(await copyText(text) ? `${label} copiado` : 'No se pudo copiar en este navegador');
 }
 
 /* ---- Bitácora ---- */
@@ -1830,6 +2200,7 @@ function renameEverywhere(k, name){
   name = name.trim(); if(!name) return toast('Escribe el nuevo nombre');
   const snap = JSON.stringify(db); let n = 0;
   for(const s of [...db.sessions, ...db.routines]) for(const e of s.exercises) if(norm(e.name) === k){ e.name = name; n++; }
+  if(db.restBy[k] !== undefined){ db.restBy[norm(name)] ??= db.restBy[k]; if(norm(name) !== k) delete db.restBy[k]; }
   saveNow(); closeSheets(); render(); toastUndo(`Renombrado en ${n} lugares`, snap);
 }
 
@@ -1894,9 +2265,6 @@ function showDay(ds){
 function seg(act, opts, cur){ return `<div class="seg">${opts.map(([k, l]) => `<button data-act="${act}" data-v="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join('')}</div>`; }
 function viewAjustes(){
   const p = db.profile;
-  const themes = [['auto', {name:'Automático', bg:'linear-gradient(90deg,#100a24 50%,#f7f4ff 50%)', accent:'#ffd447', surface2:'#6a3df0', fg:'#a99fcb'}], ...Object.entries(THEMES)].map(([k, t]) => `<button class="theme" data-act="theme" data-t="${k}" aria-pressed="${p.theme === k}">
-      <span class="sw" style="background:${t.bg}"><i style="background:${t.accent}"></i><i style="background:${t.surface2}"></i><i style="background:${t.fg}"></i></span>
-      <span class="nm">${t.name}</span></button>`).join('');
   const fin = db.sessions.filter(s => s.finished);
   const totMin = fin.reduce((t, s) => t + (duration(s) || 0), 0), totVol = fin.reduce((t, s) => t + sessionStats(s).vol, 0);
   const totPR = fin.reduce((t, s) => t + retro(s).prs, 0);
@@ -1915,8 +2283,11 @@ function viewAjustes(){
     <section class="card stack">
       <h2 class="h-sec">Entrenamiento</h2>
       <div class="field"><label>Meta semanal (días)</label>${seg('goal', [1,2,3,4,5,6,7].map(n => [n, n]), p.goal || 3)}</div>
-      <div class="field"><label>Descanso entre series</label>${seg('rest-pref', [[0,'No'],[-1,'Auto'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00']], p.rest ?? 90).replace('class="seg"', 'class="seg rest"')}
-        <span class="muted" style="font-size:12.5px">Empieza solo cuando escribes las reps de una serie. Al terminar vibra y suena. «Auto» según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30.</span><button class="btn sm" data-act="rest-notif" style="margin-top:6px" aria-pressed="${!!p.restNotif}">${p.restNotif ? '✓ Aviso con notificación (toca para quitar)' : 'Avisarme con notificación si estoy en otra app'}</button></div>
+      <div class="field"><label>Descanso entre series</label>${seg('rest-pref', [[0,'No'],[-1,'Auto'],[60,'1:00'],[90,'1:30'],[120,'2:00'],[180,'3:00'], ...([0,-1,60,90,120,180].includes(p.rest ?? 90) ? [] : [[p.rest, fmtSec(p.rest)]])], p.rest ?? 90).replace('class="seg"', 'class="seg rest"')}
+        <span class="muted" style="font-size:12.5px">Empieza solo cuando marcas una serie o escribes sus reps. Al terminar vibra y suena. «Auto» según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30. En cada ejercicio puedes poner el suyo tocando el reloj.</span>
+        <button class="btn" data-act="rest-edit">${ICON.timer} Poner otro tiempo</button>
+        ${Object.keys(db.restBy).length ? `<details><summary style="cursor:pointer;font-weight:600">Ejercicios con descanso propio (${Object.keys(db.restBy).length})</summary>${Object.entries(db.restBy).map(([k, v]) => `<div class="row" style="flex-wrap:nowrap"><span style="flex:1;min-width:0">${esc(k)}</span><b class="num">${v ? fmtSec(v) : 'No'}</b><button class="icon-btn" data-act="rest-own-del" data-k="${esc(k)}" aria-label="Quitar el descanso propio de ${esc(k)}">${ICON.x}</button></div>`).join('')}</details>` : ''}
+        <button class="btn sm" data-act="rest-notif" style="margin-top:6px" aria-pressed="${!!p.restNotif}">${p.restNotif ? '✓ Aviso con notificación (toca para quitar)' : 'Avisarme con notificación si estoy en otra app'}</button></div>
       <div class="field"><label>Guardar en la rutina lo que cambies en la sesión</label>${seg('autosync', [['on','Sí'],['off','No']], p.autoSync !== false ? 'on' : 'off')}
         <span class="muted" style="font-size:12.5px">Orden, nombres, notas y ejercicios nuevos o quitados pasan a la rutina al terminar. Lo que saltes hoy se queda.</span></div>
     </section>
@@ -1933,7 +2304,8 @@ function viewAjustes(){
     ${unavailCard()}
     <section class="card stack">
       <h2 class="h-sec">Tema de color</h2>
-      <div class="themes">${themes}</div>
+      <button class="theme-now" data-act="themes"><span class="dots" aria-hidden="true"><i style="background:var(--bg)"></i><i style="background:var(--surface-2)"></i><i style="background:var(--accent-2)"></i><i style="background:var(--accent)"></i></span>
+        <span style="min-width:0"><b>${p.theme === 'auto' ? `Automático · ${curTheme().name}` : curTheme().name}</b><small>Toca para elegir entre ${Object.keys(THEMES).length}</small></span></button>
       <div class="field"><label>Tamaño del texto</label>${seg('big', [['0','Normal'],['1','Grande']], p.big ? '1' : '0')}</div>
     </section>
     <section class="card stack">
@@ -1969,7 +2341,7 @@ function viewAjustes(){
       </div></details>
       <details>
         <summary style="cursor:pointer;font-weight:600">Cómo es el formato .hiks</summary>
-        <p class="muted">Es texto simple: ábrelo en Notas, Bloc de notas o VS Code, edítalo y vuelve a importarlo. Si la sesión ya existe (mismo <span class="num">id</span>, o misma fecha e inicio) se actualiza; si no, se agrega. <span class="num">[c]</span> al final de una serie es calentamiento, <span class="num">[d]</span> drop y <span class="num">[f]</span> al fallo.</p>
+        <p class="muted">Es texto simple: ábrelo en Notas, Bloc de notas o VS Code, edítalo y vuelve a importarlo. Si la sesión ya existe (mismo <span class="num">id</span>, o misma fecha e inicio) se actualiza; si no, se agrega. <span class="num">[c]</span> al final de una serie es calentamiento, <span class="num">[d]</span> drop y <span class="num">[f]</span> al fallo. <span class="num">_</span> es un dato por llenar (<span class="num">8 x _ kg</span>). Las líneas <span class="num">#@</span> guardan datos de la app: déjalas como están.</p>
 <pre class="format">#ASTRA-HIKS 1
 fecha: 2026-11-11
 inicio: 18:30
@@ -2020,11 +2392,13 @@ function newSession(from, routine, opts = {}){
   if(!past){ s.startedAt = Date.now(); s.lastEditAt = Date.now(); }
   if(from) s.exercises = from.exercises.filter(e => e.name.trim()).map(e => {
     const prev = routine ? prevExercise(s, e.name) : null;
-    const sets = (prev ? validSets(prev.ex) : validSets(e)).map(st => ({...st}));
+    const sets = (prev ? validSets(prev.ex) : validSets(e)).map(bare);
+    /* la vez pasada hiciste menos series de las planeadas: hoy vuelven a salir todas */
+    const plan = (prev ? prev.ex : e).plan; while(sets.length && sets.length < plan) sets.push({...sets[sets.length - 1]});
     /* la nota más reciente gana: la de tu última sesión, salvo que hayas editado la rutina después */
     const prevAt = prev ? (prev.s.finishedAt || pdate(prev.s.date).getTime() + 864e5 - 1) : 0;
     const note = routine ? (((from.editedAt || 0) > prevAt ? e.note : (prev ? prev.ex.note : e.note)) ?? e.note ?? '') : (e.note || '');
-    return {id:uid(), rx: routine ? e.id : (e.rx || ''), name:e.name, note: note || '', ...(e.m ? {m: e.m} : {}), sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
+    return {id:uid(), rx: routine ? e.id : (e.rx || ''), name:e.name, note: note || '', ...(e.m ? {m: e.m} : {}), ...(e.t ? {t: e.t} : {}), sets: sets.length ? sets : [{reps:'', w:'', u:dispUnit()}]};
   });
   db.sessions.push(s);
   if(past){ saveNow(); go('sesion', s.id); toast('Sesión registrada: ajusta horas y números'); return s; }
@@ -2093,7 +2467,7 @@ function finishSession(endHM){
   const synced = db.profile.autoSync !== false && applySync(plan);
   pendingPlan = !synced && plan ? plan : null;
   s.end = endHM || nowHM(); s.finished = true; s.finishedAt = Date.now(); delete s.startedAt; delete s.lastEditAt; db.active = null;
-  s.exercises = s.exercises.filter(e => !e.skip).map(({done, skip, ...e}) => ({...e, sets: validSets(e)})).filter(e => e.name.trim() || e.sets.length);
+  s.exercises = s.exercises.filter(e => !e.skip).map(({done, skip, ...e}) => ({...e, sets: validSets(e).map(bare)})).filter(e => e.name.trim() || e.sets.length);
   saveNow();
   ui.view = 'sesion'; ui.sid = s.id; pushState(); render(); scrollTo({top:0});
   showRetro(s, synced ? plan.r : null);
@@ -2196,8 +2570,7 @@ function toast(msg){
 }
 function toTrash(kind, item){ db.trash.push({kind, item: JSON.parse(JSON.stringify(item)), at: Date.now()}); if(db.trash.length > 60) db.trash.shift(); }
 function exportJSON(){
-  db.lastBackup = Date.now(); saveNow();
-  deliver(`astra-hiks_completo_${today()}.json`, new Blob([JSON.stringify({...db, exportedAt: new Date().toISOString(), app: APP_VERSION}, null, 1)], {type:'application/json'}), 'Respaldo completo');
+  deliver(`astra-hiks_completo_${today()}.json`, new Blob([JSON.stringify({...db, exportedAt: new Date().toISOString(), app: APP_VERSION}, null, 1)], {type:'application/json'}), 'Respaldo completo', {desc: `${db.sessions.length} sesiones · ${db.routines.length} rutinas`, onDone: markBackup});
 }
 function exportCSV(){
   const rows = [['fecha','inicio','fin','titulo','ejercicio','nota','serie','tipo','reps','peso','unidad','kg']];
@@ -2210,6 +2583,16 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Serie por serie, a tu ritmo y con tus colores', [
+    'Marca cada serie con su palomita: al completar todas, el ejercicio se cierra solo. El botón grande sigue marcando todo de una vez',
+    'Si terminas con series sin marcar, eliges guardar solo las que hiciste o todas; tu rutina conserva todas sus series',
+    'Descanso libre: de 5 segundos a 60 minutos, para todos o propio de cada ejercicio (toca el reloj)',
+    'Mientras descansas: −15, +15, ajustar o saltar; el descanso sigue aunque el teléfono cierre la app',
+    'Compartir .hiks y respaldos funciona en Android y iPhone, y también como enlace o texto',
+    'Al importar ves una vista previa y decides si gana el archivo o lo tuyo; se conserva la rutina ligada, la energía y las series sin peso',
+    'El respaldo restaura todo: peso corporal, medidas, notas de técnica y descansos',
+    '30 temas en 4 familias, con textos legibles en todos, y pantallas más limpias',
+  ]],
   ['Aprende los 179 ejercicios', [
     'Ver ejecución trae «Aprende en 5 pasos» para todos los ejercicios: 40 con guía propia y el resto con la guía de su patrón de movimiento y su clave',
     'Versión más fácil, más difícil y qué hacer si te molesta una zona',
@@ -2338,7 +2721,7 @@ const NEWS = [
 function showNews(){
   const total = NEWS.reduce((t, [, l]) => t + l.length, 0);
   sheet(`<div class="row"><h2 class="h-sec">Novedades ${APP_VERSION}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    <p class="muted" style="margin:0">${total} mejoras. Lo más importante: lo que cambias en una sesión (orden, notas) ahora se guarda en tu rutina.</p>
+    <p class="muted" style="margin:0">${total} mejoras. Lo más nuevo está arriba.</p>
     ${NEWS.map(([t, l], i) => `<details class="news" ${i === 0 ? 'open' : ''}><summary><b>${esc(t)}</b> <span class="muted">(${l.length})</span></summary><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
     <button class="btn primary" data-close>Entendido</button>`, null, 'Novedades');
 }
@@ -2369,31 +2752,36 @@ document.addEventListener('click', e => {
     case 'repeat': { if(activeS()) { toast('Ya tienes una sesión en curso'); go('hoy'); break; } newSession(getS(b.dataset.id)); toast('Sesión copiada: ajusta los números de hoy'); break; }
     case 'save-name': { const v = $('#welcome-name').value.trim(); if(!v) return toast('Escribe tu nombre'); db.profile.name = v; saveNow(); render(); toast(`Listo, ${v}`); break; }
     case 'add-ex': addExercise(); break;
-    case 'add-set': { buzz(8); const last = ex.sets[ex.sets.length - 1]; ex.sets.push(last ? {...last} : {reps:'', w:'', u:dispUnit()}); touch(s); saveNow(); render();
+    case 'add-set': { buzz(8); const last = ex.sets[ex.sets.length - 1]; ex.done = false; ex.sets.push(last ? bare(last) : {reps:'', w:'', u:dispUnit()}); touch(s); saveNow(); render();
       const rows = document.querySelectorAll(`[data-exid="${ex.id}"] [data-f="reps"]`); rows[rows.length - 1]?.focus({preventScroll:true}); scrollToEl(rows[rows.length - 1]?.closest('.set-row'), {instant:true}); break; }
-    case 'del-set': { const snap = JSON.stringify(db); ex.sets.splice(+b.dataset.i, 1); touch(s); saveNow(); render(); toastUndo('Serie quitada', snap); break; }
+    case 'del-set': { const snap = JSON.stringify(db); ex.sets.splice(+b.dataset.i, 1); if(restEx && restEx.id === ex.id && restIdx >= +b.dataset.i) restIdx--; touch(s); saveNow(); render(); toastUndo('Serie quitada', snap); break; }
     case 'set-type': { const st = ex.sets[+b.dataset.i]; const order = ['', 'c', 'd', 'f']; const t = order[(order.indexOf(st.t || '') + 1) % order.length]; if(t) st.t = t; else delete st.t; touch(s); saveNow(); buzz(6);
-      b.textContent = t ? t.toUpperCase() : (+b.dataset.i + 1); b.closest('.set-row').className = `set-row ${t ? 't-' + t : ''}`; toast(SET_TYPES[t] || 'Serie normal'); break; }
+      b.textContent = t ? t.toUpperCase() : (+b.dataset.i + 1); { const c = b.closest('.set-row').classList; c.remove('t-c', 't-d', 't-f'); if(t) c.add('t-' + t); } toast(SET_TYPES[t] || 'Serie normal'); break; }
     case 'unit': { const st = ex.sets[+b.dataset.i]; st.u = UNITS[(UNITS.indexOf(st.u)+1) % UNITS.length]; touch(s); save();
       b.dataset.u = st.u; b.textContent = st.u;
       const w = b.parentElement.querySelector('[data-f="w"]'); w.disabled = st.u === 'indf'; w.placeholder = st.u === 'indf' ? 'sin peso' : st.u === 'pl' ? 'placas' : 'peso'; w.value = st.u === 'indf' ? '' : st.w; break; }
     case 'del-ex': { const snap = JSON.stringify(db); s.exercises = s.exercises.filter(x => x !== ex); touch(s); saveNow(); render();
       toastUndo(!isRoutine(s) && !s.finished && s.routineId && db.profile.autoSync !== false ? `${ex.name || 'Ejercicio'} quitado (también de la rutina al terminar)` : `${ex.name || 'Ejercicio'} quitado`, snap); break; }
-    case 'dup-ex': { const i = s.exercises.indexOf(ex); const c = {...JSON.parse(JSON.stringify(ex)), id: uid(), done: false}; delete c.rx; s.exercises.splice(i + 1, 0, c); touch(s); saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${c.id}"]`)); toast('Ejercicio duplicado'); break; }
-    case 'skip': { ex.skip = !ex.skip; if(ex.skip) ex.done = false; touch(s); saveNow(); render(); buzz(8);
+    case 'dup-ex': { const i = s.exercises.indexOf(ex); const c = {...JSON.parse(JSON.stringify(ex)), id: uid(), done: false}; c.sets = c.sets.map(bare); delete c.rx; s.exercises.splice(i + 1, 0, c); touch(s); saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${c.id}"]`)); toast('Ejercicio duplicado'); break; }
+    case 'skip': { ex.skip = !ex.skip; if(ex.skip) setDone(ex, false); touch(s); saveNow(); render(); buzz(8);
       if(ex.skip){ const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done && !e.skip); scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`)); toast('Saltado hoy: sigue en tu rutina'); }
       else scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break; }
     case 'mv': { const i = s.exercises.indexOf(ex), j = i + (+b.dataset.d); if(j < 0 || j >= s.exercises.length) return; [s.exercises[i], s.exercises[j]] = [s.exercises[j], s.exercises[i]]; touch(s); saveNow(); render();
       const btn = document.querySelector(`[data-exid="${ex.id}"] [data-act="mv"][data-d="${b.dataset.d}"]`); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`), {instant:true}); (btn && !btn.disabled ? btn : null)?.focus({preventScroll:true}); break; }
     case 'reorder': showReorder(); break;
-    case 'jump': { if(ex.done || ex.skip){ if(ex.done){ ex.done = false; saveNow(); render(); } } scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break; }
+    case 'jump': { if(ex.done || ex.skip){ if(ex.done){ setDone(ex, false); saveNow(); render(); } } scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break; }
     case 'pending-only': ui.pendingOnly = !ui.pendingOnly; render(); break;
     case 'use-prev': { const p = prevExercise(s, ex.name); if(!p) break; const snap = JSON.stringify(db); ex.sets = validSets(p.ex).map(st => ({...st})); touch(s); saveNow(); render(); toastUndo('Números de la vez anterior cargados', snap); break; }
     case 'energy': { const v = +b.dataset.v; const cur = currentS(); if(!cur) break; cur.energy = cur.energy === v ? undefined : v; touch(cur); saveNow(); document.querySelectorAll('[data-act="energy"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === cur.energy))); buzz(6); break; }
     case 'rest-start': buzz(8); startRest(); break;
     case 'rest-add': buzz(6); addRest(15); break;
+    case 'rest-sub': buzz(6); addRest(-15); break;
+    case 'rest-edit': showRest(); break;
+    case 'rest-ex': showRest(b.dataset.ex); break;
+    case 'rest-own-del': delete db.restBy[b.dataset.k]; saveNow(); render(); break;
+    case 'set-ok': toggleSet(s, ex, +b.dataset.i); break;
     case 'rest-stop': stopRest(); break;
-    case 'finish-at': finishSession(b.dataset.hm); break;
+    case 'finish-at': askFinish(b.dataset.hm); break;
     case 'still-here': { const cur = activeS(); if(cur){ cur.lastEditAt = Date.now(); saveNow(); render(); } break; }
     case 'hist-tab': ui.histTab = b.dataset.t; render(); break;
     case 'hist-more': { const y = scrollY; ui.histMore = (ui.histMore || 40) + 40; render(); scrollTo(0, y); break; }
@@ -2403,22 +2791,18 @@ document.addEventListener('click', e => {
     case 'rename-ex': renameEverywhere(b.dataset.k, $('#rn')?.value || ''); break;
     case 'install': installApp(); break;
     case 'backup-later': db.lastBackup = Date.now() - 7*864e5; saveNow(); render(); break;
-    case 'finish': finishSession(); break;
+    case 'finish': askFinish(); break;
     case 'done': {
-      ex.done = !ex.done; if(ex.done) ex.skip = false; buzz(ex.done ? 18 : 8); touch(s); saveNow(); render();
-      if(ex.done){
-        const card = document.querySelector(`[data-exid="${ex.id}"]`); card?.classList.add('just-done');
-        const nx = s.exercises.find((e, k) => k > s.exercises.indexOf(ex) && !e.done && !e.skip) || s.exercises.find(e => !e.done && !e.skip);
-        scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`));
-      } else scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
+      setDone(ex, !ex.done); buzz(ex.done ? 18 : 8); touch(s); saveNow(); render();
+      if(ex.done) afterDone(s, ex); else scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
       break; }
-    case 'expand': ex.done = false; saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break;
+    case 'expand': setDone(ex, false); saveNow(); render(); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`)); break;
     case 'discard': { keepAwake(false); stopRest(); const snap = JSON.stringify(db); const cur = activeS(); db.sessions = db.sessions.filter(x => x !== cur); db.active = null; saveNow(); go('hoy'); toastUndo('Sesión descartada', snap); break; }
     case 'open': go('sesion', b.dataset.id); break;
     case 'pdf': exportPDF(getS(b.dataset.id)); break;
     case 'hiks': exportHiks(getS(b.dataset.id)); break;
     case 'share-retro': shareText(retroText(getS(b.dataset.id)), 'Resumen'); break;
-    case 'copy-hiks': navigator.clipboard?.writeText(toHiks([getS(b.dataset.id)])).then(() => toast('Sesión copiada como texto'), () => toast('No se pudo copiar')); break;
+    case 'copy-hiks': copyText(toHiks([getS(b.dataset.id)], {meta: false})).then(ok => toast(ok ? 'Sesión copiada como texto' : 'No se pudo copiar en este navegador')); break;
     case 'export-all': exportAll(); break;
     case 'export-json': exportJSON(); break;
     case 'export-csv': exportCSV(); break;
@@ -2431,7 +2815,7 @@ document.addEventListener('click', e => {
       db.routines.splice(db.routines.indexOf(r) + 1, 0, c); saveNow(); go('rutina', c.id); toast('Rutina duplicada'); break; }
     case 'mv-routine': { const r = getR(b.dataset.id), i = db.routines.indexOf(r), j = i + (+b.dataset.d); if(j < 0 || j >= db.routines.length) break; [db.routines[i], db.routines[j]] = [db.routines[j], db.routines[i]]; saveNow(); render(); break; }
     case 'new-routine': { const r = {id:uid(), name:'Nueva rutina', note:'', exercises:[]}; db.routines.push(r); saveNow(); go('rutina', r.id); setTimeout(() => { const i = $('[data-f="r-name"]'); i?.focus(); i?.select(); }, 50); break; }
-    case 'routine-hiks': { const r = getR(b.dataset.id); deliver(`astra-hiks_rutina_${slug(r.name) || 'rutina'}.hiks`, new Blob([toHiks([{...r, isRoutine:true}])], {type:'text/plain'}), 'Rutina'); break; }
+    case 'routine-hiks': exportRoutine(getR(b.dataset.id)); break;
     case 'del-routine': { const snap = JSON.stringify(db); const r = getR(b.dataset.id); if(r) toTrash('r', r); db.routines = db.routines.filter(r => r.id !== b.dataset.id); saveNow(); go('hoy'); toastUndo('Rutina borrada (está en la Papelera)', snap); break; }
     case 'save-routine': { const src = getS(b.dataset.id); const r = {id:uid(), name: src.title || `Rutina ${fdateShort(src.date)}`, note: src.routineNote || '',
         exercises: src.exercises.filter(e => e.name.trim()).map(e => ({id:uid(), name:e.name, note:e.note, sets:validSets(e).map(st => ({...st}))}))};
@@ -2451,7 +2835,9 @@ document.addEventListener('click', e => {
     case 'cal-today': ui.cal = null; render(); break;
     case 'day': showDay(b.dataset.d); break;
     case 'past-session': { const r = b.dataset.id ? getR(b.dataset.id) : null; newSession(r, !!r, {past:true, date:b.dataset.d}); break; }
-    case 'theme': db.profile.theme = b.dataset.t; saveNow(); applyTheme(); render(); break;
+    case 'theme': setTheme(b.dataset.t); break;
+    case 'themes': showThemes(); break;
+    case 'theme-random': { const ks = Object.keys(THEMES).filter(k => k !== db.profile.theme), k = ks[Math.floor(Math.random()*ks.length)]; setTheme(k); document.querySelector(`.sheet .theme[data-t="${k}"]`)?.scrollIntoView({block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth'}); break; }
     case 'big': db.profile.big = b.dataset.v === '1'; saveNow(); applyTheme(); render(); break;
     case 'goal': db.profile.goal = +b.dataset.v; saveNow(); render(); break;
     case 'rest-pref': db.profile.rest = +b.dataset.v; saveNow(); render(); break;
@@ -2549,7 +2935,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target;
   if(el.dataset.f === 'name'){ const [s, ex] = findEx(el.dataset.ex); const h = document.querySelector(`[data-hint="${ex.id}"]`); if(h) h.innerHTML = hintHTML(s, ex); }
-  if(el.dataset.f === 'reps' && el.value.trim() && (db.profile.rest ?? 90) !== 0){ const [s, ex] = findEx(el.dataset.ex); if(s && s.id === db.active && ui.view === 'hoy'){ restEx = ex; restIdx = +el.dataset.i; startRest(restFor(ex)); } }
+  if(el.dataset.f === 'reps' && el.value.trim()){ const [s, ex] = findEx(el.dataset.ex), i = +el.dataset.i; if(s && s.id === db.active && ui.view === 'hoy' && !ex.sets[i]?.ok && !restOff(ex)) autoRest(ex, i); }
   if(el.dataset.f === 's-end' || el.dataset.f === 's-start' || el.dataset.f === 's-date'){ if(ui.view === 'sesion') render(); }
 });
 /* al tocar reps o peso se selecciona el número: lo que escribas lo reemplaza */
@@ -2586,51 +2972,102 @@ document.addEventListener('click', e => {
   const s = activeS(); const nx = s && s.exercises.find(x => !x.done && !x.skip);
   scrollToEl(nx && document.querySelector(`[data-exid="${nx.id}"]`));
 });
-function handleImportText(txt){
+async function handleImportText(txt){
+  let P;
   try{
-    const snap = JSON.stringify(db);
-    let list, full = null;
-    if(/^\s*\{/.test(txt)){ const j = JSON.parse(txt); list = (j.sessions || []).filter(s => s.finished !== false); if(j.profile || j.routines) full = j; }
-    else list = fromHiks(txt);
-    if(full){
-      for(const r of full.routines || []) importRoutine(r);
-      for(const b of full.body || []) if(b && b.date && !db.body.some(x => x.date === b.date)) db.body.push(b);
-      if(!db.profile.name && full.profile?.name) db.profile.name = full.profile.name;
-    }
-    if(!list.length && !full) return toast('No encontré sesiones ni rutinas. Revisa que haya ejercicios y series como "8 x 60 kg".');
-    const r = importSessions(list);
-    const parts = [];
-    if(r.added) parts.push(`${r.added} sesiones nuevas`);
-    if(r.updated) parts.push(`${r.updated} actualizadas`);
-    if(r.routines || full?.routines?.length) parts.push(`${r.routines || full.routines.length} rutinas`);
-    saveNow(); applyTheme();
+    if(LINK_RE.test(txt)) txt = await readLink(txt);
+    P = readImport(txt);
+  }catch(err){ return toast(/^viejo$/.test(err && err.message) ? 'Este navegador no puede abrir enlaces de Astra: pide el archivo .hiks' : 'No se pudo leer: el archivo o el enlace está incompleto'); }
+  if(!P.sessions.length && !P.routines.length && !P.full) return toast(P.lost ? 'Las sesiones no tienen una fecha válida (usa "fecha: 2026-12-23")' : 'No encontré sesiones ni rutinas. Revisa que haya ejercicios y series como "8 x 60 kg".');
+  showImportPreview(P);
+}
+/* vista previa: nada cambia hasta que confirmas */
+function showImportPreview(P){
+  const I = importPlan(P), diff = I.sDiff + I.rDiff, mine = hasContent(db), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const nExtra = P.extra ? P.extra.body.length + P.extra.measures.length + Object.keys(P.extra.tech).length : 0;
+  let mode = I.foreign ? 'keep' : 'update';
+  const li = (n, cls, t) => n ? `<li><span class="chip ${cls}">${n}</span> ${t}</li>` : '';
+  const one = P.routines.length + P.sessions.length === 1 ? (P.routines[0] || P.sessions[0]) : null;
+  const w = sheet(`<div class="row"><h2 class="h-sec">${one ? esc(one.name || one.title || `Sesión ${fdateShort(one.date)}`) : 'Esto es lo que trae'}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cancelar">${ICON.x}</button></div>
+    <ul class="imp-list">
+      ${li(I.sNew, 'mejoro', I.sNew === 1 ? 'sesión nueva' : 'sesiones nuevas')}${li(I.rNew, 'mejoro', I.rNew === 1 ? 'rutina nueva' : 'rutinas nuevas')}
+      ${li(I.sDiff, 'nuevo', 'sesiones que ya tienes, con cambios')}${li(I.rDiff, 'nuevo', 'rutinas que ya tienes, con cambios')}
+      ${li(I.sSame + I.rSame, 'igual', 'ya están iguales: no se tocan')}${li(nExtra, 'mejoro', 'datos de peso, medidas y notas de técnica')}
+      ${li(P.lost, 'bajo', 'sin fecha válida: no se pueden importar')}
+    </ul>
+    ${one ? `<ol class="imp-ex">${one.exercises.map(e => `<li><b>${esc(e.name)}</b> <span class="muted num">${esc(setsTxt(validSets(e)) || 'sin series')}</span></li>`).join('')}</ol>` : ''}
+    ${P.bad.length ? `<details class="retro-group"><summary><b>${pl(P.bad.length, 'línea no se entendió', 'líneas no se entendieron')}</b><span class="chip bajo">Revisar</span></summary><pre class="format">${esc(P.bad.slice(0, 20).map(([n, t]) => `línea ${n}: ${t.slice(0, 80)}`).join('\n'))}</pre></details>` : ''}
+    ${diff ? `<div class="field"><label>Lo que ya tienes</label><div class="seg wide">${[['update', 'Usar lo del archivo'], ['keep', 'Conservar lo mío']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>${I.rDiff ? '<span class="muted" style="font-size:12.5px">Si conservas lo tuyo, la rutina de otra persona con el mismo nombre entra como copia.</span>' : ''}</div>` : ''}
+    <button class="btn primary big" data-go="merge">${ICON.imp} ${mine ? 'Agregar a mi Astra' : 'Importar'}</button>
+    ${P.full && mine ? `<button class="btn danger" data-go="replace">Reemplazar todo por este respaldo</button>` : ''}
+    <p class="muted" style="margin:0;font-size:12.5px">Se puede deshacer y antes se guarda una copia en Perfil → Copias automáticas.</p>`, null, 'Vista previa de la importación');
+  w.addEventListener('click', e => {
+    const m = e.target.closest('[data-mode]'); if(m){ mode = m.dataset.mode; w.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === m))); return; }
+    const g = e.target.closest('[data-go]'); if(!g || w._used) return;
+    if(g.dataset.go === 'replace' && !armConfirm(g)) return;
+    w._used = true; closeSheet(w); setTimeout(() => runImport(P, g.dataset.go === 'replace' ? 'replace' : mode), 200);
+  });
+  return w;
+}
+function runImport(P, mode){
+  const snap = JSON.stringify(db);
+  try{
+    if(hasContent(db)) mirror(snap, `${today()} antes de importar ${nowHM()}`);
+    if(mode === 'replace'){ replaceAll(P); applyTheme(); go('hoy'); return toastUndo('Respaldo restaurado', snap); }
+    const r = applyImport(P, mode), parts = [];
+    if(r.added) parts.push(`${r.added} ${r.added === 1 ? 'sesión nueva' : 'sesiones nuevas'}`);
+    if(r.updated) parts.push(`${r.updated} ${r.updated === 1 ? 'actualizada' : 'actualizadas'}`);
+    if(r.routines) parts.push(`${r.routines} ${r.routines === 1 ? 'rutina' : 'rutinas'}`);
+    applyTheme();
+    if(r.rids.length === 1 && !r.ids.length) go('rutina', r.rids[0]);
+    else if(r.ids.length === 1 && !r.rids.length && r.ids[0] !== db.active) go('sesion', r.ids[0]);
+    else go(r.routines && !r.added && !r.updated ? 'hoy' : 'historial');
     toastUndo(`Importado: ${parts.join(', ') || 'nada nuevo'}`, snap);
-    if(list.length === 1 && list[0].isRoutine){ const rr = db.routines.find(x => norm(x.name) === norm(list[0].name)); if(rr) return go('rutina', rr.id); }
-    if(list.length === 1 && !full){ const s = db.sessions.find(x => x.date === list[0].date && (x.id === list[0].id || x.start === list[0].start)); if(s) return go('sesion', s.id); }
-    go(r.routines && !r.added && !r.updated ? 'hoy' : 'historial');
-  }catch(err){ toast('No se pudo leer: revisa el formato'); }
+  }catch(err){ db = normalize(JSON.parse(snap)); saveNow(); render(); logError(`importar: ${err && err.message}`); toast('No se pudo importar; tus datos quedaron como estaban'); }
+}
+/* archivos guardados con Bloc de notas u otros editores pueden venir en UTF-16 o Windows-1252 */
+async function fileText(f){
+  const u8 = new Uint8Array(await f.arrayBuffer());
+  if(u8[0] === 0xff && u8[1] === 0xfe) return new TextDecoder('utf-16le').decode(u8);
+  if(u8[0] === 0xfe && u8[1] === 0xff) return new TextDecoder('utf-16be').decode(u8);
+  try{ return new TextDecoder('utf-8', {fatal: true}).decode(u8); }catch(e){ return new TextDecoder('windows-1252').decode(u8); }
+}
+async function importFile(f){
+  if(!f) return;
+  if(f.size > 8 * 1024 * 1024) return toast('El archivo es demasiado grande (máx. 8 MB)');
+  if(/\.(pdf|png|jpe?g|zip)$/i.test(f.name || '')) return toast('Ese archivo no es de Astra: elige un .hiks, .txt o .json');
+  try{ await handleImportText(await fileText(f)); }catch(err){ toast('No se pudo leer el archivo'); }
 }
 function showImport(){
   const w = sheet(`<div class="row"><h2 class="h-sec">Importar</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <button class="btn primary" data-act="pick-file" data-close>${ICON.imp} Elegir archivo .hiks o .json</button>
-    <div class="field"><label for="paste-text">O pega aquí una sesión o rutina (formato .hiks o tu lista de notas)</label>
+    <div class="field"><label for="paste-text">O pega aquí una sesión o rutina (enlace de Astra, formato .hiks o tu lista de notas)</label>
       <textarea class="inp num" id="paste-text" rows="9" placeholder="~> FullBody <~ RIR2\n\n• Matt Lats UNI\n6PLb x 8\n\n• Kelsos\n143Lb x 8"></textarea></div>
-    <p class="muted" style="margin:0;font-size:12.5px">Cada "• Ejercicio" empieza un ejercicio; marcas como UNI o H12 pasan a sus notas. Sin "fecha:" se guarda como rutina base. Todo se puede deshacer.</p>
-    <button class="btn" data-act="paste-import">Importar texto</button>`, null, 'Importar');
+    <p class="muted" style="margin:0;font-size:12.5px">Cada "• Ejercicio" empieza un ejercicio; marcas como UNI o H12 pasan a sus notas. Sin "fecha:" se guarda como rutina base. Antes de guardar ves una vista previa.</p>
+    <button class="btn" data-act="paste-import">Revisar texto</button>`, null, 'Importar');
   return w;
 }
-$('#file').addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
-  if(f.size > 8 * 1024 * 1024) return toast('El archivo es demasiado grande (máx. 8 MB)');
-  try{ handleImportText(await f.text()); }catch(err){ toast('No se pudo leer el archivo'); }
-});
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; importFile(f); });
+/* en computadora: arrastrar el archivo a la ventana */
+addEventListener('dragover', e => { if([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if(f){ e.preventDefault(); importFile(f); } });
+/* llega algo de fuera: enlace #h=…, archivo compartido desde otra app (lo guarda el service worker) o abierto con Astra */
+async function takeIncoming(){
+  if(LINK_RE.test(location.hash)){ const h = location.hash; history.replaceState(history.state, '', location.pathname + location.search); await handleImportText(h);
+    if(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && document.querySelector('.imp-list')) $('.imp-list').insertAdjacentHTML('beforebegin', '<p class="note-ok" style="margin:0">¿Usas Astra desde la pantalla de inicio? Ahí se guardan aparte: copia el enlace y pégalo en Importar dentro de la app.</p>'); }
+  if(/[?&]recibido=1/.test(location.search)){ history.replaceState(history.state, '', location.pathname);
+    try{ const c = await caches.open('astra-recibido'), r = await c.match('dato'); await c.delete('dato'); if(r) await importFile(await r.blob()); else toast('No llegó ningún archivo'); }catch(e){ toast('No se pudo leer lo compartido'); } }
+}
+addEventListener('hashchange', takeIncoming);
+try{ window.launchQueue?.setConsumer(async p => { if(p.files?.length) importFile(await p.files[0].getFile()); }); }catch(e){}
 setInterval(() => {
   const s = activeS(); if(!s) return;
   document.querySelectorAll('[data-timer]').forEach(t => t.textContent = clock(duration(s)));
   if(rest){
     const left = restLeft();
     document.querySelectorAll('[data-rest]').forEach(t => t.textContent = fmtSec(left));
-    if(left <= 0){ const n = nextSet(s); rest = null; buzz([250, 120, 250]); toast('Descanso terminado: a la siguiente serie'); restNotify(n); renderLivebar(); }
+    document.querySelectorAll('[data-restbar]').forEach(t => t.style.transform = `scaleX(${restPct()/100})`);
+    if(left <= 0){ const n = nextSet(s); rest = null; keepRest(); buzz([250, 120, 250]); toast('Descanso terminado: a la siguiente serie'); restNotify(n); renderLivebar(); }
   }
 }, 500);
 
@@ -2803,8 +3240,9 @@ function exTools(s, ex, live){
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
   if(!s.finished || isRoutine(s)) btns.push(`<button class="link" data-act="unavail-ex" data-ex="${ex.id}" title="No hay este ejercicio o su máquina en tu gimnasio: se cambia por otro del mismo músculo y patrón">No disponible</button>`);
   if(live && lib && lib.t === 'c' && top && !ex.sets.some(st => st.t === 'c')) btns.push(`<button class="link" data-act="warmup" data-ex="${ex.id}">+ Calentamiento</button>`);
+  if(live || isRoutine(s)) btns.unshift(`<button class="link" data-act="rest-ex" data-ex="${ex.id}">${ICON.timer} ${restOff(ex) ? 'Sin descanso' : fmtSec(restFor(ex))}</button>`);
   if(top && top.w > 20) btns.push(`<button class="link" data-act="plates" data-ex="${ex.id}">Discos</button>`);
-  if(btns.length) bits.push(`<div class="row" style="gap:12px">${btns.join('')}</div>`);
+  if(btns.length) bits.push(`<div class="ex-links">${btns.join('')}</div>`);
   return bits.length ? `<div class="ex-sbl">${bits.join('')}</div>` : '';
 }
 function showExec(exId){
@@ -2894,6 +3332,7 @@ function addWarmup(exId){
   const ws = SBLE.warmup(num(first.w)); if(!ws.length) return;
   const snap = JSON.stringify(db);
   ex.sets.unshift(...ws.map(x => ({reps: String(x.r), w: String(x.w), u: first.u, t: 'c'})));
+  if(restEx && restEx.id === ex.id) restIdx += ws.length;
   touch(s); saveNow(); render(); toastUndo(`${ws.length} series de calentamiento (no cuentan como volumen)`, snap);
 }
 function showPlates(exId){
@@ -3016,7 +3455,7 @@ function playIntro(force){
 
 /* ================= Inicio ================= */
 if(syncUnavail()) saveNow();
-applyTheme();
+applyTheme(); reviveRest();
 try{ history.replaceState({v:'hoy'}, ''); }catch(e){}
 render();
 recover();
@@ -3028,7 +3467,8 @@ try{ const q = new URLSearchParams(location.search).get('sbl');
   const tq = new URLSearchParams(location.search).get('tpl');
   if(tq && /^[a-z]+$/.test(tq)){ history.replaceState(history.state, '', location.pathname); setTimeout(showTemplates, 1300); } }catch(e){}
 /* novedades: solo a quien ya usaba la app */
-if(db.seenVersion !== APP_VERSION){ const old = hasContent(db) && bootState === 'ok'; db.seenVersion = APP_VERSION; saveNow(); if(old) setTimeout(showNews, 1300); }
+const incoming = LINK_RE.test(location.hash) || /[?&]recibido=1/.test(location.search); if(incoming) setTimeout(takeIncoming, 1300);
+if(db.seenVersion !== APP_VERSION){ const old = !incoming && hasContent(db) && bootState === 'ok'; db.seenVersion = APP_VERSION; saveNow(); if(old) setTimeout(showNews, 1300); }
 addEventListener('resize', () => document.documentElement.style.setProperty('--toph', ($('.top')?.offsetHeight || 57) + 'px'));
 (() => {
   const sp = $('#splash'); if(!sp) return;

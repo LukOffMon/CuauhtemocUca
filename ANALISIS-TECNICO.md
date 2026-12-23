@@ -27,7 +27,23 @@ Prioridad: P0 crítico · P1 alto · P2 medio · P3 bajo.
 
 ## Astra Hik's
 
-16 hechas en este parche · 184 planeadas
+18 hechas · 182 planeadas
+
+### Revisión 3.20: errores encontrados y corregidos
+
+| Error | Causa | Corrección |
+|---|---|---|
+| Compartir .hiks o .json fallaba en Android | Chrome solo acepta ciertas extensiones | Se comparten como .hiks.txt / .json.txt |
+| Compartir el PDF a veces solo descargaba | El toque «caducaba» mientras se generaba | Se prepara y se comparte con un toque nuevo |
+| El .hiks salía en gris al elegirlo | El filtro `accept` no reconoce la extensión | Sin filtro; se valida el contenido |
+| Reimportar borraba rutina ligada, energía y músculo | El archivo no los llevaba y se reemplazaba la sesión | Líneas `#@` y fusión con lo existente |
+| Series sin peso volvían como «indf»; «8-10» se volvía un ejercicio | El formato no sabía escribirlas | `_` y lectura tolerante |
+| La sesión o rutina de otra persona podía pisar la tuya | Coincidencia por hora o por nombre | Solo por id; vista previa y copia |
+| El respaldo completo no restauraba medidas, notas ni preferencias | Solo se leían sesiones, rutinas y peso | Restaura todo |
+| El respaldo contaba como hecho aunque lo cancelaras | La fecha se guardaba antes | Se guarda al salir el archivo |
+| Todos los temas usaban el morado de Astra como segundo color | `--accent-2` nunca se aplicaba | Se aplica y se ajusta el contraste |
+| Las guías «5 pasos» no abrían sin internet | Faltaba `guides.js` en el service worker | Agregado |
+| «Guardado» tapaba botones; encabezado desbordado a 320 px | Posición y ancho fijos | Línea bajo el encabezado y ajuste |
 
 
 ### Rendimiento
@@ -120,7 +136,7 @@ Prioridad: P0 crítico · P1 alto · P2 medio · P3 bajo.
 | 69 | P1 | Pruebas e2e en el repositorio: guardado, dos pestañas, desplazamiento, SBL | ✓ hecha |
 | 70 | P1 | Prueba de rendimiento con 1 año de datos en el repositorio | ✓ hecha |
 | 71 | P1 | Prueba que compara resultados con y sin caché | ✓ hecha |
-| 72 | P1 | Pruebas unitarias de parseSet y fromHiks con casos raros | planeada |
+| 72 | P1 | Pruebas unitarias de parseSet y fromHiks con casos raros | ✓ hecha |
 | 73 | P1 | Pruebas de migración de datos viejos (v1, v2) | planeada |
 | 74 | P2 | CI en GitHub Actions que corra pruebas al abrir un PR | planeada |
 | 75 | P2 | Prueba visual con capturas en 3 tamaños de pantalla | planeada |
@@ -256,7 +272,7 @@ Prioridad: P0 crítico · P1 alto · P2 medio · P3 bajo.
 | 175 | P2 | Pantalla de actualización con lista de cambios antes de aplicar | planeada |
 | 176 | P2 | Accesos directos del icono (Empezar rutina, Bitácora) | planeada |
 | 177 | P2 | Mostrar versión instalada y la disponible | planeada |
-| 178 | P3 | Compartir hacia la app (recibir un .hiks desde WhatsApp) | planeada |
+| 178 | P3 | Compartir hacia la app (recibir un .hiks desde WhatsApp) | ✓ hecha |
 | 179 | P3 | Widget de racha (donde el sistema lo permita) | planeada |
 | 180 | P3 | Modo sin conexión explícito con lo que funciona y lo que no | planeada |
 
