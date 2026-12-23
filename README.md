@@ -1,16 +1,27 @@
 # CuauhtemocUca
 
-## Mi Horario Escolar (v4)
+## Mi Horario Escolar (v5)
 
-App web de un solo archivo, sin servidor, que se usa directo desde GitHub Pages:
+App web sin servidor que se usa directo desde GitHub Pages:
 **https://lukoffmon.github.io/CuauhtemocUca/Mi%20Horario%20Escolar.html**
 
-- `Mi Horario Escolar.html` — la app completa (horario, exámenes, tareas de Moodle/ALEKS, estudio, herramientas).
-- `mi-horario-sw.js`, `mi-horario.webmanifest`, `mi-horario-icon*` — permiten instalarla como app y abrirla sin internet.
+- `Mi Horario Escolar.html` — la app (horario, exámenes, tareas, estudio, herramientas). `mi-horario/extras.js` tiene lo nuevo de la 5: semestre, importar, conexiones y plan.
+- `mi-horario/motor.js` — funciones puras: entiende frases, listas, horarios y `.ics`, y arma el plan de estudio.
+- `mi-horario/estilos.css`, `*.woff2`, `qrcode.min.js` — estilos, letra e íconos propios; ya no depende de otros servidores (salvo el clima). Si usas una clase de Tailwind o un ícono nuevo, corre `bash mi-horario/build.sh`.
+- `mi-horario-sw.js`, `mi-horario.webmanifest`, `mi-horario-icon*` — instalarla como app y abrirla sin internet.
 
-Los datos se guardan en el navegador de cada dispositivo. Para pasarlos a otro: Ajustes → *Pasar a otro dispositivo* (enlace o QR, opcionalmente con contraseña) o un respaldo `.json` (también cifrado).
+**Al publicar cambios** sube juntos `APP_VERSION` y los `?v=` de la página, y `VERSION` en `mi-horario-sw.js`.
 
-Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEED_PERIODS` y `SEED_TASKS` al inicio del script: los cambios llegan solos a la app sin borrar lo que el alumno editó desde ella.
+**Semestre nuevo.** Al abrir la 5 por primera vez, lo del semestre anterior pasa a Herramientas → Historial (se puede restaurar) y las secciones quedan en blanco. Para los siguientes: Ajustes → *Empezar semestre nuevo*. Las semillas `SEED_*` están vacías; si agregas algo ahí usa ids nuevos, porque los borrados se recuerdan por id.
+
+**Conexiones** (Herramientas → Conexiones):
+
+- *Moodle*: con usuario y contraseña, mediante la API oficial de la app móvil (`login/token.php`, servicio `moodle_mobile_app`). La contraseña va del navegador a Moodle y no se guarda; la llave queda en `mihorario_moodle`, fuera de respaldos y enlaces. Trae entregas pendientes, cambios de fecha y lo ya entregado; se actualiza al abrir, máximo una vez por hora.
+- *UConline y ALEKS*: no permiten que otra página lea tus datos (sin CORS ni API para alumnos), así que se pega el texto o se usa el botón «Mandar a Mi Horario» de la compu. No se piden sus contraseñas.
+
+Los datos se guardan en el navegador de cada dispositivo. Para pasarlos a otro: Herramientas → Calendario y datos → *Pasar a otro dispositivo* o un respaldo `.json`.
+
+Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/e2e.js` (Playwright, con un Moodle simulado).
 
 ## Playlist → MP3
 
