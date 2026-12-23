@@ -108,10 +108,16 @@ Para actualizar el horario, edita los bloques `SEED_CLASSES`, `SEED_EXAMS`, `SEE
 
 ## Grey~Spell
 
-`grey-spell/`: cursos de **francés, portugués (Brasil), sueco, ruso, alemán e inglés (EE. UU.)** para quien habla español de México, del cero a C2 en 4 años. La mascota es Grisou.
+`grey-spell/`: cursos de **francés, portugués (Brasil), sueco, ruso, alemán e inglés (EE. UU.)** para quien habla español de México, pensados para el celular y para 30 minutos al día. La mascota es Grisou.
 **https://lukoffmon.github.io/CuauhtemocUca/grey-spell/**
 
-- Cada idioma: 48 unidades (una por mes, A1→C2) × 12 pasos × 50 lecciones = 28,800 lecciones. Certificación por nivel (30 preguntas, 85 %).
+- **Trayecto de hoy**: 10, 15, 20, 30 o 45 minutos medidos en tiempo activo, en cinco paradas: repaso, lo nuevo, historia, habla y escritura. Se puede pausar y retomar.
+- **Historias**: una serie por idioma (francés 48 episodios, los demás 16) en `historias-fr.js` e `historias.js`. Se escuchan sin texto, se leen, se trabajan y se actúan. Ahí mismo viven los pares de sonidos.
+- `motor.js`: memoria FSRS-5, comparación palabra por palabra y pistas de por qué estuvo mal. Sin interfaz y con pruebas.
+- Prueba de ubicación adaptativa, diario, instrucciones listas para conversar o corregir con una IA (la app no envía nada), y respaldo en archivo.
+- Cada idioma: 48 unidades (A1 a C2) × 12 pasos, con cinco niveles de dominio de tres lecciones. Con el primero se avanza. Certificación por nivel (30 preguntas, 85 %).
+- Diseño en `estilo.css` (letrero y línea de metro) con Sofia Sans en `fonts/` (licencia OFL).
+- Pruebas: `node --test grey-spell/tests/*.test.mjs` y `node grey-spell/tests/e2e.js [carpeta para capturas]`.
 - Contenido en `data1.js`–`data3.js` (francés), `data-pt.js`, `data-sv.js`, `data-ru.js`, `data-de.js`, `data-en.js`: vocabulario, frases, guías de gramática, fonética, trampas y cultura.
 - Alemán con los tres géneros (der/die/das) y su propio ejercicio; inglés que acepta contracciones en las dos formas (*I'm* = *I am*).
 - `app.js`: conjugador francés (13 tiempos y tablas completas), modo riguroso, repetición espaciada, teclado cirílico y transliteración, voz y micrófono del navegador.
