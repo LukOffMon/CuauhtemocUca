@@ -1,0 +1,93 @@
+{
+ "id": "tlacua-movil",
+ "name": "Tlacua",
+ "short_name": "Tlacua",
+ "description": "Apuntes de clase que se guardan en tu celular, sin cuenta ni internet.",
+ "lang": "es-MX",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F7A3B5",
+ "theme_color": "#F7A3B5",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "../iconos/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "../iconos/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "../iconos/icono-mascara.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Nueva nota",
+   "url": "./?nueva=1",
+   "icons": [
+    {
+     "src": "../iconos/icono-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Repasar",
+   "url": "./?repasar=1",
+   "icons": [
+    {
+     "src": "../iconos/icono-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "orientation": "any",
+ "share_target": {
+  "action": "./recibir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "archivos",
+     "accept": [
+      ".tlacua",
+      ".docx",
+      ".odt",
+      ".rtf",
+      ".md",
+      ".txt",
+      ".html",
+      ".csv",
+      ".zip",
+      "text/*",
+      "image/*",
+      "application/json",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.oasis.opendocument.text",
+      "application/rtf",
+      "application/zip",
+      "application/octet-stream"
+     ]
+    }
+   ]
+  }
+ }
+}

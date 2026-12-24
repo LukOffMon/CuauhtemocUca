@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-version="movil">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Tlacua</title>
+<meta name="description" content="Bloc de notas para celular que guarda todo en tu navegador.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F7A3B5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1A28" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Tlacua">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../iconos/tlacua.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../iconos/icono-180.png">
+<link rel="preload" href="../fuentes/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../nucleo/base.css">
+<link rel="stylesheet" href="movil.css">
+<script src="../nucleo/tema.js"></script>
+<script type="module" src="../nucleo/app.js"></script>
+</head>
+<body data-vista="lista">
+<noscript>Tlacua necesita JavaScript para funcionar.</noscript>
+<section id="indiceNotas" aria-label="Notas">
+  <header><a class="marca" href="../"><img src="../iconos/tlacua.svg" alt="" width="36" height="36"><span>tlacua</span></a><button type="button" class="solo" id="instala" data-i="instalar" aria-label="Instalar Tlacua"></button><button type="button" class="solo" id="abrirArchivos" data-i="abrir" aria-label="Abrir archivos"></button><button type="button" class="solo" id="irAjustes" data-i="ajustes" aria-label="Ajustes y respaldo"></button></header>
+  <label class="busca" data-i="buscar"><span class="oculto">Buscar en tus notas</span><input id="buscar" type="search" placeholder="Buscar en tus notas" enterkeyhint="search"></label>
+  <nav id="libretas" aria-label="Libretas"></nav>
+  <div class="sub"><h1 id="tituloLista">Todas las notas</h1><button type="button" class="solo" id="menuLib" data-i="puntos" aria-label="Opciones de la libreta" hidden></button><button type="button" class="btn" id="vaciar" hidden>Vaciar</button></div>
+  <div id="avisoRespaldo" hidden><p>Tus notas solo están en este dispositivo. Haz una copia.</p><div class="fila"><button type="button" class="btn fuerte" id="respaldaYa">Descargar respaldo</button><button type="button" class="btn" id="respaldaLuego">Luego</button></div></div>
+  <ul id="lista"></ul>
+  <p id="sinNotas" hidden></p>
+  <div id="abajo"><button type="button" class="btn" id="irRepasar" data-i="repasar">Repasar <small id="porRepasar"></small></button><button type="button" class="btn fuerte" data-nueva data-i="mas">Nueva nota</button></div>
+</section>
+<main id="mesa">
+  <header id="arriba"><button type="button" class="solo" id="volver" data-i="atras" aria-label="Volver a mis notas"></button><span id="estado" role="status"></span>
+    <button type="button" class="solo" id="tapar" data-i="tapar" aria-label="Tapar lo resaltado" aria-pressed="false"></button><button type="button" class="solo" id="repasarNota" data-i="repasar" aria-label="Repasar esta nota"></button><button type="button" class="solo" id="masNota" data-i="puntos" aria-label="Más opciones de la nota"></button><button type="button" class="solo fuerte" id="enviar" data-i="enviar" aria-label="Enviar o descargar"></button></header>
+    <div id="hoja" data-papel="cuadro">
+      <article class="pliego">
+        <p id="enPapelera" hidden>Esta nota está en la papelera. <button type="button" class="btn" id="restaurar">Recuperar</button> <button type="button" class="btn" id="borrarYa">Borrar para siempre</button></p>
+        <div class="cab"><label class="oculto" for="deLibreta">Libreta</label><select id="deLibreta"></select><span id="cuando"></span></div>
+        <label class="oculto" for="titulo">Título de la nota</label>
+        <textarea id="titulo" rows="1" placeholder="Título" maxlength="300" enterkeyhint="next"></textarea>
+        <div id="audios"></div>
+        <div id="papel" class="texto" role="textbox" aria-multiline="true" aria-label="Texto de la nota"></div>
+        <div id="plantillas" hidden></div>
+      </article>
+    </div>
+  <footer><div id="grabando" role="status" hidden><i></i><span>Grabando</span> <b>0:00</b> <button type="button" class="btn" id="terminar">Terminar</button></div><div id="barra" role="toolbar" aria-label="Formato"></div></footer>
+</main>
+</body>
+</html>
