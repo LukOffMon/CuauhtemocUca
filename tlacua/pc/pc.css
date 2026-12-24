@@ -1,0 +1,23 @@
+/* Computadora: tres columnas. La tapa rosa, el índice y la hoja sobre la mesa. */
+body { display: grid; grid-template-columns: 228px 300px minmax(0, 1fr); overflow: hidden; }
+#lado { display: flex; flex-direction: column; gap: 14px; padding: 18px 12px 12px; background: var(--goma); color: #2C2536; overflow: auto; }
+:root[data-tema=oscuro] #lado { background: #3A2532; color: var(--tinta); }
+@media (prefers-color-scheme: dark) { :root[data-tema=auto] #lado { background: #3A2532; color: var(--tinta); } }
+#lado .marca { padding: 0 6px; } :root[data-tema=oscuro] .marca img { filter: drop-shadow(0 0 1px #fff); } #lado small { color: inherit; opacity: .8; } #lado :focus-visible { outline-color: currentColor; }
+#lado > .btn.fuerte { background: #1F45C4; border-color: #1F45C4; color: #fff; }
+#libretas, .pie { display: grid; gap: 2px; } .pie { margin-top: auto; padding-top: 10px; }
+.lib { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 5px 9px; border: 0; border-radius: 9px; background: none; text-align: left; font-weight: 600; cursor: pointer; } .lib span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lib:hover { background: rgb(255 255 255 / .28); } .lib[aria-pressed=true] { background: rgb(255 255 255 / .62); }
+:root[data-tema=oscuro] .lib:is(:hover, [aria-pressed=true]) { background: rgb(255 255 255 / .13); }
+@media (prefers-color-scheme: dark) { :root[data-tema=auto] .lib:is(:hover, [aria-pressed=true]) { background: rgb(255 255 255 / .13); } }
+.lib.tapa::before { content: ''; width: 18px; height: 23px; margin: 0 2px; flex: none; border-radius: 2px 5px 5px 2px; background: var(--lib); box-shadow: inset 4px 0 0 rgb(0 0 0 / .22), 0 0 0 1.5px rgb(255 255 255 / .5); }
+#etiquetas { display: flex; flex-wrap: wrap; gap: 6px; } #etiquetas .eti { background: none; border-color: rgb(44 37 54 / .3); color: inherit; font-size: 14px; padding: 3px 8px; } #etiquetas .eti[aria-pressed=true] { background: #2C2536; color: #fff; }
+#indiceNotas { display: flex; flex-direction: column; min-height: 0; padding: 16px 10px 0; background: var(--alza); } #indiceNotas header { display: flex; align-items: center; min-height: 44px; padding: 0 6px 6px 8px; } #tituloLista { flex: 1; margin: 0; font-size: 25px; }
+#lista { flex: 1; overflow: auto; margin-top: 10px; padding-bottom: 14px; } .nota:hover { background: color-mix(in srgb, var(--hoja) 65%, transparent); } .nota.actual { background: var(--hoja); }
+#mesa { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#arriba { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; padding: 8px 14px; background: var(--hoja); border-bottom: 1.5px solid var(--linea); } #barra { display: flex; flex-wrap: wrap; align-items: center; } .her { width: 34px; } .sep { margin: 0 4px; }
+.acciones { display: flex; align-items: center; gap: 2px; margin-left: auto; } .acciones .btn { margin-left: 8px; min-height: 38px; }
+#hoja { flex: 1; overflow: auto; padding: 28px 28px 0; scroll-padding: 80px; } .pliego { max-width: 860px; margin: 0 auto; border-radius: 4px 4px 0 0; box-shadow: 0 0 0 1px var(--linea); }
+#mesa footer { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 2px 20px; background: var(--hoja); border-top: 1.5px solid var(--linea); color: var(--suave); font-size: 14.5px; } #grabando { color: var(--tinta); } #grabando .btn { min-height: 32px; padding: 2px 12px; } #aviso { bottom: 58px; }
+body.enfoque { grid-template-columns: 1fr; } .enfoque #lado, .enfoque #indiceNotas { display: none; } .enfoque #arriba { opacity: .25; transition: opacity .2s; } .enfoque #arriba:is(:hover, :focus-within) { opacity: 1; }
+@media (max-width: 1120px) { body { grid-template-columns: 62px 250px minmax(0, 1fr); } #lado { padding-inline: 8px; } #lado .marca span, .lib span, .lib small, #etiquetas { display: none; } #lado .marca { padding: 0 5px; } #lado > .btn { font-size: 0; gap: 0; padding: 0; } .lib { justify-content: center; padding: 5px; } }
+@media (max-width: 760px) { body { grid-template-columns: 58px minmax(0, 1fr); } #indiceNotas { display: none; } #hoja { padding: 12px 10px 0; } }

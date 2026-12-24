@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tlacua: bloc de notas para clase, sin cuenta y sin internet</title>
+<meta name="description" content="Toma apuntes en tu celular o computadora. Graba la clase, tapa lo resaltado y repasa con tarjetas. Gratis, sin cuenta, y todo se guarda en tu navegador.">
+<link rel="canonical" href="https://lukoffmon.github.io/CuauhtemocUca/tlacua/">
+<meta name="theme-color" content="#F7A3B5">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Tlacua: apuntes sin cuenta y sin internet">
+<meta property="og:description" content="Un bloc de notas para clase que guarda todo en tu dispositivo.">
+<meta property="og:url" content="https://lukoffmon.github.io/CuauhtemocUca/tlacua/">
+<meta property="og:image" content="https://lukoffmon.github.io/CuauhtemocUca/tlacua/iconos/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="iconos/tlacua.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="preload" href="fuentes/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sitio.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tlacua","url":"https://lukoffmon.github.io/CuauhtemocUca/tlacua/","applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android, Windows, macOS, Linux","inLanguage":"es-MX","description":"Bloc de notas para tomar apuntes de clase sin cuenta y sin internet.","offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"}}</script>
+<script type="module" src="sitio.js"></script>
+</head>
+<body>
+<a class="salta" href="#contenido">Ir al contenido</a>
+<header class="tope">
+  <a class="marca" href="./"><img src="iconos/tlacua.svg" alt="" width="40" height="40">tlacua</a>
+  <nav aria-label="Secciones"><a href="#clase">En clase</a><a href="#archivos">Archivos</a><a href="#comparar">Contra Google Docs</a></nav>
+  <a class="btn tinta" href="#elige">Abrir Tlacua</a>
+</header>
+<main id="contenido">
+<section class="portada">
+  <div class="dice">
+    <h1>Toma apuntes. Se quedan contigo.</h1>
+    <p>Tlacua es un bloc de notas para clase. No pide cuenta, funciona sin internet y guarda todo en tu dispositivo.</p>
+    <div class="elegir">
+      <a class="btn azul" href="movil/?instalar=1" data-va="movil">Usar en mi celular</a>
+      <a class="btn azul" href="pc/?instalar=1" data-va="pc">Usar en mi computadora</a>
+    </div>
+    <p class="nota-chica">Gratis, sin anuncios ni rastreadores.</p>
+  </div>
+  <div class="escena">
+    <svg class="asoma" viewBox="0 0 200 118" aria-hidden="true"><g stroke="#2C2536" stroke-width="5" stroke-linejoin="round"><circle cx="38" cy="38" r="27" fill="#2C2536"/><circle cx="162" cy="38" r="27" fill="#2C2536"/><path d="M42 20h116a8 8 0 0 1 8 8v100H34V28a8 8 0 0 1 8-8z" fill="#fff"/></g><path d="M37 42h126M37 62h126" stroke="#A9C3E3" stroke-width="4"/><circle cx="29" cy="28" r="10" fill="#F7A3B5"/><circle cx="171" cy="28" r="10" fill="#F7A3B5"/><ellipse cx="70" cy="92" rx="20" ry="23" fill="#8D8797" transform="rotate(18 70 92)"/><ellipse cx="130" cy="92" rx="20" ry="23" fill="#8D8797" transform="rotate(-18 130 92)"/><g id="ojos"><circle cx="71" cy="92" r="11.500" fill="#2C2536"/><circle cx="129" cy="92" r="11.500" fill="#2C2536"/><circle cx="75" cy="87.500" r="3.800" fill="#fff"/><circle cx="133" cy="87.500" r="3.800" fill="#fff"/></g></svg>
+    <div class="hojita">
+      <label for="prueba">Escribe aquí tu primera nota</label>
+      <textarea id="prueba" rows="9" spellcheck="true" maxlength="20000" placeholder="Hoy en clase vimos…"></textarea>
+      <p id="pruebaMsg" role="status">Lo que escribas te espera dentro de la app.</p>
+    </div>
+  </div>
+</section>
+
+<section class="clase" id="clase">
+  <div class="intro"><h2>La misma nota sirve para apuntar y para estudiar</h2><p>Prueba con esta de ejemplo.</p></div>
+  <div class="demo" data-modo="oir">
+    <div class="modos" role="group" aria-label="Qué hacer con la nota">
+      <button type="button" data-modo="oir" aria-pressed="true"><b>Oír la clase</b><span>Graba mientras escribes. Cada renglón recuerda su minuto: lo tocas y suena esa parte.</span></button>
+      <button type="button" data-modo="tapar" aria-pressed="false"><b>Tapar lo resaltado</b><span>Un botón esconde lo que marcaste. Toca cada hueco para comprobar si te lo sabías.</span></button>
+      <button type="button" data-modo="repasar" aria-pressed="false"><b>Repasar con tarjetas</b><span>Salen solas de tus resaltados. Las que fallas vuelven antes; las que sabes, más tarde.</span></button>
+    </div>
+    <div class="cuaderno">
+      <div class="ejemplo">
+        <h3>La célula</h3>
+        <p data-min="2:14">La <mark>mitocondria</mark> produce energía en forma de <mark class="r">ATP</mark>.</p>
+        <p data-min="5:40">El <mark>núcleo</mark> guarda el ADN.</p>
+        <p data-min="9:03">Mitosis :: división que da dos células iguales.</p>
+        <p data-min="12:27">En el examen entra el ciclo celular completo.</p>
+      </div>
+      <button type="button" class="carta" aria-live="polite" hidden><span class="cara">El ____ guarda el ADN.</span><span class="pista">Toca para ver la respuesta</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="archivos" id="archivos">
+  <div>
+    <h2>Come casi cualquier archivo</h2>
+    <p>El nombre viene del tlacuache, el marsupial mexicano que carga todo consigo y come de todo. Arrastra tus documentos y se vuelven notas, con su formato y sus imágenes.</p>
+    <p>Los documentos de Tlacua terminan en <b>.tlacua</b>. Llevan texto, imágenes, audio y tarjetas en un solo archivo, y les puedes poner contraseña.</p>
+    <p>Para mandar una nota no hace falta que la otra persona tenga cuenta: el enlace lleva la nota adentro.</p>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Formato</th><th scope="col">Abre</th><th scope="col">Guarda</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tlacua <small>.tlacua</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Word y Google Docs <small>.docx</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Markdown <small>.md</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Página web <small>.html</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">Texto <small>.txt</small></th><td>Sí</td><td>Sí</td></tr>
+      <tr><th scope="row">PDF <small>.pdf</small></th><td class="no">Todavía no</td><td>Sí</td></tr>
+      <tr><th scope="row">LibreOffice <small>.odt</small></th><td>Sí</td><td class="no">No</td></tr>
+      <tr><th scope="row">Texto enriquecido <small>.rtf</small></th><td>Sí</td><td class="no">No</td></tr>
+      <tr><th scope="row">Evernote <small>.enex</small></th><td>Sí</td><td class="no">No</td></tr>
+      <tr><th scope="row">Tablas <small>.csv</small></th><td>Sí</td><td class="no">No</td></tr>
+      <tr><th scope="row">Imágenes y carpetas <small>.jpg .png .zip</small></th><td>Sí</td><td class="no">No</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="comparar" id="comparar">
+  <h2>Para apuntes, Tlacua. Para trabajos en equipo, Google Docs.</h2>
+  <table>
+    <thead><tr><td></td><th scope="col">Tlacua</th><th scope="col">Google Docs</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Empezar a escribir</th><td>Sin cuenta</td><td>Con cuenta de Google</td></tr>
+      <tr><th scope="row">Sin internet</th><td>Desde que la abres una vez</td><td>Hay que activarlo antes</td></tr>
+      <tr><th scope="row">Dónde quedan tus notas</th><td>En tu dispositivo</td><td>En servidores de Google</td></tr>
+      <tr><th scope="row">Audio de la clase ligado al texto</th><td>Sí</td><td>No</td></tr>
+      <tr><th scope="row">Tarjetas de repaso desde la nota</th><td>Sí</td><td>No</td></tr>
+      <tr><th scope="row">Escribir varias personas a la vez</th><td>No</td><td>Sí</td></tr>
+      <tr><th scope="row">Pasar solo a tus otros dispositivos</th><td>No. Se pasa con un archivo</td><td>Sí</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="elige" id="elige">
+  <h2>¿Dónde la vas a usar?</h2>
+  <p>Cada versión está hecha para su pantalla. Al abrirla te dice cómo ponerla en tu inicio para usarla sin internet.</p>
+  <div class="dos">
+    <a class="version" href="movil/?instalar=1" data-va="movil">
+      <svg viewBox="0 0 120 150" aria-hidden="true"><rect x="22" y="6" width="76" height="138" rx="11" fill="#fff" stroke="#2C2536" stroke-width="4"/><path d="M24 17a9 9 0 0 1 9-9h54a9 9 0 0 1 9 9v17H24z" fill="#F7A3B5"/><path d="M32 50h48M32 62h56M32 74h38M32 86h52" stroke="#A9C3E3" stroke-width="4" stroke-linecap="round"/><rect x="32" y="116" width="56" height="16" rx="6" fill="#1F45C4"/></svg>
+      <span><b>Celular</b><span>iPhone, iPad y Android. Botones al alcance del pulgar y la barra sobre el teclado.</span><i class="aqui" hidden>Estás en uno</i></span>
+    </a>
+    <a class="version" href="pc/?instalar=1" data-va="pc">
+      <svg viewBox="0 0 180 150" aria-hidden="true"><rect x="8" y="16" width="164" height="104" rx="9" fill="#fff" stroke="#2C2536" stroke-width="4"/><path d="M10 25a7 7 0 0 1 7-7h25v100H17a7 7 0 0 1-7-7z" fill="#F7A3B5"/><path d="M52 34h28M52 48h22M52 62h28" stroke="#CFC9D8" stroke-width="4" stroke-linecap="round"/><path d="M96 34h62M96 50h52M96 66h62M96 82h40" stroke="#A9C3E3" stroke-width="4" stroke-linecap="round"/><path d="M60 138h60" stroke="#2C2536" stroke-width="5" stroke-linecap="round"/></svg>
+      <span><b>Computadora</b><span>Windows, Mac y Linux. Tres columnas, atajos de teclado y doble clic para abrir archivos .tlacua.</span><i class="aqui" hidden>Estás en una</i></span>
+    </a>
+  </div>
+  <div class="qr" id="qr" hidden><img src="iconos/qr-movil.svg" alt="Código QR de la versión para celular" width="148" height="148" loading="lazy"><p><b>¿La quieres en tu celular?</b> Apunta la cámara a este código. Sirve también para compartirla en tu salón.</p></div>
+</section>
+
+<section class="dudas">
+  <h2>Antes de confiarle tus apuntes</h2>
+  <details><summary>¿Qué pasa si borro los datos del navegador?</summary><p>Se borran tus notas, porque viven ahí. Instala la app y descarga un respaldo de vez en cuando desde Ajustes. En Chrome y Edge para computadora puede respaldar sola en una carpeta; si es de Drive o OneDrive, tendrás copia en la nube.</p></details>
+  <details><summary>¿Cómo paso mis notas del celular a la computadora?</summary><p>En Ajustes, descarga o envía el respaldo y ábrelo en el otro dispositivo. Para una sola nota, usa Enviar. Las que ya tenías no se repiten.</p></details>
+  <details><summary>¿Alguien más puede leer lo que escribo?</summary><p>Tlacua no manda tus notas a ningún servidor. Quien use tu dispositivo con tu sesión abierta sí puede verlas. Si mandas una nota por enlace, la puede leer quien tenga ese enlace.</p></details>
+  <details><summary>En iPhone, ¿por qué conviene instalarla antes de escribir?</summary><p>La app de la pantalla de inicio guarda aparte de Safari. Además, Safari puede borrar lo guardado por un sitio que no abres en varios días de uso; con la app instalada eso no aplica.</p></details>
+</section>
+</main>
+<footer class="fin"><a class="marca" href="./"><img src="iconos/tlacua.svg" alt="" width="34" height="34">tlacua</a><p>Tus notas son tuyas, y el formato .tlacua es texto abierto que puedes leer sin la app.</p></footer>
+</body>
+</html>

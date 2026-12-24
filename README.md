@@ -91,6 +91,19 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
 - Pruebas: `node --test anysign/tests/*.test.mjs` (incluye 130 frases como habla la gente) y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
 
+## Tlacua
+
+`tlacua/`: bloc de notas para tomar apuntes de clase. Sin cuenta ni servidor: todo se guarda en el navegador (IndexedDB) y funciona sin internet.
+**https://lukoffmon.github.io/CuauhtemocUca/tlacua/**
+
+- **Tres partes**: el sitio (`index.html`), la versión de celular (`movil/`) y la de computadora (`pc/`). Las dos comparten `nucleo/` y, en el mismo navegador, las mismas notas. Cada una se instala por separado y dice cómo hacerlo en cada dispositivo.
+- **Editor** (`nucleo/editor.js`): títulos, listas, pendientes, marcador, tablas, imágenes, dibujo, enlaces entre notas (`[[`), menú `/`, Markdown al escribir, historial propio y versiones anteriores.
+- **Clase**: graba audio y cada renglón recuerda su minuto. Lo resaltado se puede tapar, y sale en tarjetas de repaso junto con los renglones `concepto :: definición`.
+- **Archivos** (`nucleo/archivos.js`): formato propio `.tlacua` (JSON, con contraseña opcional). Abre `.docx`, `.odt`, `.rtf`, `.md`, `.html`, `.txt`, `.csv`, `.enex`, `.zip` e imágenes; guarda `.docx`, PDF, `.md`, `.html` y `.txt`. Todavía no abre PDF. El enlace para compartir lleva la nota después del `#`, así que ningún servidor la recibe.
+- **Seguridad**: todo HTML ajeno pasa por `nucleo/limpiar.js`, que solo deja lo permitido, y las páginas tienen una política de contenido que bloquea código externo.
+- Maqueta, identidad, alcance y formato: [`tlacua/ALCANCE.md`](tlacua/ALCANCE.md).
+- Pruebas: `node --test tlacua/tests/nucleo.test.mjs` y `node tlacua/tests/e2e.js` (Playwright). Los iconos salen de `iconos/tlacua.svg` con `node tlacua/tests/iconos.js`. Al publicar cambios, sube `VERSION` en `tlacua/sw.js`.
+
 ## Cuenta compartida (Astra, SBL~Tree y ArticFit)
 
 `cuenta/cuenta.js`: una cuenta para las tres apps en Supabase, **sin correo**: usuario + contraseña, y recuperación con **3 preguntas de seguridad**. Las contraseñas y respuestas se guardan con bcrypt; las tablas `cu_*` no son accesibles desde el navegador (todo pasa por funciones RPC que validan un token de sesión). Límite de intentos (8 por 15 min al entrar, 5 por hora al recuperar). Los datos de cada app se suben **comprimidos con gzip** (≈ 17 % del tamaño) en una fila por app, solo cuando cambian, y si cambian en dos dispositivos se pregunta cuál conservar.
