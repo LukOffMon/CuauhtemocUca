@@ -51,10 +51,13 @@ if ($env:LM_SIN_FUNNEL -ne '1') {
   $env:MOTOR_URL_PUBLICA = "https://$dominio"
 }
 
-# 3. El motor (solo en esta laptop; a internet sale únicamente por Tailscale, y pide clave)
+# 3. El motor (solo en esta laptop; a internet sale únicamente por Tailscale)
 Write-Paso 'Arrancando el motor'
 $env:MOTOR_DATOS = Join-Path $Base 'datos'
 $env:MOTOR_CLAVES = $claves -join ','
+# Copiar funciona sin clave para cualquiera que use Liquid: la música se queda solo en su dispositivo.
+# Para volver a pedir clave, crea la variable de entorno MOTOR_ABIERTO con el valor 0.
+if (-not $env:MOTOR_ABIERTO) { $env:MOTOR_ABIERTO = '1' }
 $env:MOTOR_HOST = '127.0.0.1'
 $env:PORT = "$Puerto"
 $env:PYTHONUTF8 = '1'
@@ -90,8 +93,12 @@ Write-Host ''
 Write-Host '  En Liquid (en el teléfono o donde quieras) → Copiar → Motor:'
 if ($dominio) { Write-Host "    Dirección:  https://$dominio" -ForegroundColor White; try { Set-Clipboard "https://$dominio" } catch { } }
 else { Write-Host "    Dirección:  http://127.0.0.1:$Puerto" -ForegroundColor White }
-Write-Host '    Clave:      (una de estas; una por persona)'
-$claves | ForEach-Object { Write-Host "                $_" -ForegroundColor White }
+if ($env:MOTOR_ABIERTO -eq '1') {
+  Write-Host '    Clave:      no hace falta, cualquiera puede copiar a su propio dispositivo'
+} else {
+  Write-Host '    Clave:      (una de estas; una por persona)'
+  $claves | ForEach-Object { Write-Host "                $_" -ForegroundColor White }
+}
 Write-Host ''
 Write-Host '  Mientras esta ventana esté abierta, el motor funciona. Para pararlo, ciérrala.'
 Write-Host "  Las claves están en $(Join-Path $Base 'claves.txt')"
