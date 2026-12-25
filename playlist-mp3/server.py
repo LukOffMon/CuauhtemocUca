@@ -536,9 +536,9 @@ class Handler(SimpleHTTPRequestHandler):
         return json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
 
     def solo_aqui(self):
-        """En un servidor (con MOTOR_CLAVES) la página clásica y su API solo se usan desde el propio equipo:
-        desde internet solo se atiende la API de Liquid, que pide clave. Devuelve True si hay que cortar."""
-        if not liquid_motor.CFG.claves or liquid_motor.es_local(self):
+        """En un servidor (con MOTOR_CLAVES o MOTOR_ABIERTO) la página clásica y su API solo se usan desde el propio equipo:
+        desde internet solo se atiende la API de Liquid. Devuelve True si hay que cortar."""
+        if not (liquid_motor.CFG.claves or liquid_motor.CFG.abierto) or liquid_motor.es_local(self):
             return False
         self.send_error(403, "Solo la API de Liquid (/api/liquid) se puede usar desde internet.")
         return True
@@ -605,7 +605,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def spotify_login(self, params=None):
-        if liquid_motor.CFG.claves and not liquid_motor.es_local(self):
+        if (liquid_motor.CFG.claves or liquid_motor.CFG.abierto) and not liquid_motor.es_local(self):
             # Desde internet, iniciar sesión con Spotify pide la clave del motor: /api/spotify/login?clave=...
             clave = (params or {}).get("clave", [""])[0]
             if not any(clave and liquid_motor.hmac.compare_digest(clave.encode(), c.encode()) for c in liquid_motor.CFG.claves):
@@ -623,7 +623,7 @@ class Handler(SimpleHTTPRequestHandler):
     def spotify_callback(self, params):
         """Spotify regresa aquí (al Redirect URI) después de que el usuario inicia sesión."""
         state = params.get("state", [""])[0]
-        remoto = liquid_motor.CFG.claves and not liquid_motor.es_local(self)
+        remoto = (liquid_motor.CFG.claves or liquid_motor.CFG.abierto) and not liquid_motor.es_local(self)
         if state not in LOGIN_STATES or "code" not in params:
             return self.send_error(400, "Spotify no completó el inicio de sesión.") if remoto else self.redirect("/?spotify=error")
         LOGIN_STATES.discard(state)
@@ -694,6 +694,8 @@ if __name__ == "__main__":
     print(f"Abre http://127.0.0.1:{PORT}")
     if liquid_motor.CFG.claves:
         print(f"Motor de Liquid {liquid_motor.VERSION}: API en /api/liquid con {len(liquid_motor.CFG.claves)} clave(s).")
-    else:
+    if liquid_motor.CFG.abierto:
+        print(f"Motor de Liquid {liquid_motor.VERSION}: abierto, cualquiera puede copiar sin clave (hasta {liquid_motor.CFG.max_libres} copias a la vez).")
+    elif not liquid_motor.CFG.claves:
         print(f"Motor de Liquid {liquid_motor.VERSION}: sin MOTOR_CLAVES, solo atiende a este equipo.")
     ThreadingHTTPServer((os.environ.get("MOTOR_HOST", "0.0.0.0"), PORT), Handler).serve_forever()

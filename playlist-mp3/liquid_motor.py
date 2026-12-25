@@ -12,6 +12,8 @@ que Liquid reconoce solo al abrirlo.
 - Los trabajos se guardan en disco (MOTOR_DATOS): si el servidor se reinicia, siguen donde iban.
 - Todo /api/liquid/* pide «Authorization: Bearer <clave>» (MOTOR_CLAVES). Sin claves configuradas solo se
   atiende a este mismo equipo (127.0.0.1), nunca a quien llegue por un proxy o túnel.
+- MOTOR_ABIERTO=1 deja copiar sin clave: Liquid manda una contraseña al azar propia de cada dispositivo, que
+  solo separa sus copias de las de los demás.
 
 Se conecta desde server.py: liquid_motor.iniciar(server) y, en cada petición, liquid_motor.atender(handler).
 """
@@ -37,8 +39,9 @@ from datetime import datetime, timezone
 
 import yt_dlp
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 PREFIJO = "/api/liquid"
+LIBRE = "libre:"  # dueño de una copia pedida sin clave (motor abierto)
 FORMATO_PAQUETE = "liquid-paquete"
 VERSION_PAQUETE = 1
 
@@ -81,6 +84,11 @@ class Config:
         self.datos = os.path.abspath(os.environ.get("MOTOR_DATOS") or os.path.join(base, "datos"))
         # Las claves cortas no cuentan: una clave adivinable deja el servidor abierto a cualquiera
         self.claves = [c.strip() for c in os.environ.get("MOTOR_CLAVES", "").split(",") if len(c.strip()) >= 16]
+        # Motor abierto: cualquiera que use Liquid puede copiar sin clave. Cada dispositivo manda su propia
+        # contraseña al azar, que solo sirve para saber qué copias son suyas
+        self.abierto = os.environ.get("MOTOR_ABIERTO", "0").strip().lower() in ("1", "si", "sí", "true")
+        # Copias a la vez entre todos los que entran sin clave (las de quien tiene clave no cuentan)
+        self.max_libres = max(1, _env_num("MOTOR_MAX_LIBRES", 6))
         origenes = os.environ.get("MOTOR_ORIGENES", "https://lukoffmon.github.io")
         self.origenes = {o.strip().rstrip("/") for o in origenes.split(",") if o.strip()}
         self.horas = _env_num("MOTOR_HORAS", 72)
@@ -993,15 +1001,19 @@ def es_local(handler):
 
 
 def autorizar(handler):
-    """Devuelve el hash de la clave (o «local»), o None si no puede pasar."""
+    """Devuelve de quién es la petición: el hash de la clave, «local», «libre:…» (motor abierto) o None si no puede pasar."""
     cabecera = handler.headers.get("Authorization") or ""
     clave = cabecera[7:].strip() if cabecera.lower().startswith("bearer ") else ""
     if CFG.claves:
         for buena in CFG.claves:
             if clave and hmac.compare_digest(clave.encode(), buena.encode()):
                 return clave_hash(clave)
-        return None
-    return "local" if es_local(handler) else None
+    elif es_local(handler):
+        return "local"
+    # La contraseña del dispositivo no se compara con nada: separa las copias de cada quien, por eso no puede ser corta
+    if CFG.abierto and 16 <= len(clave) <= 200:
+        return LIBRE + clave_hash(clave)
+    return None
 
 
 def origen_valido(origen):
@@ -1105,6 +1117,17 @@ def activos_de(dueno):
     return [t for t in TRABAJOS.values() if t.dueno == dueno and t.estado in EN_MARCHA]
 
 
+def sin_turno(dueno):
+    """Mensaje si no se puede empezar otra copia ahora, o None."""
+    if len(activos_de(dueno)) >= CFG.max_activos:
+        return f"Ya tienes {CFG.max_activos} copias en marcha: espera a que termine alguna."
+    if (dueno or "").startswith(LIBRE):
+        libres = sum(1 for t in list(TRABAJOS.values()) if (t.dueno or "").startswith(LIBRE) and t.estado in EN_MARCHA)
+        if libres >= CFG.max_libres:
+            return "Hay mucha gente copiando ahora mismo. Prueba en unos minutos."
+    return None
+
+
 def atender(handler):
     """Atiende /api/liquid/*. Devuelve True si la petición era suya."""
     ruta = urllib.parse.urlsplit(handler.path)
@@ -1128,7 +1151,8 @@ def atender(handler):
     if resto == "/salud" and metodo in ("GET", "HEAD"):
         dueno = autorizar(handler)
         return responder(handler, {"ok": True, "version": VERSION, "ytdlp": yt_dlp.version.__version__,
-                                   "formatos": [f for f in FORMATOS if f in CFG.formatos], "clave": bool(CFG.claves), "autorizado": bool(dueno),
+                                   "formatos": [f for f in FORMATOS if f in CFG.formatos], "clave": bool(CFG.claves),
+                                   "abierto": CFG.abierto, "autorizado": bool(dueno),
                                    "spotify": bool(SRV.spotify_keys()), "espacio": hay_espacio(),
                                    "parte_canciones": CFG.parte_canciones, "parte_mb": CFG.parte_mb,
                                    "max_canciones": CFG.max_canciones, "horas": CFG.horas, "tandas": True, "revisar": True})
@@ -1164,8 +1188,9 @@ def atender(handler):
                                        "o una canción con el formato Artista – Título.", "linea")
         if enlaces > SRV.MAX_LINKS:
             return fallo(handler, 400, f"Pega como máximo {SRV.MAX_LINKS} enlaces a la vez.")
-        if len(activos_de(dueno)) >= CFG.max_activos:
-            return fallo(handler, 429, f"Ya tienes {CFG.max_activos} copias en marcha: espera a que termine alguna.", "ocupado")
+        espera = sin_turno(dueno)
+        if espera:
+            return fallo(handler, 429, espera, "ocupado")
         if not hay_espacio():
             return fallo(handler, 507, "El servidor no tiene espacio ahora mismo. Prueba en unas horas.", "espacio")
         try:
@@ -1227,6 +1252,9 @@ def atender(handler):
     if accion == "reintentar" and metodo == "POST":
         if t.estado not in ("listo", "error") or not any(c["estado"] == "falta" for c in t.canciones or []):
             return fallo(handler, 409, "No hay canciones que reintentar.")
+        espera = sin_turno(t.dueno)
+        if espera:
+            return fallo(handler, 429, espera, "ocupado")
         for c in t.canciones:
             if c["estado"] == "falta":
                 c.update(estado="pendiente", definitiva=False, motivo=None)

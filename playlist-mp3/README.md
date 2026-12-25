@@ -81,11 +81,11 @@ Abre PowerShell en la laptop que hará de motor y pega:
 irm https://raw.githubusercontent.com/LukOffMon/CuauhtemocUca/main/playlist-mp3/windows/instalar.ps1 | iex
 ```
 
-El comando instala con winget lo que falte (Python, ffmpeg, Deno y Tailscale), baja el motor, crea dos claves y deja en el escritorio el acceso directo **Motor de Liquid**. Si quieres, también arranca solo al encender la laptop. Al abrirlo, el motor se publica con **Tailscale Funnel** en `https://<laptop>.<tu-red>.ts.net`: una dirección https gratis, sin abrir puertos. En pantalla salen la dirección y las claves para Liquid → Copiar → Motor.
+El comando instala con winget lo que falte (Python, ffmpeg, Deno y Tailscale), baja el motor, crea dos claves y deja en el escritorio el acceso directo **Motor de Liquid**. Si quieres, también arranca solo al encender la laptop. Al abrirlo, el motor se publica con **Tailscale Funnel** en `https://<laptop>.<tu-red>.ts.net`: una dirección https gratis, sin abrir puertos. En pantalla sale la dirección para Liquid → Copiar → Motor. No hace falta clave: el motor de Windows se abre en modo abierto (`MOTOR_ABIERTO=1`).
 
 - Mientras esa ventana esté abierta, el motor funciona y la laptop no se duerme. Si cierras la tapa, Windows puede suspenderla igual: en *Opciones de energía*, elige que al cerrar la tapa conectada no haga nada.
 - Una conexión de casa la bloquea YouTube mucho menos que un servidor.
-- El motor solo escucha en la propia laptop (127.0.0.1). Desde internet entra únicamente por Tailscale y pide clave.
+- El motor solo escucha en la propia laptop (127.0.0.1). Desde internet entra únicamente por Tailscale.
 - Para actualizar, vuelve a pegar el mismo comando. Respeta tus claves y tus copias, que están en `%LOCALAPPDATA%\LiquidMotor`.
 
 ### Gratis en Oracle Cloud
@@ -121,6 +121,7 @@ A veces YouTube responde «Sign in to confirm you're not a bot» a las IP de ser
 
 - Sin `MOTOR_CLAVES`, el motor solo responde a esta misma máquina (127.0.0.1). Una petición que llega por un proxy o un túnel no cuenta como local.
 - Con claves, la página clásica de ZipMP3 y su API quedan solo para la propia máquina. Desde fuera solo responde `/api/liquid/*`, con `Authorization: Bearer <clave>`.
+- Con `MOTOR_ABIERTO=1` cualquiera puede copiar sin clave. Cada dispositivo manda una contraseña al azar que solo sirve para separar sus copias de las de los demás. Quien entra así comparte un cupo de 6 copias a la vez (`MOTOR_MAX_LIBRES`); las de quien tiene clave no cuentan. La página clásica sigue cerrada desde fuera. En Windows viene activado: para volver a pedir clave, crea la variable de entorno `MOTOR_ABIERTO` con el valor `0`.
 - Las descargas de cada copia llevan además un token propio (`?t=`). Así el gestor de descargas del navegador puede bajar los ZIP.
 - CORS solo para `MOTOR_ORIGENES` (por defecto `https://lukoffmon.github.io`) y localhost.
 - Cada copia se borra a las 72 h (`MOTOR_HORAS`). Hay como mucho 2 copias a la vez por clave y 2000 canciones por copia. Las copias usan 20 GB como máximo, y el motor deja siempre 2 GB libres en el disco. Todo se cambia en `.env`.
@@ -130,7 +131,7 @@ A veces YouTube responde «Sign in to confirm you're not a bot» a las IP de ser
 
 | Método y ruta | Qué hace |
 |---|---|
-| `GET /api/liquid/salud` | Versión, yt-dlp, si la clave es buena, si hay espacio |
+| `GET /api/liquid/salud` | Versión, yt-dlp, si hace falta clave (`abierto`), si la que mandas es buena, si hay espacio |
 | `POST /api/liquid/trabajos` `{texto, nombre, formato}` | Crea una copia (`m4a`, `opus`, `mp3`, `flac`) → `{id}` |
 | `GET /api/liquid/trabajos` | Tus copias |
 | `GET /api/liquid/trabajos/<id>?desde=<seq>` | Estado y canciones nuevas desde `seq` |

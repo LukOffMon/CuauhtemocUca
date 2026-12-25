@@ -175,6 +175,73 @@ class Seguridad(Base):
         self.assertEqual((code, r["tipo"]), (404, "caducado"))
 
 
+class Abierto(Base):
+    """MOTOR_ABIERTO=1: se copia sin clave, con una contraseña al azar por dispositivo."""
+    A, B = "libre-" + "a" * 32, "libre-" + "b" * 32
+
+    def setUp(self):
+        lm.CFG.abierto = True
+
+    def tearDown(self):
+        lm.CFG.abierto = False
+
+    def test_salud_lo_dice(self):
+        _, r = self.js("/api/liquid/salud", clave=self.A)
+        self.assertTrue(r["abierto"] and r["autorizado"])
+        _, r = self.js("/api/liquid/salud", clave=None)
+        self.assertFalse(r["autorizado"])
+        lm.CFG.abierto = False
+        _, r = self.js("/api/liquid/salud", clave=self.A)
+        self.assertFalse(r["abierto"] or r["autorizado"])
+
+    def test_cada_dispositivo_ve_lo_suyo(self):
+        code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Libre - Uno"}, clave=self.A,
+                          cabeceras={"Tailscale-Funnel-Request": "?1"})
+        self.assertEqual(code, 201)
+        tid = r["id"]
+        self.assertEqual(self.esperar(tid, clave=self.A)["estado"], "listo")
+        self.assertIn(tid, [t["id"] for t in self.js("/api/liquid/trabajos", clave=self.A)[1]["trabajos"]])
+        for otra in (self.B, CLAVE):
+            self.assertNotIn(tid, [t["id"] for t in self.js("/api/liquid/trabajos", clave=otra)[1]["trabajos"]])
+            self.assertEqual(self.js(f"/api/liquid/trabajos/{tid}", "DELETE", clave=otra)[0], 403)
+        self.assertEqual(self.js(f"/api/liquid/trabajos/{tid}", "DELETE", clave=self.A)[0], 200)
+
+    def test_sin_contrasena_o_corta(self):
+        for clave in (None, "corta", "x" * 201):
+            self.assertEqual(self.js("/api/liquid/trabajos", "POST", {"texto": "A - B"}, clave=clave)[0], 401)
+
+    def test_cupo_de_todos(self):
+        bloqueo, original, antes = threading.Event(), lm.bajar_audio, lm.CFG.max_libres
+
+        def lento(*a):
+            bloqueo.wait(10)
+            return original(*a)
+        lm.bajar_audio, lm.CFG.max_libres = lento, 1
+        ids = []
+        try:
+            code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Libre - Lento"}, clave=self.A)
+            self.assertEqual(code, 201)
+            ids.append((r["id"], self.A))
+            code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Libre - Lento"}, clave=self.B)
+            self.assertEqual((code, r["tipo"]), (429, "ocupado"))
+            code, r = self.js("/api/liquid/trabajos", "POST", {"texto": "Libre - Lento"})  # con clave no cuenta
+            self.assertEqual(code, 201)
+            ids.append((r["id"], CLAVE))
+        finally:
+            bloqueo.set()
+            lm.bajar_audio, lm.CFG.max_libres = original, antes
+        for tid, clave in ids:
+            self.esperar(tid, clave=clave)
+
+    def test_pagina_clasica_cerrada_aunque_no_haya_claves(self):
+        claves, lm.CFG.claves = lm.CFG.claves, []
+        try:
+            for ruta in ("/", "/api/spotify/login"):
+                self.assertEqual(self.pedir(ruta, clave=self.A, cabeceras={"X-Forwarded-For": "8.8.8.8"})[0], 403)
+        finally:
+            lm.CFG.claves = claves
+
+
 class Copia(Base):
     def test_copia_completa_m4a(self):
         FALLAN.add("vfalla")

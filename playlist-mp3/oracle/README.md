@@ -101,6 +101,7 @@ En Liquid, ve a **Copiar → Motor**, pega la dirección y una clave y pulsa **G
 | Actualizar el motor | Vuelve a ejecutar el comando del paso 4. Respeta tu `.env` y tus copias |
 | Solo actualizar yt-dlp (si YouTube empieza a fallar) | `cd /opt/liquid-motor/playlist-mp3 && sudo docker compose restart motor` |
 | Ver qué pasa | `sudo docker compose logs -f motor` (dentro de esa carpeta) |
+| Que cualquiera pueda copiar sin clave | Pon `MOTOR_ABIERTO=1` en `.env` y luego `sudo docker compose up -d` |
 | Añadir una clave para alguien | Añádela con una coma en `MOTOR_CLAVES` de `.env` y luego `sudo docker compose up -d` |
 | Spotify con listas de más de 100 canciones | Mira «Spotify» en el [README del motor](../README.md). La Redirect URI es tu dirección `https://…sslip.io` |
 | YouTube dice «not a bot» | Mira «Si YouTube bloquea al servidor» en el [README del motor](../README.md) (cookies de una cuenta secundaria) |
