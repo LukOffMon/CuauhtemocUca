@@ -329,7 +329,7 @@ function extract(text, ctx){
 }
 
 /* ---------- título ---------- */
-const START = `(?:oye|hola|ok|bueno|eh|este|mira|por favor|porfa(?:vor)?|(?:que )?no se me (?:vaya a )?olvid(?:e|ar)|no olvidar|no (?:me )?dejes que (?:se me )?olvide|(?:me )?(?:puedes |podrias )?(?:recuerda|acuerda|recordar|recuerde)(?:me)?|recuerdame(?:lo)?|acuerdame|avisame|hazme acordar|(?:agrega|agenda|anota|apunta|pon|crea|programa|agendar|agregar|anotar|apuntar|ponme|crear)(?:me|r)?|(?:una? )?(?:nueva )?(?:tarea(?! de\\b)|recordatorio|alarma|pendiente|evento)(?: (?:de|para|que))?|tengo que|tengo|tenemos|hay que|hay|necesito|debo(?: de)?|quiero|me toca|voy a|es|que|de)`;
+const START = `(?:oye|hola|ok|bueno|eh|este|mira|por favor|porfa(?:vor)?|(?:que )?no se me (?:vaya a )?olvid(?:e|ar)|no olvidar|no (?:me )?dejes que (?:se me )?olvide|(?:me )?(?:puedes |podrias )?(?:recuerda|acuerda|recordar|recuerde)(?:me)?|recuerdame(?:lo)?|acuerdame|avisame|hazme acordar|(?:agrega|agenda|anota|apunta|pon|crea|programa|agendar|agregar|anotar|apuntar|ponme|crear)(?:me|r)?|(?:una? )?(?:nueva )?(?:tarea(?! de\\b)|recordatorio|alarma|pendiente|evento)(?: (?:de|para|que))?|tengo que|tengo|tenemos|hay que|hay|necesito|debo(?: de)?|quiero|me toca|me (?:encargaron|pidieron|dejaron|faltan?)(?: de tarea)?(?: que)?|voy a|es|que|de)`;
 const STARTRE = new RegExp(`^${START}(?![a-z0-9])[\\s,:|]*`);
 const IMP = {sacame: 'Sacar', saca: 'Sacar', llamame: 'Llamar', despiertame: 'Despertar', despiertes: 'Despertar', levantes: 'Levantarme', levantame: 'Levantarme', comprame: 'Comprar', mandame: 'Mandar'};
 function clean(s){
@@ -547,6 +547,8 @@ function interpret(text, opt = {}){
   const ctx = {now: opt.now || new Date(), tasks: opt.tasks || [], last: opt.last || [], lists: opt.lists || [], pending: []}, actions = []; let low = false;
   text = String(text || '').normalize('NFC').replace(/[|\u0001]/g, ' ').replace(/(\d|\b(?:una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce))\s*([ap])\s?\.?\s?m\b\.?/gi, '$1 $2m').replace(/[^\S\n]+/g, ' ').trim();
   if(!text) return {actions, low: true};
+  /* «una alarma y un recordatorio a las 5», «comprar pan a las 5 y ponme una alarma»: es una sola tarea con los dos avisos */
+  text = text.replace(/\b(?:una )?alarma y (?:un )?recordatorio\b|\brecordatorio y (?:una )?alarma\b/gi, 'recordatorio con alarma').replace(/(\S.*?),? y (?:tambi[eé]n )?(?:(?:ponme|pon|con|hazme|crea|quiero) )?(?:una )?alarma$/i, (m, x) => /\balarma\b/i.test(x) ? m : `${x} con alarma`);
   /* «no, mejor a las 6» corrige lo último: es una sola cosa */
   const fix = ctx.last.length && /^(?:no\b|mejor\b|perdon\b|y? ?tambien (?:el|a|los|manana)\b)/.test(norm(text)) && moments(norm(text)).filter(w => w.clock).length < 2;
   const many = fix ? [text] : pieces(/\n/.test(text) ? text : tidy(text) || text, ctx, ctx.lists); text = text.replace(/\s+/g, ' ');
@@ -599,7 +601,7 @@ function interpret(text, opt = {}){
 }
 const same2 = (a, b) => { a = toks(a); b = toks(b); return a.length > 0 && a.some(x => b.some(y => same(x, y))); };
 /* «agéndame en el calendario…», «ponme un recordatorio…»: el destino que se pidió */
-function dest(x){ const n = norm(x.src); if(/\b(?:en|a) (?:el |mi )?calendario\b|\bal calendario\b/.test(n) && !/\b(?:comprar|colgar|imprimir) /.test(n)) x.via = 'cal'; else if(/\b(?:un |en |a |mis )recordatorios?\b/.test(n) && !/^(?:comprar|revisar)/.test(n)) x.via = 'rec';
+function dest(x){ const n = norm(x.src), co = /\b(?:(?:un )?recordatorio )?con (?:una )?alarma\b(?: (?:de|para|que))?/; if(co.test(n) && !/^(?:oye |hola )*(?:una |ponme una |pon una )?alarma\b/.test(n)){ x.via = 'dos'; const h = norm(x.title).match(co), c = h && clean(x.title.slice(0, h.index) + ' ' + x.title.slice(h.index + h[0].length)); if(h) x.title = c || ''; return; } if(/\b(?:en|a) (?:el |mi )?calendario\b|\bal calendario\b/.test(n) && !/\b(?:comprar|colgar|imprimir) /.test(n)) x.via = 'cal'; else if(/\b(?:un |en |a |mis )recordatorios?\b/.test(n) && !/^(?:comprar|revisar)/.test(n)) x.via = 'rec';
   if(x.via){ const t = norm(x.title), m = x.via === 'cal' ? /\b(?:(?:en|a) (?:el |mi )?|al )?calendario\b(?: (?:de|para|que))?/ : /\b(?:(?:un|en|a|mis) )*recordatorios?\b(?: (?:de|para|que))?/, h = t.match(m); if(h){ const c = clean(x.title.slice(0, h.index) + ' ' + x.title.slice(h.index + h[0].length)); if(c) x.title = c; } } }
 function del(ref, ctx){
   const n = norm(ref), all = /^(?:todo|todas?|todos)\b/.test(n), x = extract(ref, ctx), today = ds(ctx.now);

@@ -25,9 +25,9 @@ h1{font-size:calc(30*var(--u));line-height:1.1;font-weight:700;letter-spacing:-.
 main{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom))}
 .dial{position:relative;width:min(58vw,30dvh,290px);min-width:200px;margin:0 auto;aspect-ratio:1;flex:none}
 .dial svg{width:100%;height:100%;display:block;overflow:visible}
-.dial::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd977,#fbc04a 65deg,#f28b3c 84deg,#d2568c 97deg,#6b3a9c 112deg,var(--n1) 140deg,var(--n2) 180deg,var(--n1) 222deg,#6b3a9c 250deg,#d2568c 264deg,#f6a04a 278deg,#fbc04a 296deg,#ffd977);-webkit-mask:radial-gradient(closest-side,transparent 89.6%,#000 90%,#000 96.4%,transparent 96.8%);mask:radial-gradient(closest-side,transparent 89.6%,#000 90%,#000 96.4%,transparent 96.8%)}.dial svg{position:relative}
+.dial::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--anillo,var(--anillo0));--anillo0:conic-gradient(#ffd977,#fbc04a 65deg,#f28b3c 84deg,#d2568c 97deg,#6b3a9c 112deg,var(--n1) 140deg,var(--n2) 180deg,var(--n1) 222deg,#6b3a9c 250deg,#d2568c 264deg,#f6a04a 278deg,#fbc04a 296deg,#ffd977);-webkit-mask:radial-gradient(closest-side,transparent 89.6%,#000 90%,#000 96.4%,transparent 96.8%);mask:radial-gradient(closest-side,transparent 89.6%,#000 90%,#000 96.4%,transparent 96.8%)}.dial svg{position:relative}
 .dial text{font:600 min(calc(11*var(--u)),13px) Archivo,sans-serif;fill:var(--muted)}
-.mic{position:absolute;inset:27%;border-radius:50%;border:0;background:var(--mark);color:var(--markink);display:grid;place-items:center;transition:transform .15s}
+.mic{position:absolute;inset:27%;border-radius:var(--rm,50%);border:0;background:var(--mark);color:var(--markink);display:grid;place-items:center;transition:transform .15s}
 .mic svg{width:44%;height:44%}.mic:active{transform:scale(.96)}.on .mic{background:var(--accent);color:var(--ink)}
 .wave{stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .2s}.on .wave{opacity:1}.on text{opacity:0}
 .gc{justify-content:center;color:inherit}.gc.main{color:var(--ink)}
@@ -170,3 +170,33 @@ body.home:not(.graba) main{max-width:none;margin-left:112px;padding:0;display:gr
 body.graba main{max-width:none;padding-left:18px}}
 @media (hover:hover){.btn:hover,.chip:hover{border-color:var(--accent)}.item .b:hover b{color:var(--accent)}nav a:hover,nav button:hover{color:var(--accent)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- temas (los colores salen de temas.js) ---------- */
+.escena{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none}
+@keyframes t-flota{50%{transform:translateY(-10px)}}@keyframes t-brilla{50%{opacity:.3}}@keyframes t-mece{50%{transform:translateX(12px)}}@keyframes t-cae{from{transform:translateY(-260px)}to{transform:translate(24px,380px)}}@keyframes t-rayo{0%,86%,90%,94%,to{opacity:1}88%,92%{opacity:.15}}
+.t-flota{animation:t-flota 7s ease-in-out infinite}.t-brilla{animation:t-brilla 4s ease-in-out infinite}.t-mece{animation:t-mece 12s ease-in-out infinite}.t-cae{animation:t-cae 12s linear infinite}.t-rayo{animation:t-rayo 7s linear infinite}
+[data-tema] h1,[data-tema] h2,[data-tema] .logo{font-family:var(--titulo);font-weight:700;letter-spacing:0}
+[data-tema] h1{font-size:calc(30*var(--u)*var(--tt))}[data-tema] h2{font-size:calc(18*var(--u)*var(--tt))}[data-tema] .dia section>h2,[data-tema] .dia .titulo h2{font-size:calc(22*var(--u)*var(--tt));letter-spacing:0}[data-tema] .logo{font-size:calc(20*var(--u)*var(--tt))}
+[data-tema] .ask{letter-spacing:0;font-size:clamp(calc(24*var(--u)*var(--tt)),calc(6.6vw*var(--tt)),calc(33*var(--u)*var(--tt)))}[data-tema] .ask.live{font-family:Archivo,sans-serif;font-size:clamp(calc(20*var(--u)),5.6vw,calc(28*var(--u)))}[data-tema] .res-on .ask{font-size:calc(23*var(--u)*var(--tt))}
+[data-tema] .btn{border-radius:calc(12px*var(--re))}[data-tema] .chip,[data-tema] .caja{border-radius:calc(20px*min(var(--re),1.3))}[data-tema] :is(.res,.lote,.fila,.warn,.osb,.reloj){border-radius:calc(16px*min(var(--re),1.6))}[data-tema] .f :is(input,select,textarea),[data-tema] .inp{border-radius:calc(11px*min(var(--re),1.6))}[data-tema] :is(.seg,.seg button){border-radius:calc(10px*min(var(--re),1.6))}[data-tema] nav .talk span{border-radius:var(--rm)}
+[data-tema] .cielo{min-height:min(74dvh,640px)}[data-tema] .res-on .cielo{min-height:0}
+/* sobre el dibujo, los textos chicos llevan su propio papel para que siempre se lean */
+.cielo[data-cielo=tema] :is(.hint:not([hidden]),.sigue,.previa:not(:empty),.teclaayuda){background:var(--papel);--fg:var(--tinta);--muted:var(--gris);color:var(--tinta)}.cielo[data-cielo=tema] .hint{color:var(--tinta);padding:7px 16px;border-radius:calc(16px*min(var(--re),1.3))}.cielo[data-cielo=tema] .sigue{padding:10px 14px}.cielo[data-cielo=tema] .previa:not(:empty){padding:12px 14px;border-radius:calc(14px*min(var(--re),1.4))}
+.cielo[data-cielo=tema] :is(.chip:not([aria-pressed=true]),.graba-b .btn:not(.main)){background:var(--papel);color:var(--tinta);border-color:transparent}.cielo[data-cielo=tema] .btn.main{background:var(--mark);color:var(--markink)}.cielo[data-cielo=tema] .dial text{fill:var(--fg)}
+.cielo[data-cielo=tema] .dial{background:radial-gradient(closest-side,color-mix(in srgb,var(--papel) 34%,transparent) 90%,transparent 91%)}.cielo[data-cielo=tema] .dial text{fill:var(--tinta)}
+.cielo[data-cielo=tema] .compo .teclaayuda .btn{color:inherit}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.mini{position:relative;isolation:isolate;overflow:hidden;height:250px;border:0;border-radius:20px;padding:16px 10px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;content-visibility:auto;contain-intrinsic-size:auto 250px}.mini *{animation:none!important}
+.mini b{line-height:1.05;min-height:2.1em;display:grid;place-items:center}.mini>i{position:relative;width:62px;height:62px;flex:none;margin-top:4px;display:grid;place-items:center}.mini>i::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--an);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 87%);mask:radial-gradient(closest-side,transparent 84%,#000 87%)}.mini>i>i{width:30px;height:30px}
+.mini>span{margin-top:auto;font-size:calc(13*var(--u));line-height:1.25;padding:5px 9px;border-radius:9px}.mini.cielos{background:linear-gradient(#ffdf9f,#ffd3bd 30%,#a1345f 62%,#3a1260 82%,#14071f);color:#25102f;font-size:calc(19*var(--u))}
+.mini[aria-pressed=true]{outline:4px solid var(--accent);outline-offset:3px}
+/* iPhone: confirmar */
+.confirma{width:100%;min-height:52px;margin-top:10px;font-size:calc(17*var(--u))}.teclaayuda{margin-top:10px;padding:10px 14px;border-radius:14px;font-size:calc(15*var(--u))}.teclaayuda .btn{display:block;padding:0;text-decoration:underline;color:inherit}
+.vaa{margin-top:8px}.conala{display:inline-flex;align-items:center;gap:7px;margin-top:8px}.conala svg{width:17px;height:17px}
+.enviada{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--good);font-weight:600}.enviada svg{width:17px;height:17px;stroke-width:3}.otras summary{font-size:calc(14*var(--u))}
+.fila.lista{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 8px 8px 16px}
+body.tecleando .dial{display:none}body.tecleando .cielo{min-height:0}body.tecleando .sigue{display:none}
+@media (prefers-reduced-motion:reduce){.t-cae{opacity:0}}
+/* en el cielo de la hora, los botones marcados llevan colores fijos */
+.cielo .chip[aria-pressed=true]{background:var(--tinta,#25102f);color:var(--papel,#fff);border-color:transparent}
+/* el papel picado cruza el título: va sobre su propia cartela */
+.cielo[data-cielo=tema]:has(.escena) .ask{position:relative}[data-tema=ofrenda] .ask,.mini[data-id=ofrenda] b{background:#1c0a2ee6;border-radius:16px;padding:6px 14px}[data-tema=ofrenda] .ask{width:fit-content;margin-inline:auto}.mini[data-id=ofrenda] b{min-height:0;margin-bottom:12px}
