@@ -1,0 +1,30 @@
+// Frases que antes fallaban (versión 2) y el dictado. Reloj: lunes 21 dic 2026, 10:00.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url), E = req('../engine.js'), V = req('../voz.js');
+const now = new Date(2026, 11, 21, 10, 0), tasks = [{id: 'j', title: 'Junta con Pedro', date: '2026-12-21', time: '12:00', dur: 60}, {id: 'd', title: 'Dentista', date: '2026-12-22', time: '17:00', dur: 30}], lists = [{id: 'l', name: 'Súper', items: []}];
+const run = (t, o = {}) => E.interpret(t, {now, tasks, lists, ...o}).actions, add = t => run(t).map(a => { assert.equal(a.type, 'add', t + ' → ' + JSON.stringify(a)); return a.task; });
+
+test('cada mes, el día 5', () => { for(const f of ['pagar Netflix cada mes el día 5', 'pagar Netflix el día 5 cada mes']){ const [t] = add(f); assert.equal(t.title, 'Pagar Netflix'); assert.deepEqual(t.rep, {f: 'm', n: 1, day: 5}); assert.equal(t.date, '2027-01-05'); } });
+test('una cantidad no es el día del mes', () => { const [t] = add('pagar 500 cada mes'); assert.equal(t.title, 'Pagar 500'); assert.equal(t.rep.day, undefined); });
+test('dos horas con am y pm', () => { assert.deepEqual(add('pastilla de la presión 8 am y 8 pm').map(t => [t.title, t.time]), [['Pastilla de la presión', '08:00'], ['Pastilla de la presión', '20:00']]); });
+test('cada 2 horas de 9 a 6 se queda en ese horario', () => { const L = add('tomar agua cada 2 horas de 9 a 6'); assert.deepEqual(L.map(t => t.time), ['09:00', '11:00', '13:00', '15:00', '17:00']); assert.ok(L.every(t => t.dur <= 30)); });
+test('cada hora no despierta a nadie', () => { const L = add('tomar agua cada hora').map(t => t.time); assert.equal(L[0], '08:00'); assert.equal(L.at(-1), '22:00'); });
+test('cada 8 horas sigue siendo de 24 horas', () => assert.equal(add('tomar amoxicilina cada 8 horas').length, 3));
+test('al rato y más tarde', () => { for(const f of ['marcarle a Jorge al rato', 'más tarde marcarle a Jorge', 'al ratito marcarle a Jorge']){ const [t] = add(f); assert.equal(t.title, 'Marcarle a Jorge'); assert.equal(t.time, '12:00'); assert.ok(t.suggested); } });
+test('el próximo año', () => { const [t] = add('el próximo año renovar pasaporte'); assert.equal(t.title, 'Renovar pasaporte'); assert.equal(t.date, '2027-01-02'); });
+test('listas sin decir «lista»', () => { for(const [f, L] of [['agrega huevos y pan al súper', ['Huevos', 'Pan']], ['pon leche en el súper', ['Leche']], ['faltan servilletas', ['Servilletas']], ['ya se acabó el café', ['Café']]]){ const [a] = run(f); assert.equal(a.type, 'list', f); assert.deepEqual(a.items, L); assert.equal(a.name, 'Súper'); } });
+test('lo que no es lista sigue siendo tarea', () => { for(const f of ['falta pagar la luz', 'ir al súper mañana a las 5', 'agrega ir al súper mañana']) assert.equal(run(f)[0].type, 'add', f); });
+test('temporizador', () => { for(const [f, min, label] of [['temporizador de 10 minutos', 10, ''], ['pon un temporizador de media hora para la pasta', 30, 'Pasta'], ['ponme 5 minutos de temporizador', 5, ''], ['avísame en 20 minutos', 20, '']]) assert.deepEqual(run(f), [{type: 'timer', op: 'start', min, label}], f); assert.equal(run('cancela el temporizador')[0].op, 'stop'); });
+test('avísame en 20 minutos de algo sí es tarea', () => { const [t] = add('en 20 minutos sacar la ropa'); assert.equal(t.time, '10:20'); });
+test('la orden después del nombre', () => { const [a] = run('la junta de hoy pásala a las 4'); assert.deepEqual([a.type, a.id, a.time], ['move', 'j', '16:00']); assert.deepEqual(run('el dentista bórralo')[0], {type: 'delete', ids: ['d']}); });
+test('estoy libre y qué sigue', () => { assert.deepEqual(run('¿estoy libre mañana a las 5?')[0], {type: 'query', kind: 'free', date: '2026-12-22', time: '17:00'}); assert.equal(run('¿qué sigue?')[0].kind, 'next'); });
+test('saludos y ayuda no crean tareas', () => { for(const [f, t] of [['gracias', 'hi'], ['hola', 'hi'], ['ayuda', 'help'], ['qué hora es', 'query']]) assert.equal(run(f)[0].type, t, f); });
+test('huecos del día', () => { assert.deepEqual(E.gaps('2026-12-21', tasks, now), [['10:00', '12:00'], ['13:00', '22:00']]); assert.deepEqual(E.gaps('2026-12-23', [], now), [['08:00', '22:00']]); });
+
+test('dictado: Android repite y se une una sola vez', () => { assert.equal(V.juntar(['mañana', 'mañana a las', 'mañana a las 5 dentista'], true), 'mañana a las 5 dentista'); assert.equal(V.juntar(['comprar leche', 'mañana dentista'], true), 'comprar leche mañana dentista'); });
+test('dictado: fuera de Android no quita nada', () => assert.equal(V.juntar(['no', 'no a las 6'], false), 'no no a las 6'));
+test('dictado: una frase a medias espera más', () => { assert.ok(V.pausa('mañana a las', false) > V.pausa('mañana a las 5 dentista', false)); assert.ok(V.pausa('dentista', true) > V.pausa('dentista', false)); });
+const simula = (acciones) => { const eventos = []; class R { start(){ acciones.start && acciones.start(this); } stop(){ acciones.stop && acciones.stop(this); } abort(){} } globalThis.SpeechRecognition = R; return eventos; };
+test('dictado: si el navegador nunca termina, se cierra con lo dicho', async t => { t.mock.timers.enable({apis: ['setTimeout']}); simula({start: r => setTimeout(() => r.onresult({results: [[{transcript: 'comprar pan'}]]}), 10)}); let fin = null; V.crear({movil: true, alTexto(){}, alCerrar: x => { fin = x; }}); t.mock.timers.tick(20); t.mock.timers.tick(2100); assert.equal(fin, null); t.mock.timers.tick(1600); assert.equal(fin.texto, 'comprar pan'); });
+test('dictado: cancelar no guarda', () => { simula({start: r => r.onresult && 0}); let n = 0, fin = null; const v = V.crear({alTexto(){}, alCerrar: x => { n++; fin = x; }}); v.cancelar(); v.cancelar(); v.parar(); assert.equal(n, 1); assert.ok(fin.cancelado); });
+test('dictado: sin es-MX prueba con es-ES', () => { const L = []; simula({start: r => { L.push(r.lang); if(r.lang === 'es-MX'){ r.onerror({error: 'language-not-supported'}); r.onend(); } }}); V.crear({alTexto(){}, alCerrar(){}}).cancelar(); assert.deepEqual(L, ['es-MX', 'es-ES']); });
