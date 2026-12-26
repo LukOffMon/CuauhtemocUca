@@ -1,7 +1,7 @@
 // AnySign: funciona sin internet y atiende los botones de los avisos. Al publicar cambios, sube VERSION y los ?v= de index.html.
-importScripts('engine.js?v=14');
-const VERSION = 'anysign-14', Q = '?v=14';
-const CORE = ['./', 'index.html', 'engine.js' + Q, 'voz.js' + Q, 'app.js' + Q, 'estilos.css' + Q, 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge.png', 'fonts/archivo-400.woff2', 'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2'];
+importScripts('engine.js?v=15');
+const VERSION = 'anysign-15', Q = '?v=15';
+const CORE = ['./', 'index.html', 'engine.js' + Q, 'voz.js' + Q, 'temas.js' + Q, 'app.js' + Q, 'estilos.css' + Q, 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/badge.png', 'fonts/archivo-400.woff2', 'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('anysign-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
