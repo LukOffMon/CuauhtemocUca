@@ -65,14 +65,18 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 
 ## AnySign
 
-`anysign/`: recordatorios por voz. Al abrir solo pregunta *¿Qué quieres recordar?*; dices la nota y las tareas quedan con fecha, hora, repetición, categoría y aviso.
+`anysign/`: recordatorios por voz. La entrada junta el micrófono, el cuadro para escribir, lo que sigue y el día completo; dices la nota y las tareas quedan con fecha, hora, repetición, categoría y aviso. El cielo de la entrada cambia con la hora.
 **https://lukoffmon.github.io/CuauhtemocUca/anysign/**
 
 - **Una nota, varias tareas**: «mañana a las 5 dentista y el viernes entregar el ensayo». Si no dices hora, propone un hueco libre; si algo se cruza, avisa y ofrece otra hora. Se guarda sin confirmar y se puede deshacer; solo borrar varias pide confirmación. También puedes mover, completar, borrar y preguntar por voz, o escribir.
 - **Diez cosas de una vez**: «alarma a las 7 am, mañana a las 5 dentista, comprar leche y agrega pan a la lista del súper» se separa aunque el dictado no ponga comas; también sirven renglones, «1. 2. 3.» y «primero, segundo». Mientras hablas o escribes muestra lo que va entendiendo. Con tres tareas o más sale una lista compacta para editar, quitar o cambiar el destino de cada una.
-- **Secciones**: Hoy, Calendario (semana y mes), Diarias con racha, Todas, Listas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
+- **Secciones**: Hoy, Calendario (día, semana y mes; se arrastra una tarea para cambiarle la hora y se toca un hueco para crear), Diarias con racha y los últimos 7 días, Todas con buscador, Listas, Notas de voz y Ajustes. Se guarda el texto de cada nota, nunca el audio.
 - **Intérprete** (`anysign/engine.js`): reglas en español de México, sin internet. Limpia muletillas y errores del dictado, y acepta correcciones: «a las 5, no, a las 6» o, después de guardar, «mejor el jueves», «bórrala», «y también el viernes». Lo que no entiende queda en *Por revisar*.
-- **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No pasan a otros dispositivos; para eso están *Descargar respaldo* y *Restaurar respaldo* (`.json`) en Ajustes. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
+- **Gestos y teclado**: en una tarea, deslizar a la derecha la marca hecha y a la izquierda la pasa a mañana. En computadora: Espacio graba, N nueva, B busca, H, C y L cambian de sección, Ctrl+Z deshace.
+- **Cada tarea**: nota, pasos, duplicar, saltar la próxima vez e iniciar un temporizador desde *Editar*.
+- **Temporizadores**: «temporizador de 10 minutos para el té». Siguen al recargar y suenan con la app abierta.
+- **Voz** (`anysign/voz.js`): *Guardar ya* y *Cancelar* mientras grabas, y un anillo que muestra cuándo se guarda sola. Espera más si la frase quedó a medias y se recupera si el dictado se cuelga. Grabar al abrir viene apagado; se activa en Ajustes.
+- **Todo en el navegador**: tareas y notas se guardan en IndexedDB, sin cuenta ni servidor. No se sincronizan; para pasarlas a otro dispositivo están el enlace de Ajustes (lleva los datos dentro, después de `#`, y no se manda a ningún servidor) y *Descargar respaldo* / *Restaurar respaldo* (`.json`), que puede juntar o reemplazar. El dictado lo hace el navegador, que puede usar los servidores de su fabricante para convertir la voz en texto.
 - **Nada se pierde**: cada palabra se guarda mientras dictas o escribes (*Dictado largo*, en Ajustes, espera pausas más largas en el celular); si la app se cierra, al volver ofrece terminar la nota. Si el dictado del teléfono no responde, abre el teclado.
 - **Lo que se te pasó**: la entrada lo dice en una línea y lo pasa a hoy con un toque o diciendo «pásalas a hoy». En la mañana y en la noche muestra un resumen corto; también responde a «dame el resumen».
 - **Tu dispositivo**: lo primero que pregunta es iPhone, Android o Windows, y con eso muestra solo los pasos y botones que sirven ahí. Se cambia en Ajustes.
@@ -89,7 +93,7 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - **Letra y entrada rápida**: Ajustes > Tamaño de letra (Normal, Grande, Muy grande); en iPhone parte del tamaño de texto del sistema. En Android, mantener presionado el ícono ofrece «Hablar», y se puede compartir texto a AnySign.
 - **Avisos con la app cerrada**: «Agregar al calendario» manda la tarea con su alarma al calendario del teléfono (archivo .ics) o abre Google Calendar. Hay que aceptarla ahí y los cambios posteriores no se sincronizan.
 - **Avisos**: solo con la app abierta. Con la app cerrada, una página web no puede avisar sin un servidor.
-- Pruebas: `node --test anysign/tests/*.test.mjs` (incluye 130 frases como habla la gente) y `node anysign/tests/e2e.js` (Playwright, con voz simulada). Al publicar cambios, sube `VERSION` en `sw.js`.
+- Pruebas: `node --test anysign/tests/*.test.mjs` (incluye 130 frases como habla la gente) y `node anysign/tests/e2e.js` (Playwright, con voz simulada). `PARTE=principal,dos` corre solo esos grupos y `SHOTS=carpeta` guarda capturas. Al publicar cambios, sube el número en `sw.js` (`VERSION`, `Q` e `importScripts`) y los `?v=` de `index.html`.
 
 ## Tlacua
 

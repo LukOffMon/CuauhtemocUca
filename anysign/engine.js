@@ -185,6 +185,8 @@ function freeSlot(date, dur, want, ctx, exceptId){
   for(let k = 0; k <= 28; k++) for(const s of k ? [want + k * 30, want - k * 30] : [want]) if(ok(s)) return hm(s);
   return null;
 }
+/* ratos libres de un día, de 8 a 22, de media hora o más */
+function gaps(date, tasks, now){ const today = ds(now), lo = date === today ? Math.max(480, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15) : 480, out = []; let c = lo; for(const b of busyOn(date, tasks).concat({s: 1320, e: 1320})){ const s = Math.min(b.s, 1320); if(s - c >= 30) out.push([hm(c), hm(s)]); c = Math.max(c, b.e); } return out; }
 function conflict(task, ctx){ if(!task.time || !task.date) return null; const date = nextDate(task, ds(ctx.now)) || task.date;
   const s = mins(task.time), e = s + (task.dur || 30), hit = busyOn(date, ctx.tasks || [], task.id).find(x => s < x.e && e > x.s);
   return hit ? {title: hit.title, time: hm(hit.s), alt: freeSlot(date, task.dur || 30, Math.round(hit.e / 30) * 30, ctx, task.id)} : null; }
@@ -207,7 +209,7 @@ function extract(text, ctx){
   if(T.take('(?:(?:y )?(?:es|esta) )?(?:muy |super )?(?:urgente|urgentisimo|importantisim[oa]|muy importante|de vida o muerte)(?:mente)?') || T.take('(?:y )?es importante|prioridad alta')) r.pri = 2;
   if(T.take('(?:para )?cuando (?:pueda|tenga tiempo)|sin prisas?|algun dia|prioridad baja|un dia de estos')){ r.pri = 0; r.someday = true; }
   if(T.take('(?:a |en )?la misma hora')) r.sameTime = true; if(T.take('(?:el )?mismo dia')) r.sameDay = true;
-  if(/^\W*(?:idea|nota)\b/.test(T.n)) r.someday = true;
+  if(/^\W*(?:idea|nota)\b/.test(T.n)){ r.someday = true; if(/^\W*nota\b(?! (?:musical|de (?:remision|venta|credito)))/.test(T.n) && T.n.trim().split(' ').length > 2) T.take('nota(?: de| que|:)?', a => !a.trim()); }
   /* fin de una repetición */
   let until = null, span = null;
   if((m = T.take(`hasta (?:el )?(?:dia )?(${NUM}|primero) de (${MO})`))) until = dayMonth(m[1], m[2]);
@@ -215,10 +217,11 @@ function extract(text, ctx){
   else if(T.take('hasta (?:el )?fin(?:al)? de(?:l)? mes')) until = `${today.slice(0, 8)}${p2(lastDay(now.getFullYear(), now.getMonth()))}`;
   else if((m = T.take(`(?:durante|por) (?:los proximos |las proximas )?(${NUM}) (dias?|semanas?|mes(?:es)?)`))) span = [num(m[1]), m[2][0]];
   /* repetición */
-  const hourly = T.take(`cada (${NUM}) horas`), perDay = T.take(`(${NUM}) veces (?:al|por|cada) dia`);
+  const hourly = T.take(`cada (${NUM}) horas`) || (T.take('cada hora') && ['', '1']), perDay = T.take(`(${NUM}) veces (?:al|por|cada) dia`);
   if(T.take('(?:cada|a|todos los) (?:fin(?:al)?(?:es)?|ultimo) de (?:cada )?mes(?! que)', (a, b) => /cada|todos/.test(T.n.slice(a.length, T.n.length - b.length)))) r.rep = {f: 'm', n: 1, day: 31};
   else if((m = T.take(`cada (${NUM}) de (${MO})`))){ r.rep = {f: 'y', n: 1}; r.dates.push(dayMonth(m[1], m[2])); }
   else if((m = T.take(`(?:(?:el|los|cada) )?(?:dias? )?(${NUM}|primero) de (?:cada|todos los) mes(?:es)?|cada (?:dia )?(${NUM})(?: del mes)?(?! (?:dias?|semanas?|mes|meses|anos?|horas?|minutos?))`))){ const d = m[1] === 'primero' ? 1 : num(m[1] || m[2]); r.rep = {f: 'm', n: 1, day: d}; r.dates.push(domNext(d)); }
+  else if((m = T.take(`(?:todos los meses|cada mes|mensualmente),? (?:(?:el|los) (?:dias? )?|dia )(${NUM}|primero)(?! de)|(?:el dia|los dias|el|los|dia) (${NUM}|primero),? (?:todos los meses|cada mes|mensualmente)`))){ const v = m[1] || m[2], d = v === 'primero' ? 1 : num(v); if(d >= 1 && d <= 31){ r.rep = {f: 'm', n: 1, day: d}; r.dates.push(domNext(d)); } }
   else if((m = T.take('entre semana|(?:todos )?los dias (?:habiles|de escuela|de clases|entre semana)'))) r.rep = {f: 'w', n: 1, days: [1, 2, 3, 4, 5]};
   else if((m = T.take(`(?:de |del )(${WD}) a(?:l)? (${WD})`))){ const a = wdN(m[1]), b = wdN(m[2]), days = []; for(let i = a; ; i = (i + 1) % 7){ days.push(i); if(i === b) break; } r.rep = {f: 'w', n: 1, days: days.sort()}; }
   else if(T.take('(?:todos |cada |en )?(?:los )?fines de semana|cada fin de semana')) r.rep = {f: 'w', n: 1, days: [0, 6]};
@@ -242,7 +245,7 @@ function extract(text, ctx){
   while(!r.relative && (m = T.take(`(?:al? |faltando )?(cuarto|${NUM})(?: minutos)? para las? ${CLOCK}`, null))) { const c = m.slice(2, 9); ap.push({c, minus: m[1] === 'cuarto' ? 15 : num(m[1])}); }
   while(!r.relative && (m = T.take(`(?:y )?(?:(?:como |tipo |eso de |alrededor de )?(?:a |para |sobre |tipo )?las? )${CLOCK}`, (a, b) => !/^ (?:cosas|personas|paginas|veces|tareas|materias|semanas|pastillas|partes)/.test(b)))) ap.push({c: m.slice(1, 8)});
   if(!ap.length && !r.relative) while((m = T.take(`(\\d{1,2}):(\\d{2})${MER}`)) ) ap.push({c: [m[1], m[2], , , m[3], m[4], m[5]]});
-  if(!ap.length && !r.relative && (m = T.take(`(${NUM}) ?(am|pm|hrs)`))) ap.push({c: [m[1], , , , m[2]]});
+  if(!r.relative && !ap.some(x => x.range)) while((m = T.take(`${ap.length ? '(?:y |, ?)' : ''}(${NUM})(?::([0-5]\\d))? ?(am|pm|hrs)`))) ap.push({c: [m[1], m[2], , , m[3]]});
   let midnight = false;
   if(!ap.length && T.take('(?:a |al )?medianoche|a la media noche')){ r.times.push('00:00'); midnight = true; }
   else if(!ap.length && T.take('al? (?:mediodia|medio dia)')) r.times.push('12:00');
@@ -251,6 +254,8 @@ function extract(text, ctx){
   else if(!r.dur && !r.relative && (m = T.n.match(new RegExp(`(?:^|[^a-z0-9])(${NUM} (?:horas?|minutos?)(?: y (?:media|cuarto))?|media hora)(?![a-z0-9])`)))) r.dur = durMin(m[1]);
   /* «antes de dormir», «saliendo del trabajo» */
   if(!ap.length && !r.times.length && !r.relative) for(const [src, t, keep] of MOMENTS){ const o = T.o; if(T.take(src)){ r.times.push(t); r.guess = true; if(keep && category(text) === 'salud') T.o = o; break; } }
+  /* «al rato», «más tarde»: en unas dos horas, sin pasar de las 10 de la noche */
+  if(!ap.length && !r.times.length && !r.relative && !r.dates.length && T.take('(?:para )?(?:mas )?(?:al rat(?:it)?o|en un rat(?:it)?o|mas tarde|mas tardecito)', a => !/(?:minutos?|horas?|dias?|semanas?)\s$/.test(a))){ const n0 = now.getHours() * 60 + now.getMinutes(); if(n0 < 1290){ r.times.push(hm(Math.min(1320, Math.ceil((n0 + 120) / 30) * 30))); r.guess = true; } r.dates.push(today); }
   /* parte del día */
   if(T.take('ahorita(?: mismo)?|ahora mismo|de una vez')) r.dates.push(today);
   if((m = T.take('(hoy|manana) (?:temprano)'))){ period = 'manana'; r.dates.push(m[1] === 'hoy' ? today : addD(today, 1)); }
@@ -266,6 +271,7 @@ function extract(text, ctx){
   if((m = T.take(`(?:(?:el|al) )?(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?`, () => true)) && +m[2] >= 1 && +m[2] <= 12) r.dates.push(dayMonth(m[1], MONTHS[m[2] - 1], m[3] && (m[3].length === 2 ? '20' + m[3] : m[3])));
   if((m = T.take(`(?:(?:el|al|este) )?(${WD}) (?:de )?(?:la )?(?:proxima semana|semana que (?:viene|entra)|semana siguiente)`))) r.dates.push(addD(addD(monday(today), 7), (wdN(m[1]) + 6) % 7));
   if(T.take('(?:para |en )?(?:la |de la )?(?:proxima semana|semana que (?:viene|entra))')) r.dates.length || r.dates.push(addD(monday(today), 7));
+  if(T.take('(?:para |en )?(?:el )?(?:proximo ano(?! nuevo)|ano que (?:viene|entra))')) r.dates.length || r.dates.push(`${now.getFullYear() + 1}-01-02`);
   if(T.take('(?:para |en )?(?:el )?(?:proximo mes|mes que (?:viene|entra))')) r.dates.length || r.dates.push(addM(today, 1));
   if(T.take('(?:a |al |para )?(?:el )?fin(?:al)?(?:es)? de(?:l)? mes')) r.dates.push(`${today.slice(0, 8)}${p2(lastDay(now.getFullYear(), now.getMonth()))}`);
   if(T.take('(?:el |este |en el |en |para el )?(?:proximo )?fin(?:de)?(?: de semana)?(?: que viene)?', (a, b) => /^( |$|[,.|])/.test(b) && !/^ de/.test(b))) r.dates.push(nextWd(6, true));
@@ -302,9 +308,11 @@ function extract(text, ctx){
     else { const c = clock(x.c, got[0] && got[0].per); if(c){ if(x.minus) c.t = (c.t - x.minus + 1440) % 1440; got.push(c); } } }
   let nextDay = midnight;
   if(got.length){
-    const soon = !r.rep && (!r.dates.length || r.dates[0] === today), nowM = now.getHours() * 60 + now.getMinutes();
+    const soon = !hourly && !r.rep && (!r.dates.length || r.dates[0] === today), nowM = now.getHours() * 60 + now.getMinutes();
     for(const g of got){ if(soon && !g.sure && !got.some(z => z.sure && z.t >= 780) && g.t <= nowM && g.t < 720 && g.t + 720 > nowM) g.t += 720; if(g.t < 0) g.t += 1440; r.times.push(hm(g.t)); if(g.next) nextDay = true; } }
-  if(hourly){ const n = num(hourly[1]); if(n >= 1 && n <= 24){ const s = r.times.length ? mins(r.times[0]) : 480; r.times = []; for(let k = 0; k < Math.floor(24 / n) && k < 24; k++) r.times.push(hm((s + k * n * 60) % 1440)); r.rep = r.rep || {f: 'd', n: 1}; r.times.sort(); } }
+  if(hourly){ const n = num(hourly[1]); if(n >= 1 && n <= 24){ const s = r.times.length ? mins(r.times[0]) : 480, rango = ap.some(x => x.range) && r.dur; r.times = [];
+      /* con horario («de 9 a 6») se queda dentro; cada 1, 2 o 3 horas sin horario, solo mientras estás despierto */
+      const fin = rango ? s + r.dur : n <= 3 ? Math.max(s, 1320) : s + 1439; for(let t = s; t <= fin && r.times.length < 24; t += n * 60) r.times.push(hm(t % 1440)); if(rango) r.dur = null; if(n <= 3) r.dur = 5; r.rep = r.rep || {f: 'd', n: 1}; r.times.sort(); } }
   if(perDay){ const n = num(perDay[1]), L = {1: ['09:00'], 2: ['09:00', '21:00'], 3: ['08:00', '14:00', '20:00'], 4: ['08:00', '12:00', '16:00', '20:00']}[n]; if(L){ if(r.times.length !== n){ r.times = L.slice(); r.guess = true; } r.rep = r.rep || {f: 'd', n: 1}; } }
   if(nextDay && !r.rep){ if(!r.dates.length) r.dates.push(today); r.dates = r.dates.map(d => addD(d, 1)); }
   if(before) r.dates = r.dates.map(d => d > today ? addD(d, -1) : d);
@@ -490,9 +498,27 @@ function listCmd(text, lists){ const s = text.replace(/[.!¡¿?]+/g, '').trim(),
     if(old && nm !== old){ rest = nm.slice(old.length).replace(/^[\s:,]+(?:con )?/, ''); nm = old; } else if(k){ nm = k[1]; rest = k[2].replace(/^[\s:,]*(?:con )?/, ''); } else if(c){ nm = c[1]; rest = c[2]; }
     if(new RegExp(`^(?:${WD}|manana|hoy|pasado)\\b`).test(nm) || (!m[1] && !rest && !old)) return null; return {type: 'list', op: rest || m[1] ? 'add' : 'show', items: rest ? items(rest) : [], name: cut(nm), fresh: !!m[1]}; }
   return null; }
+/* «agrega huevos al súper», «faltan servilletas», «se acabó el café» */
+const SUPER = /^(?:super|supermercado|mandado|despensa|compras)$/;
+function quickList(text, ctx, lists){ const s = text.replace(/[.!¡¿?]+/g, '').trim(), n = norm(s); if(/\blistas?\b/.test(n)) return null; let m;
+  const items = v => v.split(/\s*,\s*(?:y\s+)?|\s+[ye]\s+/).map(x => clean(x)).filter(Boolean).slice(0, 60), casa = () => (lists.find(l => SUPER.test(norm(l.name))) || {name: 'Súper'}).name;
+  if((m = n.match(/^((?:agrega|anade|pon|mete|apunta|anota|suma|incluye)(?:me|le)? )(.+) (?:al?|en|para)(?: (?:el|la|los|las|mi))? ([a-z0-9 ]{2,40}?)$/))){ const l = lists.find(x => norm(x.name) === m[3]); if((l || SUPER.test(m[3])) && !extract(s.slice(m[1].length, m[1].length + m[2].length), ctx).hasWhen) return {type: 'list', op: 'add', items: items(s.slice(m[1].length, m[1].length + m[2].length)), name: l ? l.name : casa()}; }
+  if((m = n.match(/^((?:(?:ya )?(?:hacen? falta|faltan?)|ya se (?:nos )?(?:acabo|acabaron|termino|terminaron)|se (?:me |nos )?(?:acabo|acabaron)) )(.+)$/)) && m[2].split(' ').length <= 12 && !/^(?:que|por|para|poco|mucho|un dia|una semana|\d|media|cuarto)\b|\b(?:dias?|semanas?|horas?|minutos?|mes|meses|tiempo|gasolina|gas|luz|clase|junta)\b|^[a-z]+(?:ar|er|ir)(?:le|me|lo|la)? /.test(m[2]) && !extract(s, ctx).hasWhen) return {type: 'list', op: 'add', items: items(s.slice(m[1].length)), name: casa()};
+  return null; }
+/* «temporizador de 10 minutos para la pasta», «avísame en 20 minutos» */
+function timerCmd(text){ const s = text.replace(/[.!¡¿?]+/g, '').trim(), n = norm(s), TM = '(?:temporizador|timer|taimer|cronometro|cuenta regresiva)', PON = '(?:(?:pon|inicia|crea|activa|empieza|haz)(?:me)? )?(?:un |una |el )?'; let m;
+  if(new RegExp(`^(?:quita|cancela|deten|para|apaga|borra|termina)(?:me)? (?:el |los |mi )?${TM}(?:es)?$`).test(n)) return {type: 'timer', op: 'stop'};
+  if((m = n.match(new RegExp(`^${PON}${TM} (?:de |por |a |para )?(${DUR})(?: (?:para|de|del) (.+))?$`))) || (m = n.match(new RegExp(`^(?:pon|inicia|empieza)(?:me)? (${DUR}) (?:de|en el|en) (?:un )?${TM}(?: (?:para|de) (.+))?$`))) || (m = n.match(new RegExp(`^(?:avisame|dime|hablame|despiertame|suena) (?:en|dentro de) (${DUR})$`)))){ const min = durMin(m[1]); if(min > 0 && min <= 1440) return {type: 'timer', op: 'start', min, label: m[2] ? clean(s.slice(n.length - m[2].length)) : ''}; }
+  return null; }
 const GO = {calendario: 'calendario', ajustes: 'ajustes', configuracion: 'ajustes', diarias: 'diarias', notas: 'notas', listas: 'listas', todas: 'todas', hoy: 'hoy'};
 function direct(text, ctx, lists){
-  const l = listCmd(tidy(text) || text, lists); if(l) return l; const n = norm(text).replace(/[.!¡¿?,]+/g, '').trim(); let m;
+  const limpio = tidy(text) || text, l = listCmd(limpio, lists) || quickList(limpio, ctx, lists) || timerCmd(limpio); if(l) return l;
+  { const c = norm(text).replace(/[.,!¡¿?]+/g, '').trim();
+    if(/^(?:(?:muchas |ok |va )?gracias|hola|buen(?:os|as) (?:dias|tardes|noches)|que tal|ok|listo|ya|adios|perfecto|va)$/.test(c)) return {type: 'hi', thanks: /gracias/.test(c)};
+    if(/^(?:ayuda(?:me)?|que (?:puedo decir|sabes hacer|puedes hacer)|como (?:funciona|te uso|se usa)(?: esto)?)$/.test(c)) return {type: 'help'};
+    if(/^(?:dime )?(?:que hora es|la hora|que (?:dia|fecha) es(?: hoy)?)$/.test(c)) return {type: 'query', kind: 'clock'};
+    if(/^(?:dime )?(?:que (?:sigue|me toca(?: ahora)?)|cual es (?:la|lo) (?:que sigue|siguiente|proxim[ao])|lo siguiente|que tengo ahora)$/.test(c)) return {type: 'query', kind: 'next'};
+    if(/^(?:(?:estoy|estare|voy a estar) (?:libre|ocupad[oa]|desocupad[oa])|(?:cuando|a que hora) (?:estoy libre|tengo (?:tiempo|libre|un hueco))|tengo (?:tiempo|libre|espacio|un hueco))\b/.test(c)){ const x = extract(text.replace(/[¿?]/g, ''), ctx); return {type: 'query', kind: 'free', date: x.dates[0] || ds(ctx.now), time: x.times[0] || null}; } } const n = norm(text).replace(/[.!¡¿?,]+/g, '').trim(); let m;
   if((m = n.match(/^(?:abre|ve a|ir a|llevame a|muestra(?:me)?) (?:el |la |las |los |mis )?(calendario|ajustes|configuracion|diarias|notas|listas|todas|hoy)(?: de voz| las tareas)?$/))) return {type: 'go', to: GO[m[1]]};
   if(/^(?:organiza|planea|planifica|acomoda|arma|ordena)(?:me)? (?:mi|el) dia(?: de hoy)?$/.test(n)) return {type: 'plan'};
   if((m = n.match(/^(?:busca(?:me)?|encuentra(?:me)?|que (?:dije|anote|guarde) (?:del?|sobre)) (?:la |el |lo de |lo del )?(.+)$/))) return {type: 'query', kind: 'find', ref: m[1]};
@@ -534,6 +560,8 @@ function interpret(text, opt = {}){
   const adds = [];
   for(const p of parts){
     if(p.list){ actions.push(p.list); continue; }
+    { const m = p.n.match(/^(.+?),? (pasa|mueve|cambia|recorre|reagenda|pon|borra|cancela|quita|elimina)(?:me)?l[ao]s?(?= |$)/); if(m && !CMD.move.test(p.n) && !CMD.del.test(p.n) && find(clean(p.s.slice(0, m[1].length)), ctx.tasks, ctx.now).length){ const v = m[2] === 'pon' ? 'pasa' : m[2]; p.s = `${v} ${p.s.slice(0, m[1].length).replace(/ de hoy$/i, '')}${p.s.slice(m[0].length)}`; p.n = norm(p.s); } }
+    if(many.length > 1){ const l = quickList(p.s, ctx, ctx.lists); if(l){ actions.push(l); continue; } }
     const {s, n} = p, rest = re => s.slice(n.match(re)[0].length).trim();
     if(CMD.undo.test(n)){ actions.push({type: 'undo'}); continue; }
     const cq = n.match(/^cuando (?:me |le )?[a-z]+o (.+)/), ch = cq && find(cq[1], ctx.tasks, ctx.now, true); if(ch && ch.length === 1){ actions.push({type: 'query', kind: 'when', ids: [ch[0].id], ref: cq[1]}); continue; }
@@ -620,5 +648,5 @@ function repText(t){ const r = t.rep; if(!r) return ''; const n = r.n || 1; let 
   return s + (r.until ? `, hasta el ${pd(r.until).getDate()} de ${MONTHS[pd(r.until).getMonth()]}` : ''); }
 const leadText = m => !m ? 'a la hora exacta' : m % 1440 === 0 ? `${m / 1440} ${m === 1440 ? 'día' : 'días'} antes` : m % 60 === 0 ? `${m / 60} ${m === 60 ? 'hora' : 'horas'} antes` : `${m} min antes`;
 
-return {interpret, plan, leads, ics, gcal, outbox, outlook, calSig, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
+return {interpret, plan, leads, ics, gcal, outbox, outlook, calSig, overdue, tidy, extract, split, find, category, CATS, occursOn, isDone, nextDate, onDay, reminders, streak, busyOn, freeSlot, gaps, conflict, dayName, time12, repText, leadText, norm, ds, pd, addD, addM, dow, diffD, monday, mins, hm, at, lastDay, MONTHS, WDL, WDS};
 });
