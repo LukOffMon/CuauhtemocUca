@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SBL~Tree</title>
-<meta name="description" content="Science based lifting ordenado y listo para aplicar: volumen, fallo, rango de movimiento, nutrición, guía por músculo, glosario de nicho y generador de rutinas. Con nivel de evidencia y fuentes.">
+<title>AstraTree</title>
+<meta name="description" content="Hipertrofia aplicada y listo para aplicar: volumen, fallo, rango de movimiento, nutrición, guía por músculo, glosario de nicho y generador de rutinas. Con nivel de evidencia y fuentes.">
 <meta name="theme-color" content="#0b1410">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta property="og:image" content="https://lukoffmon.github.io/CuauhtemocUca/sbl-tree/icons/icon-512.png">
-<meta property="og:title" content="SBL~Tree · science based lifting">
+<meta property="og:title" content="AstraTree · hipertrofia aplicada">
 <meta property="og:description" content="Hipertrofia y fuerza según la evidencia más reciente: volumen, fallo, rango de movimiento, nutrición, guía por músculo, evaluador de rutinas y generador. Con nivel de evidencia y fuentes.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
@@ -55,7 +55,8 @@ nav.sections::-webkit-scrollbar{display:none}
 nav.sections a{flex:none;text-decoration:none;color:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
 nav.sections a[aria-current="page"]{background:var(--leaf);border-color:var(--leaf);color:var(--ink)}
 
-main{padding:18px 0 60px;display:flex;flex-direction:column;gap:16px}
+main.wrap{padding-top:18px;padding-bottom:48px}
+main{display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.03em}
 h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
@@ -99,6 +100,7 @@ ul.apply{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .legend div{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}
 .tile{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+h2.grp{margin:18px 0 -4px;font-size:19px}.pick{border:0;margin:0;padding:0}.pick legend{font-weight:700;margin-bottom:6px;padding:0}
 .tile:hover{border-color:var(--leaf)}
 .tile b{font-size:16px}
 .tile span{font-size:13px;color:var(--muted)}
@@ -263,15 +265,77 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 .excard{content-visibility:auto;contain-intrinsic-size:auto 640px}.chd{content-visibility:auto;contain-intrinsic-size:auto 90px}
 .unv{font-size:11.5px;font-weight:700;color:var(--C);border:1px dashed var(--C);border-radius:999px;padding:2px 8px;align-self:center}.unv-line{font-size:12.5px;margin:4px 0}
 .exlinks a,.chip{min-height:36px;display:inline-flex;align-items:center}
+/* ---- navegación: barra inferior en el teléfono, barra superior corta en pantallas anchas, «Más» con todo ---- */
+:root{--tab:0px}
+.tabs{display:none}
+@media (max-width:699px){:root{--tab:60px}nav.sections{display:none}.bar{padding-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surface);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
+.tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:60px;border:0;background:none;color:var(--muted);font-size:12px;font-weight:650;text-decoration:none}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs [aria-current]{color:var(--leaf)}.tabs [aria-current] svg{fill:color-mix(in srgb,var(--leaf) 22%,transparent)}
+html{scroll-padding-top:76px}}
+body{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px))}
+.totop,.toast{bottom:calc(20px + var(--tab) + env(safe-area-inset-bottom,0px))}
+nav.sections button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+main.wide{max-width:1120px}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--fg);padding:0;width:min(680px,calc(100vw - 24px));max-height:min(860px,calc(100dvh - 24px));overflow:auto}
+dialog::backdrop{background:rgb(0 0 0/.62)}
+.dlg-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}.dlg-h h2{flex:1;min-width:0;font-size:18px;overflow-wrap:anywhere}
+.x{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:var(--surface-2);font-size:20px;line-height:1}
+.more-b{padding:4px 16px 20px}.more-b h3{margin:16px 0 4px;font-size:15px;color:var(--muted)}.more-b div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:0 14px}.more-b a{min-height:44px;display:flex;align-items:center;color:var(--fg);text-decoration:none;font-weight:600;border-bottom:1px solid var(--line)}.more-b a:hover{color:var(--leaf)}
+
+/* ---- inicio ---- */
+.home-top{display:grid;gap:18px;align-items:center}@media (min-width:760px){.home-top{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.home-top .hero{gap:12px}.home-top .tree{max-width:340px}@media (max-width:759px){.home-top .tree{max-width:250px;order:2}}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:8px}
+.todo a{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;min-height:68px;padding:10px 14px;border-radius:16px;background:var(--surface-2);color:var(--fg);text-decoration:none}.todo a:hover{background:color-mix(in srgb,var(--leaf) 16%,var(--surface-2))}
+.todo svg{width:28px;height:28px;margin:auto;fill:none;stroke:var(--leaf);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.todo b{display:block;font-size:16px;line-height:1.25}.todo small{color:var(--muted);font-size:13.5px;line-height:1.3}
+.mus-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.mus-p::-webkit-scrollbar{display:none}.mus-p button{flex:none;min-height:44px}@media (min-width:700px){.mus-p{flex-wrap:wrap;margin:0;padding:0}}
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:4px 16px}.best a{display:flex;gap:10px;align-items:center;min-height:56px;color:var(--fg);text-decoration:none;font-weight:650;border-bottom:1px solid var(--line);padding:6px 0}.best img{width:64px;height:43px;border-radius:8px;object-fit:cover;background:var(--surface-2)}.best small{display:block;font-weight:500;color:var(--muted)}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 24px}.lst a{display:block;padding:10px 0;min-height:48px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}.lst a:hover b{color:var(--leaf)}.lst b{display:block}.lst span{display:block;color:var(--muted);font-size:13.5px;line-height:1.35}
+
+/* ---- videos ---- */
+
+.stk{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);max-width:440px}.seg button{min-height:44px;border:0;border-radius:11px;background:none;font-weight:700;color:var(--muted)}.seg [aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.vf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,46%),1fr));gap:8px}.vf input{grid-column:1/-1}.vf{align-items:center}.vf .inp{min-width:0;width:100%;min-height:44px}.vf .row{flex-wrap:nowrap;gap:6px}.vf .row .chip{padding-inline:9px}.vf .chip{min-height:44px;white-space:nowrap}
+.sh-h{display:flex;align-items:baseline;gap:12px;margin-top:10px}.sh-h h2{flex:1;min-width:0;font-size:20px}.sh-h button{border:0;background:none;color:var(--leaf);font-weight:700;min-height:44px;padding:0 2px;white-space:nowrap}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:148px;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:16px;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:thin}.shelf .clip{scroll-snap-align:start}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px 10px}
+.clip{position:relative;aspect-ratio:9/16;border:0;border-radius:16px;overflow:hidden;padding:0;text-align:left;background:hsl(var(--h) 42% 21%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.clip .lb{position:absolute;left:11px;right:8px;top:40px;font-size:25px;line-height:1.02;font-weight:800;letter-spacing:-.03em;color:hsl(var(--h) 72% 78%);overflow-wrap:anywhere;hyphens:auto}
+.clip img{position:absolute;inset:0;width:100%;height:58%;object-fit:cover;background:#fff}
+.clip .ct{position:relative;display:flex;flex-direction:column;gap:4px;padding:34px 11px 12px;background:linear-gradient(transparent,hsl(var(--h) 42% 12%) 34px)}
+.clip b{font-size:14.5px;line-height:1.22;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.clip small{font-size:12px;color:rgb(255 255 255/.82);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip .mk{position:absolute;top:9px;left:9px;right:9px;display:flex;gap:5px;font-size:11.5px;font-weight:700}.clip .mk span{background:rgb(0 0 0/.66);border-radius:7px;padding:2px 7px}
+.clip.big{justify-content:stretch}.clip.big .ct{flex:1;justify-content:space-between;padding-top:42px;background:none}.clip.big b{font-size:19px;line-height:1.12;font-weight:800;letter-spacing:-.02em;color:hsl(var(--h) 72% 84%);-webkit-line-clamp:8}
+.clip:hover b{text-decoration:underline}.clip.seen{opacity:.72}
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:22px 16px}.guide{display:flex;flex-direction:column;gap:7px;min-width:0}.guide button{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--surface-2)}.guide img{width:100%;height:100%;object-fit:cover;display:block}.guide button span{position:absolute;right:8px;bottom:8px;background:rgb(0 0 0/.8);color:#fff;border-radius:6px;padding:2px 7px;font-size:12.5px;font-weight:700}.guide h3{font-size:16px;line-height:1.3;overflow-wrap:anywhere}.guide p{font-size:14.5px}
+.pl{display:grid;gap:12px;padding:12px 16px 18px;justify-items:center}.pl iframe{border:0;background:#000;border-radius:14px;width:100%}.pl .v9{aspect-ratio:9/16;width:min(100%,calc((100dvh - 250px)*9/16));min-width:min(100%,250px)}.pl .v16{aspect-ratio:16/9}.pl .row{justify-content:center}.pl p{max-width:62ch}
+
+/* ---- estudios ---- */
+.tp>details>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}.tp>details>summary::-webkit-details-marker{display:none}.tp summary b{flex:1;min-width:0;font-size:16.5px}.tp summary small{color:var(--muted);white-space:nowrap}.tp.card{padding:6px 16px}
+.tp .tb{display:flex;flex-direction:column;gap:12px;padding:4px 0 12px}.cite{font-size:12.5px;white-space:nowrap}
+.sts{display:flex;flex-direction:column}.sts a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;overflow-wrap:anywhere}.sts a:hover b{color:var(--leaf)}.sts b{font-weight:600;font-size:14.5px;line-height:1.35}.sts small{display:block;color:var(--muted);font-size:13px}
+
+/* ---- rutina: nota, semana y progreso ---- */
+.q5{display:grid;gap:14px}@media (min-width:640px){.q5{grid-template-columns:150px minmax(0,1fr);align-items:start}}
+.q5 .big{font-size:58px;font-weight:800;letter-spacing:-.04em;line-height:1}.q5 .big small{font-size:18px;font-weight:600;color:var(--muted);letter-spacing:0}
+.q5 ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.q5 li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;font-size:14.5px}.q5 li i{font-style:normal;font-weight:800;color:var(--leaf)}.q5 li.no i{color:var(--C)}.q5 li small{grid-column:2/-1;color:var(--muted);font-size:13px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.wk>*{border-radius:12px;padding:8px 6px;min-height:76px;background:var(--surface-2);text-align:center;font-size:13px;line-height:1.25;color:var(--fg);text-decoration:none;overflow-wrap:anywhere;min-width:0}.wk b{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}.wk .on{background:color-mix(in srgb,var(--leaf) 22%,var(--surface));font-weight:700}.wk .off{color:var(--muted)}
+@media (max-width:560px){.wk{grid-template-columns:1fr}.wk>*{display:grid;grid-template-columns:92px 1fr;text-align:left;min-height:44px;align-items:center;padding:6px 12px;font-size:14.5px}.wk b{margin:0;font-size:14px}}
+.wks td:not(:first-child),.wks th:not(:first-child){text-align:center;white-space:nowrap}.wks td small{display:block;color:var(--muted)}.wks .dn{font-weight:700;background:var(--surface-2)}
+@media print{.tabs{display:none}}
+@media(max-width:350px){header .bar{gap:5px}header .brand{font-size:16px}header .xlink{display:none}.vf .row{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <a class="skip" href="#view">Saltar al contenido</a>
 <header><div class="wrap">
   <div class="bar">
-    <a class="brand" href="#inicio" aria-label="SBL~Tree, inicio"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56V30M32 38l-10-8M32 34l11-9M32 46l-9 6M32 46l9 6" stroke="var(--bark)" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="19" r="11" fill="var(--leaf)"/><circle cx="18" cy="27" r="7" fill="var(--leaf)" opacity=".7"/><circle cx="46" cy="24" r="7" fill="var(--leaf)" opacity=".7"/></svg><b>SBL<i>~</i>Tree</b></a>
+    <a class="brand" href="#inicio" aria-label="AstraTree, inicio"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56V30M32 38l-10-8M32 34l11-9M32 46l-9 6M32 46l9 6" stroke="var(--bark)" stroke-width="4.5" stroke-linecap="round" fill="none"/><circle cx="32" cy="19" r="11" fill="var(--leaf)"/><circle cx="18" cy="27" r="7" fill="var(--leaf)" opacity=".7"/><circle cx="46" cy="24" r="7" fill="var(--leaf)" opacity=".7"/></svg><b>Astra<i>Tree</i></b></a>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Buscar: fallo, Keenan flap, proteína…" aria-label="Buscar en SBL~Tree" autocomplete="off"></div>
+      <input id="q" type="search" placeholder="Buscar: fallo, Keenan flap, proteína…" aria-label="Buscar en AstraTree" autocomplete="off"></div>
     <a class="xlink" href="../astra-hiks/" title="Abrir Astra Hik's: registra tus entrenamientos">Astra</a>
     <span id="cu-slot" class="cu-slot"></span>
     <button class="icon-btn" id="theme" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
@@ -280,21 +344,26 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 </div></header>
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
+<nav class="tabs no-print" id="tabs" aria-label="Navegación principal"></nav>
 
-<script src="data.js?v=10"></script>
-<script src="engine.js?v=13"></script>
-<script src="visual.js?v=2"></script>
-<script src="figures.js?v=5"></script>
+<script src="data.js?v=11"></script>
+<script src="engine.js?v=14"></script>
+<script src="visual.js?v=3"></script>
+<script src="figures.js?v=6"></script>
 <script src="photos.js?v=2"></script>
-<script src="tiktok.js?v=4"></script>
-<script src="creators.js?v=1"></script>
-<script src="studies.js?v=2"></script>
-<script src="expert.js?v=1"></script>
-<script src="guides.js?v=3"></script>
-<script src="exinfo.js?v=5"></script>
-<script src="ideas.js?v=5"></script>
-<script src="coach.js?v=1"></script>
-<script src="ask.js?v=1"></script>
+<script src="tiktok.js?v=5"></script>
+<script src="creators.js?v=2"></script>
+<script src="studies.js?v=3"></script>
+<script src="expert.js?v=2"></script>
+<script src="guides.js?v=4"></script>
+<script src="exinfo.js?v=6"></script>
+<script src="ideas.js?v=6"></script>
+<script src="coach.js?v=2"></script>
+<script src="ask.js?v=3"></script>
+<script src="start.js?v=1"></script>
+<script src="biblio.js?v=1"></script>
+<script src="youtube.js?v=1"></script>
+<script src="temas-tiktok.js?v=1"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -308,13 +377,16 @@ function toast(m){ document.querySelectorAll('.toast').forEach(t => t.remove());
 async function copy(text, label){ try{ await navigator.clipboard.writeText(text); toast(`${label} copiado`); }catch(e){ toast('No se pudo copiar en este navegador'); } }
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
-const SECTIONS = [
-  ['inicio', 'Inicio'], ['coach', 'Pregunta al coach'], ['tecnico', 'Nivel técnico'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
-  ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
-  ['programa', 'Frutos · tu rutina'], ['plan-maestro', 'Plan maestro'], ['pendientes', 'Pendientes'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['cadenas', 'Cadenas · mejor a peor'], ['comparar', 'Comparar ejercicios'], ['graficas', 'Gráficas'], ['plan', 'Plan 34 pasos'], ['ideas', '450 ideas'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['enlaces', 'Enlaces: estudios y videos'], ['revisar-videos', 'Revisar videos'], ['aprender', 'Rutas para aprender'], ['creadores', 'Creadores SBL · homenaje'], ['comunidad', 'Comunidad SBL'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
+const GROUPS = [
+  ['Empieza y entrena', [['empieza', 'Empieza aquí'], ['programa', 'Tu rutina'], ['aprender', 'Aprende los ejercicios'], ['biblioteca', 'Ejercicios'], ['coach', 'Pregunta al coach'], ['videos', 'Videos'], ['domina', 'Tu camino por niveles']]],
+  ['Entiende el porqué', [['claves', 'Lo esencial'], ['estudios', 'Estudios'], ['raiz', 'Principios'], ['tronco', 'Variables del entrenamiento'], ['musculos', 'Músculos'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'], ['fuerza', 'Fuerza'], ['mitos', 'Mitos'], ['aprende', 'Errores y dolor'], ['glosario', 'Glosario'], ['quiz', 'Quiz']]],
+  ['Herramientas', [['evaluador', 'Evalúa una rutina'], ['calculadoras', 'Calculadoras'], ['cadenas', 'Ranking de ejercicios'], ['comparar', 'Comparar ejercicios'], ['plan', 'Plan de 34 pasos'], ['tablas', 'Tablas de consulta'], ['favoritos', 'Favoritos']]],
+  ['Profundiza', [['tecnico', 'Nivel técnico'], ['fisiologia', 'Fisiología'], ['funciones', 'Mapa de funciones'], ['graficas', 'Gráficas'], ['recientes', 'Lo más reciente'], ['fuentes', 'Fuentes'], ['creadores', 'Creadores'], ['comunidad', 'Comunidad y evidencia'], ['ia', 'Para tu IA']]],
+  ['Sobre el proyecto', [['revisar-videos', 'Revisar videos'], ['ideas', '450 ideas'], ['ruta', 'Hoja de ruta'], ['pendientes', 'Pendientes'], ['plan-maestro', 'Plan maestro'], ['analisis', 'Análisis técnico']]],
 ];
+const SECTIONS = [['inicio', 'Inicio'], ...GROUPS.flatMap(g => g[1])];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
-const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
+const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id] || STUDY[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
 const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCDF]$/.test(c) ? `<span class="ev ${c}" title="${esc(S.LEVELS[c].name)}">${c}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const keyBox = k => k ? `<div class="key"><span>La clave</span>${esc(k)}</div>` : '';
 function itemCard(it){
@@ -349,16 +421,7 @@ function techHTML(t){
 
 /* ---- Vistas ---- */
 const V = {};
-V.inicio = () => `
-  <section class="hero">
-    <div class="eyebrow">Science based lifting · actualizado ${S.UPDATED}</div>
-    <h1>Todo lo que dice la ciencia para crecer y ganar fuerza, en un árbol.</h1>
-    <p class="muted">La evidencia más reciente sobre hipertrofia y fuerza, ordenada de la raíz (principios) a los frutos (tu rutina). Cada recomendación dice qué tan sólida es y de dónde sale, con los términos de nicho explicados (Keenan flap, lengthened partials, RIR, series fraccionales…).</p>
-    ${treeSVG()}
-  </section>
-  <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
-  <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {coach: 'Escribe tu duda: responde con la base, los números y las fuentes. Funciona sin internet.', tecnico: 'Fichas técnicas, protocolos «si pasa esto, haz esto» y fórmulas con ejemplo.', pendientes: 'Lo que falta, por prioridad: verificar videos, guías propias, figuras y pruebas en teléfono.', aprender: '36 ejercicios en 3 rutas (básicos, intermedios, SBL avanzados) con video, 5 pasos y marca de aprendido.', 'revisar-videos': 'Marca si cada video muestra bien su ejercicio; así se verifican los 179.', 'plan-maestro': 'El plan para que rutinas, fichas de ejercicio y videos para aprender sean ideales.', enlaces: 'Todos los estudios con su ficha, los videos SBL por ejercicio y los perfiles de TikTok.', creadores: 'Los mayores exponentes del SBL en TikTok: sus perfiles, su escuela y qué dice la evidencia.', ideas: '450 mejoras para SBL~Tree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {empieza: 'Seis preguntas y tienes rutina, primera sesión y plan de 4 semanas. Sirve desde cero.', coach: 'Escribe tu duda: responde con la base, los números y las fuentes. Funciona sin internet.', tecnico: 'Fichas técnicas, protocolos «si pasa esto, haz esto» y fórmulas con ejemplo.', pendientes: 'Lo que falta, por prioridad: verificar videos, guías propias, figuras y pruebas en teléfono.', aprender: '36 ejercicios en 3 rutas (básicos, intermedios, avanzados) con video, 5 pasos y marca de aprendido.', 'revisar-videos': 'Marca si cada video muestra bien su ejercicio; así se verifican los 193.', 'plan-maestro': 'El plan para que rutinas, fichas de ejercicio y videos para aprender sean ideales.', videos: 'Videos cortos de TikTok por músculo, tema y creador, y guías largas para estudiar con calma.', estudios: 'Qué dice la evidencia de cada tema, qué hacer y la lista completa de estudios.', creadores: 'Los mayores referentes de la hipertrofia en TikTok: sus perfiles, su escuela y qué dice la evidencia.', ideas: '450 mejoras para AstraTree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para AstraTree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -367,11 +430,11 @@ function treeSVG(){
     <path d="M180 300 C150 312 120 316 92 322 M180 300 C210 312 240 316 268 322 M180 300 C178 312 176 320 172 328" stroke="var(--bark)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
     ${[[92,128,36],[268,108,38],[150,74,34],[222,72,34],[186,46,40],[120,92,26],[250,74,26]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--leaf)" opacity=".85"/>`).join('')}
     ${[[110,140],[250,128],[200,60],[140,96],[236,96]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6.5" fill="var(--fruit)"/>`).join('')}
-    ${tag(186, 40, 'Hojas · glosario', 'glosario', 128)}
-    ${tag(96, 128, 'Ramas · músculos', 'musculos', 132)}
+    ${tag(186, 40, 'Glosario', 'glosario', 128)}
+    ${tag(96, 128, 'Músculos', 'musculos', 132)}
     ${tag(270, 108, 'Frutos · rutina', 'programa', 128)}
-    ${tag(180, 228, 'Tronco · variables', 'tronco', 140)}
-    ${tag(180, 312, 'Raíz · principios', 'raiz', 134)}
+    ${tag(180, 228, 'Variables', 'tronco', 100)}
+    ${tag(180, 312, 'Principios', 'raiz', 134)}
   </svg>`;
 }
 V.claves = () => {
@@ -398,9 +461,9 @@ V.claves = () => {
     ['Anota todo y ajusta cada 4–8 semanas según lo que progresa.', 'raiz', 'individual'],
   ];
   const group = (title, sec, list, name) => `<section class="card"><h2>${esc(title)}</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>La clave</th><th>Nivel</th></tr></thead><tbody>${list.map(i => `<tr><td><a href="#${sec}/${i.id}">${esc(name ? name(i) : i.title)}</a></td><td>${esc(i.key)}</td><td>${i.ev ? `<span class="ev ${i.ev}">${i.ev}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
-  return `<h1>Claves de todo</h1><p class="muted">Primero las 20 que más importan; después, la clave de cada tema del árbol.</p>
+  return `<h1>Lo esencial</h1><p class="muted">Primero las 20 que más importan; después, la clave de cada tema del árbol.</p>
     <ol class="keys card">${K.map(([t, sec, id]) => `<li><a href="#${sec}/${id}" style="color:var(--fg);text-decoration:none">${esc(t)}</a></li>`).join('')}</ol>
-    ${group('Raíz · principios', 'raiz', S.ROOTS)}${group('Tronco · variables', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Recuperación', 'recuperacion', S.RECOVERY)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Ramas · músculos', 'musculos', S.MUSCLES, m => m.name)}`;
+    ${group('Principios', 'raiz', S.ROOTS)}${group('Variables del entrenamiento', 'tronco', S.TRUNK)}${group('Nutrición y recuperación', 'nutricion', S.FUEL)}${group('Recuperación', 'recuperacion', S.RECOVERY)}${group('Fuerza', 'fuerza', S.STRENGTH)}${group('Músculos', 'musculos', S.MUSCLES, m => m.name)}`;
 };
 V.fisiologia = () => `<h1>Fisiología</h1><p class="muted">Los mecanismos detrás de cada recomendación: por qué funciona lo que funciona.</p>
   ${S.FISIO.map(r => `<article class="card" id="${r.id}" data-ev="${r.ev}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
@@ -413,10 +476,10 @@ V.funciones = () => { const M = S.MAXIMALISM;
   ${S.FUNCTIONS.map(f => `<section class="card" id="f-${slug(f.m)}"><h2>${esc(f.m)}</h2>
     <div class="studies">${f.fn.map(([act, ex, reg, v, ev]) => `<div class="study" style="border-left-color:var(--${ev})"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><b style="flex:1;min-width:0">${esc(act)}</b><span class="verdict ${VERD[v][1]}">${VERD[v][0]}</span><span class="ev ${ev}">${ev}</span></div><div class="n">${esc(ex)}</div><div class="r">${esc(reg)}</div></div>`).join('')}</div>
     ${f.note ? `<p class="muted" style="font-size:14px">${esc(f.note)}</p>` : ''}${srcLinks(f.src)}</section>`).join('')}`; };
-V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
+V.raiz = () => `<h1>Principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
-V.tronco = () => `<h1>Tronco · variables</h1><p class="row no-print"><button class="chip" data-act="evf">Solo evidencia A/B</button><button class="chip" data-act="tech" aria-pressed="${store.get('tech', false)}">Modo técnico</button></p><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
+V.tronco = () => `<h1>Variables del entrenamiento</h1><p class="row no-print"><button class="chip" data-act="evf">Solo evidencia A/B</button><button class="chip" data-act="tech" aria-pressed="${store.get('tech', false)}">Modo técnico</button></p><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
 V.nutricion = () => `<h1>Nutrición y recuperación</h1><p class="muted">Sin esto, el mejor programa rinde a medias.</p>${S.FUEL.map(itemCard).join('')}`;
 V.recuperacion = () => `<h1>Recuperación</h1><p class="muted">Lo que de verdad ayuda a recuperar y lo que estorba tus ganancias.</p>${tbl({h: S.TABLES.find(t => t.id === 't-estorba').h, r: S.TABLES.find(t => t.id === 't-estorba').r})}${S.RECOVERY.map(itemCard).join('')}`;
 V.recientes = () => {
@@ -428,7 +491,7 @@ V.recientes = () => {
 };
 V.fuerza = () => `<h1>Fuerza</h1><p class="muted">La fuerza máxima es músculo + habilidad. Lo específico de entrenar para levantar más.</p>${S.STRENGTH.map(itemCard).join('')}`;
 const TAGN = {s: 'estirado', c: 'compuesto', i: 'aislado'};
-V.musculos = () => `<h1>Ramas · músculos</h1><p class="muted">Qué hacer con cada músculo. <span class="tag s">estirado</span> carga el músculo en estiramiento · <span class="tag c">compuesto</span> · <span class="tag i">aislado</span></p>
+V.musculos = () => `<h1>Músculos</h1><p class="muted">Qué hacer con cada músculo. <span class="tag s">estirado</span> carga el músculo en estiramiento · <span class="tag c">compuesto</span> · <span class="tag i">aislado</span></p>
   <div class="chips">${S.MUSCLES.map(m => `<a class="chip" href="#musculos/${m.id}" style="text-decoration:none;color:inherit">${esc(m.name)}</a>`).join('')}</div>
   ${S.MUSCLES.map(m => `<article class="card" id="${m.id}">
     <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(m.name)}</h2>${evBadge(m.ev)}</div>
@@ -443,7 +506,7 @@ let glKind = 'todos';
 V.glosario = () => {
   const kinds = ['todos', 'ejercicio', 'técnica', 'concepto'];
   const list = S.GLOSSARY.filter(g => glKind === 'todos' || g[1] === glKind).sort((a, b) => a[0].localeCompare(b[0], 'es'));
-  return `<h1>Hojas · glosario</h1><p class="muted">${S.GLOSSARY.length} términos: lo que se dice en TikTok, explicado y con su nivel de evidencia.</p>
+  return `<h1>Glosario</h1><p class="muted">${S.GLOSSARY.length} términos: lo que se dice en TikTok, explicado y con su nivel de evidencia.</p>
     <div class="chips">${kinds.map(k => `<button class="chip" data-gl="${k}" aria-pressed="${glKind === k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
     <div class="chips no-print">${[...new Set(list.map(g => norm(g[0])[0].toUpperCase()))].map(L => `<a class="chip" style="text-decoration:none;color:inherit;min-height:32px;padding:4px 10px" href="#glosario/t-${slug(list.find(g => norm(g[0])[0].toUpperCase() === L)[0])}">${L}</a>`).join('')}</div>
     <div class="gl">${list.map(([t, k, ev, d, src]) => `<article class="card term" id="t-${slug(t)}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="kind">${esc(k)}</div><h3>${esc(t)}</h3></div>${evBadge(ev)}</div><p>${esc(d)}</p>${srcLinks(src)}</article>`).join('')}</div>`;
@@ -461,18 +524,18 @@ V.fuentes = () => {
 V.tablas = () => {
   const E = window.SBLEngine;
   const rows = id => id === 't-splits' && E ? E.SPLITS.map(sp => { const f = {}; sp.d.forEach(d => new Set(d.slots.map(x => x[0])).forEach(m => f[m] = (f[m] || 0) + 1)); const fr = Object.values(f); return [sp.name, String(sp.days), `${Math.min(...fr)}–${Math.max(...fr)}× por músculo`, sp.why]; }) : null;
-  return `<h1>Tablas maestras</h1><p class="muted">Lo esencial de todo el árbol en ${S.TABLES.length} tablas. Ideal para tener abierto en el gimnasio.</p>
+  return `<h1>Tablas de consulta</h1><p class="muted">Lo esencial de todo el árbol en ${S.TABLES.length} tablas. Ideal para tener abierto en el gimnasio.</p>
     <div class="chips">${S.TABLES.map(t => `<a class="chip" href="#tablas/${t.id}" style="text-decoration:none;color:inherit">${esc(t.title)}</a>`).join('')}</div>
     ${S.TABLES.map(t => `<section class="card" id="${t.id}"><h2>${esc(t.title)}</h2><p class="muted">${esc(t.sum)}</p>${tbl({h: t.h, r: rows(t.id) || t.r})}${srcLinks(t.src)}</section>`).join('')}`;
 };
 /* ---- Domina: camino de aprendizaje ---- */
-V.domina = () => `<h1>Domina el entreno</h1><p class="muted">El orden para aprender. Cada nivel tiene su meta para pasar al siguiente.</p>
+V.domina = () => `<h1>Tu camino por niveles</h1><p class="muted">El orden para aprender. Cada nivel tiene su meta para pasar al siguiente.</p>
   ${S.LEARN.map(l => `<section class="card"><div class="row"><span class="ev A">Nivel ${l.lvl}</span><h2 style="flex:1;min-width:0">${esc(l.title)}</h2></div>
     <div class="checks">${l.goals.map((g, i) => `<button class="chk" data-act="domina-chk" data-k="${l.lvl}-${i}" aria-pressed="${store.get(`dom-${l.lvl}-${i}`, false)}">${esc(g)}</button>`).join('')}</div>
     <div class="key"><span>Para pasar de nivel</span>${esc(l.check)}</div></section>`).join('')}
   <section class="card"><h2>Lo que hay que saber, por tema</h2><div class="tw"><table class="tb"><thead><tr><th>Tema</th><th>Resumen</th></tr></thead><tbody>${[...S.TRUNK, ...S.FUEL, ...S.RECOVERY].map(i => `<tr><td><a href="#${S.TRUNK.includes(i) ? 'tronco' : S.FUEL.includes(i) ? 'nutricion' : 'recuperacion'}/${i.id}">${esc(i.title)}</a></td><td>${esc(i.sum)}</td></tr>`).join('')}</tbody></table></div></section>`;
 
-/* ---- Frutos: rutina individual con el motor SBL ---- */
+/* ---- Frutos: rutina individual con el motor de rutinas ---- */
 const E = window.SBLEngine;
 const P = Object.assign({}, E.DEFAULT_PROFILE, store.get('profile', {}));
 /* ejercicios que no hay en tu gimnasio: lista compartida con Astra Hik's ({at, list} en «sbl-unavail»; gana la más reciente,
@@ -521,7 +584,7 @@ function schoolsHTML(){ const rows = Object.entries(E.SCHOOLS).map(([k, sc]) => 
     return `<tr${(P.school || 'sbl') === k ? ' class="cur"' : ''}><td><b>${esc(sc.name)}</b>${sc.who ? `<br><span class="muted">estilo ${esc(sc.who)}</span>` : ''}</td><td class="num">${g.school.fixed === 'fbeod' ? '3–4' : g.days.length}</td><td class="num">${Math.round(sets * per)}</td><td class="num">~${min}</td><td class="num">${pm('pecho')} · ${pm('dorsales')} · ${pm('cuadriceps')}</td><td><button class="chip" data-act="school-pick" data-school-pick="${k}" ${(P.school || 'sbl') === k ? 'aria-pressed="true"' : ''}>Usar</button></td></tr>`; }).join('');
   return `<details class="card"><summary><b>Comparar escuelas</b> <span class="muted">· con tus ${P.days} días y ${P.minutes} min</span></summary>
     <div class="tw"><table class="tb cmp-school"><thead><tr><th>Escuela</th><th class="num">Días</th><th class="num">Series</th><th class="num">Min</th><th class="num" title="Series por semana de pecho · dorsal · cuádriceps">Pe·Do·Cu</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Series y minutos por semana. «Pe·Do·Cu» = series de pecho, dorsal y cuádriceps. Si varias escuelas dan las mismas series, es porque llegan al tope de tus minutos por sesión: súbelos para ver cuánto más volumen da la maximalista. Más series dan más techo si te recuperas (Pelland 2025); menos ahorran tiempo. Las escuelas se inspiran en lo que enseñan los <a href="#creadores">creadores SBL</a>; ninguna es su programa oficial.</p></details>`; }
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Series y minutos por semana. «Pe·Do·Cu» = series de pecho, dorsal y cuádriceps. Si varias escuelas dan las mismas series, es porque llegan al tope de tus minutos por sesión: súbelos para ver cuánto más volumen da la maximalista. Más series dan más techo si te recuperas (Pelland 2025); menos ahorran tiempo. Las escuelas se inspiran en lo que enseñan los <a href="#creadores">creadores de hipertrofia</a>; ninguna es su programa oficial.</p></details>`; }
 function liveApply(){ const a = E.adapt(P, astraSessions()); P.adj = Object.assign({}, a.adj); const g = E.generate(Object.assign({}, P, {swaps: {}})); P.swaps = Object.assign({}, P.swaps || {}); P.swapsLive = [];
   for(const w of a.swaps) g.days.forEach((d, di) => d.ex.forEach((e, ei) => { if(e.n === w.from){ P.swaps[`${di}-${ei}`] = w.to; P.swapsLive.push(`${di}-${ei}`); } }));
   store.set('profile', P); }
@@ -613,7 +676,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tg]'
 
 /* ---- Para IA: base de datos y prompt maestro ---- */
 const masterPrompt = () => `${AK.prompt()}\n\n## Mis datos\n${meText()}\nLesiones, músculos atrasados y mis últimas 4–8 semanas: [complétalo]`;
-V.ia = () => `<h1>Para IA</h1><p class="muted">La base completa en un archivo que cualquier IA puede leer, más las instrucciones para que responda como coach: diagnostica, da números, cita y admite lo que no sabe.</p>
+V.ia = () => `<h1>Para tu IA</h1><p class="muted">La base completa en un archivo que cualquier IA puede leer, más las instrucciones para que responda como coach: diagnostica, da números, cita y admite lo que no sabe.</p>
   <section class="card"><h2>1. Prompt maestro</h2><pre class="code" id="prompt">${esc(masterPrompt())}</pre>
     <div class="row"><button class="btn primary" data-act="copy-prompt">Copiar prompt</button></div></section>
   <section class="card"><h2>2. Base de conocimiento (JSON)</h2><p class="muted">${S.EXPERT.length} fichas técnicas, ${S.RULES.length} protocolos, ${S.FORMULAS.length} fórmulas, ${EE.LIB.length} ejercicios con guía, ${S.TRUNK.length + S.FUEL.length + S.STRENGTH.length + S.RECOVERY.length + S.ROOTS.length} variables y principios, ${S.MUSCLES.length} músculos, ${S.GLOSSARY.length} términos, ${S.MYTHS.length} mitos y ${Object.keys(S.SOURCES).length} fuentes.</p>
@@ -650,9 +713,9 @@ V.evaluador = () => `<h1>Evalúa una rutina</h1><p class="muted">Pega cualquier 
   ${S.REFS.map(r => `<section class="card" id="${r.id}"><div class="row"><h3 style="flex:1;min-width:0">${esc(r.name)}</h3><span class="ev B">B</span></div><p class="muted">${esc(r.note)}</p>
     <div class="key"><span>Verificación</span>${esc(r.verdict)}</div><ul class="apply">${r.fix.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
     <details class="more"><summary>Evaluación completa (2 series, 3 veces por semana)</summary>${evalHTML(r.ex.map(n => ({name: n, sets: 2})), 3)}</details>
-    <div class="row no-print"><button class="btn" data-act="ev-load" data-id="${r.id}">Cargar en el evaluador</button><a class="btn" href="../astra-hiks/?tpl=${r.id === 'ref-semimax' ? 'semimax' : 'minimal'}">Crear versión SBL en Astra</a></div></section>`).join('')}`;
+    <div class="row no-print"><button class="btn" data-act="ev-load" data-id="${r.id}">Cargar en el evaluador</button><a class="btn" href="../astra-hiks/?tpl=${r.id === 'ref-semimax' ? 'semimax' : 'minimal'}">Crear versión con evidencia en Astra</a></div></section>`).join('')}`;
 /* ---- Aprende: errores, dolor, estudios ---- */
-V.aprende = () => `<h1>Aprende</h1><p class="muted">Errores comunes, qué hacer si algo duele y cómo leer un estudio.</p>
+V.aprende = () => `<h1>Errores y dolor</h1><p class="muted">Errores comunes, qué hacer si algo duele y cómo leer un estudio.</p>
   <section class="card" id="errores"><h2>${S.ERRORS.length} errores comunes</h2>${tbl({h: ['Error', 'Por qué y qué hacer', 'Nivel'], r: S.ERRORS})}</section>
   <section class="card" id="dolor"><h2>Si algo duele</h2>${tbl({h: ['Molestia', 'Ajuste'], r: S.PAIN})}<p class="muted" style="font-size:13px">Información general, no diagnóstico. Si el dolor es fuerte, empeora o no se va, consulta a un profesional.</p></section>
   <section class="card" id="estudios"><h2>Cómo leer un estudio</h2>${tbl({h: ['Concepto', 'Qué significa'], r: S.STUDYGUIDE})}${tbl({h: ['Nivel', 'Significado'], r: Object.entries(S.LEVELS).map(([k, l]) => [k, l.desc])})}</section>`;
@@ -677,10 +740,10 @@ V.analisis = () => { const A = S.AUDIT; let filt = store.get('au-f', '');
     return `<section class="card"><h2>${esc(name)}</h2><p class="muted">${done} hechas en este parche · ${rows.length - done} planeadas</p>
       ${Object.entries(groups).map(([g, l]) => `<details class="more"${g === 'Rendimiento' ? ' open' : ''}><summary>${esc(g)} <span class="muted" style="font-weight:500">(${l.filter(r => r[3]).length}/${l.length})</span></summary>${tbl({h: ['Prioridad', 'Mejora', 'Estado'], r: l.sort((a, b) => a[1].localeCompare(b[1])).map(r => [r[1], r[2], r[3] ? '✓ hecha' : 'planeada'])})}</details>`).join('')}</section>`; };
   return `<h1>Análisis técnico</h1><p class="muted">Medido el ${A.measured} en un teléfono emulado con la CPU 4× más lenta y un año de datos simulados. 200 mejoras para cada proyecto, por área y prioridad (P0 crítico · P1 alto · P2 medio · P3 bajo).</p>
-    <section class="card"><h2>Hallazgos medidos</h2>${tbl({h: ['Medida', 'Antes', 'Después'], r: [['Astra · Bitácora', '17 092 ms', '~400 ms'], ['Astra · Perfil', '16 559 ms', '~1 000 ms'], ['Astra · Inicio', '1 082 ms', '170 ms'], ['Astra · Sesión en vivo', '389 ms', '247 ms'], ['SBL~Tree · carga', '200 ms', '—'], ['SBL~Tree · Tronco', '195 ms (1 546 nodos)', '—'], ['SBL~Tree · búsqueda', '17 ms', '—']]})}
+    <section class="card"><h2>Hallazgos medidos</h2>${tbl({h: ['Medida', 'Antes', 'Después'], r: [['Astra · Bitácora', '17 092 ms', '~400 ms'], ['Astra · Perfil', '16 559 ms', '~1 000 ms'], ['Astra · Inicio', '1 082 ms', '170 ms'], ['Astra · Sesión en vivo', '389 ms', '247 ms'], ['AstraTree · carga', '200 ms', '—'], ['AstraTree · Tronco', '195 ms (1 546 nodos)', '—'], ['AstraTree · búsqueda', '17 ms', '—']]})}
       <p class="muted" style="font-size:13.5px">Causa del problema de Astra: cada retro volvía a ordenar y recorrer todo el historial por cada ejercicio. Se resolvió ordenando e indexando una sola vez por dibujado; los resultados son idénticos (prueba automática).</p></section>
     ${contentAudit()}
-    ${block("Astra Hik's", A.astra)}${block('SBL~Tree', A.sbl)}`; };
+    ${block("Astra Hik's", A.astra)}${block('AstraTree', A.sbl)}`; };
 /* auditoría del contenido: se calcula sola con los datos actuales */
 function contentAudit(){
   const topics = [...S.TRUNK, ...S.FUEL, ...S.STRENGTH, ...S.RECOVERY], src = Object.values(S.SOURCES);
@@ -698,14 +761,14 @@ function contentAudit(){
     ['Fuentes con enlace de búsqueda en vez de enlace directo', `${searchLinks}`],
     ['Rango de años de las fuentes', `${Math.min(...years)}–${Math.max(...years)}`],
     ['Términos del glosario en nivel D', `${glD} de ${S.GLOSSARY.length}`],
-    ['Ejercicios SBL dedicados (sin ensayos propios)', `${libD}`],
+    ['Ejercicios especializados (sin ensayos propios)', `${libD}`],
   ];
   return `<section class="card"><h2>Auditoría del contenido</h2>${tbl({h: ['Indicador', 'Valor'], r: rows})}
     ${noTech.length ? `<p class="muted" style="font-size:13.5px">Temas sin ficha técnica todavía: ${noTech.map(esc).join(', ')}.</p>` : ''}
     <h3>Oportunidades de mejora del contenido</h3>${tbl({h: ['Área', 'Prioridad', 'Oportunidad'], r: S.OPPS})}</section>`;
 }
 V.ruta = () => { const groups = {}; S.ROADMAP.forEach(([g, t, d]) => (groups[g] ||= []).push([t, d])); const done = S.ROADMAP.filter(r => r[2]).length;
-  return `<h1>Hoja de ruta</h1><p class="muted">${S.ROADMAP.length} mejoras e ideas para SBL~Tree y Astra Hik's: ${done} ya hechas (✓) y ${S.ROADMAP.length - done} planeadas (○).</p>
+  return `<h1>Hoja de ruta</h1><p class="muted">${S.ROADMAP.length} mejoras e ideas para AstraTree y Astra Hik's: ${done} ya hechas (✓) y ${S.ROADMAP.length - done} planeadas (○).</p>
     ${Object.entries(groups).map(([g, l]) => `<section class="card"><h2>${esc(g)} <span class="muted" style="font-size:14px">${l.filter(x => x[1]).length}/${l.length}</span></h2><ul class="road">${l.map(([t, d]) => `<li class="${d ? 'done' : ''}">${d ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul></section>`).join('')}`; };
 /* ---- Calculadoras extra: calentamiento, discos, carga por RIR, tiempo de sesión ---- */
 const C2 = Object.assign({ww: 100, pt: 100, pb: 20, pu: 'kg', rm: 100, rr: 8, ri: 2, ts: 18, tr: 2.5}, store.get('calc2', {}));
@@ -804,6 +867,7 @@ function index(){
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
   S.MYTHS.forEach((m, i) => add('mitos', '', m[0], m[2], null));
+  BB.topics.forEach(t => add('estudios', 'tp-' + t.id, t.name, `${t.says.replace(/ ?\[\d+\]/g, '')} ${t.act}`, t.ev));
   return out;
 }
 let IDX = null;
@@ -814,8 +878,9 @@ function searchView(q){
   const hl = t => { let h = esc(t); for(const w of words){ if(w.length < 2) continue; h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); } return h; };
   const snip = t => { const k = norm(t), i = Math.max(0, k.indexOf(words[0]) - 50); return (i ? '…' : '') + t.slice(i, i + 170) + '…'; };
   const SN = Object.fromEntries(SECTIONS);
-  return `<h1>Buscar: «${esc(q)}»</h1><p class="muted">${res.length} resultado${res.length === 1 ? '' : 's'}</p>
-    <div class="results">${res.map(({it}) => `<a class="result" href="#${it.sec}${it.id ? '/' + it.id : ''}"><span>${esc(SN[it.sec])}${it.ev ? ' · ' + it.ev : ''}</span><b>${hl(it.title)}</b><span>${hl(snip(it.text))}</span></a>`).join('') || '<div class="card muted">Nada encontrado. Prueba con otra palabra (ej. "estiramiento", "descanso", "dorsal").</div>'}</div>`;
+  const vids = pool().filter(c => words.every(w => norm(`${c.title} ${c.user} ${c.ex || ''} ${EE.MUSCLES[c.m] || ''}`).includes(w)));
+  return `<h1>Buscar: «${esc(q)}»</h1><p class="muted">${res.length} resultado${res.length === 1 ? '' : 's'}</p>${shelf('Videos', vids, {q})}
+    <div class="results">${res.map(({it}) => `<a class="result" href="#${it.sec}${it.id ? '/' + it.id : ''}"><span>${esc(SN[it.sec])}${it.ev ? ' · ' + it.ev : ''}</span><b>${hl(it.title)}</b><span>${hl(snip(it.text))}</span></a>`).join('') || '<div class="card muted">Nada encontrado en los textos. Prueba con otra palabra (ej. "estiramiento", "descanso", "dorsal").</div>'}</div>`;
 }
 
 /* ======================= Parche 5: visual — figuras, cadenas, gráficas, plan ======================= */
@@ -823,7 +888,7 @@ const FG = window.SBLFigures;
 const PH = window.SBLPhotos;
 const TT = window.SBLTikTok;
 const XI = window.SBLExInfo;
-/* Marcas de Astra: Astra guarda su bitácora en este mismo navegador (mismo sitio), así que SBL~Tree la puede leer sin cuentas ni servidor. */
+/* Marcas de Astra: Astra guarda su bitácora en este mismo navegador (mismo sitio), así que AstraTree la puede leer sin cuentas ni servidor. */
 let ASTRA = null;
 function astraMarks(){
   if(ASTRA) return ASTRA; ASTRA = {};
@@ -864,12 +929,12 @@ function exCard(e){
   return `<article class="card excard" id="ex-${slug(e.n)}">
     ${figBox(e)}
     <div class="exbody">
-      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}${XI && XI.en(e.n) && norm(XI.en(e.n)) !== norm(e.n) ? `<small class="en" lang="en">${esc(XI.en(e.n))}</small>` : ''}</h3><button class="star no-print" data-exfav="${esc(e.n)}" aria-pressed="${EXFAV.has(e.n)}" aria-label="${EXFAV.has(e.n) ? 'Quitar de' : 'Agregar a'} favoritos" title="Favorito">${EXFAV.has(e.n) ? '★' : '☆'}</button>${e.x ? '<span class="tag x">SBL</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(e.n)}${XI && XI.en(e.n) && norm(XI.en(e.n)) !== norm(e.n) ? `<small class="en" lang="en">${esc(XI.en(e.n))}</small>` : ''}</h3><button class="star no-print" data-exfav="${esc(e.n)}" aria-pressed="${EXFAV.has(e.n)}" aria-label="${EXFAV.has(e.n) ? 'Quitar de' : 'Agregar a'} favoritos" title="Favorito">${EXFAV.has(e.n) ? '★' : '☆'}</button>${e.x ? '<span class="tag x">Especializado</span>' : ''}<span class="tag ${e.t}">${TAGS[e.t]}</span></div>
       <div class="muted" style="font-size:13.5px">${esc(EE.MUSCLES[e.m])}${e.h.length ? ` · ayuda: ${e.h.map(h => EE.MUSCLES[h]).join(', ')}` : ''} · ${e.eq === 'gym' ? 'gimnasio' : e.eq === 'casa' ? 'casa' : 'gimnasio o casa'}${e.k ? ' · levantamiento de fuerza' : ''} · ${difHTML(e.n, e.m)}${XI && XI.fine ? (f => f ? ` · <span title="${esc(f.why)}">fatiga ${f.fat}</span> · prepararlo ~${f.prep || '0'} min` : '')(XI.fine(e.n, e.m)) : ''}</div>
-      <details class="scoredet"><summary class="scoreline"><span>Puntaje SBL <b>${sc.score}</b></span>${meter(sc.score)}</summary><div class="muted" style="font-size:12.5px">Tipo ${sc.parts.tipo} · curva ${sc.parts.curva} · estabilidad ${sc.parts.est}${sc.machine ? ' (máquina/polea)' : ''} · estudios ${sc.parts.ev >= 0 ? '+' : ''}${sc.parts.ev} → escalado a 100</div></details><div class="scoreline">${r ? `<a href="#cadenas/ch-${r.m}">#${r.pos} de ${r.of} en ${esc(EE.MUSCLES[r.m])}${r.variant ? ' (variante)' : ''}</a>` : ''}</div>
+      <details class="scoredet"><summary class="scoreline"><span>Puntaje de hipertrofia <b>${sc.score}</b></span>${meter(sc.score)}</summary><div class="muted" style="font-size:12.5px">Tipo ${sc.parts.tipo} · curva ${sc.parts.curva} · estabilidad ${sc.parts.est}${sc.machine ? ' (máquina/polea)' : ''} · estudios ${sc.parts.ev >= 0 ? '+' : ''}${sc.parts.ev} → escalado a 100</div></details><div class="scoreline">${r ? `<a href="#cadenas/ch-${r.m}">#${r.pos} de ${r.of} en ${esc(EE.MUSCLES[r.m])}${r.variant ? ' (variante)' : ''}</a>` : ''}</div>
       ${astraLine(e)}
       ${recLine(e)}
-      ${TT && TT.videoOf(e.n) && VREV[e.n] !== 'ok' ? `<div class="unv-line"><span class="unv">${VREV[e.n] === 'no' ? 'Video marcado: no corresponde' : 'Video sin verificar'}</span> <a href="#revisar-videos">revisar</a></div>` : ''}${TT ? TT.videoHTML(e.n) : ''}${window.SBLGuides ? SBLGuides.lookHTML(e.n) + vidRevHTML(e.n) : ''}${TT && TT.extraHTML ? TT.extraHTML(e.n) : ''}
+      ${TT && TT.videoOf(e.n) && VREV[e.n] !== 'ok' ? `<div class="unv-line"><span class="unv">${VREV[e.n] === 'no' ? 'Video marcado: no corresponde' : 'Video sin verificar'}</span> <a href="#revisar-videos">revisar</a></div>` : ''}${TT ? TT.videoHTML(e.n) : ''}${window.SBLGuides ? SBLGuides.lookHTML(e.n) + vidRevHTML(e.n) : ''}${TT && TT.extraHTML ? TT.extraHTML(e.n) : ''}${YG.guidesOf(e.n).slice(0, 2).map(g => `<button class="btn" data-guide="${g.id}">Guía detallada en YouTube, ${fsecs(g.secs)}${g.lang === 'es' ? '' : ' (inglés)'}</button>`).join('')}
       ${c ? `<div class="key"><span>Técnica</span>${esc(c.cue)}</div><div class="curverow">${FG ? FG.curveSVG(c.curve) : ''}<span class="muted">Curva: ${esc(CURVE[c.curve] || c.curve)}</span></div>` : ''}
       ${window.SBLGuides ? SBLGuides.learnHTML(e.n, false, n => '#biblioteca/ex-' + slug(n)) : ''}
       ${XI && XI.errs ? `<details class="errs"><summary>3 errores comunes</summary><ul>${XI.errs(e.n, e.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
@@ -887,7 +952,7 @@ V.biblioteca = () => {
   const anchor = decodeURIComponent(location.hash).split('/')[1];
   if(anchor){ const i = list.findIndex(e => 'ex-' + slug(e.n) === anchor); if(i >= LIBN) LIBN = i + 6; }
   const sel = (k, opts) => `<select class="inp" data-lib="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(LIBF[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  return `<h1>Biblioteca visual de ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios, ${window.SBLPhotos ? `${EE.LIB.filter(e => SBLPhotos.photoOf(e.n)).length} con fotos reales de inicio y final (<a href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a>) y el resto` : 'cada uno'} con una figura animada <b>probable</b> (esquemática; sombra = inicio, sólido = final, naranja = músculo que trabaja, flecha = dirección), la clave de técnica, la curva de resistencia, su puntaje SBL y su lugar en la <a href="#cadenas">cadena de mejor a peor</a>. ${EE.LIB.filter(e => e.x).length} son SBL dedicados (Keenan flap, lat prayer, egipcia…).</p>
+  return `<h1>Ejercicios</h1><p class="muted">${EE.LIB.length} ejercicios, ${window.SBLPhotos ? `${EE.LIB.filter(e => SBLPhotos.photoOf(e.n)).length} con fotos reales de inicio y final (<a href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a>) y el resto` : 'cada uno'} con una figura animada <b>probable</b> (esquemática; sombra = inicio, sólido = final, naranja = músculo que trabaja, flecha = dirección), la clave de técnica, la curva de resistencia, su puntaje de hipertrofia y su lugar en la <a href="#cadenas">cadena de mejor a peor</a>. ${EE.LIB.filter(e => e.x).length} son especializados (Keenan flap, lat prayer, egipcia…).</p>
   <details class="card no-print libf" ${innerWidth >= 700 || Object.entries(LIBF).some(([k, v]) => v && !["v", "o"].includes(k)) ? "open" : ""}><summary><b>Filtros técnicos</b> <span class="muted">· ${Object.entries(LIBF).filter(([k, v]) => v && !["v", "o", "q"].includes(k)).length} activos</span></summary><div class="form" style="margin-top:8px">
     <div class="field" style="grid-column:1/-1"><label>Buscar</label><input class="inp" data-lib="q" value="${esc(LIBF.q)}" placeholder="curl, jalón, mariposa, lat pulldown…"></div>
     <fieldset class="lf"><legend>Anatomía</legend>
@@ -898,12 +963,12 @@ V.biblioteca = () => {
       <div class="field"><label>Tipo</label>${sel('t', [['', 'Todos'], ['s', 'Estirado (carga en posición larga)'], ['c', 'Compuesto (multiarticular)'], ['i', 'Aislado (monoarticular)']])}</div>
       <div class="field"><label>Curva de resistencia</label>${sel('cv', [['', 'Todas'], ['abajo', 'Pesado abajo (estirado)'], ['medio', 'Pesado a la mitad'], ['arriba', 'Pesado arriba (acortado)'], ['constante', 'Tensión constante']])}</div>
       <div class="field"><label>Dificultad técnica</label>${sel('d', [['', 'Todas'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Alta']])}</div>
-      <div class="field"><label>Puntaje SBL mínimo</label>${sel('sc', [['', 'Cualquiera'], ['50', '50 o más'], ['65', '65 o más'], ['80', '80 o más']])}</div></fieldset>
+      <div class="field"><label>Puntaje de hipertrofia mínimo</label>${sel('sc', [['', 'Cualquiera'], ['50', '50 o más'], ['65', '65 o más'], ['80', '80 o más']])}</div></fieldset>
     <fieldset class="lf"><legend>Equipo y seguridad</legend>
       <div class="field"><label>Implemento</label>${sel('mq', [['', 'Todos'], ['m', 'Máquina o polea'], ['l', 'Peso libre o corporal']])}</div>
       <div class="field"><label>Lugar</label>${sel('eq', [['', 'Todo'], ['gym', 'Gimnasio'], ['casa', 'Casa']])}</div>
       <div class="field"><label>Cuidar articulación</label>${sel('pn', [['', 'Ninguna'], ...Object.entries(EE.PAIN || {}).map(([k, z]) => [k, 'Sin carga alta en ' + z.name.toLowerCase()])])}</div>
-      <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo SBL dedicados']])}</div></fieldset>
+      <div class="field"><label>Colección</label>${sel('x', [['', 'Todos'], ['1', 'Solo especializados']])}</div></fieldset>
     <fieldset class="lf"><legend>Contenido y vista</legend>
       <div class="field"><label>Material</label>${sel('vd', [['', 'Todo'], ['v', 'Con video de TikTok'], ['p', 'Con fotos reales'], ['n', 'Sin video todavía']])}</div>
       <div class="field"><label>Mis ejercicios</label>${sel('f', [['', 'Todos'], ['fav', '★ Favoritos'], ['astra', 'Ya hechos en Astra'], ['nuevo', 'Nunca hechos en Astra']])}</div>
@@ -918,11 +983,11 @@ V.biblioteca = () => {
 /* ---- Cadenas: de mejor a peor por músculo ---- */
 V.cadenas = () => {
   const ms = Object.keys(EE.MUSCLES).filter(m => EE.LIB.some(e => e.m === m)), anc = decodeURIComponent(location.hash).split('/')[1] || '';
-  return `<h1>Cadenas de ejercicios · de mejor a peor</h1>
+  return `<h1>Ranking de ejercicios</h1>
   <p class="muted">Para cada músculo, los ejercicios ordenados por su estímulo. Elige el primero que tengas disponible; si no puedes, baja al siguiente. Las variantes del mismo movimiento van agrupadas bajo el principal.</p>
   <section class="card"><h2>Cómo se calcula el puntaje</h2>
-    <div class="nums"><div><span>Tipo</span><b>estirado 30 · compuesto 24 · aislado 16</b></div><div><span>Curva</span><b>pesado abajo 20 · constante 15 · medio 12 · arriba 6</b></div><div><span>Estabilidad (SBL: máquinas primero)</span><b>máquina/polea 28 · mancuerna 8 · barra o peso corporal 6</b></div><div><span>Estudios directos</span><b>−10 a +25</b></div></div>
-    <p class="muted" style="font-size:13px">SBL entrena casi todo en máquinas y poleas, así que la estabilidad pesa mucho: un ejercicio en máquina gana a su versión libre (la hipertrofia es similar, Haugen 2023; la máquina gana en estabilidad, fallo seguro y curva). La suma se escala a 100. El ajuste por estudios sale de ensayos que compararon ejercicios entre sí (Maeo 2021 y 2023, Kinoshita 2023, Kubo 2019, Larsen 2025, Kikuchi 2017 y otros). Es una guía de prioridad, no una ley: dos ejercicios a menos de 5 puntos son equivalentes en la práctica.</p>
+    <div class="nums"><div><span>Tipo</span><b>estirado 30 · compuesto 24 · aislado 16</b></div><div><span>Curva</span><b>pesado abajo 20 · constante 15 · medio 12 · arriba 6</b></div><div><span>Estabilidad (máquinas primero)</span><b>máquina/polea 28 · mancuerna 8 · barra o peso corporal 6</b></div><div><span>Estudios directos</span><b>−10 a +25</b></div></div>
+    <p class="muted" style="font-size:13px">Este método entrena casi todo en máquinas y poleas, así que la estabilidad pesa mucho: un ejercicio en máquina gana a su versión libre (la hipertrofia es similar, Haugen 2023; la máquina gana en estabilidad, fallo seguro y curva). La suma se escala a 100. El ajuste por estudios sale de ensayos que compararon ejercicios entre sí (Maeo 2021 y 2023, Kinoshita 2023, Kubo 2019, Larsen 2025, Kikuchi 2017 y otros). Es una guía de prioridad, no una ley: dos ejercicios a menos de 5 puntos son equivalentes en la práctica.</p>
     ${srcLinks(['haugen2023', 'maeo2023', 'maeo2021', 'kinoshita2023', 'kubo2019', 'kikuchi2017', 'larsen2025'])}</section>
   <nav class="chips no-print">${ms.map(m => `<a class="chip" href="#cadenas/ch-${m}">${esc(EE.MUSCLES[m])}</a>`).join('')}</nav>
   ${ms.map(m => { const ch = EE.chain(m), open = anc === 'ch-' + m || (!anc && m === ms[0]); return `<details class="card chd" id="ch-${m}" data-ch="${m}" ${open ? 'open' : ''}><summary><h2>${esc(EE.MUSCLES[m])}</h2><span class="muted">${ch.length} ejercicios · mejor: ${esc(ch[0].n)}</span></summary><div class="chb">${open ? chainBody(m) : ''}</div></details>`; }).join('')}`;
@@ -973,7 +1038,7 @@ V.graficas = () => {
   return `<h1>Gráficas y estadísticas</h1><p class="muted">Los números que publicaron los estudios, en gráficas. Cada una dice el diseño, qué significa y qué hacer. Donde un estudio solo dio la dirección del efecto, se muestra así, sin inventar cifras.</p>
   <div class="grid2">${S.CHARTS.map(c => `<section class="card" id="${c.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(c.title)}</h3>${evBadge(c.ev)}</div>
     ${chartSVG(c)}<p style="font-size:14px">${esc(c.read)}</p><div class="key"><span>Qué hacer</span>${esc(c.so)}</div>${srcLinks(c.src)}</section>`).join('')}
-  <section class="card"><h3>Qué tan sólida es la evidencia de SBL~Tree</h3>${donut([['A · fuerte', n.A, 'var(--A)'], ['B · moderada', n.B, 'var(--B)'], ['C · emergente', n.C, 'var(--C)'], ['D · teoría', n.D, 'var(--D)']], 'Recomendaciones por nivel de evidencia')}<p class="muted" style="font-size:13px">Recomendaciones del sitio por nivel. Lo de nivel C y D se marca siempre para que lo pruebes y midas.</p></section>
+  <section class="card"><h3>Qué tan sólida es la evidencia de AstraTree</h3>${donut([['A · fuerte', n.A, 'var(--A)'], ['B · moderada', n.B, 'var(--B)'], ['C · emergente', n.C, 'var(--C)'], ['D · teoría', n.D, 'var(--D)']], 'Recomendaciones por nivel de evidencia')}<p class="muted" style="font-size:13px">Recomendaciones del sitio por nivel. Lo de nivel C y D se marca siempre para que lo pruebes y midas.</p></section>
   <section class="card"><h3>Qué tan reciente es la evidencia</h3>${yearsChart()}<p class="muted" style="font-size:13px">${Object.keys(S.SOURCES).length} fuentes citadas, por año de publicación.</p></section>
   <section class="card"><h3>Biblioteca por tipo de ejercicio</h3>${donut([['Estirado', EE.LIB.filter(e => e.t === 's').length, 'var(--leaf)'], ['Compuesto', EE.LIB.filter(e => e.t === 'c').length, 'var(--B)'], ['Aislado', EE.LIB.filter(e => e.t === 'i').length, 'var(--C)']], 'Ejercicios por tipo')}</section>
   <section class="card"><h3>Curvas de resistencia (ilustrativas)</h3><p class="muted" style="font-size:13px">Forma típica de dónde pesa cada ejercicio a lo largo del rango. No son mediciones de un estudio: sirven para comparar.</p>
@@ -984,7 +1049,7 @@ V.graficas = () => {
 let PLANDONE = store.get('plan34', {});
 V.plan = () => {
   const done = S.PLAN.filter((_, i) => PLANDONE[i]).length, fases = [...new Set(S.PLAN.map(p => p.f))];
-  return `<h1>Plan maestro · 34 pasos</h1><p class="muted">El orden para exprimir al máximo el gimnasio: de la base a los ajustes finos. Cada paso dice el objetivo, cómo hacerlo, cómo medir que lo cumples, la herramienta de Astra o SBL que lo hace por ti y qué tan sólida es la evidencia. Marca los que ya aplicas: se guarda en este dispositivo.</p>
+  return `<h1>Plan maestro · 34 pasos</h1><p class="muted">El orden para exprimir al máximo el gimnasio: de la base a los ajustes finos. Cada paso dice el objetivo, cómo hacerlo, cómo medir que lo cumples, la herramienta de Astra o AstraTree que lo hace por ti y qué tan sólida es la evidencia. Marca los que ya aplicas: se guarda en este dispositivo.</p>
   <section class="card"><div class="scoreline"><span>Progreso <b>${done} / ${S.PLAN.length}</b></span>${meter(done, S.PLAN.length)}</div>
     <div class="phases">${fases.map(f => { const its = S.PLAN.map((p, i) => [p, i]).filter(([p]) => p.f === f), d = its.filter(([, i]) => PLANDONE[i]).length; return `<a href="#plan/fase-${slug(f)}"><b>${esc(f)}</b><span>${d}/${its.length}</span></a>`; }).join('')}</div></section>
   ${fases.map(f => `<h2 id="fase-${slug(f)}">${esc(f)}</h2>${S.PLAN.map((p, i) => p.f !== f ? '' : `<article class="card step ${PLANDONE[i] ? 'done' : ''}" id="paso-${i + 1}">
@@ -995,18 +1060,56 @@ V.plan = () => {
 document.addEventListener('change', e => { const i = e.target.dataset.plan; if(i != null){ PLANDONE[i] = e.target.checked; if(!e.target.checked) delete PLANDONE[i]; store.set('plan34', PLANDONE); const y = scrollY; $('#view').innerHTML = V.plan(); scrollTo(0, y); } });
 document.addEventListener('click', e => {
   const st = e.target.closest('[data-exfav]'); if(st){ const n = st.dataset.exfav; EXFAV.has(n) ? EXFAV.delete(n) : EXFAV.add(n); store.set('exfav', [...EXFAV]); const on = EXFAV.has(n); st.textContent = on ? '★' : '☆'; st.setAttribute('aria-pressed', on); st.setAttribute('aria-label', (on ? 'Quitar de' : 'Agregar a') + ' favoritos'); return; }
-  const sh = e.target.closest('[data-exshare]'); if(sh){ const url = location.href.split('#')[0] + '#biblioteca/ex-' + sh.dataset.exshare; const t = sh.dataset.n + ' · SBL~Tree';
+  const sh = e.target.closest('[data-exshare]'); if(sh){ const url = location.href.split('#')[0] + '#biblioteca/ex-' + sh.dataset.exshare; const t = sh.dataset.n + ' · AstraTree';
     if(navigator.share) navigator.share({title: t, url}).catch(() => {}); else navigator.clipboard?.writeText(url).then(() => { sh.textContent = 'Enlace copiado'; setTimeout(() => sh.textContent = 'Compartir', 1800); }); return; }
   const row = e.target.closest('.exrow'); if(row){ e.preventDefault(); LIBF.v = ''; store.set('lib-v', ''); LIBF.q = ''; LIBF.f = ''; LIBN = Math.max(LIBN, EE.LIB.length); location.hash = row.getAttribute('href'); $('#view').innerHTML = V.biblioteca(); FG && FG.animate($('#view')); const t = document.getElementById(row.getAttribute('href').split('/')[1]); t && t.scrollIntoView({block: 'start'}); return; }
 });
 document.addEventListener('change', e => { if(e.target.dataset.lib === 'v') store.set('lib-v', e.target.value); });
 document.addEventListener('click', e => { if(e.target.closest('[data-act="lib-more"]')){ LIBN += 24; const y = scrollY; $('#view').innerHTML = V.biblioteca(); scrollTo(0, y); FG && FG.animate($('#view')); } });
 
+/* ---- Empieza aquí ---- */
+const ST = window.SBLStart;
+let STA = Object.assign({}, ST.DEFAULTS, store.get('start', {}));
+V.empieza = () => {
+  const saved = !!store.get('start', null), L = ST.LEVELS[STA.level] || ST.LEVELS[0], days = Math.min(STA.days, L.maxDays), pains = String(STA.pain || '');
+  const pick = (t, k, list, cur) => `<fieldset class="pick"><legend>${t}</legend><div class="chips">${list.map(([v, l]) => `<button class="chip" data-start="${k}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join('')}</div></fieldset>`;
+  const form = `<section class="card no-print" id="st-form">
+    ${pick('1. ¿Cuánta experiencia tienes?', 'level', ST.LEVELS.map(l => [l.id, l.name]), L.id)}
+    ${pick('2. ¿Qué buscas?', 'goal', Object.entries(ST.GOALS), STA.goal)}
+    ${pick('3. ¿Cuántos días puedes de verdad?', 'days', [2, 3, 4, 5, 6].filter(d => d <= L.maxDays).map(d => [d, d + ' días']), days)}
+    ${pick('4. ¿Cuánto tiempo por sesión?', 'minutes', [[45, '45 min'], [60, '1 hora'], [75, '1 h 15'], [90, '1 h 30']], STA.minutes)}
+    ${pick('5. ¿Dónde entrenas?', 'equip', [['gym', 'Gimnasio'], ['casa', 'En casa, con mancuernas o barra']], STA.equip)}
+    <fieldset class="pick"><legend>6. ¿Algo te molesta? (opcional)</legend><div class="chips">${Object.entries(E.PAIN).map(([k, z]) => `<button class="chip" data-start="pain" data-v="${k}" aria-pressed="${pains.includes(k)}">${esc(z.name)}</button>`).join('')}</div></fieldset>
+    <div class="row"><button class="btn primary" data-act="start-go">${saved ? 'Actualizar mi plan' : 'Crear mi plan'}</button></div>
+    <p class="muted" style="font-size:13px;margin:0">Si tienes una enfermedad, un embarazo o una lesión, consulta antes a un profesional de la salud. Detente si sientes dolor en el pecho, mareo o falta de aire inusual.</p></section>`;
+  if(!saved) return `<h1>Empieza aquí</h1><p class="muted">Responde seis preguntas. No necesitas saber nada de antemano.</p>${form}`;
+  const g = E.generate(P), d = g.days[0], done = L.weeks.flatMap((w, i) => w[1].map((_, j) => store.get(`st-${L.id}-${i}-${j}`, false))), n = done.filter(Boolean).length;
+  return `<h1>Tu plan · ${esc(L.short)}</h1><p class="muted">${esc(L.goal)}</p>
+  <section class="card kpis" aria-label="Resumen del plan"><div class="kpi"><span>Días por semana</span><b>${g.days.length}</b></div><div class="kpi"><span>Por sesión</span><b>~${g.summary.minutes} min</b></div><div class="kpi"><span>Tipo de rutina</span><b>${esc(g.split.name)}</b></div><div class="kpi"><span>Avance del mes</span><b>${n} / ${done.length}</b></div></section>
+  <section class="card"><h2>Tu primera sesión: ${esc(d.name)}</h2>${d.warm ? `<p class="warm5"><b>Calentamiento:</b> ${esc(d.warm)}</p>` : ''}
+    <p style="margin:0"><b>¿Cuánto peso?</b> Empieza ligero y sube de a poco. El correcto te deja terminar las reps con buena técnica y con unas ${g.ind.rir[1]} reps de reserva: las que todavía podrías hacer.</p>
+    <ol class="ex5-list">${d.ex.map(e => { const v = TT && (TT.spanishOf(e.n)[0] || TT.videoOf(e.n)), q = window.SBLGuides && SBLGuides.guide(e.n); return `<li><b><a href="#biblioteca/ex-${slug(e.n)}">${esc(e.n)}</a></b> · ${e.sets} × ${esc(e.reps)}${q ? `<br><span class="muted">${esc(q.up)}</span>` : ''}${v ? `<br><a href="${v.url}" target="_blank" rel="noopener">Ver video</a>` : ''}</li>`; }).join('')}</ol>
+    <div class="row no-print"><a class="btn primary" href="#programa">Ver mi rutina completa</a><a class="btn" href="../astra-hiks/">Registrar en Astra Hik's</a></div></section>
+  ${L.weeks.map(([t, l], i) => `<section class="card"><h3>${esc(t)}</h3><div class="checks">${l.map((x, j) => `<button class="chk" data-act="start-chk" data-k="${L.id}-${i}-${j}" aria-pressed="${store.get(`st-${L.id}-${i}-${j}`, false)}">${esc(x)}</button>`).join('')}</div></section>`).join('')}
+  <section class="card"><h2>Fuera del gimnasio</h2><ul class="apply"><li><a href="#nutricion/proteina">Proteína:</a> 1.6–2.2 g por kilo de peso al día.</li><li><a href="#nutricion/sueno">Sueño:</a> 7–9 horas.</li><li><a href="#tronco/cardio">Cardio:</a> caminar o cardio suave no te quita músculo.</li><li><a href="#calculadoras">Calcula tus calorías y proteína</a></li></ul></section>
+  <section class="card"><h2>Lo que sigue</h2><div class="row"><a class="btn" href="#${L.next[1]}">${esc(L.next[0])}</a><a class="btn" href="#domina">Ver los 5 niveles</a><a class="btn" href="#coach">Preguntar al coach</a></div></section>
+  <details class="card"><summary><b>Cambiar mis respuestas</b></summary>${form}</details>`;
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-start]');
+  if(b){ const k = b.dataset.start, v = b.dataset.v;
+    if(k === 'pain') STA.pain = STA.pain.includes(v) ? STA.pain.replace(v, '') : STA.pain + v; else STA[k] = ['level', 'days', 'minutes'].includes(k) ? +v : v;
+    if(k === 'level') STA.days = Math.min(STA.days, ST.LEVELS[STA.level].maxDays);
+    const box = document.createElement('div'); box.innerHTML = V.empieza(); const nf = box.querySelector('#st-form'), of = $('#st-form'); if(nf && of) of.replaceWith(nf);
+    const back = document.querySelector(`[data-start="${k}"][data-v="${v}"]`); if(back) back.focus({preventScroll: true}); return; }
+  if(e.target.closest('[data-act="start-go"]')){ Object.assign(P, ST.profile(STA)); store.set('profile', P); store.set('start', STA); $('#view').innerHTML = V.empieza(); scrollTo(0, 0); const h = $('#view h1'); h.tabIndex = -1; h.focus({preventScroll: true}); toast('Tu plan está listo'); return; }
+  const c = e.target.closest('[data-act="start-chk"]'); if(c){ const k = 'st-' + c.dataset.k, on = !store.get(k, false); store.set(k, on); c.setAttribute('aria-pressed', on); const y = scrollY; $('#view').innerHTML = V.empieza(); scrollTo(0, y); const r = document.querySelector(`[data-act="start-chk"][data-k="${c.dataset.k}"]`); if(r) r.focus({preventScroll: true}); }
+});
 /* ---- 450 ideas ---- */
 let IDF = {p: 'todo', st: 'todo', q: ''};
-/* ---- Rutas para aprender (plan maestro C5) ---- */
-V.aprender = () => { const GD = window.SBLGuides; if(!GD || !GD.ROUTES) return '<h1>Rutas para aprender</h1>'; const L = GD.learned();
-  return `<h1>Rutas para aprender</h1><p class="muted">Domina los ejercicios en orden: mira el video, lee los 5 pasos, hazlo 2–3 sesiones con peso moderado y márcalo como aprendido. La marca también se ve en Astra.</p>
+/* ---- Aprende los ejercicios (plan maestro C5) ---- */
+V.aprender = () => { const GD = window.SBLGuides; if(!GD || !GD.ROUTES) return '<h1>Aprende los ejercicios</h1>'; const L = GD.learned();
+  return `<h1>Aprende los ejercicios</h1><p class="muted">Domina los ejercicios en orden: mira el video, lee los 5 pasos, hazlo 2–3 sesiones con peso moderado y márcalo como aprendido. La marca también se ve en Astra.</p>
   ${GD.ROUTES.map(r => { const done = r.ex.filter(n => L[n]).length; return `<section class="card route" id="ruta-${r.id}"><div class="row"><h2 style="margin:0;flex:1">${esc(r.name)}</h2><span class="muted num">${done} / ${r.ex.length}</span></div>
     <div class="bar" style="height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${done / r.ex.length * 100}%;background:var(--leaf)"></i></div><p class="muted" style="margin:0 0 6px;font-size:13.5px">${esc(r.why)}</p>
     <ol class="route-l">${r.ex.map(n => { const v = TT && TT.videoOf(n); return `<li class="${L[n] ? 'ok' : ''}"><label class="gear-ck"><input type="checkbox" data-learn="${esc(n)}" ${L[n] ? 'checked' : ''}> <span><a href="#biblioteca/ex-${slug(n)}">${esc(n)}</a>${v ? ` · <a href="${v.url}" target="_blank" rel="noopener">video</a>` : ''}</span></label></li>`; }).join('')}</ol></section>`; }).join('')}`; };
@@ -1018,7 +1121,7 @@ V['revisar-videos'] = () => {
   const all = EE.LIB.filter(e => TT && TT.videoOf(e.n)), ok = all.filter(e => VREV[e.n] === 'ok').length, no = all.filter(e => VREV[e.n] === 'no').length;
   const list = all.filter(e => VREVF === 'all' || (VREVF === 'pend' ? !VREV[e.n] : VREV[e.n] === VREVF)).sort((a, b) => (window.SBLGuides && SBLGuides.guide(b.n) ? 1 : 0) - (window.SBLGuides && SBLGuides.guide(a.n) ? 1 : 0));
   return `<h1>Revisar videos</h1>
-  <p class="muted">Los 179 ejercicios tienen video. Los elegí por su título y descripción; la verificación final la hace una persona viéndolo. Abre cada video, compáralo con la ficha y marca <b>Sí</b> o <b>No corresponde</b>. Tus marcas se guardan en este dispositivo. Primero salen los ejercicios que más usa el generador.</p>
+  <p class="muted">Los ${EE.LIB.length} ejercicios tienen video. Los elegí por su título y descripción; la verificación final la hace una persona viéndolo. Abre cada video, compáralo con la ficha y marca <b>Sí</b> o <b>No corresponde</b>. Tus marcas se guardan en este dispositivo. Primero salen los ejercicios que más usa el generador.</p>
   <div class="nums"><div><span>Verificados</span><b>${ok} / ${all.length}</b></div><div><span>No corresponden</span><b>${no}</b></div><div><span>Pendientes</span><b>${all.length - ok - no}</b></div></div>
   <div class="chips">${[['pend', 'Pendientes'], ['no', 'No corresponden'], ['ok', 'Verificados'], ['all', 'Todos']].map(([k, l]) => `<button class="chip" data-vrevf="${k}" aria-pressed="${VREVF === k}">${l}</button>`).join('')}${no ? '<button class="chip" data-act="vrev-copy">Copiar lista de los que no corresponden</button>' : ''}</div>
   <div class="stgrid">${list.slice(0, 60).map(e => { const v = TT.videoOf(e.n); return `<article class="card st"><a href="#biblioteca/ex-${slug(e.n)}"><b>${esc(e.n)}</b></a>
@@ -1032,29 +1135,10 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-vrevf]'); if(f){ VREVF = f.dataset.vrevf; $('#view').innerHTML = V['revisar-videos'](); return; }
   if(e.target.closest('[data-act="vrev-copy"]')){ const L = Object.entries(VREV).filter(([, v]) => v === 'no').map(([n]) => `${n}: ${TT.videoOf(n) ? TT.videoOf(n).url : ''}`).join('\n'); copy(L, 'Lista'); }
 });
-/* ---- Enlaces: estudios con ficha, videos SBL por ejercicio y perfiles ---- */
+/* ---- Enlaces: estudios con ficha, videos de técnica por ejercicio y perfiles ---- */
 let ENL = store.get('enl', '');
-V.enlaces = () => {
-  const SRC = Object.entries(S.SOURCES), T = S.STUDY_TOPICS || {}, fich = SRC.filter(([, x]) => x.res && (!ENL || x.tema === ENL)).sort((a, b) => b[1].y - a[1].y);
-  const vids = EE.LIB.flatMap(e => TT ? TT.videosOf(e.n).map(v => [e, v]) : []), CR = window.SBLCreators || [], tribute = new Set(CR.map(c => c.h));
-  const others = {}; vids.forEach(([, v]) => { if(!tribute.has(v.user)) others[v.user] = (others[v.user] || 0) + 1; });
-  const byM = {}; vids.forEach(([e, v]) => (byM[e.m] = byM[e.m] || []).push([e, v]));
-  return `<h1>Enlaces: estudios y videos</h1>
-  <p class="muted">Todo en un lugar: ${SRC.length} estudios (${SRC.filter(([, x]) => x.res).length} con ficha), ${vids.length} ejecuciones en TikTok enlazadas a su ejercicio y ${CR.length + Object.keys(others).length} perfiles de creadores. Los videos se abren en TikTok; nada se descarga.</p>
-  <div class="chips" role="group" aria-label="Tema de los estudios"><button class="chip" data-enl="" aria-pressed="${!ENL}">Todos</button>${Object.entries(T).map(([k, l]) => `<button class="chip" data-enl="${k}" aria-pressed="${ENL === k}">${esc(l)}</button>`).join('')}</div>
-  <h2>Estudios con ficha</h2>
-  <div class="stgrid">${fich.map(([k, x]) => `<article class="card st" id="st-${k}"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b></a>
-    <div class="muted" style="font-size:12.5px">${esc(x.a)} (${x.y}) · <i>${esc(x.j)}</i>${x.tema && T[x.tema] ? ' · ' + esc(T[x.tema]) : ''}</div>
-    <dl class="stdl">${x.pob ? `<dt>Quiénes</dt><dd>${esc(x.pob)}${x.dur && x.dur !== '—' ? ' · ' + esc(x.dur) : ''}</dd>` : ''}<dt>Resultado</dt><dd>${esc(x.res)}</dd>${x.uso ? `<dt>Qué cambia</dt><dd>${esc(x.uso)}</dd>` : ''}</dl></article>`).join('') || '<p class="muted">Sin fichas en este tema.</p>'}</div>
-  <p><a href="#fuentes">Ver las ${SRC.length} referencias completas →</a></p>
-  <h2>Perfiles de creadores SBL</h2>
-  <div class="card"><p style="margin:0 0 6px"><b>Homenaje:</b> ${CR.map(c => `<a href="${c.url}" target="_blank" rel="noopener">@${esc(c.h)}</a>`).join(' · ')} · <a href="#creadores">ver sus fichas</a></p>
-  <p class="muted" style="margin:0;font-size:13.5px"><b>Otros creadores con videos en la biblioteca:</b> ${Object.entries(others).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([h, n]) => `<a href="https://www.tiktok.com/@${esc(h)}" target="_blank" rel="noopener">@${esc(h)}</a>${n > 1 ? ` (${n})` : ''}`).join(' · ')}</p></div>
-  <h2>Videos SBL por ejercicio</h2>
-  ${Object.keys(EE.MUSCLES).filter(m => byM[m]).map(m => `<details class="card enl-m"><summary><b>${esc(EE.MUSCLES[m])}</b> <span class="muted">(${byM[m].length})</span></summary><ul class="enl-v">${[...new Set(byM[m].map(([e]) => e))].map(e => `<li><a href="#biblioteca/ex-${slug(e.n)}">${esc(e.n)}</a>: ${TT.videosOf(e.n).map(v => `<a href="${v.url}" target="_blank" rel="noopener"${v.note ? ` title="${esc(v.note)}"` : ''}>@${esc(v.user)}</a>`).join(' · ')}</li>`).join('')}</ul></details>`).join('')}`;
-};
-document.addEventListener('click', e => { const b = e.target.closest('[data-enl]'); if(!b) return; ENL = b.dataset.enl; store.set('enl', ENL); const y = scrollY; $('#view').innerHTML = V.enlaces(); scrollTo(0, y); });
-/* ---- Expedientes de creadores: se leen dentro de SBL~Tree (creadores/*.md, guardados para usar sin internet) ---- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-enl]'); if(!b) return; ENL = b.dataset.enl; store.set('enl', ENL); const y = scrollY; $('#view').innerHTML = V.estudios(); scrollTo(0, y); });
+/* ---- Expedientes de creadores: se leen dentro de AstraTree (creadores/*.md, guardados para usar sin internet) ---- */
 function mdInline(t){
   return esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { const u = url.replace(/&amp;/g, '&'); const md = u.match(/^([\w.-]+)\.md$/);
@@ -1089,22 +1173,22 @@ async function loadDoc(file, key){
 V.expediente = () => {
   const h = decodeURIComponent(location.hash.slice(1)).split('/')[1] || '', c = (window.SBLCreators || []).find(x => x.h === h);
   const nav = (window.SBLCreators || []).map(x => `<a class="chip" href="#expediente/${esc(x.h)}" ${x.h === h ? 'aria-current="page"' : ''} style="text-decoration:none;color:inherit">${esc(x.n)}</a>`).join('');
-  return `<p class="no-print" style="margin:0"><a href="#creadores">← Creadores SBL</a>${h ? ' · <a href="#expediente">Índice de expedientes</a>' : ''}</p>
+  return `<p class="no-print" style="margin:0"><a href="#creadores">← Creadores</a>${h ? ' · <a href="#expediente">Índice de expedientes</a>' : ''}</p>
   ${c ? `<p class="row no-print" style="gap:8px;margin:8px 0"><a class="btn" href="${c.url}" target="_blank" rel="noopener">Ver perfil en TikTok</a></p>` : ''}
   <article class="card md-doc" id="exp-doc" aria-live="polite">${EXP_CACHE[h] || '<h1>Cargando expediente…</h1>'}</article>
   <nav class="chips no-print" aria-label="Otros expedientes"><a class="chip" href="#expediente" ${!h ? 'aria-current="page"' : ''} style="text-decoration:none;color:inherit">Índice</a>${nav}</nav>`;
 };
 async function loadExpediente(h){
-  h = h || ''; if(h && !(window.SBLCreators || []).some(x => x.h === h)){ $('#exp-doc').innerHTML = '<h1>No encontré ese expediente</h1><p class="muted">Vuelve a <a href="#creadores">Creadores SBL</a>.</p>'; return; }
+  h = h || ''; if(h && !(window.SBLCreators || []).some(x => x.h === h)){ $('#exp-doc').innerHTML = '<h1>No encontré ese expediente</h1><p class="muted">Vuelve a <a href="#creadores">Creadores</a>.</p>'; return; }
   if(EXP_CACHE[h]) return;
   try{ const r = await fetch(`creadores/${h || 'README'}.md`); if(!r.ok) throw new Error(r.status); EXP_CACHE[h] = mdToHTML(await r.text()); }
   catch(e){ EXP_CACHE[h] = ''; $('#exp-doc') && ($('#exp-doc').innerHTML = '<h1>No se pudo cargar el expediente</h1><p class="muted">Revisa tu conexión y vuelve a intentar. Una vez abierto, queda guardado para usarlo sin internet.</p>'); return; }
-  const d = $('#exp-doc'); if(d && (decodeURIComponent(location.hash.slice(1)).split('/')[1] || '') === h){ d.innerHTML = EXP_CACHE[h]; const t = d.querySelector('h2'); if(t) document.title = t.textContent + ' · SBL~Tree'; }
+  const d = $('#exp-doc'); if(d && (decodeURIComponent(location.hash.slice(1)).split('/')[1] || '') === h){ d.innerHTML = EXP_CACHE[h]; const t = d.querySelector('h2'); if(t) document.title = t.textContent + ' · AstraTree'; }
 }
-/* ---- Creadores SBL · homenaje ---- */
+/* ---- Creadores · homenaje ---- */
 V.creadores = () => { const CR = window.SBLCreators || [];
-  return `<h1>Creadores SBL · homenaje</h1>
-  <p class="muted">Los mayores exponentes del SBL (science based lifting) en TikTok, según dos rankings hechos por la propia comunidad. Este es su lugar en SBL~Tree: su perfil, su escuela, lo que enseñan y qué tan sólido es según los estudios (A = muy sólido · D = lógico pero sin ensayos). Datos públicos de diciembre 2026. Las escuelas del <a href="#programa">generador de rutinas</a> se inspiran en lo que enseñan; ninguna es su programa oficial. Cada uno tiene su <b>expediente completo</b> dentro de SBL~Tree (<a href="#expediente">índice y síntesis</a>).</p>
+  return `<h1>Creadores</h1>
+  <p class="muted">Los mayores referentes del entrenamiento basado en ciencia en TikTok, según dos rankings hechos por la propia comunidad. Este es su lugar en AstraTree: su perfil, su escuela, lo que enseñan y qué tan sólido es según los estudios (A = muy sólido · D = lógico pero sin ensayos). Datos públicos de diciembre 2026. Las escuelas del <a href="#programa">generador de rutinas</a> se inspiran en lo que enseñan; ninguna es su programa oficial. Cada uno tiene su <b>expediente completo</b> dentro de AstraTree (<a href="#expediente">índice y síntesis</a>).</p>
   <section class="card"><h2>La gran división: cuánto volumen</h2><p><b>Minimalistas</b> (YO, Keenan con FBEOD y en parte Mundy): 1 serie dura por ejercicio. <b>Maximalistas</b> (Toosa, Coach Aaron, TNF, Jacob): varios ejercicios y más series. La evidencia (Pelland 2025) dice que el crecimiento sigue subiendo con más series semanales, con rendimientos decrecientes: el minimalismo es lo más eficiente por minuto y el maximalismo da más techo si te recuperas. <b>En lo que todos coinciden:</b> llegar cerca del fallo, ejercicios estables y estirados, rango de reps flexible, estar magro y comer con precisión.</p></section>
   <div class="crgrid">${CR.map(c => `<article class="card cr" id="cr-${slug(c.h)}">
     <div class="row" style="align-items:baseline;gap:8px"><h2 style="margin:0">${esc(c.n)}</h2><a class="cr-h" href="${c.url}" target="_blank" rel="noopener">@${esc(c.h)}</a><span class="spacer"></span><span class="muted num" title="Seguidores en TikTok">${esc(c.f)}</span></div>
@@ -1116,10 +1200,10 @@ V.creadores = () => { const CR = window.SBLCreators || [];
     ${c.note ? `<div class="muted" style="font-size:12px">${esc(c.note)}</div>` : ''}
     <div class="row no-print" style="gap:8px"><a class="btn" href="${c.url}" target="_blank" rel="noopener">Ver perfil en TikTok</a><a class="btn ghost" href="#expediente/${esc(c.h)}">Expediente completo</a></div>
   </article>`).join('')}</div>
-  <p class="muted" style="font-size:13px">Lo que dice cada uno, afirmación por afirmación, está en <a href="#comunidad">Comunidad SBL</a>. Los perfiles cambian; las cifras son del 1 de diciembre de 2026.</p>`; };
+  <p class="muted" style="font-size:13px">Lo que dice cada uno, afirmación por afirmación, está en <a href="#comunidad">Comunidad y evidencia</a>. Los perfiles cambian; las cifras son del 1 de diciembre de 2026.</p>`; };
 V.comunidad = () => { const C = S.COMMUNITY || [], VC = {coincide: 'Coincide con la evidencia', matiz: 'Tiene matices', choca: 'Choca con la evidencia', sin: 'Sin estudios: pruébalo y mide'};
   const src = c => (c.src || []).map(k => S.SOURCES[k] ? `<a href="${S.SOURCES[k].url}" target="_blank" rel="noopener">${esc(S.SOURCES[k].a.split(',')[0])} ${S.SOURCES[k].y}</a>` : '').filter(Boolean).join(' · ');
-  return `<h1>Comunidad SBL vs evidencia</h1><p class="muted">Lo que repiten los creadores de science based lifting en TikTok (YO Talks, Keenan Malloy, BigPro, TNF y otros), contrastado con los estudios de SBL~Tree. Lo que dicen en video es nivel D hasta que un estudio lo compare. Resumen hecho a partir de los títulos de ~1,800 videos (${esc(S.COMMUNITY_DATE || '')}).</p>
+  return `<h1>La comunidad frente a la evidencia</h1><p class="muted">Lo que repiten los creadores de hipertrofia aplicada en TikTok (YO Talks, Keenan Malloy, BigPro, TNF y otros), contrastado con los estudios de AstraTree. Lo que dicen en video es nivel D hasta que un estudio lo compare. Resumen hecho a partir de los títulos de ~1,800 videos (${esc(S.COMMUNITY_DATE || '')}).</p>
   ${Object.keys(VC).map(v => { const l = C.filter(c => c.v === v); return l.length ? `<h2>${VC[v]} (${l.length})</h2>${l.map(c => `<article class="card" id="c-${slug(c.claim)}"><h3>«${esc(c.claim)}»</h3><div class="muted" style="font-size:13px">Lo dicen: ${esc(c.who)} · nivel ${esc(c.ev)}</div><p>${esc(c.verdict)}</p>${src(c) ? `<div class="muted" style="font-size:13px">Estudios: ${src(c)}</div>` : ''}</article>`).join('')}` : ''; }).join('')}`; };
 V.ideas = () => {
   const I = S.IDEAS; if(!I) return '<h1>Ideas</h1>';
@@ -1128,18 +1212,13 @@ V.ideas = () => {
   const cnt = p => { const l = all.filter(x => p === 'todo' || x.p === p); return [l.filter(x => x.done).length, l.length]; };
   const areas = [...new Set(list.map(x => x.p + '|' + x.area))];
   const chip = (k, v, l) => `<button class="chip" data-idf="${k}" data-v="${v}" ${IDF[k] === v ? 'aria-pressed="true" style="background:var(--leaf);color:var(--ink)"' : ''}>${esc(l)}</button>`;
-  return `<h1>450 ideas · SBL~Tree y Astra</h1><p class="muted">225 mejoras para cada uno, por área. ✓ = ya está hecha en esta versión; el resto es el plan. Las de «Conexión» unen los dos sitios.</p>
-  <section class="card"><div class="nums">${[['todo', 'Total'], ['sbl', 'SBL~Tree'], ['astra', "Astra Hik's"]].map(([p, l]) => { const [d, n] = cnt(p); return `<div><span>${l}</span><b>${d} hechas de ${n}</b>${meter(d, n)}</div>`; }).join('')}</div></section>
-  <div class="chips no-print">${chip('p', 'todo', 'Todo')}${chip('p', 'sbl', 'SBL~Tree')}${chip('p', 'astra', 'Astra')}<span style="width:10px"></span>${chip('st', 'todo', 'Todas')}${chip('st', 'hecho', 'Hechas')}${chip('st', 'plan', 'Planeadas')}</div>
+  return `<h1>450 ideas · AstraTree y Astra</h1><p class="muted">225 mejoras para cada uno, por área. ✓ = ya está hecha en esta versión; el resto es el plan. Las de «Conexión» unen los dos sitios.</p>
+  <section class="card"><div class="nums">${[['todo', 'Total'], ['sbl', 'AstraTree'], ['astra', "Astra Hik's"]].map(([p, l]) => { const [d, n] = cnt(p); return `<div><span>${l}</span><b>${d} hechas de ${n}</b>${meter(d, n)}</div>`; }).join('')}</div></section>
+  <div class="chips no-print">${chip('p', 'todo', 'Todo')}${chip('p', 'sbl', 'AstraTree')}${chip('p', 'astra', 'Astra')}<span style="width:10px"></span>${chip('st', 'todo', 'Todas')}${chip('st', 'hecho', 'Hechas')}${chip('st', 'plan', 'Planeadas')}</div>
   <p class="muted">${list.length} ideas</p>
-  ${areas.map(k => { const [p, a] = k.split('|'), its = list.filter(x => x.p === p && x.area === a); return `<section class="card"><h3>${p === 'sbl' ? 'SBL~Tree' : 'Astra'} · ${esc(a)} <small class="muted">(${its.filter(x => x.done).length}/${its.length})</small></h3><ol class="ideas">${its.map(x => `<li class="${x.done ? 'done' : ''}">${x.done ? '<b aria-label="hecha">✓</b> ' : ''}${esc(x.t)}</li>`).join('')}</ol></section>`; }).join('')}`;
+  ${areas.map(k => { const [p, a] = k.split('|'), its = list.filter(x => x.p === p && x.area === a); return `<section class="card"><h3>${p === 'sbl' ? 'AstraTree' : 'Astra'} · ${esc(a)} <small class="muted">(${its.filter(x => x.done).length}/${its.length})</small></h3><ol class="ideas">${its.map(x => `<li class="${x.done ? 'done' : ''}">${x.done ? '<b aria-label="hecha">✓</b> ' : ''}${esc(x.t)}</li>`).join('')}</ol></section>`; }).join('')}`;
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-idf]'); if(b){ IDF[b.dataset.idf] = b.dataset.v; const y = scrollY; $('#view').innerHTML = V.ideas(); scrollTo(0, y); } });
-const _inicio = V.inicio;
-V.inicio = () => _inicio().replace('<section class="tiles">', `<section class="card link-card"><h2>SBL~Tree + Astra Hik's</h2><p class="muted">SBL~Tree es la ciencia; Astra es donde entrenas y registras. Están conectados:</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn primary" href="../astra-hiks/">Abrir Astra</a><a class="btn" href="../articfit/">ArticFit · macros y dietas</a><a class="btn" href="#programa">Crear rutina y mandarla a Astra</a><a class="btn" href="#biblioteca">Agregar un ejercicio a tu sesión</a><a class="btn" href="#cadenas">Cadenas de mejor a peor</a></div>
-  <p class="muted" style="font-size:13px;margin-bottom:0">Desde Astra: «Ver ejecución» y «Cadena» en cada ejercicio, y el botón SBL~Tree arriba.</p></section><section class="tiles">`);
-
 /* ---- Comparar dos ejercicios ---- */
 let CMP = store.get('cmp', ['Press de banca', 'Aperturas en máquina (pec deck)']);
 V.comparar = () => {
@@ -1150,7 +1229,7 @@ V.comparar = () => {
   const rows = [
     ['Músculo', e => esc(EE.MUSCLES[e.m]) + (e.h.length ? `<br><span class="muted">ayuda: ${e.h.map(h => esc(EE.MUSCLES[h])).join(', ')}</span>` : '')],
     ['Tipo', e => `<span class="tag ${e.t}">${TAGS[e.t]}</span>`],
-    ['Puntaje SBL', (e, i) => `<b>${i.sc.score}</b> ${meter(i.sc.score)}`, true],
+    ['Puntaje de hipertrofia', (e, i) => `<b>${i.sc.score}</b> ${meter(i.sc.score)}`, true],
     ['En su cadena', (e, i) => i.r ? `<a href="#cadenas/ch-${i.r.m}">#${i.r.pos} de ${i.r.of}</a>` : '—'],
     ['Dificultad técnica', e => difHTML(e.n, e.m, true)],
     ['Fatiga y preparación', e => { const f = XI && XI.fine && XI.fine(e.n, e.m); return f ? `Fatiga ${f.fat} · ~${f.prep} min para prepararlo<br><span class="muted">${esc(f.why)}</span>` : '—'; }],
@@ -1159,12 +1238,12 @@ V.comparar = () => {
     ['Reps · descanso · RIR', (e, i) => i.rc ? `${i.rc.reps} · ${i.rc.rest} · ${i.rc.rir}` : '—'],
     ['Técnica', (e, i) => i.c ? esc(i.c.cue) : '—'],
     ['Errores comunes', e => XI && XI.errs ? `<ul class="cmp-err">${XI.errs(e.n, e.m).map(t => `<li>${esc(t.split(':')[0])}</li>`).join('')}</ul>` : '—'],
-    ['Video SBL', e => TT && TT.videoOf(e.n) ? 'sí (en su ficha)' : '—'],
+    ['Video de técnica', e => TT && TT.videoOf(e.n) ? 'sí (en su ficha)' : '—'],
     ['Tú en Astra', (e, i) => i.m ? `${i.m.n} ${i.m.n === 1 ? 'sesión' : 'sesiones'}${!isNaN(i.m.kg) ? ` · ${fmtKg(i.m.kg)} kg × ${i.m.reps}` : ''}` : '—'],
   ];
   const verdict = !same ? 'Trabajan músculos principales distintos: no compiten entre sí; puedes hacer los dos.'
     : best < 0 ? `Mismo músculo y mismo puntaje: elige el que mejor sientas o el que tengas disponible.`
-    : `Para ${esc(EE.MUSCLES[L[0].m])}, SBL prefiere <b>${esc(L[best].n)}</b> (${I[best].sc.score} contra ${I[1 - best].sc.score}). El otro sirve como variante o reemplazo cuando te estanques.`;
+    : `Para ${esc(EE.MUSCLES[L[0].m])}, este método prefiere <b>${esc(L[best].n)}</b> (${I[best].sc.score} contra ${I[1 - best].sc.score}). El otro sirve como variante o reemplazo cuando te estanques.`;
   return `<h1>Comparar ejercicios</h1><p class="muted">Elige dos ejercicios para verlos animados juntos y comparar su puntaje, su curva y cómo hacerlos. En cada ficha de Ejercicios hay un botón «Comparar».</p>
   <section class="card"><div class="cmp-figs">${L.map((e, i) => `<div><label class="sr-only" for="cmp${i}">Ejercicio ${i + 1}</label><select id="cmp${i}" data-cmp="${i}">${opts(e.n)}</select>${figBox(e)}<a href="#biblioteca/ex-${slug(e.n)}" style="font-size:13px">Ver ficha</a></div>`).join('')}</div>
   <div class="key" style="margin-top:10px"><span>Veredicto</span>${verdict}</div>
@@ -1226,10 +1305,10 @@ V.programa = () => {
   const who = g.school && g.school.who ? (window.SBLCreators || []).find(c => c.n.toLowerCase().includes(g.school.who.toLowerCase().split(' ')[0])) : null;
   const tplsHTML = () => EE.TEMPLATES.map(t => { const r = EE.template(t.id, P); return `<details class="card"><summary><b>${esc(t.name)}</b> <span class="muted">· ~${t.min} min · ${esc(t.why)}</span></summary>
     ${tbl({h: ['Ejercicio', 'Series', 'Reps', 'RIR'], r: r.ex.map(e => [e.n, String(e.sets), e.reps, e.rir])})}
-    <div class="row no-print"><a class="btn" href="../astra-hiks/?tpl=${t.id}">Crear en Astra Hik's</a><a class="btn ghost" href="#evaluador/${t.id === 'semimax' ? 'ref-semimax' : 'ref-minimal'}">Ver verificación</a></div></details>`; }).join('');
+    <div class="row no-print"><a class="btn" href="../astra-hiks/?tpl=${t.id}">Crear en Astra Hik's</a>${['semimax', 'minimal'].includes(t.id) ? `<a class="btn ghost" href="#evaluador/ref-${t.id}">Ver verificación</a>` : ''}</div></details>`; }).join('');
   tplsHTML5 = tplsHTML;
-  return `<h1>Frutos · tu rutina</h1>
-  <p class="muted">El motor SBL usa todo el árbol: tu volumen y RIR individual, las cadenas de mejor a peor, máquinas y poleas primero, la posición estirada, tu equipo, tus molestias y tu historial de Astra. Siempre arma una rutina completa: los 13 músculos principales cada semana.</p>
+  return `<h1>Tu rutina</h1>
+  <p class="muted">El motor de rutinas usa todo el árbol: tu volumen y RIR individual, las cadenas de mejor a peor, máquinas y poleas primero, la posición estirada, tu equipo, tus molestias y tu historial de Astra. Siempre arma una rutina completa: los 13 músculos principales cada semana.</p>
   <section class="card kpis" aria-label="Resumen de la rutina">
     <div class="kpi"><span>Split</span><b>${esc(g.split.name)}</b></div>
     <div class="kpi"><span>Días</span><b>${g.school.fixed === 'fbeod' ? '3–4 (A/B)' : g.days.length}</b></div>
@@ -1237,10 +1316,11 @@ V.programa = () => {
     <div class="kpi"><span>Min / sesión</span><b>~${S5.minutes}</b></div>
     <div class="kpi ${S5.complete ? 'good' : 'bad'}"><span>Cobertura</span><b>${S5.complete ? '✓ Completa' : 'Incompleta'}</b></div>
     <div class="kpi"><span>Músculos en rango</span><b>${S5.inRange} / ${S5.muscles}</b></div>
-    <div class="kpi"><span>Puntaje SBL medio</span><b>${S5.score}</b></div>
+    <div class="kpi"><span>Puntaje de hipertrofia medio</span><b>${S5.score}</b></div>
     <div class="kpi"><span>Máquinas y poleas</span><b>${S5.machines} %</b></div>
   </section>
-  <section class="card no-print prof"><h3>Tu perfil y filtros técnicos</h3>
+  ${planTop(g)}
+  <details class="card no-print prof" data-prof ${PROFO ? 'open' : ''}><summary><b>Cambiar mi rutina</b> <span class="muted">Días, tiempo, equipo, prioridades y molestias</span></summary>
     ${group('Objetivo y experiencia', ' · escuela, nivel, prioridades', `
       ${sel('p-school', 'Escuela', 'school', Object.entries(E.SCHOOLS || {}).map(([k, v]) => [k, v.name + (v.who ? ' · estilo ' + v.who : '')]))}
       ${sel('p-level', 'Experiencia', 'level', E.LEVELS.map(l => [l.id, l.name]), 'Define volumen base y RIR.')}
@@ -1254,14 +1334,14 @@ V.programa = () => {
       ${sel('p-ss', 'Superseries antagonistas', 'ss', [['', 'No'], ['1', 'Sí (ahorra ~35 % del tiempo)']])}`, true)}
     ${group('Volumen e intensidad', ' · MEV/MAV/MRV, reps, RIR, técnicas', `
       ${sel('p-vol', 'Volumen semanal', 'vol', [['mev', 'Mínimo efectivo (MEV) · −25 %'], ['mav', 'Adaptativo (MAV) · recomendado'], ['mrv', 'Alto, cerca del máximo recuperable (MRV) · +20 %']], 'Pelland 2025: más series, más crecimiento con rendimientos decrecientes.')}
-      ${sel('p-rep', 'Rango de repeticiones', 'rep', [['sbl', 'SBL: según el tipo de ejercicio'], ['bajo', 'Bajo (5–10)'], ['medio', 'Medio (8–15)'], ['alto', 'Alto (12–25)']], 'Todos dan hipertrofia cerca del fallo (Schoenfeld 2017).')}
+      ${sel('p-rep', 'Rango de repeticiones', 'rep', [['sbl', 'Automático: según el tipo de ejercicio'], ['bajo', 'Bajo (5–10)'], ['medio', 'Medio (8–15)'], ['alto', 'Alto (12–25)']], 'Todos dan hipertrofia cerca del fallo (Schoenfeld 2017).')}
       ${sel('p-rirm', 'Cercanía al fallo', 'rirm', [['cons', 'Conservadora (+1 RIR)'], ['std', 'Estándar según tu nivel'], ['fallo', 'Al fallo en aislados (RIR 0–1)']], 'Robinson 2024: más cerca del fallo, más crecimiento.')}
       ${sel('p-tech', 'Técnica de intensidad', 'tech', [['', 'Ninguna'], ['parciales', 'Parciales estirados'], ['myo', 'Myo-reps'], ['drop', 'Drop sets']], 'Solo en la última serie de aislados en máquina o polea; no en principiantes.')}
       ${sel('p-meso', 'Mesociclo', 'meso', [[4, '4 semanas + descarga'], [5, '5 semanas + descarga'], [6, '6 semanas + descarga'], [8, '8 semanas + descarga']])}
       ${sel('p-warm', 'Calentamiento', 'warm', [['1', 'Incluir (general + aproximación)'], ['', 'No incluir']])}`, true)}
     ${group('Equipo e implementos', ' · dónde entrenas', `
       ${sel('p-equip', 'Equipo', 'equip', [['gym', 'Gimnasio completo'], ['casa', 'Casa (mancuernas y barra)']])}
-      ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas', 'Máquinas y poleas (SBL)'], ['libre', 'Peso libre']], 'Hipertrofia similar (Haugen 2023); la máquina da estabilidad y fallo seguro.')}`, false)}
+      ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas', 'Máquinas y poleas'], ['libre', 'Peso libre']], 'Hipertrofia similar (Haugen 2023); la máquina da estabilidad y fallo seguro.')}`, false)}
     ${P.equip !== 'casa' && E.GEAR ? `<details class="gear fg" ${P.gear ? 'open' : ''}><summary><b>Tu gimnasio</b> <span class="muted">· ${P.gear ? `${P.gear.length} de ${E.GEAR.length} tipos de equipo` : 'gimnasio completo'}</span></summary>
       <p class="muted" style="font-size:13px;margin:6px 0">Desmarca lo que no hay: la rutina solo usa lo que tienes.</p>
       <div class="gear-grid">${E.GEAR.map(([k, l]) => `<label class="gear-ck"><input type="checkbox" data-gear="${k}" ${!P.gear || P.gear.includes(k) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></details>` : ''}
@@ -1275,8 +1355,12 @@ V.programa = () => {
       ${sel('p-sore', '¿Llegas adolorido a la siguiente sesión?', 'sore', [['no', 'No'], ['si', 'Sí, seguido']])}`, false)}
     ${E.PAIN ? `<details class="fg" ${P.pain ? 'open' : ''}><summary><b>Molestias</b><span class="muted"> · se evitan los ejercicios que más cargan la zona</span></summary><div class="gear-grid">${Object.entries(E.PAIN).map(([k, z]) => `<label class="gear-ck"><input type="checkbox" data-pain="${k}" ${String(P.pain || '').includes(k) ? 'checked' : ''}> ${esc(z.name)}</label>`).join('')}</div></details>` : ''}
     ${I.factors.length ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Ajuste de volumen por tu perfil: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')} → <b>${Math.round(I.mult * 100)} %</b>. RIR compuestos ${I.rir[0]}–${I.rir[1]}, aislados ${I.rirIso[0]}–${I.rirIso[1]}.</p>` : ''}
-  </section>
+  </details>
   ${g.warn.length ? `<section class="card warn5">${g.warn.map(w => `<p>⚠ ${esc(w)}</p>`).join('')}</section>` : ''}
+  ${g.days.map((d, di) => `<section class="card day5" id="dia-${di + 1}"><div class="row"><span class="muted">Día ${di + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.length} ejercicios · ${d.ex.reduce((a, e) => a + e.sets, 0)} series · ~${d.min} min</span></div>
+    ${d.warm ? `<p class="warm5"><b>Calentamiento:</b> ${esc(d.warm)}</p>` : ''}
+    <ol class="ex5-list">${d.ex.map((e, ei) => exRow5(e, di, ei)).join('')}</ol>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 0">Al terminar: 2–3 min de caminata suave. Registra cada serie en Astra para que el siguiente bloque se ajuste solo.</p></section>`).join('')}
   ${g.school ? `<section class="card"><h3>Escuela: ${esc(g.school.name)}</h3><p style="margin:0">${esc(g.school.why)}</p>${who ? `<p class="muted" style="font-size:13px;margin:6px 0 0">Inspirada en lo que enseña públicamente ${esc(who.n)}: <a href="#expediente/${esc(who.h)}">leer su expediente</a> · <a href="${esc(who.url)}" target="_blank" rel="noopener">perfil de TikTok</a>. No es su programa oficial.</p>` : ''}</section>` : ''}
   <section class="card"><h3>Cobertura semanal por músculo</h3>
     <div class="tw"><table class="tb cov"><thead><tr><th>Músculo</th><th class="num" title="Series fraccionales por semana">Series</th><th class="num" title="Días por semana">Frec.</th><th class="num" title="Tu mínimo–máximo semanal">Rango</th><th>Estado</th></tr></thead><tbody>
@@ -1284,19 +1368,15 @@ V.programa = () => {
       return `<tr><td>${esc(MN[m])}${m === P.prio ? ' ★' : m === P.prio2 ? ' ☆' : ''}</td><td class="num"><span class="cbar"><i style="width:${w}%"></i></span>${c.sets}</td><td class="num">${c.freq}×</td><td class="num">${c.min}–${c.max}</td><td><span class="st5 ${cl}">${lb}</span></td></tr>`; }).join('')}
     </tbody></table></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">Series fraccionales (los músculos que ayudan cuentan ½). «Bajo»: sube minutos o días; «Indirecto»: lo trabajan otros ejercicios por ahora.</p></section>
-  ${g.days.map((d, di) => `<section class="card day5"><div class="row"><span class="eyebrow">Día ${di + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.length} ejercicios · ${d.ex.reduce((a, e) => a + e.sets, 0)} series · ~${d.min} min</span></div>
-    ${d.warm ? `<p class="warm5"><b>Calentamiento:</b> ${esc(d.warm)}</p>` : ''}
-    <ol class="ex5-list">${d.ex.map((e, ei) => exRow5(e, di, ei)).join('')}</ol>
-    <p class="muted" style="font-size:12.5px;margin:6px 0 0">Al terminar: 2–3 min de caminata suave. Registra cada serie en Astra para que el siguiente bloque se ajuste solo.</p></section>`).join('')}
   ${liveBlockHTML()}
   ${whyHTML(g)}
   <details class="card" data-lazy="schools"><summary><b>Comparar escuelas</b> <span class="muted">· con tus ${P.days} días y ${P.minutes} min</span></summary><div class="lz"></div></details>
-  <section class="card"><h3>Tu mesociclo · ${g.meso.length - 1} semanas + descarga</h3>${tbl({h: ['Semana', 'Series', 'Nota'], r: g.meso.map(w => [String(w.week), Math.round(w.factor * 100) + ' %', w.note])})}</section>
+  <details class="card" data-weeks><summary><b>Semana por semana</b> <span class="muted">Series y cercanía al fallo de cada ejercicio, hasta la descarga</span></summary><p class="muted">Cada semana te acercas un poco más al fallo y, si tu escuela lo permite, sumas series. Al final, una semana de descarga.</p>${weeksHTML(g)}<details class="more"><summary>Por qué cada semana</summary>${tbl({h: ['Semana', 'Series', 'Nota'], r: g.meso.map(w => [String(w.week), Math.round(w.factor * 100) + ' %', w.note])})}</details></details>
   <details class="card"><summary><b>Tu dosis individual por músculo</b> <span class="muted">· inicio, máximo, mínimo y mantenimiento</span></summary>
     <div class="tw"><table class="tb"><thead><tr><th>Músculo</th><th>Inicio</th><th>Máximo</th><th>Mínimo</th><th>Mantener</th><th>Plan</th></tr></thead><tbody>
     ${core.map(m => { const v = I.vol[m], pl = g.planned[m] || 0; return `<tr><td>${esc(MN[m])}</td><td>${v.start}</td><td>${v.max}</td><td>${v.min}</td><td>${v.maint}</td><td class="${pl < v.min ? 'low' : ''}">${Math.round(pl * 10) / 10}</td></tr>`; }).join('')}
     </tbody></table></div></details>
-  <details class="card" data-lazy="tpls"><summary><b>Plantillas verificadas</b> <span class="muted">· semimax y mínima, listas para Astra</span></summary><div class="lz"></div></details>
+  <details class="card" data-lazy="tpls"><summary><b>Rutinas listas</b> <span class="muted">· de 5 ejercicios, en casa, con ejercicios únicos y más</span></summary><div class="lz"></div></details>
   <section class="row no-print actions5">
     <a class="btn primary" href="${astraLink}">Crear estas rutinas en Astra Hik's</a>
     <button class="btn" data-act="plan-hiks">Descargar .hiks</button>
@@ -1308,19 +1388,171 @@ V.programa = () => {
 planText = function(){ const g = E.generate(P);
   return `${g.split.name} · ${g.school.name}\n${g.summary.sets} series por semana · ~${g.summary.minutes} min por sesión · cobertura ${g.summary.complete ? 'completa' : 'incompleta'}\n\n` +
     g.days.map((d, i) => `Día ${i + 1} · ${d.name}${d.warm ? `\nCalentamiento: ${d.warm}` : ''}\n` + d.ex.map((e, k) => `${k + 1}. ${e.ss ? `[${e.ss}] ` : ''}${e.n}: ${e.sets} × ${e.reps} · ${e.rir} · tempo ${e.tempo} · descanso ${e.rest}${e.warm ? `\n   Calentamiento: ${e.warm}` : ''}${e.tech ? `\n   ${e.tech}` : ''}${e.cue ? `\n   Clave: ${e.cue}` : ''}`).join('\n')).join('\n\n') +
-    `\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube la carga ~2.5–5 %.\nMesociclo: ${g.meso.length - 1} semanas + 1 de descarga.\n\nHecho con SBL~Tree.`; };
+    `\n\nProgresión: doble progresión. Cuando todas las series lleguen al tope del rango con el RIR indicado, sube la carga ~2.5–5 %.\nMesociclo: ${g.meso.length - 1} semanas + 1 de descarga.\n\nHecho con AstraTree.`; };
+/* ======================= Videos, estudios e inicio ======================= */
+const CL = window.SBLClips, YG = window.SBLYouTube, BB = window.SBLBiblio;
+const MAIN_MUS = Object.keys(EE.MUSCLES).filter(m => !EE.EXTRA_MUSCLES.includes(m));
+const HUE = {pecho: 12, dorsales: 205, 'espalda-media': 228, deltoides: 34, biceps: 150, triceps: 172, cuadriceps: 268, isquios: 292, gluteos: 330, pantorrillas: 88, abdomen: 48};
+const TOPIC = Object.fromEntries(BB.topics.map(t => [t.id, t])), fdate = d => new Date(d + 'T12:00').toLocaleDateString('es-MX', {day: 'numeric', month: 'long', year: 'numeric'}), fsecs = s => `${Math.floor(s / 3600) ? Math.floor(s / 3600) + ' h ' : ''}${Math.floor(s % 3600 / 60)} min`;
+/* todos los videos de TikTok juntos: los de temas y creadores, y los de cada ejercicio */
+let POOL = null, PMAP = null;
+const pool = () => { if(POOL) return POOL; PMAP = new Map(); CL.all.forEach(c => PMAP.set(c.id, Object.assign({}, c)));
+  EE.LIB.forEach(e => TT.videosOf(e.n).forEach(v => { const x = PMAP.get(v.id); if(x){ x.ex ||= e.n; x.m ||= e.m; } else PMAP.set(v.id, {id: v.id, user: v.user, title: e.n, note: v.note, ex: e.n, m: e.m, es: !!v.es, url: v.url}); }));
+  return POOL = [...PMAP.values()].sort((a, b) => !!b.es - !!a.es); };
+const VFAV = new Set(store.get('vidfav', [])), VSEEN = new Set(store.get('vidseen', []));
+const clipHTML = c => { const ph = c.ex && PH.photoOf(c.ex);
+  return `<button class="clip${c.shelf && !ph ? ' big' : ''}${VSEEN.has(c.id) ? ' seen' : ''}" style="--h:${HUE[c.m] ?? (c.shelf ? +c.id.slice(-3) % 360 : 145)}" data-clip="${c.id}">${ph ? `<img src="img/ex/${ph}-1.webp" alt="" loading="lazy">` : c.shelf ? '' : `<span class="lb" aria-hidden="true">${esc(c.topic ? TOPIC[c.topic].name.replace(/ \(.*/, '') : EE.MUSCLES[c.m] || '')}</span>`}<span class="mk">${c.es ? '' : '<span>Inglés</span>'}${VFAV.has(c.id) ? '<span>Guardado</span>' : ''}</span><span class="ct"><b>${esc(c.title)}</b><small>@${esc(c.user)}</small></span></button>`; };
+const shelf = (title, list, f) => list.length ? `<section><div class="sh-h"><h2>${esc(title)}</h2>${f ? `<button data-vset='${esc(JSON.stringify(f))}'>Ver ${list.length}</button>` : ''}</div><div class="shelf" data-clips>${list.slice(0, 12).map(clipHTML).join('')}</div></section>` : '';
+/* reparte músculos y temas para que un estante no empiece con diez videos de lo mismo */
+const mix = l => { const g = new Map(); l.forEach(c => { const k = c.m || c.topic || c.shelf; g.has(k) ? g.get(k).push(c) : g.set(k, [c]); }); const a = [...g.values()], out = []; for(let i = 0; out.length < l.length; i++) a.forEach(x => x[i] && out.push(x[i])); return out; };
+const VF0 = {mode: 'tt', q: '', m: '', t: '', u: '', s: '', es: false, fav: false};
+let VF = Object.assign({}, VF0, store.get('vf', {})), VN = 24;
+const vHit = c => (!VF.m || c.m === VF.m) && (!VF.t || c.topic === VF.t) && (!VF.u || c.user === VF.u) && (!VF.s || c.shelf === VF.s) && (!VF.es || c.es) && (!VF.fav || VFAV.has(c.id)) && (!VF.q || norm(VF.q).split(/\s+/).every(w => norm(`${c.title} ${c.user} ${c.ex || ''} ${c.note || ''} ${c.topic ? TOPIC[c.topic].name : ''} ${EE.MUSCLES[c.m] || ''}`).includes(w)));
+const guideHTML = g => `<article class="guide"><button data-guide="${g.id}" aria-label="Ver la guía: ${esc(g.title)}"><img src="${esc(g.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${fsecs(g.secs)}</span></button><h3>${esc(g.title)}</h3><p class="muted" style="font-size:13.5px">${esc(g.user)}, <time datetime="${g.date}">${fdate(g.date)}</time>${g.lang === 'es' ? '' : ', en inglés'}</p><p>${esc(g.about)}</p>${g.ex ? `<a href="#biblioteca/ex-${slug(g.ex)}">Ficha: ${esc(g.ex)}</a>` : g.topic && TOPIC[g.topic] ? `<a href="#estudios/tp-${g.topic}">Estudios: ${esc(TOPIC[g.topic].name)}</a>` : ''}</article>`;
+const moreBtn = (n, act) => n > 0 ? `<button class="btn" data-act="${act}">Ver ${Math.min(24, n)} más de ${n}</button>` : '';
+function videosOut(){
+  if(VF.mode === 'yt'){ const l = YG.guides.filter(g => (!VF.es || g.lang === 'es') && (!VF.m || (g.ex && EE.libOf(g.ex).m === VF.m)) && (!VF.t || g.topic === VF.t) && (!VF.q || norm(VF.q).split(/\s+/).every(w => norm(`${g.title} ${g.user} ${g.ex} ${g.label} ${g.about}`).includes(w)))).sort((a, b) => (b.lang === 'es') - (a.lang === 'es') || b.date.localeCompare(a.date));
+    return `<p class="muted" role="status">${l.length} ${l.length === 1 ? 'guía' : 'guías'}</p><div class="guides">${l.slice(0, VN).map(guideHTML).join('') || '<p>Ninguna guía con esos filtros. <button class="chip" data-vset="{}">Quitar filtros</button></p>'}</div>${moreBtn(l.length - VN, 'v-more')}`; }
+  const all = pool(), on = VF.q || VF.m || VF.t || VF.u || VF.s || VF.fav;
+  if(on){ const l = all.filter(vHit); return `<p class="muted row" role="status">${l.length} ${l.length === 1 ? 'video' : 'videos'} <button class="chip" data-vset="{}">Quitar filtros</button></p><div class="clips" data-clips>${l.slice(0, VN).map(clipHTML).join('')}</div>${l.length ? moreBtn(l.length - VN, 'v-more') : `<p>${VF.fav ? 'Todavía no guardas ninguno. Abre un video y toca Guardar.' : 'Ningún video con esos filtros. Prueba con otra palabra o quita uno.'}</p>`}`; }
+  const L = VF.es ? all.filter(c => c.es) : all, by = f => L.filter(f), us = CL.creators.filter(u => u !== 'franperezjurado');
+  return shelf('Fran Pérez', mix(by(c => c.user === 'franperezjurado')), {u: 'franperezjurado'})
+    + CL.SHELVES.map(([k, n]) => shelf(n, by(c => c.shelf === k), {s: k})).join('')
+    + shelf('Entrenar con evidencia', mix(by(c => c.topic && TOPIC[c.topic].g === 'entreno')), null)
+    + MAIN_MUS.map(m => shelf(EE.MUSCLES[m], by(c => c.m === m), {m})).join('')
+    + shelf('Comer y suplementos', mix(by(c => c.topic && ['dieta', 'suplementos'].includes(TOPIC[c.topic].g))), null)
+    + shelf('Salud, sueño y dolor', mix(by(c => c.topic && ['salud', 'personas', 'recuperacion', 'lesiones'].includes(TOPIC[c.topic].g))), null)
+    + us.map(u => shelf('@' + u, mix(by(c => c.user === u)), {u})).join('');
+}
+V.videos = () => { const yt = VF.mode === 'yt', all = pool(), us = {}; all.forEach(c => us[c.user] = (us[c.user] || 0) + 1);
+  const ts = BB.topics.filter(t => yt ? YG.guides.some(g => g.topic === t.id) : all.some(c => c.topic === t.id)), opt = (v, l, k) => `<option value="${esc(v)}" ${VF[k] === v ? 'selected' : ''}>${esc(l)}</option>`;
+  return `<h1>Videos</h1>
+  <div class="seg" role="group" aria-label="Tipo de video"><button data-vmode="tt" aria-pressed="${!yt}">TikTok</button><button data-vmode="yt" aria-pressed="${yt}">Guías detalladas</button></div>
+  <p class="muted">${yt ? `${YG.guides.length} guías largas de YouTube para estudiar un ejercicio o un tema con calma. Cada una trae su fecha y qué explica.` : `${all.length.toLocaleString('es-MX')} videos cortos de ${Object.keys(us).length} creadores. Se ven aquí mismo, con el reproductor de TikTok.`} Los elegí por su descripción, no los vi completos: compara siempre con la ficha.</p>
+  <div class="vf no-print"><input class="inp" type="search" data-vf="q" value="${esc(VF.q)}" placeholder="Buscar: dorsal, descanso, proteína…" aria-label="Buscar videos">
+    <select class="inp" data-vf="m" aria-label="Músculo"><option value="">Músculo</option>${Object.entries(EE.MUSCLES).map(([k, l]) => opt(k, l, 'm')).join('')}</select>
+    <select class="inp" data-vf="t" aria-label="Tema"><option value="">Tema</option>${ts.map(t => opt(t.id, t.name, 't')).join('')}</select>
+    ${yt ? '' : `<select class="inp" data-vf="u" aria-label="Creador"><option value="">Creador</option>${Object.entries(us).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).filter(([u, n]) => n > 1 || u === VF.u).map(([u, n]) => opt(u, `@${u} (${n})`, 'u')).join('')}</select>`}
+    <div class="row"><button class="chip" data-vtog="es" aria-pressed="${VF.es}">En español</button>${yt ? '' : `<button class="chip" data-vtog="fav" aria-pressed="${VF.fav}">Guardados</button>`}</div></div>
+  <div id="v-out" class="stk">${videosOut()}</div>`; };
+const vSave = () => store.set('vf', Object.assign({}, VF, {q: '', fav: false}));
+document.addEventListener('input', e => { if(e.target.dataset.vf !== 'q') return; VF.q = e.target.value.trim(); VN = 24; clearTimeout(e.target._t); e.target._t = setTimeout(() => { const o = $('#v-out'); if(o) o.innerHTML = videosOut(); }, 160); });
+document.addEventListener('change', e => { const k = e.target.dataset.vf; if(!k || k === 'q') return; VF[k] = e.target.value; VN = 24; vSave(); $('#v-out').innerHTML = videosOut(); });
+/* reproductor: un solo diálogo para TikTok (vertical) y guías (horizontal) */
+const player = document.createElement('dialog'); player.setAttribute('aria-labelledby', 'pl-t'); document.body.appendChild(player);
+let PQ = [], PI = 0;
+const plShell = (title, body) => { player.innerHTML = `<div class="dlg-h"><h2 id="pl-t">${esc(title)}</h2><button class="x" data-dlg-x aria-label="Cerrar">✕</button></div><div class="pl">${body}</div>`; if(!player.open) player.showModal(); };
+const offMsg = '<p>Sin conexión. Los videos necesitan internet; la ficha del ejercicio sí funciona.</p>';
+function playClip(i){ pool(); PI = (i + PQ.length) % PQ.length; const c = PMAP.get(PQ[PI]); if(!c) return; VSEEN.add(c.id); store.set('vidseen', [...VSEEN].slice(-600));
+  plShell(c.title, `${navigator.onLine ? `<iframe class="v9" src="https://www.tiktok.com/player/v1/${encodeURIComponent(c.id)}?description=1&music_info=1&rel=0" title="Video de @${esc(c.user)} en TikTok" allow="fullscreen; encrypted-media" allowfullscreen></iframe>` : offMsg}
+    <div class="row">${PQ.length > 1 ? '<button class="btn" data-pl="-1">Anterior</button>' : ''}<button class="btn" data-pl-fav="${c.id}" aria-pressed="${VFAV.has(c.id)}">${VFAV.has(c.id) ? 'Guardado' : 'Guardar'}</button>${PQ.length > 1 ? '<button class="btn primary" data-pl="1">Siguiente</button>' : ''}</div>
+    <p class="muted" style="text-align:center">@${esc(c.user)}${c.note ? ', ' + esc(c.note) : ''}<br>${c.ex ? `<a href="#biblioteca/ex-${slug(c.ex)}">Ficha del ejercicio</a>, ` : ''}${c.topic ? `<a href="#estudios/tp-${c.topic}">Qué dicen los estudios</a>, ` : ''}<a href="${c.url}" target="_blank" rel="noopener">abrir en TikTok</a></p>`); }
+function playGuide(id){ const g = YG.guides.find(x => x.id === id); if(!g) return; PQ = [];
+  plShell(g.title, `${navigator.onLine ? `<iframe class="v16" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(g.id)}" title="${esc(g.title)}" allow="fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : offMsg}<p>${esc(g.about)}</p><p class="muted">${esc(g.user)}, ${fdate(g.date)}, ${fsecs(g.secs)}. <a href="${esc(g.url)}" target="_blank" rel="noopener">Abrir en YouTube</a></p>`); }
+player.addEventListener('close', () => { player.innerHTML = ''; });
+player.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if(d && PQ.length > 1) playClip(PI + d); });
+document.addEventListener('click', e => { const t = e.target, q = s => t.closest(s); let b;
+  if(t.tagName === 'DIALOG' || q('[data-dlg-x]')){ q('dialog').close(); return; }
+  if(q('dialog') && (b = q('a[href^="#"]'))) q('dialog').close();
+  if(b = q('[data-clip]')){ PQ = [...(q('[data-clips]') || b.parentElement).querySelectorAll('[data-clip]')].map(x => x.dataset.clip); playClip(PQ.indexOf(b.dataset.clip)); return; }
+  if((b = q('.ttk-more a[href*="/video/"]')) && !e.ctrlKey && !e.metaKey && !e.shiftKey){ const ids = [...q('.ttk-more').querySelectorAll('a[href*="/video/"]')].map(a => a.href.split('/').pop()); e.preventDefault(); PQ = ids; playClip(ids.indexOf(b.href.split('/').pop())); return; }
+  if(b = q('[data-guide]')){ playGuide(b.dataset.guide); return; }
+  if(b = q('[data-pl]')){ playClip(PI + +b.dataset.pl); return; }
+  if(b = q('[data-pl-fav]')){ const id = b.dataset.plFav; VFAV.has(id) ? VFAV.delete(id) : VFAV.add(id); store.set('vidfav', [...VFAV]); b.textContent = VFAV.has(id) ? 'Guardado' : 'Guardar'; b.setAttribute('aria-pressed', VFAV.has(id)); return; }
+  const re = () => { VN = 24; vSave(); if(location.hash.startsWith('#videos')){ $('#view').innerHTML = V.videos(); scrollTo(0, 0); } else location.hash = '#videos'; };
+  if(b = q('[data-vmode]')){ VF = Object.assign({}, VF0, {mode: b.dataset.vmode, es: VF.es}); re(); $(`[data-vmode="${VF.mode}"]`).focus(); return; }
+  if(b = q('[data-vset]')){ VF = Object.assign({}, VF0, {mode: location.hash.startsWith('#videos') ? VF.mode : 'tt', es: VF.es}, JSON.parse(b.dataset.vset)); re(); return; }
+  if(b = q('[data-vtog]')){ const k = b.dataset.vtog; VF[k] = !VF[k]; VN = 24; vSave(); b.setAttribute('aria-pressed', VF[k]); $('#v-out').innerHTML = videosOut(); return; }
+  if(q('[data-act="v-more"]')){ VN += 24; $('#v-out').innerHTML = videosOut(); return; }
+  if(q('[data-act="more"]')){ moreDlg.showModal(); return; }
+  if(b = q('[data-hm]')){ HM = b.dataset.hm; store.set('hm', HM); $('#hm-out').innerHTML = musHub(); document.querySelectorAll('[data-hm]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if(b = q('[data-esg]')){ ESG = b.dataset.esg; $('#es-tp').innerHTML = topicsOut(); document.querySelectorAll('[data-esg]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if(q('[data-act="es-more"]')){ ESN += 30; $('#es-out').innerHTML = studiesOut(); }
+});
+
+/* ---- estudios: qué dicen, qué hacer y todas las referencias ---- */
+let ESG = 'entreno', ESF = {q: '', type: '', y: ''}, ESN = 30;
+const STUDY = Object.fromEntries(BB.studies.map(s => [s.id, s]));
+const TOTAL = (() => { const ids = new Set(BB.studies.map(s => s.id)), ts = new Set(BB.studies.map(s => slug(s.t))); return BB.studies.length + Object.values(S.SOURCES).filter(s => !ids.has((/pubmed[^\d]*(\d+)/.exec(s.url) || [])[1]) && !ts.has(slug(s.t))).length; })();
+const cite = t => esc(t).replace(/\[(\d+)\]/g, (m, id) => STUDY[id] ? `<a class="cite" href="${esc(STUDY[id].url)}" target="_blank" rel="noopener" title="${esc(STUDY[id].t)}">(${esc(STUDY[id].a.split(/[ ,]/)[0])} ${STUDY[id].y})</a>` : m);
+const stRow = s => `<a href="${esc(s.url)}" target="_blank" rel="noopener"><b lang="en">${esc(s.t)}</b><small>${esc(s.a)} (${s.y}). ${esc(s.j)}. ${BB.TYPES[s.type]}</small></a>`;
+const TEMA = {volumen: 'volumen', fallo: 'fallo', carga: 'carga', rango: 'longitud', libres: 'equipo', proteina: 'nutrición', deficit: 'definición', fisculturismo: 'competencia', tendon: 'tendón'};
+const topicSrc = id => TEMA[id] ? Object.values(S.SOURCES).filter(x => x.tema === TEMA[id] && !topicRefs(id).some(r => slug(STUDY[r].t) === slug(x.t))) : [];
+const topicRefs = id => [...new Set([...TOPIC[id].refs, ...BB.studies.filter(s => s.topic === id).map(s => s.id)])];
+const topicBody = id => { const t = TOPIC[id], vs = pool().filter(c => c.topic === id), gs = YG.guides.filter(g => g.topic === id);
+  return `<p>${cite(t.says)}</p><div class="key"><span>Qué hacer</span>${esc(t.act)}</div>${vs.length ? `<h3>Lo explican en TikTok</h3><div class="shelf" data-clips style="margin:0;padding-left:0">${vs.map(clipHTML).join('')}</div>` : ''}${gs.length ? `<p>Guía detallada: ${gs.map(g => `<button class="chip" data-guide="${g.id}">${esc(g.title)}</button>`).join(' ')}</p>` : ''}<details class="more"><summary>${topicRefs(id).length + topicSrc(id).length} estudios de este tema</summary><div class="sts">${topicRefs(id).map(r => stRow(STUDY[r])).join('')}${topicSrc(id).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b lang="en">${esc(x.t)}</b><small>${esc(x.a)} (${x.y}). ${esc(x.j)}${x.res ? '. ' + esc(x.res) : ''}</small></a>`).join('')}</div></details>`; };
+const topicsOut = () => Object.entries(BB.GROUPS).filter(([g]) => !ESG || g === ESG).map(([g, n]) => `<h2>${esc(n)}</h2>${BB.topics.filter(t => t.g === g).map(t => `<article class="card tp" id="tp-${t.id}"><details data-tp="${t.id}"><summary><b>${esc(t.name)}</b><small>${topicRefs(t.id).length + topicSrc(t.id).length} estudios</small>${evBadge(t.ev)}</summary><div class="tb"></div></details></article>`).join('')}`).join('');
+const studiesOut = () => { const w = norm(ESF.q).split(/\s+/).filter(Boolean), l = BB.studies.filter(s => (!ESF.type || s.type === ESF.type) && (!ESF.y || s.y >= +ESF.y) && w.every(x => norm(`${s.t} ${s.a} ${s.j} ${TOPIC[s.topic].name}`).includes(x))).sort((a, b) => b.y - a.y);
+  return `<p class="muted" role="status">${l.length} estudios</p><div class="sts">${l.slice(0, ESN).map(stRow).join('')}</div>${l.length > ESN ? `<button class="btn" data-act="es-more" style="margin-top:12px">Ver ${Math.min(30, l.length - ESN)} más de ${l.length - ESN}</button>` : ''}`; };
+document.addEventListener('toggle', e => { const d = e.target; if(!d.dataset || !d.dataset.tp || !d.open) return; const b = d.querySelector('.tb'); if(b && !b.innerHTML) b.innerHTML = topicBody(d.dataset.tp); }, true);
+const esInput = e => { const k = e.target.dataset.esf; if(!k) return; ESF[k] = e.target.value; ESN = 30; $('#es-out').innerHTML = studiesOut(); };
+document.addEventListener('input', esInput);
+V.estudios = () => { const T = S.STUDY_TOPICS || {}, SRC = Object.entries(S.SOURCES), fich = SRC.filter(([, x]) => x.res && (!ENL || x.tema === ENL)).sort((a, b) => b[1].y - a[1].y);
+  return `<h1>Estudios</h1>
+  <p>${TOTAL.toLocaleString('es-MX')} estudios sobre entrenamiento, dieta y salud, resumidos en ${BB.topics.length} temas. Abre uno: qué dice, qué hacer y de dónde sale.</p>
+  <p class="muted">Los resúmenes salen de los artículos publicados en PubMed, casi siempre de su resumen y no del texto completo. No sustituyen a tu médico: consulta antes de cambiar un tratamiento o si tienes una enfermedad o estás embarazada.</p>
+  <div class="chips" role="group" aria-label="Grupo de temas"><button class="chip" data-esg="" aria-pressed="${!ESG}">Todo</button>${Object.entries(BB.GROUPS).map(([g, n]) => `<button class="chip" data-esg="${g}" aria-pressed="${ESG === g}">${esc(n)}</button>`).join('')}</div>
+  <div id="es-tp" class="stk">${topicsOut()}</div>
+  <h2>Buscar un estudio</h2>
+  <div class="vf"><input class="inp" type="search" data-esf="q" value="${esc(ESF.q)}" placeholder="Título en inglés, autor o tema" aria-label="Buscar un estudio"><select class="inp" data-esf="type" aria-label="Tipo de estudio"><option value="">Todos los tipos</option>${Object.entries(BB.TYPES).filter(([k]) => BB.studies.some(s => s.type === k)).map(([k, n]) => `<option value="${k}" ${ESF.type === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><select class="inp" data-esf="y" aria-label="Año"><option value="">Todos los años</option>${[2025, 2023, 2020, 2015].map(y => `<option value="${y}" ${ESF.y == y ? 'selected' : ''}>Desde ${y}</option>`).join('')}</select></div>
+  <div id="es-out">${studiesOut()}</div>
+  <details class="card" ${ENL ? 'open' : ''}><summary><b>${SRC.filter(([, x]) => x.res).length} estudios explicados a fondo</b> <span class="muted">Quiénes participaron, qué salió y qué cambia en tu entrenamiento</span></summary>
+  <div class="chips" role="group" aria-label="Tema de las fichas"><button class="chip" data-enl="" aria-pressed="${!ENL}">Todos</button>${Object.entries(T).map(([k, l]) => `<button class="chip" data-enl="${k}" aria-pressed="${ENL === k}">${esc(l)}</button>`).join('')}</div>
+  <div class="stgrid">${fich.map(([k, x]) => `<article class="card st" id="st-${k}"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b></a>
+    <div class="muted" style="font-size:12.5px">${esc(x.a)} (${x.y}) · <i>${esc(x.j)}</i>${x.tema && T[x.tema] ? ' · ' + esc(T[x.tema]) : ''}</div>
+    <dl class="stdl">${x.pob ? `<dt>Quiénes</dt><dd>${esc(x.pob)}${x.dur && x.dur !== '—' ? ' · ' + esc(x.dur) : ''}</dd>` : ''}<dt>Resultado</dt><dd>${esc(x.res)}</dd>${x.uso ? `<dt>Qué cambia</dt><dd>${esc(x.uso)}</dd>` : ''}</dl></article>`).join('') || '<p class="muted">Sin fichas en este tema.</p>'}</div></details>
+  <p><a href="#fuentes">Ver las ${SRC.length} referencias que usan las fichas y el motor</a></p>`; };
+V.enlaces = V.estudios;
+
+/* ---- inicio ---- */
+const ICO = {inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>', programa: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.2 2 4.3-4"/>', biblioteca: '<path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/>', videos: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>', mas: '<path d="M5 7h14M5 12h14M5 17h14"/>', coach: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>', estudios: '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/>'};
+const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+let HM = store.get('hm', 'pecho'); if(!EE.MUSCLES[HM]) HM = 'pecho';
+const musHub = () => { const top = EE.chain(HM).slice(0, 4), vs = pool().filter(c => c.m === HM);
+  return `<div class="best">${top.map(f => { const ph = PH.photoOf(f.n); return `<a href="#biblioteca/ex-${slug(f.n)}">${ph ? `<img src="img/ex/${ph}-1.webp" alt="" loading="lazy">` : ''}<span>${esc(f.n)}<small>${EE.score(EE.libOf(f.n)).score} de 100 para crecer</small></span></a>`; }).join('')}</div>${shelf('Videos de ' + EE.MUSCLES[HM].toLowerCase(), vs, {m: HM})}`; };
+V.inicio = () => { const st = store.get('start', null), all = pool();
+  const todo = [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['biblioteca', 'Aprender un ejercicio', `${EE.LIB.length} con foto o figura, pasos y video`], ['videos', 'Ver videos', `${all.length.toLocaleString('es-MX')} videos cortos de TikTok`], ['coach', 'Resolver una duda', 'Respuestas con números y fuentes'], ['estudios', 'Ver qué dice la ciencia', `${TOTAL.toLocaleString('es-MX')} estudios en ${BB.topics.length} temas`]];
+  return `<div class="home-top"><section class="hero">
+    <h1>Entrena con ciencia, desde tu primer día.</h1>
+    <p class="muted">Una rutina hecha para ti, cada ejercicio con pasos y video, y la razón de cada decisión. Sin cuentas y sin costo.</p>
+    <div class="row"><a class="btn primary" href="#empieza">${st ? 'Seguir mi plan' : 'Empezar'}</a><a class="btn" href="../astra-hiks/">Registrar en Astra</a></div></section>${treeSVG()}</div>
+  <h2>¿Qué quieres hacer hoy?</h2>
+  <nav class="todo" aria-label="Acciones principales">${todo.map(([k, t, d]) => `<a href="#${k}">${ico(k)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</nav>
+  <h2>Elige un músculo</h2>
+  <div class="mus-p" role="group" aria-label="Músculo">${MAIN_MUS.map(m => `<button class="chip" data-hm="${m}" aria-pressed="${m === HM}">${esc(EE.MUSCLES[m])}</button>`).join('')}</div>
+  <div id="hm-out" style="min-width:0">${musHub()}</div>
+  ${CL.SHELVES.filter(([k]) => ['inspiracion', 'minimalista'].includes(k)).map(([k, n]) => shelf(n, all.filter(c => c.shelf === k), {s: k})).join('')}
+  ${GROUPS.map(([g, l]) => `<h2 class="grp">${esc(g)}</h2><section class="lst">${l.map(([id, name]) => `<a href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`).join('')}
+  <section class="card link-card"><h2>Más apps conectadas</h2><p class="muted">AstraTree explica y arma tu rutina. Astra registra tus series y ajusta el siguiente bloque. ArticFit lleva tus macros.</p><div class="row"><a class="btn" href="../astra-hiks/">Abrir Astra</a><a class="btn" href="../articfit/">Abrir ArticFit</a></div></section>
+  <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>`; };
+
+/* ---- rutina: nota, semana y progreso por semana ---- */
+let PROFO = !store.get('profile', null);
+document.addEventListener('toggle', e => { if(e.target.dataset && 'prof' in e.target.dataset) PROFO = e.target.open; }, true);
+const planTop = g => { const q = EE.quality(g), c = EE.calendar(g);
+  return `<section class="card"><h2>Tu semana</h2><div class="wk">${c.week.map(w => w.session == null ? `<div class="off"><b>${w.day}</b>Descanso</div>` : `<a class="on" href="#programa/dia-${w.session + 1}"><b>${w.day}</b>${esc(g.days[w.session].name)}</a>`).join('')}</div>
+    <p class="muted" style="font-size:14px">${c.alternate ? 'Alterna A y B: la semana siguiente empieza con el que no tocó.' : c.clashes.length ? `No hay acomodo sin repetir músculo: ${c.clashes.map(x => `${x.from.toLowerCase()} y ${x.to.toLowerCase()} comparten ${x.muscles.map(m => EE.MUSCLES[m].toLowerCase()).join(', ')}`).join('; ')}.` : 'Ningún músculo se repite en días seguidos.'} Puedes recorrer los días; cuida ese orden.</p></section>
+  <section class="card"><h2>Nota de la rutina</h2><div class="q5"><div class="big">${q.score}<small> de 100</small></div><ul>${q.checks.map(x => `<li class="${x.ok ? '' : 'no'}"><i aria-hidden="true">${x.ok ? '✓' : '!'}</i><b>${esc(x.name)}</b><span class="num">${x.pts}/${x.max}</span><small>${esc(x.why)}${x.fix ? ` <b>${esc(x.fix)}</b>` : ''}</small></li>`).join('')}</ul></div><p class="muted" style="font-size:13px">Es una lista de control propia: resume las reglas del sitio, no predice cuánto vas a crecer.</p></section>`; };
+const weeksHTML = g => { const W = EE.weeks(g), n = W.length;
+  return `<div class="tw"><table class="tb wks"><thead><tr><th>Ejercicio</th>${W.map(w => `<th>${w.deload ? 'Descarga' : 'Sem. ' + w.week}</th>`).join('')}</tr></thead><tbody>${g.days.map((d, di) => `<tr><td class="dn" colspan="${n + 1}">${esc(d.name)}</td></tr>${d.ex.map((e, ei) => `<tr><td>${esc(e.n)}</td>${W.map(w => { const x = w.ex[di + '-' + ei]; return `<td><b class="num">${x.sets}×${esc(x.reps)}</b><small>RIR ${x.rir}</small></td>`; }).join('')}</tr>`).join('')}`).join('')}</tbody><tfoot><tr><td><b>Series en la semana</b></td>${W.map(w => `<td><b class="num">${w.sets}</b></td>`).join('')}</tr></tfoot></table></div>`; };
+const moreDlg = document.createElement('dialog'); moreDlg.setAttribute('aria-labelledby', 'more-t'); document.body.appendChild(moreDlg);
+moreDlg.innerHTML = `<div class="dlg-h"><h2 id="more-t">Todo AstraTree</h2><button class="x" data-dlg-x aria-label="Cerrar">✕</button></div><div class="more-b">${GROUPS.map(([g, l]) => `<h3>${esc(g)}</h3><div>${l.map(([id, n]) => `<a href="#${id}">${esc(n)}</a>`).join('')}</div>`).join('')}</div>`;
+
 /* ---- Navegación por #sección/ancla ---- */
 function route(){
   const [sec, anchor] = decodeURIComponent(location.hash.slice(1) || 'inicio').split('/');
-  const view = V[sec] ? sec : 'inicio', navView = view === 'expediente' ? 'creadores' : view;
-  $('#nav').innerHTML = SECTIONS.map(([id, name]) => `<a href="#${id}" ${id === navView ? 'aria-current="page"' : ''}>${esc(name)}</a>`).join('');
+  const view = V[sec] ? sec : 'inicio', navView = {expediente: 'creadores', enlaces: 'estudios'}[view] || view;
+  const NAV = [['inicio', 'Inicio'], ['programa', 'Rutina'], ['biblioteca', 'Ejercicios'], ['videos', 'Videos'], ['estudios', 'Estudios'], ['coach', 'Coach']], here = NAV.some(n => n[0] === navView) ? [] : SECTIONS.filter(s => s[0] === navView), cur = id => id === navView ? 'aria-current="page"' : '';
+  $('#nav').innerHTML = [...NAV, ...here].map(([id, name]) => `<a href="#${id}" ${cur(id)}>${esc(name)}</a>`).join('') + '<button data-act="more">Más</button>';
+  $('#tabs').innerHTML = NAV.slice(0, 4).map(([id, name]) => `<a href="#${id}" ${cur(id)}>${ico(id)}${name}</a>`).join('') + `<button data-act="more" ${NAV.slice(0, 4).some(n => n[0] === navView) ? '' : 'aria-current="true"'}>${ico('mas')}Más</button>`;
   if(view === 'tecnico' && anchor) TG = '';
-  const v = $('#view');
+  if(navView === 'estudios' && anchor && TOPIC[anchor.slice(3)]) ESG = TOPIC[anchor.slice(3)].g;
+  const v = $('#view'); v.classList.toggle('wide', view === 'videos');
   try{ v.innerHTML = V[view](); }
   catch(err){ v.innerHTML = `<section class="card"><h1>Esta sección no cargó</h1><p class="muted">Recarga la página. Si sigue fallando, prueba otra sección; el resto del sitio funciona.</p><pre class="code">${esc(err && err.message)}</pre></section>`; }
   v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
   if(route.moved){ const h = v.querySelector('h1'); if(h){ h.tabIndex = -1; h.focus({preventScroll: true}); } } route.moved = true;
-  document.title = view === 'inicio' ? 'SBL~Tree' : `${(SECTIONS.find(s => s[0] === view) || [, 'Expediente de creador'])[1]} · SBL~Tree`;
+  document.title = view === 'inicio' ? 'AstraTree' : `${(SECTIONS.find(s => s[0] === view) || [, 'Expediente de creador'])[1]} · AstraTree`;
   if(view === 'calculadoras'){ calc(); calc2(); }
   if(view === 'expediente') loadExpediente(anchor);
   if(view === 'plan-maestro') loadDoc('PLAN-MAESTRO.md', 'plan');
@@ -1372,13 +1604,13 @@ $('#theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   const t = dark ? 'light' : 'dark'; applyTheme(t); store.set('theme', t);
 });
-$('#foot').innerHTML = `SBL~Tree · AstraTree (SBL) · actualizado ${S.UPDATED} · ${Object.keys(S.SOURCES).length} fuentes. Información educativa: no sustituye la valoración de un profesional de la salud, sobre todo con lesiones o enfermedades. Los niveles de evidencia resumen la investigación disponible y pueden cambiar con estudios nuevos.`;
+$('#foot').innerHTML = `AstraTree · hipertrofia aplicada · actualizado ${S.UPDATED} · ${TOTAL} estudios. Información educativa: no sustituye la valoración de un profesional de la salud, sobre todo con lesiones o enfermedades. Los niveles de evidencia resumen la investigación disponible y pueden cambiar con estudios nuevos.`;
 route();
-/* cuenta en la nube: SBL~Tree guarda tu perfil, filtros, favoritos y progreso (todas las claves «sbl-») */
-if(window.Cuenta) Cuenta.init({app: 'sbl', label: 'SBL~Tree', mount: '#cu-slot',
+/* cuenta en la nube: AstraTree guarda tu perfil, filtros, favoritos y progreso (todas las claves «sbl-») */
+if(window.Cuenta) Cuenta.init({app: 'sbl', label: 'AstraTree', mount: '#cu-slot',
   collect: () => { const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith('sbl-')) o[k] = localStorage.getItem(k); } }catch(e){} const ks = Object.keys(o).sort(); return ks.length ? JSON.stringify(ks.reduce((a, k) => (a[k] = o[k], a), {})) : null; },
   apply: raw => { const o = JSON.parse(raw); try{ Object.keys(localStorage).filter(k => k.startsWith('sbl-') && !(k in o)).forEach(k => localStorage.removeItem(k)); for(const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }catch(e){} setTimeout(() => location.reload(), 600); },
-  isEmpty: raw => { try{ const o = JSON.parse(raw); return !['sbl-profile', 'sbl-fav', 'sbl-exfav', 'sbl-plan34', 'sbl-learned', 'sbl-vidrev', 'sbl-ev-text', 'sbl-calc', 'sbl-calc2', 'sbl-quiz-best'].some(k => k in o); }catch(e){ return true; } }});
+  isEmpty: raw => { try{ const o = JSON.parse(raw); return !['sbl-profile', 'sbl-fav', 'sbl-exfav', 'sbl-plan34', 'sbl-learned', 'sbl-vidrev', 'sbl-ev-text', 'sbl-calc', 'sbl-calc2', 'sbl-quiz-best', 'sbl-vidfav'].some(k => k in o); }catch(e){ return true; } }});
 </script>
 </body>
 </html>

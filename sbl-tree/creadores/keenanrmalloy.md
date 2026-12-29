@@ -1,6 +1,6 @@
 # Keenan Malloy (@keenanrmalloy)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (pestañas «recientes» y «popular»), revisado el 1 de diciembre de 2026, solo lectura. Los veredictos de evidencia son de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (pestañas «recientes» y «popular»), revisado el 1 de diciembre de 2026, solo lectura. Los veredictos de evidencia son de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@keenanrmalloy
 - **Tamaño:** 98.6 K seguidores · 1 218 videos (dic. 2026).
@@ -8,7 +8,7 @@
 - **Proyectos propios:** la app gratuita de registro **Tracked Training** (iOS y Android) y su comunidad de Discord; videos educativos diarios en YouTube.
 - **Ranking de la comunidad:** mención honorífica («Amazing info · Educator») y #5 en el segundo ranking («the goat of fbeod, also put me on keenan flaps»).
 - **Aviso que él mismo publica:** hay una cuenta que lo suplanta; él no contesta mensajes directos ni ofrece inversiones ([video fijado](https://www.tiktok.com/@keenanrmalloy/video/7640318625009667349)).
-- **Ya enlazado en SBL~Tree:** 18 videos en fichas de ejercicios.
+- **Ya enlazado en AstraTree:** 18 videos en fichas de ejercicios.
 
 ## 1. Su enfoque en una frase
 
@@ -24,7 +24,7 @@
 - **Paradas muertas** entre repeticiones por seguridad y para estandarizar; él mismo aclara que no son ni mejores ni peores ([video](https://www.tiktok.com/@keenanrmalloy/video/7567884959747149077), 250 K).
 - **Redundancia:** admite que hace jalones y flaps aunque sea redundante, porque puede recuperarse; dice que cada quien vea si puede ([video](https://www.tiktok.com/@keenanrmalloy/video/7709186528060247316)).
 
-**Veredicto SBL~Tree:**
+**Veredicto AstraTree:**
 - **Frecuencia cada 48 h:** neutra. Con el mismo volumen semanal la frecuencia casi no cambia el crecimiento (Schoenfeld 2019), pero facilita meter series de calidad.
 - **1 serie por ejercicio:** deja unas 3–4 series semanales por músculo. Es eficiente y hace crecer, pero queda por debajo de las ~10–20 series que maximizan la curva dosis-respuesta (Pelland 2025). Bueno para poco tiempo o mantenimiento.
 - **4–8 reps a 0–1 RIR:** dentro del rango que hace crecer igual que otros si se llega cerca del fallo (Schoenfeld 2017, cargas). Coincide.
@@ -56,7 +56,7 @@
 
 Es un nodo central de la comunidad: aparece con Clark Kent, TNF, Elijah Mundy, Jacob Oestreicher, Tren Baby y YO. Cita a Chris Beardsley.
 
-## 6. Qué toma SBL~Tree de Keenan
+## 6. Qué toma AstraTree de Keenan
 
 1. **Escuela «FBEOD»** en el generador: full body cada dos días con un ejercicio por categoría, avisando que con 1 serie el volumen semanal queda bajo. Hay una versión «FBEOD+» con 2 series en los músculos que quieras priorizar.
 2. Los **Keenan flaps** y las supinaciones en sus cadenas (ya están).

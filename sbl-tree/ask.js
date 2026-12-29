@@ -1,4 +1,4 @@
-/* Coach SBL: responde preguntas con la base de SBL~Tree, sin internet y sin inventar.
+/* Coach: responde preguntas con la base de AstraTree, sin internet y sin inventar.
    No es un modelo de lenguaje: busca, ordena y cita. Si no encuentra respaldo, lo dice.
    Funciones puras (pruebas en tests/ask.test.mjs): ask(q) · pack(q, datos) · knowledge() */
 'use strict';
@@ -26,6 +26,8 @@ function docs(){
   S.ERRORS.forEach(([t, d, ev]) => add('Error común', 'evaluador', 'errores', ev, t, d, '', []));
   for(const [t, , ev, d, src] of S.GLOSSARY) add('Término', 'glosario', 't-' + slug(t), ev, t, d, '', src, '', .8);
   if(E) for(const e of E.LIB){ const c = E.cue(e.n), g = G && G.guideAny(e.n); add('Ejercicio', 'biblioteca', 'ex-' + slug(e.n), null, e.n, `${E.MUSCLES[e.m]}. ${c ? c.cue : ''}`, g && g.err ? 'Errores: ' + [].concat(g.err).join('; ') : '', [], X ? X.aliases(e.n).join(' ') : '', .5); }
+  /* biblioteca de estudios: lo que dice cada tema, con los estudios que cita */
+  for(const t of (root.SBLBiblio || {topics: []}).topics) add('Estudios', 'estudios', 'tp-' + t.id, t.ev, t.name, t.says.replace(/ ?\[\d+\]/g, ''), t.act, t.refs, t.g === 'lesiones' ? PAIN : '', .95);
   return out;
 }
 const PAIN = 'dolor duele molesta lesion';
@@ -63,7 +65,7 @@ const line = d => `[${d.kind}${d.ev ? ` · evidencia ${d.ev}` : ''}] ${d.title}\
 function pack(q, me){ const a = ask(q), L = [a.main, ...a.more, ...rank(q).map(x => x.d)].filter(Boolean), u = [...new Set(L)].slice(0, 12); return `${prompt()}\n\n## Mis datos\n${me || 'Sin datos: pregúntame lo que falte.'}\n\n## Extractos de la base para esta pregunta\n${u.map(line).join('\n\n')}\n\n## Mi pregunta\n${q}`; }
 function prompt(){
   const S = root.SBL;
-  return `Eres coach de hipertrofia y fuerza basado en evidencia. Tu fuente principal es la base SBL~Tree (${S.UPDATED}).
+  return `Eres coach de hipertrofia y fuerza basado en evidencia. Tu fuente principal es la base AstraTree (${S.UPDATED}).
 
 ## Cómo decides
 1. Seguridad primero. Dolor de pecho, desmayo, orina oscura, pérdida de fuerza o sensibilidad: detén el consejo de entrenamiento y manda a atención médica.
@@ -83,7 +85,7 @@ function prompt(){
 /* base completa para IA: conocimiento, reglas, fórmulas, ejercicios con guía y consejos del coach; sin ideas, quiz ni hoja de ruta */
 function knowledge(){
   const S = root.SBL, E = root.SBLEngine, G = root.SBLGuides, X = root.SBLExInfo, C = root.SBLCoach;
-  return {nombre: 'SBL~Tree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
+  return {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
     ejercicios: E ? E.LIB.map(e => { const c = E.cue(e.n), g = G && G.guideAny(e.n); return {nombre: e.n, tambien: X ? X.aliases(e.n) : [], musculo: E.MUSCLES[e.m], ayudan: E.helpersOf(e.n).map(h => E.MUSCLES[h] || h), tipo: {s: 'estirado', c: 'compuesto', i: 'aislado'}[e.t], equipo: e.eq, clave: c ? c.cue : '', puntaje: E.score(e).score, guia: g || undefined}; }) : [],
     rutinas: E ? {divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), escuelas: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
 }

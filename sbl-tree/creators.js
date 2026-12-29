@@ -1,5 +1,5 @@
-/* Creadores SBL · homenaje. Los mayores exponentes del SBL en TikTok según dos rankings de la comunidad (dic. 2026).
-   Datos de sus perfiles públicos (leídos sin descargar videos); principios cruzados con la evidencia de SBL~Tree.
+/* Creadores · homenaje. Los mayores referentes de la hipertrofia en TikTok según dos rankings de la comunidad (dic. 2026).
+   Datos de sus perfiles públicos (leídos sin descargar videos); principios cruzados con la evidencia de AstraTree.
    Expediente completo de cada uno en creadores/<usuario>.md. */
 (function(root){ 'use strict';
 const V = (h, id) => `https://www.tiktok.com/@${h}/video/${id}`;
@@ -43,7 +43,7 @@ const C = [
   {n: 'jacksongoesnd', h: 'jacksongoesnd', f: '20 K', school: 'Rankings · rehabilitación de hombro', rank: '#2 del segundo ranking: «me metió al SBL», «gran persona».',
     focus: 'Días completos optimizados, ranking de ejercicios y cómo rehabilitó su hombro con protracción escapular.',
     p: [['Protracción escapular para el dolor de hombro', 'C'], ['El estiramiento extremo también lesiona', 'C'], ['Isometrías estiradas como opción', 'B']],
-    top: [['Arreglar el dolor de hombro', '7675875767833677069'], ['Protracción escapular', '7680615295471357198'], ['Ranking SBL 1/5', '7628949149572009230']]},
+    top: [['Arreglar el dolor de hombro', '7675875767833677069'], ['Protracción escapular', '7680615295471357198'], ['Ranking 1/5', '7628949149572009230']]},
   {n: 'Elijah Mundy', h: 'coach_mundy_', f: '197 K', school: 'Simplificar · pocas series duras', rank: 'Mención honorífica del primer ranking (curl en máquina predicador).',
     focus: 'Rangos de reps flexibles, espalda y brazos simples, curls reclinados, y una vida fuera del gimnasio.',
     p: [['Un rango de reps es un rango', 'A'], ['Machacar un músculo 1–2 h no tiene sentido', 'B'], ['La espalda completa es fácil de entrenar', 'B']],
@@ -53,11 +53,11 @@ const C = [
     p: [['Remo = trapecio acortado, Kelso = estirado', 'C'], ['La intención y cómo te mueves importan', 'C'], ['Entrenar alrededor de una lesión', 'C']],
     top: [['Remo vs Kelso', '7592687866489195789'], ['Línea de acción', '7645780446193765646'], ['Entrenar con lesión', '7641010732535991566']], note: 'Identificación muy probable (bio «Welcome to the bottom of the niche»).'},
   {n: 'lemrant_da_lifta', h: 'lemrant_da_lifta', f: '9 K', school: 'Sátira creativa', rank: '#6 del segundo ranking: «la persona más creativa».',
-    focus: 'Se ríe de los excesos del SBL con ejercicios absurdos, y aclara cuándo algo sí tiene sentido.',
+    focus: 'Se ríe de los excesos de la hipertrofia con ejercicios absurdos, y aclara cuándo algo sí tiene sentido.',
     p: [['No hace falta ritual de calentamiento', 'B']],
     top: [['Top 3 ejercicios de dorsal «siniestros»', '7713513428702219528'], ['Sin bandas antes de entrenar', '7714224830891232519']]},
   {n: 'Tren Baby', h: 'tren.baby2', f: '110 K', school: 'Humor y cultura', rank: 'Mención honorífica del primer ranking.',
-    focus: 'Memes y parodias de la cultura del gimnasio dentro de la comunidad SBL.',
+    focus: 'Memes y parodias de la cultura del gimnasio dentro de la comunidad de hipertrofia.',
     p: [],
     top: [['«I don\'t need my reps assisted»', '7619831616751275295'], ['«Iron unc method?»', '7579036821586234655']]},
 ];

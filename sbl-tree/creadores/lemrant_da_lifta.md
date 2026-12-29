@@ -1,6 +1,6 @@
 # lemrant_da_lifta (@lemrant_da_lifta)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026, solo lectura.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026, solo lectura.
 
 - **Perfil:** https://www.tiktok.com/@lemrant_da_lifta (también YouTube «LeMrAnt» e Instagram).
 - **Tamaño:** 9 K seguidores · 2 215 videos (dic. 2026).
@@ -25,7 +25,7 @@
 | [«La verdadera medida de la fuerza» (v2)](https://www.tiktok.com/@lemrant_da_lifta/video/7713456061314780424) | Propone pruebas de fuerza «SBL» frente al powerlifting |
 | [«90 % leg btw»](https://www.tiktok.com/@lemrant_da_lifta/video/7693485768685178164) | — |
 
-## 3. Qué toma SBL~Tree de lemrant
+## 3. Qué toma AstraTree de lemrant
 
-1. Un **rincón de humor** en la sección de homenaje: la comunidad SBL también se ríe de sí misma.
+1. Un **rincón de humor** en la sección de homenaje: la comunidad de hipertrofia también se ríe de sí misma.
 2. La idea seria detrás de la broma: **no hace falta ritual de calentamiento**; 1–2 series de aproximación del primer ejercicio bastan.

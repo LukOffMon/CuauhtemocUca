@@ -1,6 +1,6 @@
 # Tren Baby (@tren.baby2)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026, solo lectura.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026, solo lectura.
 
 - **Perfil:** https://www.tiktok.com/@tren.baby2
 - **Tamaño:** 109.9 K seguidores · 6 123 videos (dic. 2026); su video más visto pasa de 20 M de vistas.
@@ -9,7 +9,7 @@
 
 ## 1. Su enfoque en una frase
 
-**Humor y memes de gimnasio** dentro de la comunidad SBL: parodias de técnicas, de influencers y de la propia cultura del gimnasio.
+**Humor y memes de gimnasio** dentro de la comunidad de hipertrofia: parodias de técnicas, de influencers y de la propia cultura del gimnasio.
 
 ## 2. Videos más vistos
 
@@ -19,10 +19,10 @@
 - [«Iron unc method?»](https://www.tiktok.com/@tren.baby2/video/7579036821586234655) (1.5 M).
 - [Con Jacob Oestreicher](https://www.tiktok.com/@tren.baby2/video/7583910003623365918).
 
-## 3. Qué toma SBL~Tree de Tren Baby
+## 3. Qué toma AstraTree de Tren Baby
 
 - Su lugar en la sección de homenaje como parte de la cultura de la comunidad. No hay principios técnicos verificables en su texto público, así que no se usan en el generador.
 
 ## 4. Límites
 
-- El nombre de la cuenta alude a un esteroide (trembolona) como broma; SBL~Tree no da consejo sobre fármacos.
+- El nombre de la cuenta alude a un esteroide (trembolona) como broma; AstraTree no da consejo sobre fármacos.

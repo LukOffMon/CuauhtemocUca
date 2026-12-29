@@ -547,7 +547,7 @@ window.__t0 = performance.now();</script>
     <b>Astra Hik's</b>
   </div>
   <div class="hello" id="hello"></div>
-  <a class="xlink" href="../sbl-tree/" title="Abrir SBL~Tree: la ciencia, los ejercicios y las cadenas">SBL</a>
+  <a class="xlink" href="../sbl-tree/" title="Abrir AstraTree: la ciencia, los ejercicios y las cadenas">Árbol</a>
   <a class="xlink" href="../articfit/" title="Abrir ArticFit: macros, dietas, recetas y foto de tu comida">ArticFit</a>
   <span id="cu-slot" class="cu-slot"></span>
   <span class="saved" id="saved" aria-hidden="true">✓ Guardado</span>
@@ -565,13 +565,13 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=13"></script>
-<script src="../sbl-tree/coach.js?v=1"></script>
-<script src="../sbl-tree/figures.js?v=5"></script>
+<script src="../sbl-tree/engine.js?v=14"></script>
+<script src="../sbl-tree/coach.js?v=2"></script>
+<script src="../sbl-tree/figures.js?v=6"></script>
 <script src="../sbl-tree/photos.js?v=2"></script>
-<script src="../sbl-tree/tiktok.js?v=4"></script>
-<script src="../sbl-tree/exinfo.js?v=5"></script>
-<script src="../sbl-tree/guides.js?v=3"></script>
+<script src="../sbl-tree/tiktok.js?v=5"></script>
+<script src="../sbl-tree/exinfo.js?v=6"></script>
+<script src="../sbl-tree/guides.js?v=4"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -619,7 +619,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '4.0.1';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -1549,7 +1549,7 @@ function scheduleBeep(sec){
     restCtx = ctx; setTimeout(() => { if(restCtx === ctx){ ctx.close().catch(() => {}); restCtx = null; } }, (sec + 2)*1000);
   }catch(e){}
 }
-/* descanso: fijo, o "según ejercicio" (-1): compuesto 2:30 · estirado 2:00 · aislado 1:30 (Schoenfeld 2016; tipos SBL) */
+/* descanso: fijo, o "según ejercicio" (-1): compuesto 2:30 · estirado 2:00 · aislado 1:30 (Schoenfeld 2016; tipos del motor) */
 const REST_T = {c: 150, s: 120, i: 90};
 /* aviso del sistema al terminar el descanso si la app está en segundo plano (solo si lo activaste en Perfil) */
 function restNotify(n){ try{ if(!db.profile.restNotif || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -1743,7 +1743,7 @@ function routinesHTML(){
     </article>`;
   }).join('');
   return `<section class="stack">
-    <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span>${SBLE ? `<button class="btn sm" data-act="sbl">${ICON.sort} SBL</button>` : ''}<button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
+    <div class="row"><h2 class="h-sec">Rutinas base</h2><span class="spacer"></span>${SBLE ? `<button class="btn sm" data-act="sbl">${ICON.sort} A medida</button>` : ''}<button class="btn sm" data-act="new-routine">${ICON.plus} Nueva</button></div>
     <div class="routines">${list || `<div class="card empty stack" style="text-align:center"><b>Aún no tienes rutinas</b><span class="muted">Crea tu primera rutina, impórtala desde un .hiks o texto, o guarda una sesión como rutina.</span><button class="btn primary" data-act="new-routine">${ICON.plus} Crear mi primera rutina</button></div>`}</div>
   </section>`;
 }
@@ -2494,7 +2494,7 @@ function addExercise(){
   const el = document.querySelector(`[data-exid="${ex.id}"] ${name ? '[data-f="reps"]' : '.ex-name'}`);
   el?.focus({preventScroll:true}); scrollToEl(document.querySelector(`[data-exid="${ex.id}"]`));
 }
-/* agregar un ejercicio por nombre (desde SBL~Tree: ?add=Nombre). Si no hay sesión en curso, empieza una sesión libre. */
+/* agregar un ejercicio por nombre (desde AstraTree: ?add=Nombre). Si no hay sesión en curso, empieza una sesión libre. */
 function addByName(name){
   name = String(name || '').trim().slice(0, 80); if(!name) return;
   const s = activeS() || newSession(null);
@@ -2657,21 +2657,21 @@ const NEWS = [
     'El respaldo restaura todo: peso corporal, medidas, notas de técnica y descansos',
     '30 temas en 4 familias, con textos legibles en todos, y pantallas más limpias',
   ]],
-  ['Aprende los 179 ejercicios', [
+  ['Aprende los 193 ejercicios', [
     'Ver ejecución trae «Aprende en 5 pasos» para todos los ejercicios: 40 con guía propia y el resto con la guía de su patrón de movimiento y su clave',
     'Versión más fácil, más difícil y qué hacer si te molesta una zona',
-    'Marca «Ya lo domino»: se comparte con las rutas para aprender de SBL~Tree',
+    'Marca «Ya lo domino»: se comparte con las rutas para aprender de AstraTree',
     'Un segundo video con el error común en los 12 ejercicios más usados',
   ]],
   ['Rutina que aprende de ti', [
-    'SBL~Tree lee tus sesiones de Astra y propone el siguiente bloque: +1 serie a lo que progresa, cambio de ejercicio en lo estancado y descarga cuando toca',
+    'AstraTree lee tus sesiones de Astra y propone el siguiente bloque: +1 serie a lo que progresa, cambio de ejercicio en lo estancado y descarga cuando toca',
     'Superseries antagonistas opcionales para ahorrar tiempo, con los minutos estimados de cada día',
     'Con un ejercicio nuevo, Astra te sugiere ver el video y los 5 pasos; si te estancas, te dice el siguiente de su cadena',
   ]],
   ['Aprende cada ejercicio', [
     'Ver ejecución trae «Aprende en 5 pasos» (montaje, sube, baja, dónde sentirlo y cómo saber que lo haces bien) para los 40 ejercicios más usados',
     'Qué mirar en el video y 3 errores propios de cada uno de esos ejercicios',
-    'Ahora hay video para los 179 ejercicios de SBL~Tree',
+    'Ahora hay video para los 193 ejercicios de AstraTree',
   ]],
   ['Descanso que te dice qué sigue', [
     'Mientras descansas, la barra dice la siguiente serie: ejercicio, número de serie, peso y tu nota de técnica',
@@ -2681,10 +2681,10 @@ const NEWS = [
     'En Ver ejecución escribes tu nota de técnica (asiento, agarre, pausa): se guarda para ese ejercicio y sale en cada sesión como «Tu nota»',
     'Ver ejecución muestra la dificultad técnica del ejercicio (fácil, media o alta)',
   ]],
-  ['Videos SBL y descanso según el ejercicio', [
-    'Ver ejecución muestra un video corto de un creador SBL (se carga solo al tocarlo), el nombre en inglés y reps, descanso y RIR recomendados',
+  ['Videos de técnica y descanso según el ejercicio', [
+    'Ver ejecución muestra un video corto de un creador de hipertrofia (se carga solo al tocarlo), el nombre en inglés y reps, descanso y RIR recomendados',
     'Tres errores comunes por ejercicio dentro de Ver ejecución',
-    'Tus apodos (Kelsos, Peckfly, Supination Rot…) se reconocen como su ejercicio SBL',
+    'Tus apodos (Kelsos, Peckfly, Supination Rot…) se reconocen como su ejercicio reconocido',
     'Descanso «Auto» en Perfil, según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30',
     'Pausa y velocidad (0,5×, 1×, 2×) en las figuras animadas',
     'Mientras corre el descanso, la barra de abajo muestra la clave de técnica del ejercicio',
@@ -2746,19 +2746,19 @@ const NEWS = [
     'Chips rápidos para la nota de la sesión', 'Récord en el momento en que lo rompes', 'Tarjeta con tu última sesión',
     'Deshacer una importación', 'Versión de la app y "Buscar actualización"',
   ]],
-  ['SBL: rutinas a tu medida', [
-    'Asistente "Rutina SBL": eliges días, split ya hecho, objetivo, tiempo y equipo',
+  ['Rutinas:  a tu medida', [
+    'Asistente "Rutina a tu medida": eliges días, split ya hecho, objetivo, tiempo y equipo',
     'Calcula tu volumen por músculo (inicio, máximo y mantenimiento) y tu RIR según experiencia, edad, sueño, estrés y dieta',
-    'Crea las rutinas del split sin tocar tus otras rutinas (y puede reemplazar las SBL anteriores)',
+    'Crea las rutinas del split sin tocar tus otras rutinas (y puede reemplazar las generadas antes)',
     'Volumen por músculo de la semana contra tu objetivo, reconociendo tus ejercicios por su nombre',
-    'Tu perfil SBL en Perfil, y enlace directo desde SBL~Tree',
+    'Tu perfil de entrenamiento en Perfil, y enlace directo desde AstraTree',
   ]],
-  ['SBL 2: plantillas, técnica y análisis', [
+  ['Rutinas 2: plantillas, técnica y análisis', [
     'Plantillas verificadas: full body semi-maximalista y minimalista (< 30 min)',
-    'Análisis SBL en cada rutina y sesión: volumen por músculo, huecos y tiempo estimado',
+    'Análisis de hipertrofia en cada rutina y sesión: volumen por músculo, huecos y tiempo estimado',
     'Técnica de cada ejercicio en su tarjeta',
     'Cambiar un ejercicio por otro del mismo músculo, con deshacer',
-    '«No disponible»: si tu gimnasio no tiene un ejercicio, se cambia solo en todas tus rutinas por otro del mismo músculo y patrón (compartido con SBL~Tree)',
+    '«No disponible»: si tu gimnasio no tiene un ejercicio, se cambia solo en todas tus rutinas por otro del mismo músculo y patrón (compartido con AstraTree)',
     '+ Calentamiento automático y discos por lado',
     'Aviso de estancamiento (3 sesiones sin mejorar) y aviso de descarga',
     'Mesociclo: semana N de 7 con qué hacer cada semana',
@@ -3140,9 +3140,9 @@ setInterval(() => {
   }
 }, 500);
 
-/* ================= SBL: rutinas a tu medida con el motor de SBL~Tree =================
+/* ================= AstraTree: rutinas a tu medida con el motor de AstraTree =================
    El motor (../sbl-tree/engine.js) calcula volumen por músculo, RIR y arma la rutina con un split ya hecho.
-   Las rutinas SBL se agregan aparte (llevan "sbl"); tus otras rutinas nunca se tocan. */
+   Las rutinas generadas se agregan aparte (llevan "sbl"); tus otras rutinas nunca se tocan. */
 const SBLE = window.SBLEngine || null;
 const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
@@ -3165,13 +3165,13 @@ function sblDoseHTML(I, planned){
     <p class="muted" style="margin:0;font-size:12px">Series fraccionales por semana (los compuestos dan media serie a los músculos que ayudan). Empieza en "Inicio" y sube hacia "Máximo" mientras progreses y recuperes.</p>`;
 }
 function showSBL(pre){
-  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   const P = Object.assign(sblProfile(), pre ? sblClean(pre) : {});
   const hasOld = db.routines.some(r => r.sbl);
-  const w = sheet(`<div class="row"><h2 class="h-sec">Rutina SBL a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
+  const w = sheet(`<div class="row"><h2 class="h-sec">Rutina a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tus otras rutinas no se tocan.</p>
     <button class="btn" data-act="templates">${ICON.copy} Plantillas verificadas (full body semi-maximalista / minimalista)</button>
-    <div id="sbl-body" class="stack"></div>`, null, 'Rutina SBL');
+    <div id="sbl-body" class="stack"></div>`, null, 'Rutina');
   const body = w.querySelector('#sbl-body');
   const draw = () => {
     const splits = SBLE.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
@@ -3185,12 +3185,12 @@ function showSBL(pre){
       ${sblSel('prio', 'Músculo prioritario', [['','Ninguno'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('prio2', 'Segunda prioridad', [['','Ninguna'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('vol', 'Volumen semanal', [['mev','Mínimo efectivo (MEV)'],['mav','Adaptativo (MAV)'],['mrv','Alto (MRV)']], P)}
-      ${sblSel('rep', 'Rango de reps', [['sbl','SBL según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)']], P)}
+      ${sblSel('rep', 'Rango de reps', [['sbl','Automático según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)']], P)}
       ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados']], P)}
       ${sblSel('tech', 'Técnica de intensidad', [['','Ninguna'],['parciales','Parciales estirados'],['myo','Myo-reps'],['drop','Drop sets']], P)}
       ${sblSel('meso', 'Mesociclo', [[4,'4 semanas + descarga'],[5,'5 semanas + descarga'],[6,'6 semanas + descarga'],[8,'8 semanas + descarga']], P)}
       ${sblSel('equip', 'Equipo', [['gym','Gimnasio completo'],['casa','Casa']], P)}
-      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas (SBL)'],['libre','Peso libre']], P)}
+      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas'],['libre','Peso libre']], P)}
       ${sblSel('age', 'Edad', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']], P)}
       ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
       ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
@@ -3205,11 +3205,11 @@ function showSBL(pre){
     ${g.warn.length ? `<div class="muted" style="font-size:13px">${g.warn.map(esc).join('<br>')}</div>` : ''}
     <div class="note-ok" style="display:block"><b>${esc(sp.name)}</b> · <span class="muted">${esc(sp.why)}</span></div>
     ${sblDoseHTML(g.ind, g.planned)}
-    <div class="stack" style="gap:8px">${g.days.map((d, i) => `<details class="retro-group"${i === 0 ? ' open' : ''}><summary><b>SBL ${i + 1} · ${esc(d.name)}</b><span class="muted num" style="font-size:12.5px">${d.ex.length} ej · ${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></summary>
+    <div class="stack" style="gap:8px">${g.days.map((d, i) => `<details class="retro-group"${i === 0 ? ' open' : ''}><summary><b>Plan ${i + 1} · ${esc(d.name)}</b><span class="muted num" style="font-size:12.5px">${d.ex.length} ej · ${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></summary>
       <div class="names">${d.ex.map(e => `<div><b style="color:var(--fg)">${esc(e.n)}</b> <span class="num">${e.sets}×${esc(e.reps)}</span> · ${esc(e.rir)} · tempo ${esc(e.tempo || '')} · ${esc(e.rest)}${e.tech ? `<br><span class="muted" style="font-size:12px">${esc(e.tech)}</span>` : ''}</div>`).join('')}</div></details>`).join('')}</div>
-    ${hasOld ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbl-replace" checked style="width:20px;height:20px"> Reemplazar mis rutinas SBL anteriores</label>' : ''}
+    ${hasOld ? '<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="sbl-replace" checked style="width:20px;height:20px"> Reemplazar mis rutinas generadas anteriores</label>' : ''}
     <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
-    <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en SBL~Tree</a>`;
+    <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en AstraTree</a>`;
   };
   w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days') P.split = ''; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
   w.addEventListener('click', e => { const pa = e.target.closest('[data-sbl-pain]'), ge = e.target.closest('[data-sbl-gear]'); if(!pa && !ge) return; const y = w.firstElementChild.scrollTop, open = !!ge;
@@ -3222,11 +3222,11 @@ function showSBL(pre){
 function createSBL(P, replace){
   const g = SBLE.generate(sblGen(P)), snap = JSON.stringify(db), plan = uid();
   if(replace) db.routines = db.routines.filter(r => !r.sbl);
-  const made = g.days.map((d, i) => ({id: uid(), sbl: plan, name: `SBL ${i + 1} · ${d.name}`, note: [`${g.split.name} · RIR ${g.ind.rir[0]}–${g.ind.rir[1]}`, d.ex.some(e => e.tech) ? (d.ex.find(e => e.tech).tech) : '', d.warm].filter(Boolean).join(' · '), editedAt: Date.now(),
+  const made = g.days.map((d, i) => ({id: uid(), sbl: plan, name: `Plan ${i + 1} · ${d.name}`, note: [`${g.split.name} · RIR ${g.ind.rir[0]}–${g.ind.rir[1]}`, d.ex.some(e => e.tech) ? (d.ex.find(e => e.tech).tech) : '', d.warm].filter(Boolean).join(' · '), editedAt: Date.now(),
     exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}${e.tempo ? ` · tempo ${e.tempo}` : ''}`, m: e.m, t: e.t, n: e.sets, ...(e.ss ? {ss: e.ss} : {}),
       sets: Array.from({length: e.sets}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
   db.routines.push(...made); db.profile.sbl = {...P, start: today()};
-  saveNow(); closeSheets(); setTimeout(() => { go('hoy'); toastUndo(`${made.length} rutinas SBL creadas`, snap); }, 200);
+  saveNow(); closeSheets(); setTimeout(() => { go('hoy'); toastUndo(`${made.length} rutinas generadas creadas`, snap); }, 200);
 }
 /* volumen fraccional hecho esta semana por músculo (reconoce los ejercicios por su nombre) */
 function sblWeekVolume(monStr){
@@ -3244,22 +3244,22 @@ function sblVolumeHTML(w){
   const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => vol[m] || (tgt && !(SBLE.EXTRA_MUSCLES || []).includes(m))).map(([m, n]) => { const v = Math.round((vol[m] || 0) * 2) / 2, z = tgt && tgt[m], st = !z ? '' : v < z.min ? 'z-lo' : v > z.max ? 'z-hi' : 'z-ok';
     return `<div class="vrow ${st}"><span>${esc(n)}</span><div class="bar"><i style="width:${Math.min(100, v / (z ? z.max : 20) * 100)}%"></i>${z ? `<u style="left:${z.min / z.max * 100}%"></u>` : ''}</div><b class="num">${v}${z ? `<small> de ${z.min}–${z.max}</small>` : ''}</b></div>`; }).join('');
   return `<details class="retro-group"><summary><b>Volumen por músculo</b><span class="muted" style="font-size:12.5px">${tgt ? 'series hechas y tu rango' : 'series esta semana'}</span></summary><div class="vol-list">${rows}</div>
-    ${tgt ? `<p class="muted" style="margin:6px 0 0;font-size:12.5px">La marca es tu mínimo y el final de la barra, tu máximo. ${evBtn('individual')}</p>` : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Crea tu perfil SBL para ver tu objetivo por músculo.</p>`}</details>`;
+    ${tgt ? `<p class="muted" style="margin:6px 0 0;font-size:12.5px">La marca es tu mínimo y el final de la barra, tu máximo. ${evBtn('individual')}</p>` : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Crea tu perfil de entrenamiento para ver tu objetivo por músculo.</p>`}</details>`;
 }
 function sblCard(){
   if(!SBLE) return '';
   const has = db.routines.some(r => r.sbl);
   if(has) return '';
   return `<section class="card row" style="flex-wrap:nowrap;border-color:color-mix(in srgb,var(--accent-2) 45%,var(--line))">
-    <div style="min-width:0;flex:1"><b>Rutina SBL a tu medida</b><div class="muted" style="font-size:13px">Elige días y split; se calcula tu volumen y RIR según tu experiencia, sueño y estrés.</div></div>
+    <div style="min-width:0;flex:1"><b>Rutina a tu medida</b><div class="muted" style="font-size:13px">Elige días y split; se calcula tu volumen y RIR según tu experiencia, sueño y estrés.</div></div>
     <button class="btn primary sm" data-act="sbl">Crear</button></section>`;
 }
 function sblProfileCard(){
   if(!SBLE) return '';
   const P = db.profile.sbl;
-  if(!P) return `<section class="card stack"><h2 class="h-sec">Tu perfil SBL</h2><p class="muted" style="margin:0">Calcula tu volumen ideal por músculo y tu RIR según tu experiencia, edad, sueño, estrés y dieta, y crea rutinas con un split ya hecho.</p><button class="btn primary" data-act="sbl">Calcular y crear rutinas</button></section>`;
+  if(!P) return `<section class="card stack"><h2 class="h-sec">Tu perfil de entrenamiento</h2><p class="muted" style="margin:0">Calcula tu volumen ideal por músculo y tu RIR según tu experiencia, edad, sueño, estrés y dieta, y crea rutinas con un split ya hecho.</p><button class="btn primary" data-act="sbl">Calcular y crear rutinas</button></section>`;
   const I = SBLE.individual(P), sp = SBLE.SPLITS.find(x => x.id === P.split);
-  return `<section class="card stack"><h2 class="h-sec">Tu perfil SBL</h2>
+  return `<section class="card stack"><h2 class="h-sec">Tu perfil de entrenamiento</h2>
     <div class="muted" style="font-size:13.5px">${esc(I.level.name)} · ${P.days} días · ${esc(sp ? sp.name : '')} · ${esc(P.goal)}</div>
     ${sblDoseHTML(I)}
     <button class="btn" data-act="sbl">Ajustar perfil y rutinas</button></section>`;
@@ -3267,7 +3267,7 @@ function sblProfileCard(){
 
 /* ================= Parche SBL 2: plantillas, cambiar ejercicio, técnica, calentamiento, discos, análisis ================= */
 function createTemplate(id){
-  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   const r = SBLE.template(id, {...sblProfile(), avoid: unavail()}); if(!r) return;
   const snap = JSON.stringify(db);
   const rt = {id: uid(), sbl: 'tpl-' + id, name: r.template.name, note: r.template.why, editedAt: Date.now(), freq: r.template.freq || 2,
@@ -3275,10 +3275,10 @@ function createTemplate(id){
   db.routines.push(rt); saveNow(); closeSheets(); setTimeout(() => { go('rutina', rt.id); toastUndo(`Rutina «${rt.name}» creada`, snap); }, 200);
 }
 function showTemplates(){
-  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   sheet(`<div class="row"><h2 class="h-sec">Plantillas verificadas</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${SBLE.TEMPLATES.map(t => `<section class="card stack"><b>${esc(t.name)}</b><div class="muted" style="font-size:13px">${esc(t.why)}</div><div class="muted num" style="font-size:12.5px">${t.ex.length} ejercicios · ~${t.min} min</div><button class="btn primary" data-act="tpl" data-id="${t.id}">${ICON.plus} Crear esta rutina</button></section>`).join('')}
-    <a class="btn ghost" href="../sbl-tree/#evaluador" target="_blank" rel="noopener">Ver la verificación en SBL~Tree</a>`, null, 'Plantillas');
+    <a class="btn ghost" href="../sbl-tree/#evaluador" target="_blank" rel="noopener">Ver la verificación en AstraTree</a>`, null, 'Plantillas');
 }
 /* análisis de una rutina o sesión: volumen por músculo y huecos */
 function analysisHTML(s){
@@ -3286,7 +3286,7 @@ function analysisHTML(s){
   const freq = s.freq || 1, a = SBLE.analyze(s.exercises.filter(e => !e.skip).map(e => ({name: e.name, sets: validSets(e).filter(st => st.t !== 'c').length || e.sets.length})), freq);
   if(!a.info.length) return '';
   const rows = Object.entries(a.week).sort((x, y) => y[1] - x[1]).map(([m, v]) => `<div class="vrow"><span>${esc(SBLE.MUSCLES[m])}</span><div class="bar"><i style="width:${Math.min(100, v / 20 * 100)}%"></i></div><b class="num">${Math.round(v * 2) / 2}</b></div>`).join('');
-  return `<details class="retro-group card" style="padding:12px 14px"><summary><b>Análisis SBL</b><span class="muted" style="font-size:12.5px">${a.warn.length ? `${a.warn.length} aviso${a.warn.length > 1 ? 's' : ''}` : 'todo cubierto'} · ~${a.minutes} min</span></summary>
+  return `<details class="retro-group card" style="padding:12px 14px"><summary><b>Análisis de hipertrofia</b><span class="muted" style="font-size:12.5px">${a.warn.length ? `${a.warn.length} aviso${a.warn.length > 1 ? 's' : ''}` : 'todo cubierto'} · ~${a.minutes} min</span></summary>
     <div class="row" style="gap:6px;margin-top:8px"><span class="muted" style="font-size:12.5px">Veces por semana:</span>${[1, 2, 3].map(n => `<button class="btn sm ${freq === n ? 'primary' : ''}" data-act="an-freq" data-v="${n}">${n}</button>`).join('')}</div>
     <div class="vol-list">${rows}</div>
     ${a.warn.length ? `<div class="stack" style="gap:4px;margin-top:8px">${a.warn.map(w => `<div class="muted" style="font-size:13px">• ${esc(w)}</div>`).join('')}</div>` : ''}
@@ -3346,9 +3346,9 @@ function showExec(exId){
     ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
     ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center"><div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div><span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
-    ${sc ? `<div class="muted" style="font-size:13px">Puntaje SBL <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
+    ${sc ? `<div class="muted" style="font-size:13px">Puntaje de hipertrofia <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
     ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
-    <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en SBL~Tree</a>`, null, 'Ver ejecución');
+    <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en AstraTree</a>`, null, 'Ver ejecución');
   SBLFigures.animate(w);
   const lc = w.querySelector('[data-learn]'); lc && lc.addEventListener('change', () => { SBLGuides.setLearned(lc.dataset.learn, lc.checked); toast(lc.checked ? 'Marcado como aprendido' : 'Quitado de aprendidos'); });
   const ta = w.querySelector('[data-technote]'); ta && ta.addEventListener('input', () => setTechNote(ex.name, ta.value)); ta && ta.addEventListener('change', () => render());
@@ -3363,9 +3363,9 @@ function showSwap(exId){
     ex.name = L.n; ex.m = L.m; ex.t = L.t; touch(s); saveNow(); closeSheets(); render(); toastUndo(`Cambiado por ${L.n}`, snap); });
 }
 /* ================= Ejercicios no disponibles en tu gimnasio =================
-   Lista compartida con SBL~Tree (misma clave «sbl-unavail», que SBL~Tree respalda en su nube) y guardada también aquí,
+   Lista compartida con AstraTree (misma clave «sbl-unavail», que AstraTree respalda en su nube) y guardada también aquí,
    para que viaje en tus respaldos de Astra. Gana la copia más reciente ({at, list}).
-   Marcar un ejercicio lo cambia en esa rutina y en todas las demás por el mejor sustituto del motor SBL:
+   Marcar un ejercicio lo cambia en esa rutina y en todas las demás por el mejor sustituto del motor de rutinas:
    mismo músculo y patrón de movimiento, sin la misma máquina. Las sesiones terminadas nunca se tocan. */
 const UNAV_KEY = 'sbl-unavail';
 const unavail = () => (db.unavail && db.unavail.list) || [];
@@ -3394,7 +3394,7 @@ function applyUnavail(c, only){
   return out;
 }
 function markUnavailable(exId){
-  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor SBL');
+  if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   const [s, ex] = findEx(exId); if(!ex || !ex.name.trim()) return;
   const snap = JSON.stringify(db), name = ex.name.trim();
   setUnavail([...unavail(), name]); /* tal como lo llamas; el motor lo reconoce por apodo */
@@ -3407,7 +3407,7 @@ function markUnavailable(exId){
 function unavailCard(){
   const l = unavail(); if(!l.length) return '';
   return `<section class="card stack"><div class="row"><h2 class="h-sec">No disponibles en tu gimnasio</h2><span class="spacer"></span><button class="btn sm ghost" data-act="unavail-clear">Quitar todos</button></div>
-    <p class="muted" style="margin:0;font-size:13px">Las rutinas, plantillas y rutinas SBL los cambian solos por otro del mismo músculo y patrón. También aplica en SBL~Tree.</p>
+    <p class="muted" style="margin:0;font-size:13px">Las rutinas, plantillas y rutinas generadas los cambian solos por otro del mismo músculo y patrón. También aplica en AstraTree.</p>
     <div class="chips">${l.map(n => `<button class="chip-b" data-act="unavail-back" data-n="${esc(n)}" title="Volver a disponible">${esc(n)} ✕</button>`).join('')}</div></section>`;
 }
 function addWarmup(exId){
@@ -3638,7 +3638,7 @@ function quickSession(kind){
 /* ---- evidencia ---- */
 const EVL = {A: 'Evidencia fuerte', B: 'Evidencia moderada', C: 'Evidencia inicial'};
 const evText = e => `<p style="margin:0">${esc(e.d)}</p><div class="muted" style="font-size:13px">${esc(e.s)} · ${EVL[e.ev]}</div>`;
-function showEv(k){ const e = COACH && COACH.EVID[k]; if(!e) return; sheet(`${sheetHead(e.t)}${evText(e)}${e.url ? `<a class="btn" href="${e.url}" target="_blank" rel="noopener">Leer el resumen en PubMed</a>` : ''}<a class="btn ghost" href="../sbl-tree/#estudios" target="_blank" rel="noopener">Más estudios en SBL~Tree</a>`, null, 'Evidencia'); }
+function showEv(k){ const e = COACH && COACH.EVID[k]; if(!e) return; sheet(`${sheetHead(e.t)}${evText(e)}${e.url ? `<a class="btn" href="${e.url}" target="_blank" rel="noopener">Leer el resumen en PubMed</a>` : ''}<a class="btn ghost" href="../sbl-tree/#estudios" target="_blank" rel="noopener">Más estudios en AstraTree</a>`, null, 'Evidencia'); }
 function factCard(){ if(!COACH) return ''; const ks = Object.keys(COACH.EVID), e = COACH.EVID[ks[Math.floor(pdate(today()) / 864e5) % ks.length]]; return `<section class="card stack"><span class="eyebrow">Dato del día</span><h2 class="h-sec">${esc(e.t)}</h2>${evText(e)}</section>`; }
 
 /* ---- lecturas: recuperación, equilibrio, energía, mes, peso, marcas ---- */
@@ -3786,7 +3786,7 @@ applyTheme(); reviveRest();
 try{ history.replaceState({v:'hoy'}, ''); }catch(e){}
 render();
 recover();
-/* llegar desde SBL~Tree con un perfil listo: abre el asistente SBL con esos datos */
+/* llegar desde AstraTree con un perfil listo: abre el asistente de rutinas con esos datos */
 try{ const q = new URLSearchParams(location.search).get('sbl');
   if(q){ const pre = JSON.parse(decodeURIComponent(escape(atob(q)))); history.replaceState(history.state, '', location.pathname); setTimeout(() => showSBL(pre), 1300); }
   const aq = new URLSearchParams(location.search).get('add');

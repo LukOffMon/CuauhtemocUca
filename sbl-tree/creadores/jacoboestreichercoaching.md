@@ -1,6 +1,6 @@
 # Jacob Oestreicher (@jacoboestreichercoaching)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@jacoboestreichercoaching (nombre en tu captura: «Jacob Oestricher»; el usuario real se escribe Oestreicher). También publica en YouTube.
 - **Tamaño:** 1.9 M seguidores · 6 437 videos (dic. 2026); varios videos superan los 5–9 M de vistas. Es la segunda cuenta más grande del grupo.
@@ -13,7 +13,7 @@ Coaching directo y práctico, con **más volumen que el ala minimalista** (YO le
 
 ## 2. Lo que se puede verificar en su perfil
 
-| Tema | Videos | Veredicto SBL~Tree |
+| Tema | Videos | Veredicto AstraTree |
 |---|---|---|
 | Rankings de máquinas: las mejores máquinas de press inclinado | [video](https://www.tiktok.com/@jacoboestreichercoaching/video/7515568279771958574) (7.1 M) | Útil: el press inclinado trabaja más la parte clavicular del pecho; la máquina da estabilidad (Haugen 2023). |
 | Ordena prioridades «según lo que importa para TI», el orden general es arbitrario | [video](https://www.tiktok.com/@jacoboestreichercoaching/video/7602433174404123917) (3.1 M) | Coincide con la individualización: prioriza tus músculos rezagados. |
@@ -30,7 +30,7 @@ Coaching directo y práctico, con **más volumen que el ala minimalista** (YO le
 - [6.2 M](https://www.tiktok.com/@jacoboestreichercoaching/video/7589862111308762382)
 - [5.1 M](https://www.tiktok.com/@jacoboestreichercoaching/video/7624021031895747854)
 
-## 4. Qué toma SBL~Tree de Jacob
+## 4. Qué toma AstraTree de Jacob
 
 1. En la **escuela «Volumen alto»** del generador, más series de pecho y tríceps para quien quiera priorizarlos.
 2. **Carbohidratos alrededor del entreno** en la guía de nutrición cuando el volumen es alto, con el matiz de evidencia.

@@ -1,4 +1,4 @@
-// Pruebas del motor SBL y de la integridad de los datos. Sin dependencias: node --test sbl-tree/tests/engine.test.mjs
+// Pruebas del motor de rutinas y de la integridad de los datos. Sin dependencias: node --test sbl-tree/tests/engine.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -43,7 +43,7 @@ test('calentamiento y discos', () => {
   assert.deepEqual(E.plates(225, 45, 'lb'), [45, 45]);
   assert.equal(E.warmup(100).length, 4);
 });
-test('biblioteca: 50+ ejercicios SBL dedicados, todos con técnica y sin nombres repetidos', () => {
+test('biblioteca: 50+ ejercicios especializados, todos con técnica y sin nombres repetidos', () => {
   assert.ok(E.LIB.filter(e => e.x).length >= 50);
   assert.deepEqual(E.LIB.filter(e => !E.cue(e.n)).map(e => e.n), []);
   const n = E.LIB.map(e => e.n); assert.equal(new Set(n).size, n.length);
@@ -102,7 +102,7 @@ test('fotos: cada foto asignada existe y apunta a un ejercicio real', async () =
   }
   assert.equal(P.photoOf('Keenan flap (cuff, a un brazo)'), null);
 });
-test('SBL prioriza máquinas y poleas: en gimnasio no hay peso libre mientras quede una máquina sin usar para ese músculo', () => {
+test('El motor prioriza máquinas y poleas: en gimnasio no hay peso libre mientras quede una máquina sin usar para ese músculo', () => {
   for(const sp of E.SPLITS){
     for(const level of [1, 2, 3]){ const g = E.generate({days: sp.days, split: sp.id, level, minutes: 75, equip: 'gym'});
     for(const d of g.days) for(const e of d.ex){ const usedN = new Set(g.days.flatMap(dd => dd.ex.map(x => x.n))); const hasMachine = E.LIB.some(x => x.m === e.m && E.isMachine(x) && !usedN.has(x.n)); if(hasMachine) assert.ok(E.isMachine(e), `${sp.id}: ${e.n}`); } }
@@ -234,7 +234,7 @@ test('fase 3: superseries y minutos, rutina viva con historial de Astra y ajuste
   assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: -1}}), 'pecho') < sum(E.generate({level: 2, days: 4}), 'pecho'));
 });
 
-test('fase 4: guía para los 179, variantes, rutas, segundo video y datos finos', () => {
+test('fase 4: guía para los 193, variantes, rutas, segundo video y datos finos', () => {
   require('../tiktok.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo, T = globalThis.SBLTikTok;
   for(const e of E.LIB){ const g = GD.guideAny(e.n); assert.ok(g && g.set && g.up && g.down && g.feel && g.ok && g.look.length >= 2, 'sin guía: ' + e.n); const f = X.fine(e.n, e.m); assert.ok(f && ['baja', 'media', 'alta'].includes(f.fat), e.n); }
   assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');

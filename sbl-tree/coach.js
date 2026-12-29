@@ -147,7 +147,7 @@ function warmup(st, t){ const w = num(st.w); if(!(w > 0) || st.u === 'indf') ret
 function plates(total, bar, u){ const P = u === 'lb' ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25]; let side = (total - bar) / 2; const list = []; for(const p of P) while(side >= p - 1e-9){ list.push(p); side -= p; } return {list, rest: side > 1e-6 ? r1(side * 2) : 0}; }
 
 /* ---- evidencia detrás de cada consejo: qué dice, qué tan sólida es y de dónde sale ----
-   src apunta a SBL.SOURCES (SBL~Tree); s y url van aquí para que Astra la muestre sin internet. ev: A fuerte · B moderada · C emergente */
+   src apunta a SBL.SOURCES (AstraTree); s y url van aquí para que Astra la muestre sin internet. ev: A fuerte · B moderada · C emergente */
 const pmid = id => `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
 const EVID = {
   progresion: {t: 'Subir peso o subir reps', ev: 'B', d: 'Progresar con más carga o con más repeticiones dio la misma fuerza y el mismo tamaño muscular. Por eso primero sumas reps y luego kilos.', src: 'chaves2024', s: 'Chaves et al. 2024 · 39 personas, 10 semanas', url: pmid(38286426)},

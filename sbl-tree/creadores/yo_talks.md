@@ -1,13 +1,13 @@
 # YO (@yo_talks)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026 (solo lectura; no se descargó ningún video).
-> Todo lo que dice «él dice» sale del texto público de sus videos; los veredictos de evidencia son de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026 (solo lectura; no se descargó ningún video).
+> Todo lo que dice «él dice» sale del texto público de sus videos; los veredictos de evidencia son de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@yo_talks
 - **Nombre en TikTok:** YO · bio: «Ran by YO cat» (su gato es parte del personaje), ofrece coaching y consultas.
 - **Tamaño:** 78.1 K seguidores · 3 395 videos publicados (dic. 2026).
 - **Lugar en el ranking de la comunidad que compartiste:** #4 («by far the funniest sbl»).
-- **Ya enlazado en SBL~Tree:** 30 videos en fichas de ejercicios (el creador con más videos en la app).
+- **Ya enlazado en AstraTree:** 30 videos en fichas de ejercicios (el creador con más videos en la app).
 
 ## 1. Su enfoque en una frase
 
@@ -15,7 +15,7 @@ Minimalismo extremo de alta frecuencia: **una serie dura por ejercicio, full bod
 
 ## 2. Principios que repite (con su evidencia)
 
-| Lo que enseña | Videos de ejemplo | Veredicto SBL~Tree |
+| Lo que enseña | Videos de ejemplo | Veredicto AstraTree |
 |---|---|---|
 | Una sola serie por ejercicio; más series = volumen basura | [«Why you don't do over one set»](https://www.tiktok.com/@yo_talks/video/7707162408296500494), [«Prepare for 2050 also don't do multi sets»](https://www.tiktok.com/@yo_talks/video/7712251004917419277) (329 K vistas), [«I do single sets»](https://www.tiktok.com/@yo_talks/video/7707441846733098253) | **Choca con la evidencia (D).** Una serie al fallo hace crecer y es lo más eficiente por minuto, pero el crecimiento sigue subiendo con más series semanales con rendimientos decrecientes (Pelland 2025, Schoenfeld 2017). Sirve con poco tiempo o para mantener, no para el máximo. |
 | La velocidad de la repetición enseña qué es volumen basura | [«Speed teaches us junk volume…»](https://www.tiktok.com/@yo_talks/video/7713877729594051854) | **Matiz.** La pérdida de velocidad es un indicador real de fatiga y cercanía al fallo; que las series lejos del fallo estimulen menos tiene respaldo (Robinson 2024), pero no convierte en inútil una segunda serie dura. |
@@ -51,13 +51,13 @@ Minimalismo extremo de alta frecuencia: **una serie dura por ejercicio, full bod
 
 ## 5. Temas sensibles
 
-- Habla de **fármacos (esteroides, minoxidil)** y su efecto en recuperación, proteína y pérdida de cabello. SBL~Tree no da consejo sobre fármacos; se registran solo para contexto.
+- Habla de **fármacos (esteroides, minoxidil)** y su efecto en recuperación, proteína y pérdida de cabello. AstraTree no da consejo sobre fármacos; se registran solo para contexto.
 - Publica también **temas que no son de entrenamiento** (política, sociedad, videojuegos). No se recogen en este expediente.
 
-## 6. Qué toma SBL~Tree de YO
+## 6. Qué toma AstraTree de YO
 
 1. La opción **«Una serie dura»** en el generador como modo de **eficiencia o mantenimiento**, diciendo claro que para el máximo la evidencia pide más series semanales.
-2. Prioridad a máquinas, apoyos de pecho y ejercicios estirados (ya está en el puntaje SBL).
+2. Prioridad a máquinas, apoyos de pecho y ejercicios estirados (ya está en el puntaje de hipertrofia).
 3. Kelso shrug, supinaciones y extensiones a 45° como opciones dentro de su cadena, con su nivel de evidencia D.
 4. Descanso «hasta estar listo» (Astra ya tiene descanso Auto).
 

@@ -1,13 +1,13 @@
 # Toosa (@toosa_got_it)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@toosa_got_it (tiene canal de YouTube).
 - **Tamaño:** 31.5 K seguidores · 1 661 videos (dic. 2026).
 - **Bio:** «Curl guy», códigos de ropa y equipo, coaching 1 a 1.
 - **Ranking de la comunidad:** **#1** en el segundo ranking: «wouldn't be a maximalist without him. Such good YouTube content. Actually works with studies. Thanks for making my lifts better».
 - **Compite:** compitió buscando la tarjeta profesional y no la ganó; lo contó como un logro para «SBL TikTok» en conjunto ([video](https://www.tiktok.com/@toosa_got_it/video/7628488708949347598), 97 K).
-- **Ya enlazado en SBL~Tree:** 1 video (elevación de tibial).
+- **Ya enlazado en AstraTree:** 1 video (elevación de tibial).
 
 ## 1. Su enfoque en una frase
 
@@ -15,7 +15,7 @@
 
 ## 2. Principios y técnicas
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | Curl en banco predicador a 30°, codo apoyado, supinado, con mancuerna o barra EZ | [video](https://www.tiktok.com/@toosa_got_it/video/7675029187098463502) (258 K) | **Coincide (B).** El predicador carga el bíceps estirado (Pedrosa 2022). |
 | «Just flex your elbow» (respuesta a YO sobre las supinaciones) | [video](https://www.tiktok.com/@toosa_got_it/video/7618286285010095373) (391 K) | **Coincide:** la flexión de codo con carga es lo principal para el bíceps; la supinación es un extra. |
@@ -34,7 +34,7 @@
 - [«Who should I do next??»](https://www.tiktok.com/@toosa_got_it/video/7479177965302025518) (420 K).
 - [Con YO, TNF y Keenan](https://www.tiktok.com/@toosa_got_it/video/7539199424438750519) (131 K).
 
-## 4. Qué toma SBL~Tree de Toosa
+## 4. Qué toma AstraTree de Toosa
 
 1. **Escuela «Maximalista»** en el generador: 2–3 ejercicios por músculo con funciones distintas (por ejemplo bíceps: predicador estirado, bayesiano, supinación; tríceps: sobre la cabeza, pushdown, JM), con volumen semanal alto (16–24 series en músculos prioritarios) para quien se recupera.
 2. **Curl predicador a 30°** como prioridad en la cadena del bíceps.
