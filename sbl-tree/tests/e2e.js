@@ -59,14 +59,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r9 = await p.evaluate(() => [...document.querySelectorAll('.result b')].map(b => b.textContent).slice(0, 5));
   check('buscador global encuentra ejercicios', r9.some(t => /Lat prayer/i.test(t)), r9.join(' / '));
 
-  // 10. errores comunes en la ficha; pausa y velocidad en la figura animada
+  // 10. errores comunes y video de TikTok como portada de la ficha; ningún dibujo
   await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(600); await p.selectOption('[data-lib="v"]', 'f'); await p.waitForTimeout(500);
-  const r10 = await p.evaluate(async () => { const card = [...document.querySelectorAll('.excard')].find(c => c.querySelector('.figbox')); const er = card.querySelectorAll('.errs li').length;
-    const fb = card.querySelector('.figbox'); fb.scrollIntoView(); await new Promise(r => setTimeout(r, 300)); const play = fb.querySelector('[data-figctl=play]'), spd = fb.querySelector('[data-figctl=speed]');
-    play.click(); const a = fb.querySelector('.fig-live').innerHTML; await new Promise(r => setTimeout(r, 500)); const b = fb.querySelector('.fig-live').innerHTML;
-    spd.click(); play.click(); await new Promise(r => setTimeout(r, 400)); const c = fb.querySelector('.fig-live').innerHTML;
-    return [er, play.textContent, spd.textContent, a === b, b !== c]; });
-  check('errores comunes y pausa/velocidad en la figura', r10[0] === 3 && r10[1] === '❚❚' && r10[2] === '2×' && r10[3] && r10[4], r10.join(' / '));
+  const r10 = await p.evaluate(() => { const cards = [...document.querySelectorAll('.excard')]; return [cards[0].querySelectorAll('.errs li').length, cards.every(c => c.firstElementChild.matches('.ttk.cover')), document.querySelectorAll('.figbox,.photos,iframe').length]; });
+  check('errores comunes y video como portada, sin dibujos', r10[0] === 3 && r10[1] && r10[2] === 0, r10.join(' / '));
 
   // 11. comparar dos ejercicios: desde la ficha, tabla y veredicto
   await p.evaluate(() => { location.hash = '#biblioteca/ex-kelso-shrug'; }); await p.waitForTimeout(800);
@@ -80,12 +76,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     location.hash = '#calculadoras'; await new Promise(r => setTimeout(r, 800)); out.push(document.querySelectorAll('#o-1rm .rm-tb tbody tr').length); return out; });
   check('dificultad técnica y 1RM con varias fórmulas', r12[0] === 2 && /Alta/.test(r12[1]) && r12[2] === 6, r12.join(' / '));
 
-  // 13. biblioteca: filtro por curva y dificultad, galería de figuras
+  // 13. biblioteca: filtro por curva y dificultad, galería
   const r13 = await p.evaluate(async () => { location.hash = '#biblioteca'; await new Promise(r => setTimeout(r, 700));
     const setSel = (k, v) => { const el = document.querySelector(`[data-lib="${k}"]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); };
     setSel('d', '3'); await new Promise(r => setTimeout(r, 300)); const n3 = document.querySelectorAll('.excard').length; setSel('d', ''); setSel('cv', 'arriba'); await new Promise(r => setTimeout(r, 300));
     const na = document.querySelectorAll('.excard').length; setSel('cv', ''); setSel('v', ''); await new Promise(r => setTimeout(r, 400)); const g = document.querySelectorAll('.exgal .gal').length; return [n3, na, g]; });
-  check('filtros por dificultad y curva, galería con todas las figuras', r13[0] === 17 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
+  check('filtros por dificultad y curva, galería con todos los ejercicios', r13[0] === 17 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
 
   // 14. homenaje a los creadores de hipertrofia y escuelas del generador
   const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));

@@ -523,8 +523,7 @@ html[data-fx="light"]{--lift:0 1px 2px color-mix(in srgb,var(--fg) 8%,transparen
 @keyframes pop{to{opacity:1;transform:scale(1)}}
 @keyframes rise{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .ring{animation:none}}
-.figbox{width:min(260px,80vw);aspect-ratio:200/196;margin:0 auto;color:var(--fg);--fig-body:var(--muted);--fig-hl:var(--accent);--fig-eq:var(--accent-2);--fig-cable:var(--new);--fig-bg:var(--surface)}.figbox svg{width:100%;height:100%;display:block}.curvebox{width:130px;color:var(--fg)}.curvebox svg{width:100%;height:auto}
-.photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}.photos figure{margin:0;position:relative}.photos img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--surface-2)}.photos figcaption{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
+.curvebox{width:130px;color:var(--fg);--fig-hl:var(--accent)}.curvebox svg{width:100%;height:auto}
 .cu-slot{flex:none;margin-left:6px;display:inline-flex}.top-in .xlink+.xlink{margin-left:4px}.xlink{flex:none;margin-left:8px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--link);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap}.xlink:active{transform:scale(.97)}
 @media (max-width:440px){.top-in .hello{display:none}.top-in .xlink{padding:5px 8px;font-size:11.5px;margin-left:4px}.top-in .xlink:first-of-type{margin-left:auto}.top-in .cu-pill{padding:5px 8px;font-size:11.5px;max-width:92px;overflow:hidden;text-overflow:ellipsis}.brand b{font-size:clamp(18px,5.2vw,22px)}}
 </style>
@@ -565,11 +564,10 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=15"></script>
+<script src="../sbl-tree/engine.js?v=16"></script>
 <script src="../sbl-tree/coach.js?v=2"></script>
-<script src="../sbl-tree/figures.js?v=7"></script>
-<script src="../sbl-tree/photos.js?v=2"></script>
-<script src="../sbl-tree/tiktok.js?v=6"></script>
+<script src="../sbl-tree/figures.js?v=8"></script>
+<script src="../sbl-tree/tiktok.js?v=7"></script>
 <script src="../sbl-tree/exinfo.js?v=7"></script>
 <script src="../sbl-tree/guides.js?v=5"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
@@ -619,7 +617,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -2686,7 +2684,6 @@ const NEWS = [
     'Tres errores comunes por ejercicio dentro de Ver ejecución',
     'Tus apodos (Kelsos, Peckfly, Supination Rot…) se reconocen como su ejercicio reconocido',
     'Descanso «Auto» en Perfil, según el ejercicio: compuestos 2:30, estirados 2:00, aislados 1:30',
-    'Pausa y velocidad (0,5×, 1×, 2×) en las figuras animadas',
     'Mientras corre el descanso, la barra de abajo muestra la clave de técnica del ejercicio',
     'La tarjeta de volumen por músculo dice qué músculos no tuvieron series en 7 días',
   ]],
@@ -3280,7 +3277,7 @@ function createDesigned(code){
   const r = SBLE.decode(code); if(!r) return toast('Ese enlace de rutina no se pudo leer');
   const snap = JSON.stringify(db), plan = SBLE.custom({...sblProfile(), days: r.days.length}, r.days, r.name), days = plan.days.filter(d => d.ex.length); if(!days.length) return toast('Esa rutina no tiene ejercicios');
   const made = days.map(d => ({id: uid(), sbl: 'propia', name: `${r.name}: ${d.name}`, note: 'Diseñada en AstraTree', editedAt: Date.now(), freq: 1,
-    exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
+    exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), ...(e.ss ? {ss: e.ss} : {}), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
   db.routines.push(...made); saveNow(); closeSheets(); setTimeout(() => { go('rutina', made[0].id); toastUndo(made.length === 1 ? 'Rutina creada' : `${made.length} rutinas creadas`, snap); }, 200);
 }
 function showTemplates(){
@@ -3325,7 +3322,7 @@ function exTools(s, ex, live){
     bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones.</b> Esto es lo que veo en tus datos:</div>${plateauHTML(s, ex.name)}<div class="cue">Revisa los errores comunes en «Ver ejecución»${nx ? `. Siguiente en su cadena: <b>${esc(nx)}</b>` : ''}.</div>`); }
   else if(live && !prevExercise(s, ex.name) && (window.SBLTikTok || window.SBLGuides)) bits.push(`<div class="cue"><b>Primera vez con este ejercicio:</b> mira «Ver ejecución» (video y cómo hacerlo en 5 pasos) antes de la primera serie, y usa un peso con el que te sobren 3–4 reps.</div>`);
   const btns = [];
-  if(window.SBLFigures || window.SBLPhotos || window.SBLTikTok) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
+  if(window.SBLTikTok || window.SBLGuides) btns.push(`<button class="link" data-act="see-ex" data-ex="${ex.id}">Ver ejecución</button>`);
   if(lib) btns.push(`<a class="link" href="../sbl-tree/#cadenas/ch-${lib.m}" target="_blank" rel="noopener">Cadena</a>`);
   if(alts.length) btns.push(`<button class="link" data-act="swap-ex" data-ex="${ex.id}">Cambiar ejercicio</button>`);
   if(!s.finished || isRoutine(s)) btns.push(`<button class="link" data-act="unavail-ex" data-ex="${ex.id}" title="No hay este ejercicio o su máquina en tu gimnasio: se cambia por otro del mismo músculo y patrón">No disponible</button>`);
@@ -3339,26 +3336,23 @@ function exTools(s, ex, live){
   return bits.length ? `<div class="ex-sbl">${bits.join('')}</div>` : '';
 }
 function showExec(exId){
-  const [, ex] = findEx(exId); if(!ex || !window.SBLFigures) return;
+  const [, ex] = findEx(exId); if(!ex) return;
   const L = SBLE.libOf(ex.name), n = L ? L.n : ex.name, m = L ? L.m : (ex.m || SBLE.guessMuscle(ex.name)), c = SBLE.cue(n);
   const sc = L ? SBLE.score(L) : null, ch = L ? SBLE.chain(L.m) : [], pos = ch.findIndex(f => f.n === n || f.variants.some(v => v.n === n));
-  const photo = window.SBLPhotos ? (SBLPhotos.photoHTML(ex.name, '../sbl-tree/img/ex/') || SBLPhotos.photoHTML(n, '../sbl-tree/img/ex/')) : '';
   const XI = window.SBLExInfo, rc = XI && L ? XI.rec(L) : null, enN = XI && XI.en(n).toLowerCase() !== String(n).toLowerCase() ? XI.en(n) : '';
-  const vid = window.SBLTikTok ? (SBLTikTok.videoHTML(ex.name) || SBLTikTok.videoHTML(n)) : '';
+  const vid = window.SBLTikTok ? (SBLTikTok.videoHTML(ex.name, 'cover') || SBLTikTok.videoHTML(n, 'cover')) : '', vidOr = vid || `<a class="btn" href="https://www.tiktok.com/search?q=${encodeURIComponent(ex.name + ' técnica gym')}" target="_blank" rel="noopener">Buscar video en TikTok</a>`;
   const CV = {abajo: 'pesado abajo (estirado)', medio: 'pesado a la mitad', arriba: 'pesado arriba (acortado)', constante: 'tensión constante'};
   const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}${enN ? `<small style="display:block;font-size:12.5px;font-weight:500;opacity:.65" lang="en">${esc(enN)}</small>` : ''}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    ${!photo && SBLFigures.hidden(n) ? `<p class="muted" style="margin:0;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:18px">Sin ilustración fiable todavía. Guíate por la técnica de abajo.</p>` : photo ? photo + `<p class="muted" style="margin:0;font-size:12px;text-align:center"><a class="link" href="${SBLPhotos.creditUrl}" target="_blank" rel="noopener">${SBLPhotos.credit}</a></p>` : `<div class="figbox" data-fig="${esc(n)}" data-m="${esc(m)}"></div>
-    <p style="margin:0;text-align:center"><span class="chip" style="color:var(--accent)" title="Figura esquemática; puede no coincidir exactamente con la ejecución real">Ilustración probable</span></p><p class="muted" style="margin:0;font-size:12.5px;text-align:center">Sombra = inicio · sólido = final · color = músculo que trabaja</p>`}
+    ${vidOr}
     ${window.SBLGuides && SBLGuides.learned ? `<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-learn="${esc(n)}" ${SBLGuides.learned()[n] ? 'checked' : ''} style="width:18px;height:18px"> Ya lo domino (aprendido)</label>` : ''}
-    ${vid}${window.SBLTikTok && SBLTikTok.extraHTML ? (SBLTikTok.extraHTML(n) || SBLTikTok.extraHTML(ex.name)) : ''}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n) || SBLGuides.learnHTML(ex.name)) : ''}
+    ${window.SBLTikTok && SBLTikTok.extraHTML ? (SBLTikTok.extraHTML(n) || SBLTikTok.extraHTML(ex.name)) : ''}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n) || SBLGuides.learnHTML(ex.name)) : ''}
     <label class="cue mine" style="display:block"><b>Tu nota de técnica</b> <span class="muted" style="font-size:12px">(se guarda para este ejercicio y sale en cada sesión)</span><textarea class="inp" data-technote rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre en la marca, pausa abajo" style="width:100%;margin-top:6px;resize:vertical">${esc(techNote(ex.name))}</textarea></label>
     ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
     ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-    ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center"><div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div><span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
+    ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center">${window.SBLFigures ? `<div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div>` : ''}<span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
     ${sc ? `<div class="muted" style="font-size:13px">Puntaje de hipertrofia <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
     ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
     <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en AstraTree</a>`, null, 'Ver ejecución');
-  SBLFigures.animate(w);
   const lc = w.querySelector('[data-learn]'); lc && lc.addEventListener('change', () => { SBLGuides.setLearned(lc.dataset.learn, lc.checked); toast(lc.checked ? 'Marcado como aprendido' : 'Quitado de aprendidos'); });
   const ta = w.querySelector('[data-technote]'); ta && ta.addEventListener('input', () => setTechNote(ex.name, ta.value)); ta && ta.addEventListener('change', () => render());
 }

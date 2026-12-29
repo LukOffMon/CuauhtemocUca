@@ -82,7 +82,7 @@ test('cadenas: orden de mejor a peor, cubre la biblioteca y respeta los estudios
   assert.ok(pos('pantorrillas', 'Elevación de talones de pie') < pos('pantorrillas', 'Elevación de talones sentado'));
   assert.equal(E.chain('triceps')[0].n, 'Extensión de tríceps sobre la cabeza (cable)');
 });
-test('figuras, gráficas y plan: todo ejercicio tiene figura, toda fuente existe, 34 pasos', () => {
+test('patrones, gráficas y plan: todo ejercicio tiene patrón, toda fuente existe, 34 pasos', () => {
   const F = globalThis.SBLFigures;
   for(const e of E.LIB) assert.ok(F.PATTERNS.includes(F.patternOf(e.n, e.m)), e.n);
   const ids = new Set(Object.keys(S.SOURCES));
@@ -117,22 +117,10 @@ test('450 ideas: 225 por producto, sin repetidas', async () => {
   if(!S.IDEAS) require('../ideas.js');
   for(const k of ['sbl', 'astra']){ const l = S.IDEAS[k]; assert.equal(l.length, 225, k); assert.equal(new Set(l.map(x => x.t)).size, 225, k); assert.ok(l.every(x => x.area && x.t)); }
 });
-test('figuras: asignación explícita y ángulos articulares dentro de rangos anatómicos', () => {
-  const F = globalThis.SBLFigures, Ph = globalThis.SBLPhotos, {P, solve} = F._test;
-  const visibles = E.LIB.filter(e => !Ph.photoOf(e.n) && !F.hidden(e.n));
-  /* todo ejercicio sin foto tiene un dibujo revisado a mano o se oculta */
-  for(const e of E.LIB.filter(e => !Ph.photoOf(e.n))) assert.ok(F.MAP.includes(e.n) || F.hidden(e.n), `sin asignación revisada: ${e.n}`);
-  const N = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; }, dir = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
-  const LIM = {codo: [-8, 150], rodilla: [-5, 150], cadera: [-30, 135], hombro: [-60, 200], tobillo: [-40, 60]};
-  for(const k of new Set(visibles.map(e => F.patternOf(e.n, e.m)))){
-    const [view, A, B] = P[k]; if(view !== 'side') continue;
-    for(const p of [A, B]){
-      const J = solve(p), T = dir(J.hip, J.sh); let hombro = N(T + 180 - dir(J.shoulder, J.elbow)); if(hombro < -60) hombro += 360;
-      const a = {codo: N(dir(J.shoulder, J.elbow) - dir(J.elbow, J.wrist)), rodilla: N(dir(J.knee, J.ankle) - dir(J.hip, J.knee)), cadera: N(T + 180 - dir(J.hip, J.knee)), hombro, tobillo: N(dir(J.ankle, J.toe) - (dir(J.knee, J.ankle) - 90))};
-      if((p.ra ?? 1) < .8){ a.codo = 0; a.hombro = 90; }
-      for(const [j, [lo, hi]] of Object.entries(LIM)) assert.ok(a[j] >= lo && a[j] <= hi, `${k}: ${j} ${Math.round(a[j])}°`);
-    }
-  }
+test('la ejecución se enseña con video: todo ejercicio tiene uno y ya no hay dibujos', () => {
+  require('../tiktok.js'); const T = globalThis.SBLTikTok, F = globalThis.SBLFigures;
+  for(const e of E.LIB) assert.match(T.videoHTML(e.n, 'cover'), /class="ttk cover".*data-ttk-play="\d+"/, e.n);
+  assert.deepEqual(Object.keys(F).sort(), ['PATTERNS', 'curveSVG', 'patternOf']);
 });
 test('videos de TikTok: cada ejercicio existe en la biblioteca y el enlace es válido', () => {
   require('../tiktok.js'); require('../photos.js');
@@ -185,9 +173,9 @@ test('generador v2: escuelas sin ejercicios repetidos, prioridad primero y princ
   assert.ok(E.generate({school: 'natcomp', days: 4}).days[0].ex.some(e => e.m === 'serrato'));
 });
 
-test('fase 1: tu gimnasio, molestias, balance de volumen, imagen y video en todo lo que usa el generador', () => {
-  require('../figures.js'); require('../photos.js'); require('../tiktok.js');
-  const F = globalThis.SBLFigures, P = globalThis.SBLPhotos, T = globalThis.SBLTikTok;
+test('fase 1: tu gimnasio, molestias, balance de volumen y video en todo lo que usa el generador', () => {
+  require('../tiktok.js');
+  const T = globalThis.SBLTikTok;
   assert.equal(E.LIB.filter(e => !T.videoOf(e.n)).length, 0, 'todos los ejercicios con video');
   for(const school of Object.keys(E.SCHOOLS)) for(const days of [3, 4, 5]) for(const level of [1, 2, 3]){
     const g = E.generate({school, days, level, gear: 'ckq', pain: 'hl'});
@@ -196,7 +184,6 @@ test('fase 1: tu gimnasio, molestias, balance de volumen, imagen y video en todo
       for(const z of 'hl') assert.ok(!E.PAIN[z].re.test(e.n) || !E.LIB.some(x => x.m === e.m && !E.PAIN[z].re.test(x.n)), `${school}: ${e.n} carga ${E.PAIN[z].name}`);
     }
     const gym = E.generate({school, days, level});
-    for(const d of gym.days) for(const e of d.ex) assert.ok(!(F.hidden(e.n) && !P.photoOf(e.n)), `${school}: ${e.n} sin imagen fiable`);
     const w = {}; gym.days.forEach(d => d.ex.forEach(e => { w[e.m] = (w[e.m] || 0) + e.sets; e.h.forEach(h => w[h] = (w[h] || 0) + e.sets * .5); }));
     for(const m in w){ const v = gym.ind.vol[m]; if(v) assert.ok(w[m] <= v.max * (gym.school.vol || 1) + 1, `${school} ${days}d: ${m} ${w[m]} > máximo ${v.max}`); }
   }

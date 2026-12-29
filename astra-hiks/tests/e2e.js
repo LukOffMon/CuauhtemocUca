@@ -84,17 +84,17 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('caché idéntica a sin caché', r5[0]);
   check('Bitácora con 1 año en < 1 s (sin limitar CPU)', r5[1] < 1000, `${Math.round(r5[1])} ms`);
 
-  // 6. "Ver ejecución" dibuja la figura animada de AstraTree
+  // 6. "Ver ejecución" muestra el video de TikTok, sin dibujos ni fotos
   const r6 = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); render(); const ex = activeS().exercises[0]; showExec(ex.id); await new Promise(r => setTimeout(r, 400));
-    const box = document.querySelector('.figbox'); const out = [!!box?.querySelector('svg line, svg path'), box?.dataset.fig]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
-  check('ver ejecución con figura', r6[0], r6[1]);
-  // 7. Kelsos: la foto vieja (otra variante) se quitó; queda la figura y el video de TikTok, que solo carga al tocarlo
+    const out = [!!document.querySelector('.ttk.cover [data-ttk-play], a[href*="tiktok.com/search"]'), document.querySelectorAll('.figbox,.photos').length]; closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
+  check('ver ejecución con video', r6[0] && r6[1] === 0, r6.join(' / '));
+  // 7. Kelsos: el video de TikTok solo carga al tocarlo
   const r7 = await p.evaluate(async () => { newSession(db.routines[0], true); const ex = activeS().exercises.find(e => e.name === 'Kelsos'); showExec(ex.id); await new Promise(r => setTimeout(r, 300));
     const btn = [...document.querySelectorAll('[data-ttk-play]')].pop(), before = document.querySelectorAll('iframe.ttk-frame').length;
-    const out = [!!document.querySelector('.figbox'), !document.querySelector('img[src*="Middle_Back_Shrug"]'), !!btn, before];
+    const out = [!!btn, before];
     btn && btn.click(); await new Promise(r => setTimeout(r, 100)); const fr = document.querySelector('iframe.ttk-frame'); out.push(fr ? fr.getAttribute('src') : '');
     closeSheets(); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); return out; });
-  check('Kelsos: figura, sin foto equivocada y video al tocar', r7[0] && r7[1] && r7[2] && r7[3] === 0 && /^https:\/\/www\.tiktok\.com\/player\/v1\/\d+/.test(r7[4]), r7.join(' / '));
+  check('Kelsos: video al tocar', r7[0] && r7[1] === 0 && /^https:\/\/www\.tiktok\.com\/player\/v1\/\d+/.test(r7[2]), r7.join(' / '));
 
   // 7b. apodos llegan a su ejercicio reconocido (Kelsos → Kelso shrug) con recomendación; músculos sin series en 7 días
   const r7b = await p.evaluate(async () => { closeSheets(); newSession(db.routines[0], true); const s = activeS(); s.date = today(); s.exercises = s.exercises.filter(e => e.name === 'Kelsos'); s.exercises[0].sets = [{w: '60', u: 'kg', reps: '10'}]; saveNow();
@@ -345,6 +345,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const e = activeS().exercises[0]; document.querySelector(`[data-act="set-ok"][data-ex="${e.id}"][data-i="0"]`).click(); await wait(); m(); const a = document.querySelector('.livebar'); o.push(a.scrollWidth - a.clientWidth); showQuick(); await wait(); m(); document.querySelectorAll('.sheet-wrap').forEach(x => x.remove()); return o; })); }
   check('4.0 sin desbordes a 320 y 390 px', r19.every(x => x <= 0), r19.join(' '));
   await p.evaluate(() => { document.querySelectorAll('.sheet-wrap').forEach(x => x.remove()); if(rest) stopRest(); db = normalize(JSON.parse(window.SNAP17)); saveNow(); ui.histTab = 'ses'; go('hoy'); });
+
+  // 20. rutina diseñada en AstraTree (?rt=): llega con sus días y sus superseries
+  const code = await p.evaluate(() => { const d = SBLE.toDays(SBLE.generate({days: 3, level: 1})).slice(0, 1); return SBLE.encode({name: 'Prueba', days: SBLE.edit(d, {type: 'ss', d: 0, e: 0})}); });
+  await p.goto(U + '?rt=' + encodeURIComponent(code)); await p.waitForTimeout(2600);
+  const r20 = await p.evaluate(() => { const r = db.routines.filter(x => x.sbl === 'propia'); return [r.length, r[0]?.exercises.length > 2, r[0]?.exercises.filter(e => e.ss).length, location.search]; });
+  check('importa la rutina diseñada con superseries', r20[0] === 1 && r20[1] && r20[2] === 2 && r20[3] === '', r20.join(' / '));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

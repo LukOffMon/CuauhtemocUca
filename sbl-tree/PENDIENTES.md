@@ -28,24 +28,8 @@
 
 ## 2. Imágenes
 
-### 2.1 Redibujar las 15 figuras sin imagen fiable (`sbl-tree/figures.js`)
-- Copenhagen plank
-- Rotación con cable
-- JM press en máquina
-- Y-raise boca abajo
-- Powell raise (sale en 10 rutinas en casa)
-- Dragon flag
-- Pronación y supinación con martillo
-- Deslizamiento en pared protraído (sale en 4 rutinas en casa)
-- Supinación en polea
-- Extensión de dedos con banda
-- Desviación cubital
-- Desviación radial
-- Giro en máquina (oblicuos)
-- Flexión lateral de cuello
-- Rotación isométrica de cuello
-
-Mientras tanto, el generador las evita cuando hay otra opción. En gimnasio no sale ninguna; en casa salen Powell raise y el deslizamiento en pared, porque no hay alternativa con imagen.
+### 2.1 ✓ Sin dibujos (29 dic 2026)
+- La ejecución se enseña solo con videos de TikTok. Se quitaron las figuras de AstraTree y Astra.
 
 ## 3. Videos para aprender
 
@@ -56,10 +40,10 @@ Mientras tanto, el generador las evita cuando hay otra opción. En gimnasio no s
 ## 4. Rutinas
 
 - **Volumen:** en 280 rutinas de prueba queda 1 caso sobre el máximo semanal, la espalda media en la escuela Torso/Pierna pesado, por el trabajo indirecto de los compuestos.
-- **Superseries en Astra:** hoy se marcan en AstraTree (A1/A2), pero Astra no las agrupa en la sesión ni tiene un descanso compartido.
+- ✓ **Superseries en Astra:** se agrupan, comparten descanso y se conservan al importar una rutina diseñada.
 - **Rutina viva:**
   - umbrales ajustables (hoy: estancado = 3 sesiones sin mejorar el 1RM estimado; descarga si se estanca la mitad);
-  - usar también el RIR registrado, no solo el 1RM.
+  - ✓ el RIR registrado ya cuenta en la fuerza estimada.
 
 ## 5. Ejercicios: datos finos
 

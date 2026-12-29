@@ -205,7 +205,6 @@ const PAIN = {
   r: {name: 'Rodilla', re: /sissy|reverse nordic|cosaca|zancada|b[uú]lgara|step-up|step-down|somersault|talones elevados|d[eé]ficit/i},
   l: {name: 'Espalda baja', re: /peso muerto|buenos d[ií]as|remo con barra|pendlay|yates|sentadilla con barra|cosaca|remo kroc|meadows|hiperextensi[oó]n/i},
 };
-const hiddenOf = e => { const R = typeof window !== 'undefined' ? window : globalThis; return !!(R.SBLFigures && R.SBLFigures.hidden && R.SBLFigures.hidden(e.n) && !(R.SBLPhotos && R.SBLPhotos.photoOf && R.SBLPhotos.photoOf(e.n))); };
 const LIB_ALL = LIB; /* pick usa una vista filtrada (sin los no disponibles) con el mismo nombre */
 function pick(m, t, p, used, idx, today){
   const av = avoidSet(p), LIB = av.size && LIB_ALL.some(e => e.m === m && !av.has(nk(e.n))) ? LIB_ALL.filter(e => !av.has(nk(e.n))) : LIB_ALL;
@@ -223,7 +222,7 @@ function pick(m, t, p, used, idx, today){
   /* gimnasio: máquinas y poleas primero. Con prefer 'libre' se respeta el peso libre.
      Intermedios y avanzados: los ejercicios especializados suben un poco; el principiante evita los de técnica alta;
      los ejercicios sin imagen fiable bajan para que la rutina se pueda aprender viendo cada ejercicio. */
-  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0) + (hiddenOf(e) ? -40 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
+  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
     let mach = pool.filter(isMachine);
     if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e) && okEq(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : lvl === 0 ? [] : all; }
@@ -235,10 +234,8 @@ function pick(m, t, p, used, idx, today){
   const M = e => !machFirst || isMachine(e), steps = lvl >= 2 ? [M, () => true] : lvl === 1 ? [e => M(e) && !e.x, M, () => true] : [e => M(e) && !e.x, e => !e.x, M, () => true];
   for(const ok of steps){ if(fresh.length) break; fresh = rank(LIB.filter(e => free(e) && ok(e))); }
   let e = (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
-  /* sin imagen fiable: si hay otro ejercicio del mismo músculo que se pueda ver, se usa ese */
-  if(hiddenOf(e)){ const alt = [x => M(x), () => true].map(ok => rank(LIB.filter(x => free(x) && !hiddenOf(x) && ok(x) && (lvl >= 1 || !x.x)))).find(l => l.length); if(alt) e = alt[0]; }
   /* dos ejercicios iguales en el mismo día (mismo patrón, función y curva) repiten el estímulo: se busca otro del mismo músculo que no baje mucho de puntaje */
-  if(today && today.some(x => redundant(x, e))){ const seen = LIB.some(x => x.m === m && !hiddenOf(x)), needM = LIB.some(x => free(x) && M(x)), ok1 = x => free(x) && (!needM || M(x)) && painOk(x) && (!seen || !hiddenOf(x)) && !today.some(y => redundant(y, x)) && score(x).score >= score(e).score - 20;
+  if(today && today.some(x => redundant(x, e))){ const needM = LIB.some(x => free(x) && M(x)), ok1 = x => free(x) && (!needM || M(x)) && painOk(x) && !today.some(y => redundant(y, x)) && score(x).score >= score(e).score - 20;
     for(const ok of steps){ const alt = rank(LIB.filter(x => ok1(x) && ok(x))).sort((a, b) => (b.t === t) - (a.t === t)); if(alt[0]) return alt[0]; } }
   return e;
 }
@@ -281,7 +278,7 @@ function replacement(name, opts = {}){
   /* si falta el ejercicio casi siempre falta su máquina: se evita la misma máquina específica y las variantes del mismo ejercicio (p. ej. «… a una pierna») */
   const base = L ? L.n : String(name), g0 = L ? gearOf(L) : '';
   const same = e => (g0 && 'phsefda'.includes(g0) && gearOf(e) === g0) || nk(e.n).includes(nk(base));
-  const rank = e => (pat && patternOf(e.n) === pat ? 120 : 0) + (t && e.t === t ? 100 : 0) + (gearOk(e) ? 40 : 0) + (isMachine(e) === mach ? 12 : 0) + (hiddenOf(e) ? -25 : 0)
+  const rank = e => (pat && patternOf(e.n) === pat ? 120 : 0) + (t && e.t === t ? 100 : 0) + (gearOk(e) ? 40 : 0) + (isMachine(e) === mach ? 12 : 0)
     + (L && L.h ? (e.h || []).filter(x => L.h.includes(x)).length * 4 : 0) + score(e).score / 10 - (same(e) ? 150 : 0);
   return pool.map(e => [e, rank(e)]).sort((a, b) => b[1] - a[1] || a[0].n.localeCompare(b[0].n, 'es'))[0][0];
 }
