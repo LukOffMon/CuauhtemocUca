@@ -6,7 +6,7 @@
 ## 1. Alta prioridad
 
 ### 1.1 Verificar los videos
-- **Qué:** nadie ha visto los videos uno por uno. Son 1,605 enlaces de 813 creadores (29 dic 2026), elegidos por título, descripción y autor: 982 de ejercicios (`tiktok.js`) y 629 de temas y colecciones (`temas-tiktok.js`), con algunos en ambas listas. Las 120 guías de YouTube (`youtube.js`) tampoco se vieron completas. De unos 75 de esos se revisó la portada y 5 se abrieron.
+- **Qué:** nadie ha visto los videos uno por uno. Son 2,125 enlaces de 1,000 creadores (29 dic 2026), elegidos por título, descripción y autor: más de 1,000 de ejercicios (`tiktok.js`) y 1,168 de temas y colecciones (`temas-tiktok.js`), con algunos en ambas listas. Las 120 guías de YouTube (`youtube.js`) tampoco se vieron completas. De unos 75 de esos se revisó la portada y 5 se abrieron.
 - **Cómo:** en AstraTree, sección **Revisar videos**, abre cada video y márcalo «Sí» o «No corresponde». Copia la lista de los que no corresponden y reemplázalos en `sbl-tree/tiktok.js`.
 - **Meta:** al menos 90 % verificados. Empezar por los 40 que más usa el generador, que la página muestra primero.
 - **Por qué no se hizo:** el oEmbed público de TikTok responde igual con un video inexistente, así que no sirve para comprobar enlaces. La revisión la tiene que hacer una persona.
@@ -14,12 +14,12 @@
 ### 1.1b Revisar los resúmenes de estudios
 - **Qué:** los 86 temas de `biblio.js` los escribió una IA, casi siempre a partir del abstract y no del texto completo. Falta que alguien con formación los revise, primero los de salud, embarazo y lesiones.
 
-### 1.2 ✓ Guías propias para los 193 ejercicios (29 dic 2026)
+### 1.2 ✓ Guías propias para los 216 ejercicios (29 dic 2026)
 - Ya no queda ninguno con la guía genérica de su patrón. Las escribió una IA a partir de la base: falta que un entrenador las revise.
 - **Prueba:** la de «fase 2» en `tests/engine.test.mjs` revisa que cada guía tenga todos sus campos.
 
 ### 1.2b Videos en español que faltan
-- Los 14 ejercicios nuevos solo tienen videos en inglés u otros idiomas. De los demás, 57 no tienen video en español y dos tienen un solo video: jalón unilateral con cuff y curl inclinado en polea.
+- Los 37 ejercicios más nuevos casi solo tienen videos en inglés u otros idiomas. De los demás, 57 no tienen video en español y dos tienen un solo video: jalón unilateral con cuff y curl inclinado en polea.
 
 ### 1.3 Probar en un teléfono real
 - **Rutina viva:** registrar 2–3 semanas en Astra y revisar «Tu siguiente bloque según Astra» con datos reales. Astra y AstraTree deben abrirse en el mismo navegador.
@@ -97,3 +97,50 @@ Mientras tanto, el generador las evita cuando hay otra opción. En gimnasio no s
 - **Lista de ideas:** van 115 de 450 hechas (`sbl-tree/ideas.js`, sección «450 ideas»).
 - **Carpetas `playlist-mp3/.claude/` y `playlist-mp3/CuauhtemocUca/`** sin subir. Parecen otra app («Mi Horario Escolar»). Decidir si van al repositorio.
 - **PR:** #29 incluye las fases 2, 3 y 4 (#27 y #28). Al fusionarlo se pueden cerrar #27 y #28.
+
+## 9. Novedades de la versión 3 (29 dic 2026)
+
+1. Editor de rutinas propias, sección «Diseña tu rutina».
+2. Nota de 0 a 100 que se recalcula con cada cambio.
+3. Sugerencias con su razón y los puntos que suman, para aplicar con un toque.
+4. Aplicar de una vez todos los cambios que mejoran la nota.
+5. Deshacer y rehacer hasta 60 cambios, también con Ctrl+Z.
+6. Volumen de cada músculo frente a tu rango personal.
+7. Anillos de crecimiento: un anillo por músculo que se cierra al llegar a tu volumen.
+8. Selector de ejercicios que pone primero los músculos con volumen bajo.
+9. Aviso cuando un ejercicio hace lo mismo que otro del día.
+10. Estado «Falta» para músculos sin trabajo directo ni indirecto suficiente.
+11. Equilibrio entre empuje y jalón, y entre ejercicios de rodilla y de cadera.
+12. Porcentaje de series que cargan el músculo estirado.
+13. Versión corta de cualquier día, de 20 a 60 minutos.
+14. Superseries a mano.
+15. Unión automática de músculos opuestos en superseries.
+16. Orden automático con los ejercicios pesados primero.
+17. Arrastrar ejercicios entre días, con las mismas acciones en un menú.
+18. Duplicar, mover, renombrar y quitar días.
+19. Copia de descarga con la mitad de series.
+20. Pegar una rutina en texto y convertirla.
+21. Partir de cualquiera de los repartos del motor.
+22. Varias rutinas guardadas.
+23. Compartir una rutina con un enlace, con vista previa antes de guardar.
+24. Llevar la rutina a Astra con un toque.
+25. Descargar .hiks, copiar como texto e imprimir la rutina propia.
+26. Comparación con la nota de tu rutina automática.
+27. Semana sugerida y tabla semana por semana para tu rutina.
+28. Barra lateral con todas las secciones en pantallas anchas.
+29. Rutina automática con su análisis al lado.
+30. Galería visual de ejercicios.
+31. Filtro por músculo de un toque y buscador siempre visible.
+32. Página propia por ejercicio, con anterior, siguiente y similares.
+33. Ficha con músculos, lugar, dificultad, cansancio y preparación a la vista.
+34. Video de cada ejercicio desde la rutina, sin salir de ella.
+35. Al volver atrás quedas donde estabas.
+36. Los cambios conservan el foco y los paneles abiertos.
+37. Las tarjetas fuera de pantalla no se dibujan hasta que hacen falta.
+38. Ctrl+K para buscar.
+39. Íconos, etiquetas y números con un solo estilo; títulos que ya no se enciman en el teléfono.
+40. Las rutinas propias se incluyen en tu cuenta.
+
+Además: 23 ejercicios nuevos con guía propia (216 en total) y 520 videos más de TikTok.
+
+**Límites:** la nota resume reglas del sitio y no predice crecimiento. El enlace compartido lleva la rutina completa dentro, así que cualquiera que lo tenga puede leerla.

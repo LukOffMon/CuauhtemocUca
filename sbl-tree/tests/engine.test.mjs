@@ -234,7 +234,7 @@ test('fase 3: superseries y minutos, rutina viva con historial de Astra y ajuste
   assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: -1}}), 'pecho') < sum(E.generate({level: 2, days: 4}), 'pecho'));
 });
 
-test('fase 4: guía para los 193, variantes, rutas, segundo video y datos finos', () => {
+test('fase 4: guía para los 216, variantes, rutas, segundo video y datos finos', () => {
   require('../tiktok.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo, T = globalThis.SBLTikTok;
   for(const e of E.LIB){ const g = GD.guideAny(e.n); assert.ok(g && g.set && g.up && g.down && g.feel && g.ok && g.look.length >= 2, 'sin guía: ' + e.n); const f = X.fine(e.n, e.m); assert.ok(f && ['baja', 'media', 'alta'].includes(f.fat), e.n); }
   assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');
