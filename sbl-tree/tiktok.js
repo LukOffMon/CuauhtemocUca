@@ -301,7 +301,9 @@ if(typeof document !== 'undefined'){
 .ttk-ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent,#f60);color:#fff;font-size:13px}
 .ttk-frame{width:100%;max-width:325px;aspect-ratio:9/16;border:0;border-radius:12px;background:#000}
 .ttk-link{font-size:12px;opacity:.75}
+.ttk.cover .ttk-play{flex-direction:column;justify-content:center;text-align:center;aspect-ratio:4/5;max-width:325px;border:0;border-radius:16px;color:#fff;background:linear-gradient(170deg,#1f6a49,#0c2219)}.ttk.cover .ttk-ico{width:64px;height:64px;font-size:22px;background:#fff;color:#12402c}.ttk.cover b{font-size:17px}.ttk.cover small{font-size:13px;opacity:.9}
 .ttk-more{font-size:13.5px;margin:4px 0}.ttk-more summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}.ttk-more ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}.ttk-more li{overflow-wrap:anywhere}
+@media (max-width:639px){.ttk.cover .ttk-play{aspect-ratio:1}}
 @media print{.ttk{display:none}}`;
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 }
