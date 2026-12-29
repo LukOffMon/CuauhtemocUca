@@ -40,6 +40,7 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - Récords personales en la retro y en el PDF; pestaña *Progreso* con la evolución de cada ejercicio.
 - En el celular, el PDF y los `.hiks` se abren en *Compartir* (Archivos, WhatsApp, Drive…). Borrar se puede deshacer.
 - Animación de entrada (nebulosa) solo al abrir la app.
+- **4.0 · coach**: carga de hoy, RIR por serie, mesociclo y descarga automáticos, check-in, minutos disponibles, regreso tras pausa, siguiente bloque, superseries, diagnóstico de estancamiento y «Por qué» con su estudio. La lógica son funciones puras en `sbl-tree/coach.js` (pruebas en `sbl-tree/tests/coach.test.mjs`); la lista completa está en [PROMPT-MAESTRO-4.md](astra-hiks/PROMPT-MAESTRO-4.md).
 - **3.20**: series una por una, descanso libre (general o por ejercicio, −15/+15 en vivo), 30 temas en 4 familias, vista previa al importar y un intercambio de archivos rehecho:
   - Se comparte como `.hiks.txt` / `.json.txt` (Android rechaza `.hiks` y `.json`), como **enlace** con los datos dentro (`#h=…`, no pasan por ningún servidor) o como texto. En Android la app instalada aparece en *Compartir* (`share_target` en el manifest, `recibir` en `sw.js`).
   - Formato: `_` es un dato por llenar (`8 x _ kg`) y las líneas `#@ {json}` llevan lo que no se ve (rutina ligada, energía, músculo); `#@todo` lleva peso corporal, medidas, notas, descansos y preferencias. Las versiones anteriores las ignoran.
@@ -133,7 +134,10 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - Secciones de *Claves de todo*, *Tablas maestras* y *Domina el entreno*; cada tema trae su clave, su resumen y su tabla.
 - Todo el contenido está en `sbl-tree/data.js`: cada afirmación lleva su nivel de evidencia (A fuerte · B moderada · C emergente · D teoría/comunidad) y sus fuentes en `SOURCES`. Para actualizar, edita el texto, agrega la fuente y sube `UPDATED`.
 - El generador de rutina exporta `.hiks` para importarlo en Astra Hik's como rutinas base.
-- Sección *Para IA*: descarga toda la base como `sbl-tree.json` y un prompt maestro para que una IA diseñe o revise rutinas con esas reglas.
+- Sección *Para IA*: descarga la base curada como `sbl-tree.json` (con protocolos, fórmulas y ejercicios con guía) y las instrucciones para que una IA responda como coach.
+- **Pregunta al coach** (`sbl-tree/ask.js`): busca en la base sin internet, cita sus fuentes, pone la seguridad primero y dice cuándo no sabe. No es un modelo de lenguaje; «Copiar para mi IA» arma la pregunta con los extractos necesarios.
+- **Ejecuciones en TikTok** (`sbl-tree/tiktok.js`): 734 enlaces de 348 creadores para los 179 ejercicios. Solo se guarda el enlace; el video se ve en TikTok.
+- **Nivel técnico** (`sbl-tree/expert.js`): fichas, protocolos «si pasa esto, haz esto» y fórmulas. Nivel F = anatomía, física o aritmética.
 - Calculadoras: 1RM, proteína y calorías. Búsqueda en todo el árbol.
 
 ## Grey~Spell

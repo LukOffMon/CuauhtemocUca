@@ -5,7 +5,7 @@
    Para actualizar: cambia el texto, agrega la fuente en SOURCES y sube UPDATED. */
 'use strict';
 window.SBL = (() => {
-const UPDATED = '2026-11-30';
+const UPDATED = '2026-12-28';
 const pm = q => 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(q);
 
 const LEVELS = {

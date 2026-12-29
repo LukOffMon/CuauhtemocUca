@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 22
       - name: Motor y datos de SBL~Tree
-        run: node --test sbl-tree/tests/engine.test.mjs
+        run: node --test sbl-tree/tests/engine.test.mjs sbl-tree/tests/coach.test.mjs sbl-tree/tests/ask.test.mjs
       - name: Motor de ArticFit
         run: node --test articfit/tests/engine.test.mjs
       - name: Intérprete de AnySign

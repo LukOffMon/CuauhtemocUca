@@ -454,7 +454,10 @@ function generate(profile){
    Devuelve por músculo: series hechas por semana frente al plan y su estado; ejercicios estancados con su reemplazo; si toca descarga. */
 const LB = 0.45359237;
 const numOf = v => parseFloat(String(v ?? '').replace(',', '.'));
-function e1rmOf(st){ const r = numOf(st.reps); if(!(r > 0)) return NaN; let w = numOf(st.w); if(st.u === 'lb') w *= LB; if(st.u === 'indf' || st.u === 'pl' || !(w > 0)) return r; return w * (1 + Math.min(r, 15) / 30); }
+/* fuerza estimada de una serie, sumando las reps en reserva si las anotaste. Las placas y el peso corporal tienen su propia escala:
+   solo se comparan con series de la misma clase (scaleOf) */
+const scaleOf = st => st.u === 'pl' ? 'pl' : st.u === 'indf' || !(numOf(st.w) > 0) ? 'indf' : 'kg';
+function e1rmOf(st){ const r = numOf(st.reps); if(!(r > 0)) return NaN; const k = scaleOf(st), rir = numOf(st.rir), w = k === 'indf' ? 1 : numOf(st.w) * (st.u === 'lb' ? LB : 1); return w * (1 + Math.min(r + (rir > 0 ? rir : 0), k === 'indf' ? 60 : 15) / 30); }
 function adapt(profile, sessions, today){
   const plan = generate(profile), day0 = today ? new Date(today) : new Date(), DAY = 864e5;
   const ds = s => new Date(String(s.date) + 'T12:00:00');
@@ -463,23 +466,26 @@ function adapt(profile, sessions, today){
   if(!recent.length){ out.notes.push('Todavía no hay sesiones terminadas en Astra en las últimas 4 semanas: entrena 2–3 semanas con el plan y vuelve.'); return out; }
   const span = Math.max(1, Math.min(4, Math.ceil(((day0 - ds(recent[0])) / DAY + 1) / 7))); out.weeks = span;
   /* series hechas por músculo (fraccionales) y mejor e1RM por ejercicio en cada sesión */
-  const done = {}, hist = {};
+  const done = {}, hist = {}, musOf = {};
   for(const s of recent) for(const ex of s.exercises || []){
-    const L = libOf(ex.name); if(!L) continue;
+    /* tus ejercicios con nombre propio también cuentan: por su músculo asignado o el que se deduce del nombre */
+    const L = libOf(ex.name), mus = L ? L.m : (MUSCLES[ex.m] ? ex.m : guessMuscle(ex.name)); if(!mus) continue;
     const valid = (ex.sets || []).filter(st => st && st.t !== 'c' && numOf(st.reps) > 0); if(!valid.length) continue;
-    done[L.m] = (done[L.m] || 0) + valid.length; L.h.forEach(h => done[h] = (done[h] || 0) + valid.length * .5);
-    const best = Math.max(...valid.map(e1rmOf).filter(x => !isNaN(x))); if(isFinite(best)) (hist[L.n] = hist[L.n] || []).push(best);
+    done[mus] = (done[mus] || 0) + valid.length; if(L) L.h.forEach(h => done[h] = (done[h] || 0) + valid.length * .5);
+    const key = L ? L.n : nk(ex.name); musOf[key] = mus;
+    if(s.dl) continue; /* la semana de descarga no cuenta como bajón */
+    const k = scaleOf(valid[valid.length - 1]), best = Math.max(...valid.filter(st => scaleOf(st) === k).map(e1rmOf).filter(x => !isNaN(x))); if(isFinite(best)) (hist[key] = hist[key] || []).push({k, best});
   }
   /* estado de cada ejercicio: sube, estancado (3+ sesiones sin mejorar) o baja */
   const exState = {};
-  for(const [n, v] of Object.entries(hist)){ if(v.length < 3){ exState[n] = 'pocos datos'; continue; }
+  for(const [n, all] of Object.entries(hist)){ const v = all.filter(x => x.k === all[all.length - 1].k).map(x => x.best); if(v.length < 3){ exState[n] = 'pocos datos'; continue; }
     const last3 = v.slice(-3), best = Math.max(...v.slice(0, -2));
     exState[n] = last3[2] > last3[0] * 1.01 && last3[2] >= best ? 'sube' : last3[2] < last3[0] * .95 ? 'baja' : 'estancado'; }
   /* series planeadas por músculo */
   const planned = plan.planned, used = new Set(plan.days.flatMap(d => d.ex.map(e => e.n)));
   for(const m of Object.keys(planned)){ const v = plan.ind.vol[m]; if(!v) continue;
     const perWeek = (done[m] || 0) / span, pl = planned[m];
-    const exs = Object.keys(exState).filter(n => libOf(n).m === m), st = exs.map(n => exState[n]);
+    const exs = Object.keys(exState).filter(n => musOf[n] === m), st = exs.map(n => exState[n]);
     const status = !exs.length ? 'sin datos' : st.includes('sube') ? 'progresa' : st.every(x => x === 'pocos datos') ? 'pocos datos' : st.includes('baja') ? 'baja' : 'estancado';
     let adj = 0, why = '';
     if(perWeek < pl * .6 && pl >= 3){ adj = -1; why = `Haces ~${Math.round(perWeek)} de ${Math.round(pl)} series por semana: el plan no cabe en tu semana real; baja 1 serie o revisa los minutos.`; }
@@ -532,8 +538,8 @@ const KEYS = [
   [/talon|pantorrill|gemelo|calf|s[oó]leo/i, 'pantorrillas'],
   [/abdom|crunch|plancha|plank|obl|tronco|ab wheel|elevaci[oó]n de piernas|rotaci[oó]n/i, 'abdomen'],
 ];
-function guessMuscle(name){ const lib = LIB.find(e => e.n.toLowerCase() === String(name).toLowerCase()); if(lib) return lib.m; for(const [re, m] of KEYS) if(re.test(name)) return m; return null; }
-function helpersOf(name){ const lib = LIB.find(e => e.n.toLowerCase() === String(name).toLowerCase()); return lib ? lib.h : []; }
+function guessMuscle(name){ const lib = libOf(name); if(lib) return lib.m; for(const [re, m] of KEYS) if(re.test(name)) return m; return null; }
+function helpersOf(name){ const lib = libOf(name); return lib ? lib.h : []; }
 function toHiks(plan, label){
   const L = ['#ASTRA-HIKS 1', "# Rutina generada con el motor SBL de AstraTree. Ajusta el peso de cada serie en la app.", ''];
   plan.days.forEach((d, i) => {
@@ -800,5 +806,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, avoidKey, PATTERNS, patternOf, version: '1.8'};
+root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, avoidKey, PATTERNS, patternOf, version: '1.9'};
 })(typeof window !== 'undefined' ? window : globalThis);
