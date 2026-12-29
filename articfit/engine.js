@@ -47,7 +47,7 @@ const TRAIN_MET = {suave: 3, moderado: 3.5, duro: 5};
 function trainKcal(minutes, p, intensity){ const met = TRAIN_MET[intensity || p.trainInt || 'moderado'] || 3.5; return R((met - 1) * (+p.kg || 70) * (+minutes || 0) / 60); }
 /* minutos de una sesión de Astra: fin − inicio; si no hay horas, 60 */
 function sessionMinutes(s){ const t = x => { const m = /^(\d{1,2}):(\d{2})/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : null; };
-  const a = t(s.start), b = t(s.end); if(a != null && b != null && b > a && b - a < 300) return b - a; return 60; }
+  const a = t(s.start), b = t(s.end); if(a == null || b == null) return 60; const d = (b - a + 1440) % 1440; /* puede terminar después de medianoche */ return d > 0 && d < 300 ? d : 60; }
 function astraOn(date, sessions){ return (sessions || []).filter(s => s && s.date === date && (s.finished || (s.exercises || []).length)); }
 /* gasto del día: BMR × factor + pasos (netos) + entrenamientos (netos); con «pasos» el factor es 1.2 y se suma lo medido */
 function dayBurn(p, date, ctx = {}){

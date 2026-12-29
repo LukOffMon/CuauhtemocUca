@@ -6,7 +6,7 @@
 ## 1. Alta prioridad
 
 ### 1.1 Verificar los videos
-- **Qué:** nadie ha visto los videos todavía. Los 179 principales y los 12 «error común» se eligieron por título y descripción.
+- **Qué:** nadie ha visto los videos uno por uno. Los 179 principales y las 555 ejecuciones extra (734 enlaces de 348 creadores, 28 dic 2026) se eligieron por título, descripción y autor.
 - **Cómo:** en SBL~Tree, sección **Revisar videos**, abre cada video y márcalo «Sí» o «No corresponde». Copia la lista de los que no corresponden y reemplázalos en `sbl-tree/tiktok.js`.
 - **Meta:** al menos 90 % verificados. Empezar por los 40 que más usa el generador, que la página muestra primero.
 - **Por qué no se hizo:** el oEmbed público de TikTok responde igual con un video inexistente, así que no sirve para comprobar enlaces. La revisión la tiene que hacer una persona.
@@ -75,7 +75,8 @@ Mientras tanto, el generador las evita cuando hay otra opción. En gimnasio no s
 
 ## 3. Videos para aprender
 
-- **Segundo video:** 28 de los 40 ejercicios más usados todavía tienen un solo video. Agregarlos en `MAP2` de `sbl-tree/tiktok.js`.
+- ✓ **Más ejecuciones (28 dic 2026):** varios videos de distintos creadores por ejercicio, en `MAP3` de `sbl-tree/tiktok.js`. Se eligieron por su descripción: falta que alguien los vea.
+- Siguen con un solo video: hiperextensión 45°, jalón unilateral con cuff, curl inclinado en polea, flexión lateral y rotación isométrica de cuello.
 - **Tercer tipo de video («variante»)** para los más usados (plan C3).
 
 ## 4. Rutinas

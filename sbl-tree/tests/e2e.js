@@ -153,7 +153,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 21. fase 4: guía de patrón, comparador de escuelas, «por qué», rutas para aprender y segundo video
   const r21 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-kelso-shrug'; await new Promise(r => setTimeout(r, 900));
     const k = document.querySelector('#ex-kelso-shrug'); const out = [/guía de su patrón/.test(k.querySelector('.learn summary')?.textContent || ''), /fatiga/.test(k.textContent)];
-    location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900)); out.push(/Otro video/.test(document.querySelector('#ex-jalon-al-pecho').textContent));
+    location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900)); out.push(/Más ejecuciones/.test(document.querySelector('#ex-jalon-al-pecho').textContent));
     location.hash = '#programa'; await new Promise(r => setTimeout(r, 900)); const lz = document.querySelector('[data-lazy="schools"]'); lz.open = true; await new Promise(r => setTimeout(r, 300)); out.push(document.querySelectorAll('.cmp-school tbody tr').length, document.querySelectorAll('.why a[href^="http"]').length);
     document.querySelector('[data-school-pick="antpost"]').click(); await new Promise(r => setTimeout(r, 400)); out.push(JSON.parse(localStorage.getItem('sbl-profile')).school);
     document.querySelector('[data-lazy="schools"]').open = true; await new Promise(r => setTimeout(r, 300));
@@ -174,6 +174,17 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
       if(v.querySelectorAll('h1').length !== 1) bad.push(s + ': ' + v.querySelectorAll('h1').length + ' h1'); if(document.documentElement.scrollWidth > innerWidth + 1) bad.push(s + ': desborde'); }
     return [secs.length, bad]; });
   check('todas las vistas: sin error, un h1 y sin desborde', r23[0] >= 30 && !r23[1].length, `${r23[0]} vistas · ${r23[1].join(', ')}`);
+
+  // 24. coach de preguntas, nivel técnico, modo técnico y archivo para IA
+  const r24 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, ask = async q => { location.hash = '#inicio'; await w(150); location.hash = '#coach'; await w(250); document.querySelector('#ask-q').value = q; document.querySelector('#ask-f').requestSubmit(); await w(150); return document.querySelector('#view').textContent; };
+    const a = await ask('me estanqué en press de banca'); out.link = document.querySelector('#view article a[href^="#tecnico/"]')?.getAttribute('href'); out.estanc = /sin mejorar/.test(a) && !!document.querySelector('#view .srcs a[href*="pubmed"]');
+    out.calc = /106\.7 kg/.test(await ask('80 kg x 8 rir 2')); out.urg = /no se resuelve con entrenamiento/.test(await ask('me dio dolor de pecho')); out.no = /No está en la base/.test(await ask('capital de Francia'));
+    out.xss = (await ask('<img src=x onerror=window.__x=1>'), !window.__x && !document.querySelector('#view img[src="x"]'));
+    location.hash = out.link; await w(400); out.card = !!document.querySelector(out.link.replace('#tecnico/', '#'));
+    document.querySelector('[data-tg="dolor"]').click(); out.filt = document.querySelectorAll('#view h2').length;
+    location.hash = '#tronco'; await w(300); document.querySelector('[data-act="tech"]').click(); out.open = [...document.querySelectorAll('#view details.tech')].every(d => d.open); out.deep = document.querySelectorAll('#view a[href^="#tecnico/"]').length; document.querySelector('[data-act="tech"]').click();
+    const k = SBLAsk.knowledge(); out.k = k.ejercicios.length === SBLEngine.LIB.length && k.ejercicios.every(e => e.guia) && Object.keys(k.consejos_del_coach).length > 5; return out; });
+  check('coach, nivel técnico y archivo para IA', r24.estanc && r24.calc && r24.urg && r24.no && r24.xss && r24.card && r24.filt === 1 && r24.open && r24.deep > 30 && r24.k, JSON.stringify(r24));
 
   // «No disponible en mi gym»: el plan cambia el ejercicio por otro del mismo músculo, se comparte con Astra y se deshace
   const rU = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 800));

@@ -65,3 +65,6 @@ test('recetas marcadas «no lo consigo» nunca salen en el plan', () => {
   const again = E.planWeek(T, {meals: 4, skip}, 3).flatMap(d => d.meals.map(m => m.recipe.id));
   for(const id of skip) assert.ok(!again.includes(id), id);
 });
+test('sesión de Astra que cruza la medianoche cuenta su duración real', () => {
+  assert.equal(E.sessionMinutes({start: '23:30', end: '00:45'}), 75); assert.equal(E.sessionMinutes({start: '18:00', end: '19:10'}), 70); assert.equal(E.sessionMinutes({start: '18:00', end: '17:00'}), 60); assert.equal(E.sessionMinutes({start: '18:00'}), 60);
+});

@@ -140,7 +140,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
 
   // 7h. aprendido compartido y segundo video en Ver ejecución
   const r7h = await p.evaluate(async () => { newSession(db.routines[0], true); const s = activeS(); const ex = s.exercises[0]; ex.name = 'Dominadas'; showExec(ex.id); await new Promise(r => setTimeout(r, 300));
-    const out = [!!document.querySelector('.sheet [data-learn]'), /Otro video/.test(document.querySelector('.sheet').textContent)];
+    const out = [!!document.querySelector('.sheet [data-learn]'), /Más ejecuciones/.test(document.querySelector('.sheet').textContent)];
     const c = document.querySelector('.sheet [data-learn]'); c.click(); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Dominadas']); c.click();
     closeSheets(); db.sessions = db.sessions.filter(x => x !== s); db.active = null; saveNow(); render(); return out; });
   check('aprendido compartido y segundo video en Ver ejecución', r7h.every(Boolean), r7h.join(' / '));
@@ -260,6 +260,91 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const i = document.querySelector(`[data-f="note"][data-ex="${ex.id}"]`); i.value = 'H9'; i.dispatchEvent(new Event('input', {bubbles: true})); out.push(/H9/.test(document.querySelector(`[data-sum="${ex.id}"]`).textContent));
     document.querySelector(`[data-act="ex-more"][data-ex="${ex.id}"]`).click(); out.push(!vis('.ex-links')); db.sessions = db.sessions.filter(x => x !== activeS()); db.active = null; saveNow(); go('hoy'); return out; });
   check('lo extra del ejercicio minimizado y se abre con un toque', r16.every(Boolean), r16.join(' / '));
+
+  // 17. las 10 súper mejoras de la 4.0
+  const names = o => { const bad = Object.entries(o).filter(([, v]) => v !== true); return [!bad.length, bad.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(' / ') || `${Object.keys(o).length} bien`]; };
+  const s17 = await p.evaluate(async () => {
+    const wait = (ms = 60) => new Promise(r => setTimeout(r, ms)), $q = q => document.querySelector(q), tap = async q => { const e = $q(q); if(!e) throw new Error('falta ' + q); e.click(); await wait(); }, ago = n => dstr(addDays(new Date(), -n)), out = {};
+    const clean = () => { closeSheets(); if(rest) stopRest(); db.sessions = []; db.active = null; db.routines = []; delete db.profile.sbl; delete db.deloadFrom; db.profile.askRir = true; db.restBy = {}; };
+    const ses = (d, exs, x = {}) => { const s = {id: uid(), title: 'P', date: ago(d), start: '10:00', end: '11:00', finished: true, note: '', exercises: exs.map(([name, sets]) => ({id: uid(), name, note: '', sets: sets.map(([reps, w, rir, u]) => ({reps: String(reps), w: String(w), u: u || 'kg', ...(rir != null ? {rir: String(rir)} : {})}))})), ...x}; db.sessions.push(s); return s; };
+    const rt = (exs, x = {}) => { const r = {id: uid(), name: 'P', note: '', ...x, exercises: exs.map(([name, n, note, y]) => ({id: uid(), name, note: note || '6–10 reps · RIR 1–2 · 2 min', n, sets: Array.from({length: n}, () => ({reps: '6', w: '', u: 'kg'})), ...y}))}; db.routines.push(r); return r; };
+    window.T17 = {wait, tap, ago, clean, ses, rt}; const snap = window.SNAP17 = JSON.stringify(db);
+    try{
+      // S1 carga exacta
+      clean(); let r = rt([['Press banca con barra', 3], ['Curl femoral sentado', 3]]); ses(3, [['Press banca con barra', [[10, 60, 1], [10, 60, 1], [10, 60, 1]]], ['Curl femoral sentado', [[8, 40], [7, 40], [7, 40]]]], {routineId: r.id});
+      let s = newSession(r, true); await wait(150); s = activeS(); let g = sugOf(s, s.exercises[0]); out.S1_carga = g.dir === 'sube' && g.w === 62.5 && g.reps === 6 && sugOf(s, s.exercises[1]).dir === 'reps' || g;
+      await tap('[data-act="sug-all"]'); out.S1_aplica = s.exercises[0].sets.every(x => x.w === '62.5' && x.reps === '6') && s.exercises[1].sets[0].w === '40' || s.exercises[0].sets;
+      // S2 RIR por serie
+      const A = s.exercises[0]; await tap(`[data-act="set-ok"][data-ex="${A.id}"][data-i="0"]`); out.S2_pregunta = document.querySelectorAll('.livebar [data-act="rir-set"]').length === 5; await tap('[data-act="rir-set"][data-v="2"]');
+      out.S2_guarda = A.sets[0].rir === '2' && !$q('.ask') && $q(`[data-exid="${A.id}"] .set-row .set-x`).textContent === 'R2'; await tap(`[data-act="rir"][data-ex="${A.id}"][data-i="0"]`); out.S2_celda = A.sets[0].rir === '3';
+      // S3 mesociclo y descarga automática; las series vuelven después
+      clean(); db.profile.sbl = {...sblProfile(), start: ago(42), meso: 6}; r = rt([['Press banca con barra', 4], ['Curl femoral sentado', 3]], {sbl: 'fb3'}); s = newSession(r, true); await wait(); s = activeS();
+      out.S3_descarga = s.dl === 1 && s.exercises.map(workN).join() === '2,2' || s.exercises.map(workN); s.finished = true; db.active = null; db.profile.sbl.start = ago(0); s.exercises.forEach(e => e.sets.forEach(x => { x.w = '50'; })); newSession(r, true); await wait(); out.S3_vuelven = !activeS().dl && activeS().exercises.map(workN).join() === '4,3' || activeS().exercises.map(workN);
+      // S4 check-in y S5 minutos
+      out.S4_visible = !!$q('details.ck'); $q('details.ck').open = true; await tap('[data-act="ck"][data-k="sleep"][data-v="0"]'); await tap('[data-act="ck"][data-k="sore"][data-v="0"]'); await tap('[data-act="ck"][data-k="pain"][data-v="h"]'); const nb = activeS().exercises.map(workN).join(); await tap('[data-act="ck-go"]');
+      s = activeS(); out.S4_ajusta = s.check.score < 40 && s.exercises.map(workN).join() === '3,2' && s.check.pain === 'h' || [nb, s.exercises.map(workN), s.check]; $q('.toast.undo button').click(); await wait(); out.S4_deshacer = activeS().exercises.map(workN).join() === nb && !activeS().check;
+      clean(); r = rt([['Sentadilla hack o péndulo', 4], ['Press banca con barra', 4], ['Jalón al pecho', 4], ['Curl femoral sentado', 4], ['Elevación lateral con cable', 4], ['Aducción en máquina', 4]]); newSession(r, true); await wait(); ui.ckOpen = true; render(); await tap('[data-act="ck"][data-k="min"][data-v="30"]'); await tap('[data-act="ck-go"]'); s = activeS();
+      out.S5_minutos = COACH.minutes(s.exercises.filter(e => !e.skip).map(e => ({sets: workN(e), t: typeOf(e)}))) <= 30 && r.exercises.every(e => e.n === 4) || s.exercises.map(e => [e.skip, workN(e)]);
+      // S6 regreso tras pausa
+      clean(); r = rt([['Press banca con barra', 3]]); ses(35, [['Press banca con barra', [[8, 100], [8, 100], [8, 100]]]], {routineId: r.id}); go('hoy'); out.S6_aviso = /35 días sin entrenar/.test($q('#app, main, body').textContent); newSession(r, true); await wait(); s = activeS(); g = sugOf(s, s.exercises[0]); out.S6_carga = g.dir === 'pausa' && g.w === 85 && workN(s.exercises[0]) === 2 || g;
+      // S7 rutina viva
+      clean(); db.profile.sbl = {...sblProfile(), start: ago(28), meso: 6}; r = rt([['Press banca con barra', 3], ['Curl femoral sentado', 3]], {sbl: 'fb3'}); for(let i = 0; i < 8; i++) ses(27 - i * 3, [['Press banca con barra', [[8, 60 + i * 2.5], [8, 60 + i * 2.5], [8, 60 + i * 2.5]]], ['Curl femoral sentado', [[8, 40], [8, 40], [8, 40]]]], {routineId: r.id});
+      const a = blockData(); out.S7_lee = a.sessions === 8 && a.muscles.some(m => m.m === 'pecho' && m.status === 'progresa') || a; const b4 = r.exercises.map(e => e.n); applyBlock({adj: {pecho: 1}, swaps: a.swaps, muscles: a.muscles}); r = db.routines[0]; out.S7_aplica = r.exercises[0].n === b4[0] + 1 && workN(r.exercises[0]) === b4[0] + 1 && db.profile.sbl.start === today() && db.profile.sbl.adj.pecho === 1 || r.exercises;
+      $q('.toast.undo button').click(); await wait(); out.S7_deshacer = db.routines[0].exercises[0].n === b4[0]; showBlock(); await wait(200); out.S7_hoja = /Siguiente bloque/.test($q('.sheet').textContent) && $q('.sheet').scrollWidth <= $q('.sheet').clientWidth + 1;
+      // S8 superseries
+      clean(); r = rt([['Curl con barra', 2], ['Extensión de tríceps con cuerda', 2], ['Jalón al pecho', 2]]); newSession(r, true); await wait(); s = activeS(); await tap(`[data-act="ss"][data-ex="${s.exercises[0].id}"]`); s = activeS(); out.S8_par = s.exercises.map(e => e.ss || '').join() === 'A1,A2,'; const [x1, x2] = s.exercises;
+      await tap(`[data-act="set-ok"][data-ex="${x1.id}"][data-i="0"]`); out.S8_sin_descanso = !rest && nextSet(s).ex === x2 || [!!rest, nextSet(s).ex.name]; await tap(`[data-act="set-ok"][data-ex="${x2.id}"][data-i="0"]`); out.S8_descanso = !!rest && nextSet(s).ex === x1 && nextSet(s).i === 1 || [!!rest, nextSet(s).ex.name];
+      const back = readImport(toHiks([{...s, finished: true}])).sessions[0]; out.S8_archivo = back.exercises.map(e => e.ss || '').join() === 'A1,A2,';
+      // S9 estancamiento con causa
+      clean(); for(const d of [16, 12, 8, 4]) ses(d, [['Press banca con barra', [[8, 60, 4], [8, 60, 4], [8, 60, 4]]]], {energy: 1}); const pl = plateauOf({id: '', date: '9999-12-31', start: ''}, 'Press banca con barra').map(c => c.k); out.S9_causa = pl.includes('recuperacion') && pl.includes('esfuerzo') || pl;
+      // S10 evidencia
+      for(const k of Object.keys(COACH.EVID)){ showEv(k); const t = $q('.sheet').textContent; if(!t.includes(COACH.EVID[k].t) || !/Evidencia/.test(t)) out['S10_' + k] = false; closeSheets(); await wait(10); document.querySelectorAll('.sheet-wrap').forEach(w => w.remove()); } go('hoy'); out.S10_dia = /Dato del día/.test(document.body.textContent);
+    }catch(e){ out.error = e.message; }
+    return out; });
+  check('4.0 · 10 súper mejoras', ...names(s17));
+
+  // 18. las 40 mejoras de la 4.0, una comprobación por cada una
+  const s18 = await p.evaluate(async () => {
+    const {wait, tap, ago, clean, ses, rt} = window.T17, $q = q => document.querySelector(q), txt = q => ($q(q) || {textContent: ''}).textContent, out = {}; document.querySelectorAll('.sheet-wrap').forEach(w => w.remove());
+    const PB = 'Press banca con barra', dl = deliver, blobs = []; let r, s, e;
+    try{
+      clean(); s = ses(2, [[PB, [[8, 60, 2], [8, 60], [7, 60, 0]]]]); const back = readImport(toHiks([s])).sessions[0]; deliver = (n, b) => blobs.push(b); exportCSV(); deliver = dl; const csv = await blobs[0].text();
+      out.m01 = back.exercises[0].sets.map(x => x.rir || '').join() === '2,,0' && /rir/.test(csv) && /1rm_kg/.test(csv) && /Pecho/i.test(csv) || [back.exercises[0].sets, csv.slice(0, 300)];
+      out.m02 = SBLE.helpersOf('Lat Pulldown').length > 0 && SBLE.helpersOf('Lat Pulldown').join() === SBLE.helpersOf(SBLE.libOf('Lat Pulldown').n).join() || [SBLE.helpersOf('Lat Pulldown')];
+      const est = (u, a, b) => SBLE.adapt({...sblProfile()}, [21, 17, 13, 9, 5, 1].map((d, i) => ({date: ago(d), finished: true, exercises: [{name: 'Matt Lats', m: 'dorsales', sets: [{reps: String(6 + (u === 'indf' ? i : 0)), w: u === 'indf' ? '' : String(a + i * b), u}, {reps: '6', w: u === 'indf' ? '' : String(a + i * b), u}]}]})), today()).muscles.find(m => m.m === 'dorsales');
+      out.m03 = est('pl', 5, 1).status === 'progresa' && est('indf').status === 'progresa' || [est('pl', 5, 1), est('indf')]; out.m04 = est('pl', 5, 1).done > 0;
+      clean(); r = rt([[PB, 4]]); ses(3, [[PB, [[8, 60], [8, 60]]]], {routineId: r.id}); newSession(r, true); await wait(); s = activeS(); e = s.exercises[0]; out.m05 = workN(e) === 4; await tap(`[data-act="add-set"][data-ex="${e.id}"]`); out.m05b = r.exercises[0].n === 5;
+      e.sets[0].reps = '10'; e.sets[1].reps = '5'; render(); await tap(`[data-act="set-ok"][data-ex="${e.id}"][data-i="0"]`); const base = restLeft(); await tap(`[data-act="set-ok"][data-ex="${e.id}"][data-i="1"]`); out.m06 = restLeft() - restFor(e) > 45 || [base, restLeft()];
+      out.m07 = !!$q('[data-act="tip-use"]') && ui.tip.w < 60; await tap('[data-act="tip-use"]'); out.m07b = +activeS().exercises[0].sets[2].w < 60 && activeS().exercises[0].sets[0].w === '60';
+      e = activeS().exercises[0]; const w0 = +e.sets[2].w; await tap(`[data-act="bump"][data-ex="${e.id}"]:last-of-type`).catch(() => {}); const ups = [...document.querySelectorAll('[data-act="bump"]')]; out.m08 = ups.length === 2 && +e.sets[2].w === w0 + 2.5 || [ups.length, w0, e.sets[2].w];
+      renderLivebar(); out.m09 = /fin ~\d\d:\d\d/.test(txt('.livebar')); out.m10 = COACH.warmup({reps: '6', w: '100', u: 'lb'}, 'c').length === 4 && COACH.warmup({reps: '12', w: '10', u: 'pl'}, 's').length === 1;
+      db.profile.barKg = 15; showPlates && (e.sets[0].w = '66', typeof showPlates); const pt = COACH.plates(66, 15, 'kg'); out.m11 = pt.list.join() === '25' && pt.rest === 1; db.profile.barKg = 20;
+      await tap(`[data-act="hurt"][data-ex="${e.id}"]`); out.m12 = activeS().exercises[0].hurt === 1; activeS().exercises[0].sets.forEach(x => { x.reps = '10'; }); { const c = activeS(); c.finished = true; db.active = null; newSession(r, true); await wait(); const q = sugOf(activeS(), activeS().exercises[0]); out.m12b = q.dir !== 'sube' && /te molestó/.test(document.body.textContent) || q; }
+      out.m13 = COACH.odd(60, {w: '132', u: 'kg'}).unit === 'lb'; { const f = $q('[data-f="w"]'); f.value = '132'; f.dispatchEvent(new Event('input', {bubbles: true})); f.dispatchEvent(new Event('change', {bubbles: true})); await wait(); out.m13b = /¿Eran lb\?/.test(txt('.toast')) || txt('.toast'); }
+      clean(); r = rt([[PB, 2], ['Curl femoral sentado', 2]]); ses(3, [[PB, [[10, 60], [10, 60]]], ['Curl femoral sentado', [[10, 40], [10, 40]]]], {routineId: r.id}); newSession(r, true); await wait(); await tap('[data-act="sug-all"]'); out.m14 = activeS().exercises.every(x => x.sg);
+      clean(); db.profile.sbl = {...sblProfile(), start: ago(0), meso: 6}; r = rt([[PB, 4]], {sbl: 'fb3'}); coachAct('deload-now', {dataset: {}}); newSession(r, true); await wait(); out.m15 = activeS().dl === 1 && workN(activeS().exercises[0]) === 2 && mesoNow() === null; coachAct('deload-end', {dataset: {}}); out.m15b = mesoNow().week === 1 && !freeDeload();
+      showMeso(); await wait(); await tap('.sheet [data-w="4"]'); out.m16 = mesoNow().week === 4; await wait(400);
+      clean(); const P = {...sblProfile(), school: 'minimal', ss: '1', warm: '1', days: 3, split: 'fb3'}; createSBL(P); await wait(300); const all = db.routines.flatMap(x => x.exercises); out.m17 = db.routines.every(x => /min de/i.test(x.note)) && all.every(x => x.n > 0) || db.routines.map(x => x.note); out.m20 = all.some(x => x.ss === 'A1') || 'sin pares'; document.querySelectorAll('.sheet-wrap').forEach(w => w.remove());
+      showSBL(); await wait(200); out.m18 = !!$q('.sheet [data-sbl-gear]') && /Escuela/.test(txt('.sheet')); await tap('.sheet [data-sbl-pain="h"]'); out.m19 = $q('.sheet [data-sbl-pain="h"]').getAttribute('aria-pressed') === 'true'; await tap('.sheet [data-sbl-gear]'); out.m18b = $q('.sheet [data-sbl-gear]').getAttribute('aria-pressed') === 'false'; document.querySelectorAll('.sheet-wrap').forEach(w => w.remove());
+      for(const [k, m, lim] of [['min', 'm21', 20], ['hotel', 'm22', 30]]){ clean(); quickSession(k); await wait(); const L = activeS().exercises, t = COACH.minutes(L.map(x => ({sets: workN(x), t: x.t}))); out[m] = L.length >= 3 && t <= lim && (k === 'min' || L.every(x => ['k', ''].includes(SBLE.gearOf(SBLE.libOf(x.name))))) || [L.map(x => x.name), t]; }
+      clean(); for(let i = 0; i < 12; i++) ses(i * 9, [[PB, [[3, 80 - i], [8, 70 - i], [12, 60 - i], [8, 70 - i]]], ['Curl femoral sentado', [[8, 40]]], ['Matt Lats', [[8, 5, null, 'pl']]]], {energy: i % 2 ? 5 : 1}); db.profile.sbl = {...sblProfile(), start: ago(3)};
+      go('hoy'); out.m23 = /Recuperación por músculo/.test(document.body.textContent); out.m25 = !!$q('.vrow.z-lo, .vrow.z-ok, .vrow.z-hi') && !!$q('.vrow .bar u') || (sblVolumeHTML ? 'sin zonas' : '');
+      ui.histTab = 'ex'; go('historial'); await wait(); const H = document.body.textContent; out.m24 = /Días\/sem/.test(H); out.m26 = /Equilibrio/.test(H); out.m37 = /Tu energía y tu rendimiento/.test(H);
+      out.m27 = !!$q('[data-act="prog-m"][data-v="pecho"]') && (await tap('[data-act="prog-m"][data-v="pecho"]'), ![...document.querySelectorAll('.hist b, .hist .t')].some(x => /Curl femoral/.test(x.textContent))); ui.pm = '';
+      db.body = [20, 14, 8, 2].map((d, i) => ({date: ago(d), kg: 80 - i})); showExDetail(norm(PB)); await wait(200); const D = txt('.sheet'); out.m28 = /Récords por repeticiones/.test(D); out.m29 = /Qué peso usar/.test(D); out.m30 = /Contra hace 3 meses/.test(D); out.m32 = /Fuerza relativa/.test(D);
+      $q('#goal-v').value = '120'; await tap('[data-act="goal-save"]'); await wait(400); out.m31 = db.goals[norm(PB)] === 120 && /Vas al \d+ %/.test(txt('.sheet')) || txt('.sheet').slice(0, 200); document.querySelectorAll('.sheet-wrap').forEach(w => w.remove());
+      go('ajustes'); out.m33 = /Tendencia:/.test(document.body.textContent) && /Bajas rápido/.test(document.body.textContent); go('calendario'); out.m34 = /Resumen de /.test(document.body.textContent); s = sorted().pop(); out.m35 = /Series que cuentan/.test(closingHTML(s)); s.exercises[0].note = '6–8 reps'; out.m36 = /Para la próxima vez/.test(closingHTML(s));
+      go('sesion', s.id); await wait(); db.mus = {}; newSession({title: 'x', exercises: [{name: 'Zzz raro', note: '', sets: [{reps: '8', w: '10', u: 'kg'}]}]}); await wait(); const sel = $q('[data-mus]'); sel.value = 'biceps'; sel.dispatchEvent(new Event('change', {bubbles: true})); out.m38 = muscleOf('Zzz raro') === 'biceps';
+      clean(); ses(5, [['Lat Pulldown', [[8, 40]]]]); ses(3, [[SBLE.libOf('Lat Pulldown').n, [[8, 42]]]]); ses(2, []); go('ajustes'); await wait(); out.m39a = dupNames().length === 1; await tap('[data-act="tidy-empty"]'); out.m40 = db.sessions.length === 2 && db.trash.some(x => x.kind === 's'); await tap('[data-act="tidy-dup"]'); await wait(200); const ok = $q('.sheet [data-go="ok"]'); if(ok){ ok.click(); await wait(400); } out.m39 = dupNames().length === 0;
+    }catch(e){ out.error = e.message + ' ' + (e.stack || '').split('\n')[1]; }
+    deliver = dl; return out; });
+  check('4.0 · 40 mejoras', ...names(s18));
+  // 19. sin desbordes con todo lo nuevo a la vista, y todo vuelve a como estaba
+  const r19 = []; for(const w of [320, 390]){ await p.setViewportSize({width: w, height: 780}); r19.push(...await p.evaluate(async () => { const {wait, clean, ses, rt} = window.T17, o = [], m = () => o.push(document.documentElement.scrollWidth - innerWidth); document.querySelectorAll('.sheet-wrap').forEach(x => x.remove()); clean();
+    const r = rt([['Press inclinado con mancuernas en banco a 30 grados', 4], ['Curl femoral sentado', 3]]); for(let i = 0; i < 9; i++) ses(1 + i * 4, r.exercises.map(e => [e.name, [[8, 60 + i, 2], [8, 60, 1], [8, 60, 3]]]), {routineId: r.id, energy: i % 2 ? 5 : 1}); go('hoy'); m(); ui.histTab = 'ex'; go('historial'); m(); go('calendario'); m(); newSession(r, true); await wait(); ui.ckOpen = true; activeS().exercises.forEach(e => ui.more.add(e.id)); render(); m();
+    const e = activeS().exercises[0]; document.querySelector(`[data-act="set-ok"][data-ex="${e.id}"][data-i="0"]`).click(); await wait(); m(); const a = document.querySelector('.livebar'); o.push(a.scrollWidth - a.clientWidth); showQuick(); await wait(); m(); document.querySelectorAll('.sheet-wrap').forEach(x => x.remove()); return o; })); }
+  check('4.0 sin desbordes a 320 y 390 px', r19.every(x => x <= 0), r19.join(' '));
+  await p.evaluate(() => { document.querySelectorAll('.sheet-wrap').forEach(x => x.remove()); if(rest) stopRest(); db = normalize(JSON.parse(window.SNAP17)); saveNow(); ui.histTab = 'ses'; go('hoy'); });
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

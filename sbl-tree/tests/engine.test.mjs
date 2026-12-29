@@ -240,7 +240,7 @@ test('fase 4: guía para los 179, variantes, rutas, segundo video y datos finos'
   assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');
   for(const e of E.LIB){ const v = GD.variants(e.n); for(const x of [v.easy, v.hard].concat(v.pain.map(p => p[1]))) if(x) assert.equal(x.m, e.m, e.n + ' → ' + x.n); }
   for(const r of GD.ROUTES){ assert.equal(r.ex.length, 12); for(const n of r.ex) assert.equal((E.libOf(n) || {}).n, n, 'ruta con nombre inexistente: ' + n); }
-  assert.equal(T.videosOf('Jalón al pecho').length, 2); assert.match(T.extraHTML('Dominadas'), /Otro video/);
+  assert.ok(T.videosOf('Jalón al pecho').length >= 2); { const all = E.LIB.flatMap(e => T.videosOf(e.n)); assert.ok(all.length >= 600, 'ejecuciones: ' + all.length); assert.ok(all.every(v => /^\d{19}$/.test(v.id) && /^[\w.]+$/.test(v.user))); } assert.match(T.extraHTML('Dominadas'), /Más ejecuciones/);
   assert.equal(X.fine('Sentadilla con barra').fat, 'alta'); assert.equal(X.fine('Curl femoral sentado').fat, 'baja');
 });
 test('fase 5: rutinas siempre completas y filtros técnicos con efecto', () => {
@@ -286,4 +286,8 @@ test('no disponible: generate, template y adapt nunca lo usan; replaceUnavailabl
   // un cambio elegido a mano hacia un ejercicio no disponible se ignora
   const g0 = E.generate({days: 4, split: 'ul4'}), alt = E.alternatives(g0.days[0].ex[0].n)[0].n;
   assert.notEqual(E.generate({days: 4, split: 'ul4', swaps: {'0-0': alt}, avoid: [alt]}).days[0].ex[0].n, alt);
+});
+test('la rutina viva también mide la fuerza de ejercicios con nombre propio (placas y peso corporal)', () => {
+  const run = u => E.adapt({}, [1, 5, 9, 13, 17, 21].map((d, i) => ({date: `2026-12-${String(d).padStart(2, '0')}`, exercises: [{name: 'Mi jalón raro', m: 'dorsales', sets: [{reps: String(u === 'indf' ? 6 + i : 8), w: u === 'indf' ? '' : String(5 + i), u}]}]})), '2026-12-22').muscles.find(m => m.m === 'dorsales').status;
+  assert.equal(run('pl'), 'progresa'); assert.equal(run('indf'), 'progresa');
 });

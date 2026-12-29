@@ -20,14 +20,14 @@
 :root{
   --bg:#0b1410; --surface:#111d17; --surface-2:#17271f; --line:#24382d; --fg:#ecf3ee; --muted:#9db3a5;
   --leaf:#67d18d; --leaf-2:#a6e8bd; --bark:#c9a86a; --fruit:#ff8a65; --ink:#06170d;
-  --A:#67d18d; --B:#8fb8ff; --C:#f2c14e; --D:#c59cff;
+  --A:#67d18d; --B:#8fb8ff; --C:#f2c14e; --D:#c59cff; --F:#7fd6d6;
   --r:14px; color-scheme:dark;
   --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f8f4;--surface:#ffffff;--surface-2:#eef4ee;--line:#d6e2d8;--fg:#13221a;--muted:#55695c;
-  --leaf:#17773f;--leaf-2:#145f33;--bark:#7a5c22;--fruit:#b8441f;--ink:#ffffff;--A:#17773f;--B:#2f63c4;--C:#86600a;--D:#7a4bc4;color-scheme:light}}
+  --leaf:#17773f;--leaf-2:#145f33;--bark:#7a5c22;--fruit:#b8441f;--ink:#ffffff;--A:#17773f;--B:#2f63c4;--C:#86600a;--D:#7a4bc4;--F:#0f6f73;color-scheme:light}}
 :root[data-theme="light"]{--bg:#f5f8f4;--surface:#ffffff;--surface-2:#eef4ee;--line:#d6e2d8;--fg:#13221a;--muted:#55695c;
-  --leaf:#17773f;--leaf-2:#145f33;--bark:#7a5c22;--fruit:#b8441f;--ink:#ffffff;--A:#17773f;--B:#2f63c4;--C:#86600a;--D:#7a4bc4;color-scheme:light}
+  --leaf:#17773f;--leaf-2:#145f33;--bark:#7a5c22;--fruit:#b8441f;--ink:#ffffff;--A:#17773f;--B:#2f63c4;--C:#86600a;--D:#7a4bc4;--F:#0f6f73;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -70,7 +70,10 @@ p{margin:0}
 
 /* nivel de evidencia */
 .ev{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:3px 9px;border:1px solid currentColor;white-space:nowrap;flex:none}
-.ev.A{color:var(--A)} .ev.B{color:var(--B)} .ev.C{color:var(--C)} .ev.D{color:var(--D)}
+.ev.A{color:var(--A)} .ev.B{color:var(--B)} .ev.C{color:var(--C)} .ev.D{color:var(--D)} .ev.F{color:var(--F)}
+.ask{display:flex;gap:8px;flex-wrap:wrap} .ask .inp{flex:1 1 220px;min-width:0}
+.urgent{border-color:var(--fruit)}
+.fx{font-family:var(--mono);font-size:14px;background:var(--surface-2);border-radius:10px;padding:10px;overflow-wrap:anywhere}
 .rec{font-weight:650;font-size:16.5px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}
 .nums div{background:var(--surface-2);border-radius:10px;padding:8px 10px;min-width:0}
@@ -278,17 +281,20 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 <main class="wrap" id="view" tabindex="-1" aria-live="polite"></main>
 <footer class="wrap" id="foot"></footer>
 
-<script src="data.js?v=9"></script>
-<script src="engine.js?v=12"></script>
+<script src="data.js?v=10"></script>
+<script src="engine.js?v=13"></script>
 <script src="visual.js?v=2"></script>
 <script src="figures.js?v=5"></script>
 <script src="photos.js?v=2"></script>
-<script src="tiktok.js?v=3"></script>
+<script src="tiktok.js?v=4"></script>
 <script src="creators.js?v=1"></script>
-<script src="studies.js?v=1"></script>
+<script src="studies.js?v=2"></script>
+<script src="expert.js?v=1"></script>
 <script src="guides.js?v=3"></script>
 <script src="exinfo.js?v=5"></script>
-<script src="ideas.js?v=4"></script>
+<script src="ideas.js?v=5"></script>
+<script src="coach.js?v=1"></script>
+<script src="ask.js?v=1"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -303,13 +309,13 @@ async function copy(text, label){ try{ await navigator.clipboard.writeText(text)
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
 const SECTIONS = [
-  ['inicio', 'Inicio'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
+  ['inicio', 'Inicio'], ['coach', 'Pregunta al coach'], ['tecnico', 'Nivel técnico'], ['recientes', 'Lo más reciente'], ['claves', 'Claves de todo'], ['tablas', 'Tablas maestras'], ['domina', 'Domina el entreno'], ['raiz', 'Raíz · principios'], ['fisiologia', 'Fisiología'], ['tronco', 'Tronco · variables'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'],
   ['fuerza', 'Fuerza'], ['musculos', 'Ramas · músculos'], ['funciones', 'Mapa de funciones'], ['glosario', 'Hojas · glosario'], ['mitos', 'Mitos'],
   ['programa', 'Frutos · tu rutina'], ['plan-maestro', 'Plan maestro'], ['pendientes', 'Pendientes'], ['evaluador', 'Evalúa una rutina'], ['biblioteca', 'Ejercicios'], ['cadenas', 'Cadenas · mejor a peor'], ['comparar', 'Comparar ejercicios'], ['graficas', 'Gráficas'], ['plan', 'Plan 34 pasos'], ['ideas', '450 ideas'], ['calculadoras', 'Calculadoras'], ['aprende', 'Aprende'], ['quiz', 'Quiz'], ['favoritos', 'Favoritos'], ['enlaces', 'Enlaces: estudios y videos'], ['revisar-videos', 'Revisar videos'], ['aprender', 'Rutas para aprender'], ['creadores', 'Creadores SBL · homenaje'], ['comunidad', 'Comunidad SBL'], ['ia', 'Para IA'], ['fuentes', 'Fuentes'], ['ruta', 'Hoja de ruta'], ['analisis', 'Análisis técnico'],
 ];
 const evBadge = l => `<span class="ev ${l}" title="${esc(S.LEVELS[l].desc)}">${l} · ${S.LEVELS[l].name}</span>`;
 const srcLinks = ids => ids && ids.length ? `<div class="srcs">${ids.map(id => { const s = S.SOURCES[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.a)} (${s.y}). ${esc(s.t)}. <i>${esc(s.j)}</i></a>` : ''; }).join('')}</div>` : '';
-const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCD]$/.test(c) ? `<span class="ev ${c}" title="${esc(S.LEVELS[c].name)}">${c}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+const tbl = t => t && t.h ? `<div class="tw"><table class="tb"><thead><tr>${t.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.r.map(r => `<tr>${r.map(c => `<td>${/^[ABCDF]$/.test(c) ? `<span class="ev ${c}" title="${esc(S.LEVELS[c].name)}">${c}</span>` : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
 const keyBox = k => k ? `<div class="key"><span>La clave</span>${esc(k)}</div>` : '';
 function itemCard(it){
   return `<article class="card" id="${it.id}" data-ev="${it.ev}">
@@ -325,8 +331,11 @@ function itemCard(it){
       ${srcLinks(it.src)}
     </details>
     ${it.tech ? techHTML(it.tech) : ''}
+    ${deeper(it.id)}
   </article>`;
 }
+/* fichas del nivel técnico que profundizan en este tema */
+const deeper = id => { const l = S.EXPERT.filter(c => c.rel === id); return l.length ? `<details class="more tech"><summary>Nivel técnico (${l.length})</summary>${l.map(c => `<p style="margin:6px 0"><b>${esc(c.title)}.</b> ${esc(c.text)} <a href="#tecnico/${c.id}">Ver ficha</a></p>`).join('')}</details>` : ''; };
 /* ficha técnica: mecanismo, estudios con números, limitaciones, protocolo y cómo medir */
 function techHTML(t){
   return `<details class="more tech"><summary>Ficha técnica</summary>
@@ -349,7 +358,7 @@ V.inicio = () => `
   </section>
   <section class="card"><h2>Niveles de evidencia</h2><div class="legend">${Object.entries(S.LEVELS).map(([k, l]) => `<div>${evBadge(k)}<span>${esc(l.desc)}</span></div>`).join('')}</div></section>
   <section class="tiles">${SECTIONS.slice(1).map(([id, name]) => `<a class="tile" href="#${id}"><b>${esc(name)}</b><span>${esc(TILE[id] || '')}</span></a>`).join('')}</section>`;
-const TILE = {pendientes: 'Lo que falta, por prioridad: verificar videos, guías propias, figuras y pruebas en teléfono.', aprender: '36 ejercicios en 3 rutas (básicos, intermedios, SBL avanzados) con video, 5 pasos y marca de aprendido.', 'revisar-videos': 'Marca si cada video muestra bien su ejercicio; así se verifican los 179.', 'plan-maestro': 'El plan para que rutinas, fichas de ejercicio y videos para aprender sean ideales.', enlaces: 'Todos los estudios con su ficha, los videos SBL por ejercicio y los perfiles de TikTok.', creadores: 'Los mayores exponentes del SBL en TikTok: sus perfiles, su escuela y qué dice la evidencia.', ideas: '450 mejoras para SBL~Tree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
+const TILE = {coach: 'Escribe tu duda: responde con la base, los números y las fuentes. Funciona sin internet.', tecnico: 'Fichas técnicas, protocolos «si pasa esto, haz esto» y fórmulas con ejemplo.', pendientes: 'Lo que falta, por prioridad: verificar videos, guías propias, figuras y pruebas en teléfono.', aprender: '36 ejercicios en 3 rutas (básicos, intermedios, SBL avanzados) con video, 5 pasos y marca de aprendido.', 'revisar-videos': 'Marca si cada video muestra bien su ejercicio; así se verifican los 179.', 'plan-maestro': 'El plan para que rutinas, fichas de ejercicio y videos para aprender sean ideales.', enlaces: 'Todos los estudios con su ficha, los videos SBL por ejercicio y los perfiles de TikTok.', creadores: 'Los mayores exponentes del SBL en TikTok: sus perfiles, su escuela y qué dice la evidencia.', ideas: '450 mejoras para SBL~Tree y Astra, con las que ya están hechas.', cadenas: 'Cada músculo: sus ejercicios de mejor a peor, con variantes.', graficas: 'Los números de los estudios, en gráficas.', plan: 'Los 34 pasos para exprimir el gimnasio, con progreso.', funciones: 'Cada músculo por sus acciones, verificado (maximalismo).', analisis: '400 mejoras medidas: 200 para Astra, 200 para SBL~Tree.', fisiologia: 'Los mecanismos: tensión, reclutamiento, longitud, proteína.', evaluador: 'Pega una rutina y mira qué le falta.', biblioteca: 'Cada ejercicio animado, con técnica, curva y puntaje.', aprende: 'Errores, dolor y cómo leer estudios.', quiz: 'Pon a prueba lo que sabes.', favoritos: 'Tus temas guardados.', ruta: 'Las 200 mejoras y planes.', recientes: 'Los metaanálisis 2024–2026 y qué cambiaron.', recuperacion: 'Lo que ayuda y lo que estorba recuperar.', claves: 'La clave de cada tema en una línea.', tablas: 'Todo lo esencial en tablas para el gimnasio.', domina: 'El camino de principiante a dominio.', raiz: 'Los mecanismos de los que sale todo.', tronco: 'Volumen, fallo, carga, rango, descanso…', nutricion: 'Proteína, calorías, creatina, sueño.', fuerza: 'Cargas pesadas, dosis y RPE.', musculos: 'Qué hacer con cada músculo.', glosario: 'Conceptos, técnicas y ejercicios de nicho.', mitos: 'Lo que la evidencia desmiente.', programa: 'Genera una rutina con todo aplicado.', calculadoras: '1RM, proteína y calorías.', ia: 'Base de datos y prompt maestro.', fuentes: 'Todos los estudios citados.'};
 function treeSVG(){
   const tag = (x, y, text, href, w) => `<a href="#${href}" aria-label="${esc(text)}"><g class="tg"><rect x="${x - w/2}" y="${y - 14}" width="${w}" height="28" rx="14"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${esc(text)}</text></g></a>`;
   return `<svg class="tree" viewBox="0 0 360 330" role="img" aria-label="Árbol de secciones: raíz, tronco, ramas, hojas y frutos">
@@ -407,7 +416,7 @@ V.funciones = () => { const M = S.MAXIMALISM;
 V.raiz = () => `<h1>Raíz · principios</h1><p class="muted">Los mecanismos de fondo. Si entiendes esto, el resto se deduce.</p>
   ${S.ROOTS.map(r => `<article class="card" id="${r.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(r.title)}</h3>${evBadge(r.ev)}</div>
     ${r.key !== r.sum ? keyBox(r.key) : ''}<p class="rec">${esc(r.sum)}</p>${tbl(r.table)}<ul class="apply">${r.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${srcLinks(r.src)}</article>`).join('')}`;
-V.tronco = () => `<h1>Tronco · variables</h1><p class="row no-print"><button class="chip" data-act="evf">Solo evidencia A/B</button></p><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
+V.tronco = () => `<h1>Tronco · variables</h1><p class="row no-print"><button class="chip" data-act="evf">Solo evidencia A/B</button><button class="chip" data-act="tech" aria-pressed="${store.get('tech', false)}">Modo técnico</button></p><p class="muted">Cada perilla que puedes mover en tu entrenamiento, con lo que dice la evidencia y cómo aplicarla.</p>${S.TRUNK.map(itemCard).join('')}`;
 V.nutricion = () => `<h1>Nutrición y recuperación</h1><p class="muted">Sin esto, el mejor programa rinde a medias.</p>${S.FUEL.map(itemCard).join('')}`;
 V.recuperacion = () => `<h1>Recuperación</h1><p class="muted">Lo que de verdad ayuda a recuperar y lo que estorba tus ganancias.</p>${tbl({h: S.TABLES.find(t => t.id === 't-estorba').h, r: S.TABLES.find(t => t.id === 't-estorba').r})}${S.RECOVERY.map(itemCard).join('')}`;
 V.recientes = () => {
@@ -565,27 +574,52 @@ function calc(){
         <span class="muted">Ganar músculo: <b class="num" style="font-size:15px">${R(tdee * 1.05)}–${R(tdee * 1.15)}</b> · Definir: <b class="num" style="font-size:15px">${R(tdee - 500)}–${R(tdee * .85)}</b> (no más de 500 kcal de déficit)</span>`; } }
 }
 
-/* ---- Para IA: base de datos y prompt maestro ---- */
-function masterPrompt(){
-  return `Eres un coach de culturismo y fuerza basado en evidencia. Usa la base de conocimiento SBL~Tree (JSON adjunto, actualizada ${S.UPDATED}) como tu fuente principal.
-Reglas:
-1. Cada recomendación debe citar su nivel de evidencia (A fuerte, B moderada, C emergente, D teoría/comunidad) y, si existe, la fuente del JSON.
-2. Distingue hipertrofia de fuerza: la hipertrofia depende sobre todo de volumen, cercanía al fallo y tensión en posiciones estiradas; la fuerza, de practicar cargas pesadas en el levantamiento específico.
-3. Cuenta el volumen en series fraccionales (compuesto = 1 al músculo principal + 0.5 a los que ayudan). Rango base 10–20 series/músculo/semana; máx. ~11 fraccionales por músculo por sesión.
-4. Prioriza ejercicios estables que carguen el músculo estirado; 2–3 ejercicios por músculo; doble progresión.
-5. Si algo no está en la base o la evidencia es D, dilo y propón cómo probarlo y medirlo (n=1, 6–8 semanas, una variable a la vez).
-6. Para innovar: combina principios con nivel A/B para proponer ejercicios o métodos nuevos, explica el mecanismo esperado y cómo validarlo. No presentes ideas nuevas como hechos.
-7. Responde en el idioma del usuario, con números concretos (series, reps, RIR, descanso, gramos).
-
-Datos del usuario: [edad, sexo, peso, estatura, años entrenando, días disponibles, minutos por sesión, equipo, lesiones, objetivo, músculos atrasados, registro de las últimas 4–8 semanas].`;
+/* ---- Pregunta al coach: busca en la base, no inventa ---- */
+let AQ = '';
+const AK = window.SBLAsk;
+/* datos que acompañan a la pregunta solo cuando la persona toca «Copiar» */
+function meText(){
+  const L = {0: 'principiante', 1: 'intermedio', 2: 'avanzado'}, out = [`Objetivo: ${P.goal}. Nivel: ${L[P.level] || P.level}. ${P.days} días, ${P.minutes} min. Edad ${P.age}. Sueño ${P.sleep} h. Fase: ${P.phase}. Equipo: ${P.equip}.${P.pain ? ' Con molestias marcadas.' : ''}`];
+  const m = Object.entries(astraMarks()).filter(([, x]) => x.e1 > 0).sort((a, b) => b[1].n - a[1].n).slice(0, 12); if(m.length) out.push('Mejores marcas en Astra:\n' + m.map(([n, x]) => `- ${n}: ${x.kg} kg × ${x.reps} (1RM estimado ${Math.round(x.e1)} kg, ${x.n} sesiones)`).join('\n'));
+  return out.join('\n');
 }
-V.ia = () => `<h1>Para IA</h1><p class="muted">Toda la base de SBL~Tree en un archivo que cualquier IA puede leer, más un prompt maestro para que diseñe, revise o invente rutinas con estas reglas.</p>
+const ansCard = (d, main, cls = '') => `<article class="card ${cls}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(d.title)}</h3>${d.ev ? evBadge(d.ev) : `<span class="muted" style="font-size:12px">${esc(d.kind)}</span>`}</div>
+  <p class="${main ? 'rec' : ''}">${esc(d.body)}</p>${d.use ? `<p class="${main ? '' : 'muted'}">${esc(d.use)}</p>` : ''}${main ? srcLinks(d.src) : ''}
+  <p><a href="#${d.sec}${d.id ? '/' + d.id : ''}">${main ? 'Ver el tema completo' : 'Abrir'}</a></p></article>`;
+V.coach = () => { const a = AQ ? AK.ask(AQ) : null, ex = ['Me estanqué en press de banca', '¿Cuánta proteína si peso 70 kg?', 'Dormí mal, ¿entreno?', 'Mis pantorrillas no crecen', '80 kg x 8 con 2 en reserva'];
+  return `<h1>Pregunta al coach</h1><p class="muted">Busca en ${AK.count()} fichas, protocolos y ejercicios de esta página. No es un chat: si algo no está en la base, te lo dice.</p>
+  <form class="ask" id="ask-f"><label class="sr-only" for="ask-q">Tu pregunta</label><input class="inp" id="ask-q" value="${esc(AQ)}" placeholder="Escribe tu duda" autocomplete="off" maxlength="300"><button class="btn primary">Preguntar</button></form>
+  ${a ? '' : `<div class="chips">${ex.map(q => `<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  ${!a ? '' : `${a.calc ? `<section class="card"><h2>Tu cuenta</h2><p class="rec">${esc(a.calc)}</p></section>` : ''}
+  ${a.urgent ? '<p class="rec" role="alert">Esto no se resuelve con entrenamiento. Lee lo siguiente primero.</p>' : a.main && !a.sure ? '<p class="muted">No estoy seguro de haber entendido. Esto es lo más cercano en la base:</p>' : ''}
+  ${a.main ? ansCard(a.main, true, a.urgent ? 'urgent' : '') : a.calc ? '' : '<section class="card"><p class="rec">No está en la base.</p><p class="muted">Prueba con el músculo, el ejercicio o el problema: «hombro en press», «más glúteo», «no bajo de peso».</p></section>'}
+  ${a.more.length && !a.urgent ? `<h2>También te sirve</h2><div class="grid">${a.more.slice(0, 4).map(d => ansCard(d)).join('')}</div>` : ''}
+  <section class="card"><h2>¿Quieres seguir la conversación con una IA?</h2><p class="muted">Copia tu pregunta con las reglas del coach, los extractos con fuentes y tus datos. Nada sale de tu teléfono hasta que tú lo pegues.</p>
+    <div class="row"><button class="btn primary" data-act="ask-pack">Copiar para mi IA</button></div><details class="more"><summary>Ver qué datos tuyos incluye</summary><pre class="code">${esc(meText())}</pre></details></section>`}`; };
+const askGo = q => { AQ = q.trim(); $('#view').innerHTML = V.coach(); scrollTo(0, 0); };
+document.addEventListener('submit', e => { if(e.target.id === 'ask-f'){ e.preventDefault(); askGo($('#ask-q').value); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if(b) askGo(b.dataset.ask); if(e.target.closest('[data-act="ask-pack"]')) copy(AK.pack(AQ, meText()), 'Paquete'); });
+
+/* ---- Nivel técnico: protocolos, fichas y fórmulas ---- */
+let TG = '';
+const srcOpen = src => src.length ? `<details class="more"><summary>Fuentes (${src.length})</summary>${srcLinks(src)}</details>` : '';
+V.tecnico = () => { const G = Object.entries(S.EXPERT_GROUPS).filter(([k]) => !TG || k === TG), top = (t, ev) => `<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h3 style="flex:1;min-width:0">${esc(t)}</h3>${evBadge(ev)}</div>`;
+  return `<h1>Nivel técnico</h1><p class="muted">${S.EXPERT.length} fichas, ${S.RULES.length} protocolos y ${S.FORMULAS.length} fórmulas. F marca anatomía, física o aritmética; D, criterio de entrenador sin ensayos que lo comparen.</p>
+  <div class="chips no-print"><button class="chip" data-tg="" aria-pressed="${!TG}">Todo</button>${Object.entries(S.EXPERT_GROUPS).map(([k, n]) => `<button class="chip" data-tg="${k}" aria-pressed="${TG === k}">${esc(n)}</button>`).join('')}<button class="chip" data-tg="formulas" aria-pressed="${TG === 'formulas'}">Fórmulas</button></div>
+  ${G.map(([k, n]) => `<h2>${esc(n)}</h2>${S.RULES.filter(r => r.g === k).map(r => `<article class="card" id="${r.id}" data-ev="${r.ev}">${top(r.when, r.ev)}<p class="rec">${esc(r.then)}</p><p class="muted">${esc(r.why)}</p>${srcOpen(r.src)}</article>`).join('')}
+    ${S.EXPERT.filter(c => c.g === k).map(c => `<article class="card" id="${c.id}" data-ev="${c.ev}">${top(c.title, c.ev)}<p>${esc(c.text)}</p><p class="rec" style="font-size:15.5px">${esc(c.use)}</p>${srcOpen(c.src)}</article>`).join('')}`).join('')}
+  ${!TG || TG === 'formulas' ? `<h2>Fórmulas</h2>${S.FORMULAS.map(x => `<article class="card" id="${x.id}">${top(x.name, 'F')}<div class="fx">${esc(x.f)}</div><p>${esc(x.ex)}</p><p class="muted">${esc(x.limit)}</p></article>`).join('')}` : ''}`; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if(!b) return; TG = b.dataset.tg; $('#view').innerHTML = V.tecnico(); });
+
+/* ---- Para IA: base de datos y prompt maestro ---- */
+const masterPrompt = () => `${AK.prompt()}\n\n## Mis datos\n${meText()}\nLesiones, músculos atrasados y mis últimas 4–8 semanas: [complétalo]`;
+V.ia = () => `<h1>Para IA</h1><p class="muted">La base completa en un archivo que cualquier IA puede leer, más las instrucciones para que responda como coach: diagnostica, da números, cita y admite lo que no sabe.</p>
   <section class="card"><h2>1. Prompt maestro</h2><pre class="code" id="prompt">${esc(masterPrompt())}</pre>
     <div class="row"><button class="btn primary" data-act="copy-prompt">Copiar prompt</button></div></section>
-  <section class="card"><h2>2. Base de conocimiento (JSON)</h2><p class="muted">${S.TRUNK.length + S.FUEL.length + S.STRENGTH.length + S.RECOVERY.length + S.ROOTS.length} variables y principios, ${S.MUSCLES.length} músculos, ${S.GLOSSARY.length} términos, ${S.MYTHS.length} mitos y ${Object.keys(S.SOURCES).length} fuentes.</p>
+  <section class="card"><h2>2. Base de conocimiento (JSON)</h2><p class="muted">${S.EXPERT.length} fichas técnicas, ${S.RULES.length} protocolos, ${S.FORMULAS.length} fórmulas, ${EE.LIB.length} ejercicios con guía, ${S.TRUNK.length + S.FUEL.length + S.STRENGTH.length + S.RECOVERY.length + S.ROOTS.length} variables y principios, ${S.MUSCLES.length} músculos, ${S.GLOSSARY.length} términos, ${S.MYTHS.length} mitos y ${Object.keys(S.SOURCES).length} fuentes.</p>
     <div class="row"><button class="btn primary" data-act="dl-json">Descargar sbl-tree.json</button><button class="btn" data-act="copy-json">Copiar JSON</button></div></section>
   <section class="card"><h2>3. Cómo usarlo</h2><ul class="apply">
-    <li>Pega el prompt, adjunta el JSON y completa tus datos al final.</li>
+    <li>Pega el prompt, adjunta el JSON y completa tus datos al final. Para una sola duda, usa <a href="#coach">Pregunta al coach</a>: copia solo lo necesario.</li>
     <li>Pide cosas concretas: "revisa mi rutina de Astra (te pego el .hiks) y dime qué cambiar según el nivel A/B".</li>
     <li>Para innovar: "propón 3 ejercicios nuevos para la cabeza larga del tríceps que carguen el estiramiento, explica por qué y cómo los mediría".</li></ul></section>`;
 
@@ -738,6 +772,7 @@ document.addEventListener('click', e => {
   if(a === 'qz-reset'){ QZ = {i: 0, ok: 0, ans: null}; $('#view').innerHTML = V.quiz(); }
   if(a === 'top') scrollTo({top: 0, behavior: 'smooth'});
   if(a === 'lib-clear'){ for(const k of Object.keys(LIBF)) if(!['v', 'o'].includes(k)) LIBF[k] = ''; LIBN = 24; $('#view').innerHTML = V.biblioteca(); window.SBLFigures && SBLFigures.animate($('#view')); }
+  if(a === 'tech'){ const on = !store.get('tech', false); store.set('tech', on); b.setAttribute('aria-pressed', on); document.querySelectorAll('#view details.tech').forEach(d => d.open = on); toast(on ? 'Fichas técnicas abiertas en todo el árbol' : 'Fichas técnicas cerradas'); }
   if(a === 'evf'){ document.documentElement.classList.toggle('evf'); store.set('evf', document.documentElement.classList.contains('evf')); toast(document.documentElement.classList.contains('evf') ? 'Mostrando solo evidencia A y B' : 'Mostrando todo'); }
   if(a === 'domina-chk'){ const k = 'dom-' + b.dataset.k, on = !store.get(k, false); store.set(k, on); b.setAttribute('aria-pressed', on); }
 });
@@ -758,6 +793,7 @@ function index(){
   const add = (sec, id, title, text, ev) => out.push({sec, id, title, text, ev, k: norm(title + ' ' + text)});
   S.ROOTS.forEach(r => add('raiz', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
   S.FISIO.forEach(r => add('fisiologia', r.id, r.title, r.sum + ' ' + r.pts.join(' '), r.ev));
+  S.EXPERT.forEach(c => add('tecnico', c.id, c.title, `${c.text} ${c.use}`, c.ev)); S.RULES.forEach(r => add('tecnico', r.id, r.when, `${r.then} ${r.why}`, r.ev)); S.FORMULAS.forEach(x => add('tecnico', x.id, x.name, `${x.f} ${x.ex}`, 'F'));
   S.FUNCTIONS.forEach(f => add('funciones', 'f-' + slug(f.m), f.m, f.fn.map(x => x.join(' ')).join(' ') + ' ' + (f.note || ''), null));
   add('funciones', 'maximalismo', S.MAXIMALISM.title, S.MAXIMALISM.sum, S.MAXIMALISM.ev);
   const tt = t => t && t.r ? t.r.map(r => r.join(' ')).join(' ') : '';
@@ -1000,11 +1036,11 @@ document.addEventListener('click', e => {
 let ENL = store.get('enl', '');
 V.enlaces = () => {
   const SRC = Object.entries(S.SOURCES), T = S.STUDY_TOPICS || {}, fich = SRC.filter(([, x]) => x.res && (!ENL || x.tema === ENL)).sort((a, b) => b[1].y - a[1].y);
-  const vids = EE.LIB.map(e => [e, TT && TT.videoOf(e.n)]).filter(([, v]) => v), CR = window.SBLCreators || [], tribute = new Set(CR.map(c => c.h));
+  const vids = EE.LIB.flatMap(e => TT ? TT.videosOf(e.n).map(v => [e, v]) : []), CR = window.SBLCreators || [], tribute = new Set(CR.map(c => c.h));
   const others = {}; vids.forEach(([, v]) => { if(!tribute.has(v.user)) others[v.user] = (others[v.user] || 0) + 1; });
   const byM = {}; vids.forEach(([e, v]) => (byM[e.m] = byM[e.m] || []).push([e, v]));
   return `<h1>Enlaces: estudios y videos</h1>
-  <p class="muted">Todo en un lugar: ${SRC.length} estudios (${SRC.filter(([, x]) => x.res).length} con ficha), ${vids.length} videos SBL de TikTok enlazados a su ejercicio y ${CR.length + Object.keys(others).length} perfiles de creadores. Los videos se abren en TikTok; nada se descarga.</p>
+  <p class="muted">Todo en un lugar: ${SRC.length} estudios (${SRC.filter(([, x]) => x.res).length} con ficha), ${vids.length} ejecuciones en TikTok enlazadas a su ejercicio y ${CR.length + Object.keys(others).length} perfiles de creadores. Los videos se abren en TikTok; nada se descarga.</p>
   <div class="chips" role="group" aria-label="Tema de los estudios"><button class="chip" data-enl="" aria-pressed="${!ENL}">Todos</button>${Object.entries(T).map(([k, l]) => `<button class="chip" data-enl="${k}" aria-pressed="${ENL === k}">${esc(l)}</button>`).join('')}</div>
   <h2>Estudios con ficha</h2>
   <div class="stgrid">${fich.map(([k, x]) => `<article class="card st" id="st-${k}"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.t)}</b></a>
@@ -1015,7 +1051,7 @@ V.enlaces = () => {
   <div class="card"><p style="margin:0 0 6px"><b>Homenaje:</b> ${CR.map(c => `<a href="${c.url}" target="_blank" rel="noopener">@${esc(c.h)}</a>`).join(' · ')} · <a href="#creadores">ver sus fichas</a></p>
   <p class="muted" style="margin:0;font-size:13.5px"><b>Otros creadores con videos en la biblioteca:</b> ${Object.entries(others).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([h, n]) => `<a href="https://www.tiktok.com/@${esc(h)}" target="_blank" rel="noopener">@${esc(h)}</a>${n > 1 ? ` (${n})` : ''}`).join(' · ')}</p></div>
   <h2>Videos SBL por ejercicio</h2>
-  ${Object.keys(EE.MUSCLES).filter(m => byM[m]).map(m => `<details class="card enl-m"><summary><b>${esc(EE.MUSCLES[m])}</b> <span class="muted">(${byM[m].length})</span></summary><ul class="enl-v">${byM[m].map(([e, v]) => `<li><a href="#biblioteca/ex-${slug(e.n)}">${esc(e.n)}</a> · <a href="${v.url}" target="_blank" rel="noopener">@${esc(v.user)}${v.note ? ' · ' + esc(v.note) : ''}</a></li>`).join('')}</ul></details>`).join('')}`;
+  ${Object.keys(EE.MUSCLES).filter(m => byM[m]).map(m => `<details class="card enl-m"><summary><b>${esc(EE.MUSCLES[m])}</b> <span class="muted">(${byM[m].length})</span></summary><ul class="enl-v">${[...new Set(byM[m].map(([e]) => e))].map(e => `<li><a href="#biblioteca/ex-${slug(e.n)}">${esc(e.n)}</a>: ${TT.videosOf(e.n).map(v => `<a href="${v.url}" target="_blank" rel="noopener"${v.note ? ` title="${esc(v.note)}"` : ''}>@${esc(v.user)}</a>`).join(' · ')}</li>`).join('')}</ul></details>`).join('')}`;
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-enl]'); if(!b) return; ENL = b.dataset.enl; store.set('enl', ENL); const y = scrollY; $('#view').innerHTML = V.enlaces(); scrollTo(0, y); });
 /* ---- Expedientes de creadores: se leen dentro de SBL~Tree (creadores/*.md, guardados para usar sin internet) ---- */
@@ -1278,6 +1314,7 @@ function route(){
   const [sec, anchor] = decodeURIComponent(location.hash.slice(1) || 'inicio').split('/');
   const view = V[sec] ? sec : 'inicio', navView = view === 'expediente' ? 'creadores' : view;
   $('#nav').innerHTML = SECTIONS.map(([id, name]) => `<a href="#${id}" ${id === navView ? 'aria-current="page"' : ''}>${esc(name)}</a>`).join('');
+  if(view === 'tecnico' && anchor) TG = '';
   const v = $('#view');
   try{ v.innerHTML = V[view](); }
   catch(err){ v.innerHTML = `<section class="card"><h1>Esta sección no cargó</h1><p class="muted">Recarga la página. Si sigue fallando, prueba otra sección; el resto del sitio funciona.</p><pre class="code">${esc(err && err.message)}</pre></section>`; }
@@ -1288,6 +1325,7 @@ function route(){
   if(view === 'expediente') loadExpediente(anchor);
   if(view === 'plan-maestro') loadDoc('PLAN-MAESTRO.md', 'plan');
   if(view === 'pendientes') loadDoc('PENDIENTES.md', 'pend');
+  if(store.get('tech', false)) v.querySelectorAll('details.tech').forEach(d => d.open = true);
   enhance();
   window.SBLFigures && SBLFigures.animate(v);
   $('#nav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'});
@@ -1318,8 +1356,8 @@ document.addEventListener('click', e => {
   if(act === 'live-apply' || act === 'live-reset'){ act === 'live-apply' ? liveApply() : liveReset(); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); toast(act === 'live-apply' ? 'Ajustes aplicados al plan' : 'Ajustes quitados'); }
   if(act === 'print') print();
   if(act === 'copy-prompt') copy(masterPrompt(), 'Prompt');
-  if(act === 'dl-json'){ download('sbl-tree.json', JSON.stringify(S, null, 1), 'application/json'); toast('sbl-tree.json descargado'); }
-  if(act === 'copy-json') copy(JSON.stringify(S), 'JSON');
+  if(act === 'dl-json'){ download('sbl-tree.json', JSON.stringify(AK.knowledge(), null, 1), 'application/json'); toast('sbl-tree.json descargado'); }
+  if(act === 'copy-json') copy(JSON.stringify(AK.knowledge()), 'JSON');
 });
 document.addEventListener('change', e => {
   if(e.target.dataset.gear || e.target.dataset.pain){ const pick = k => [...document.querySelectorAll(`[data-${k}]`)].filter(x => x.checked).map(x => x.dataset[k]).join(''); const g = pick('gear'); P.gear = E.GEAR && g.length === E.GEAR.length ? '' : (g || 'x'); P.pain = pick('pain'); store.set('profile', P); const y = scrollY; $('#view').innerHTML = V.programa(); scrollTo(0, y); return; }
