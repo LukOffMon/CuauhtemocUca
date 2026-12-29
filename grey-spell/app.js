@@ -226,12 +226,12 @@ const TOTAL = () => course(cur()).units.length * NODES.length * PER_NODE;
 
 /* ================= estado ================= */
 const KEY = 'greyspell.v1', MINS = [10, 15, 20, 30, 45];
-const freshC = () => ({ nodes: {}, floor: 0, words: {}, mist: [], cert: {}, les: 0, ex: 0, ok: 0, started: 0, ms: 0, sn: {}, ep: {}, tries: {}, diary: [] });
+const freshC = () => ({ nodes: {}, floor: 0, words: {}, mist: [], cert: {}, les: 0, ex: 0, ok: 0, started: 0, ms: 0, sn: {}, ep: {}, tries: {}, diary: [], mine: [], fav: {}, conf: {}, sk: {}, po: null, draft: null });
 const fresh = () => ({
   v: 3, name: '', created: Date.now(), xp: 0, gems: 60, streak: 0, best: 0, last: null, freezes: 1, days: {}, mins: 30, ses: {}, cur: 'fr', C: {},
   ach: {}, own: {}, wear: {}, logo: 'clasico', plate: 'grafito', boost: 0, onb: false, offL: 0, offS: 0,
   st: { cards: 0, chests: 0, les: 0, perf: 0, ex: 0, ok: 0, conj: 0, dict: 0, speak: 0, ms: 0, speed: 0, early: 0, night: 0, wknd: 0, goalDays: 0, exam: 0, jump: 0, shop: 0, combo: 0, table: 0, cert: 0, logo: 0, share: 0, phon: 0, surv: 0, turbo: 0, hands: 0, reto: 0, eps: 0, ses: 0, diary: 0 },
-  set: { sound: true, rate: 0.9, listen: true, speak: true, theme: 'auto', auto: true, strict: false, haptic: true, mvoice: true, mono: false, turbo: true }, reto: null, cards: {}, q: null, miles: {}
+  set: { sound: true, rate: 0.9, listen: true, speak: true, theme: 'auto', auto: true, strict: false, haptic: true, mvoice: true, mono: false, turbo: true, tap: false, size: 1, view: 'plano' }, voices: {}, no: {}, bk: 0, rem: '19:00', reto: null, cards: {}, q: null, miles: {}
 });
 function migrate(o) {
   const st = Object.assign(fresh(), o);
@@ -250,12 +250,15 @@ function migrate(o) {
     if (!o.v || o.v < 3) { c.ms = st.st.ms * (c.les || 0) / total; Object.keys(c.nodes).forEach(n => { if (/-11$/.test(n) && c.nodes[n] > 0) c.nodes[n] = Math.max(PER_LEVEL, c.nodes[n]); }); }
     [c.words, c.sn].forEach(m => Object.keys(m).forEach(id => { m[id] = GSM.upgrade(m[id], now); }));
   });
-  st.v = 3; st.ses = o.ses || {}; if (!MINS.includes(st.mins)) st.mins = 30; delete st.goal;
+  st.best = Math.max(st.best || 0, st.streak || 0); st.v = 3; st.ses = o.ses || {}; if (!MINS.includes(st.mins)) st.mins = 30; delete st.goal;
   return st;
 }
-function load() { try { const raw = localStorage.getItem(KEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) { /* sin almacenamiento */ } return fresh(); }
+/* si lo guardado no se puede leer, se aparta una copia antes de empezar de nuevo: nunca se pisa */
+let BROKEN = false;
+function load() { let raw = null; try { raw = localStorage.getItem(KEY); if (raw) return migrate(JSON.parse(raw)); } catch (e) { if (raw) { BROKEN = true; try { localStorage.setItem(KEY + '.dañado', raw); } catch (x) { /* sin espacio */ } } } return fresh(); }
 let S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: sigue en memoria */ } }
+let saveBad = false;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!saveBad) { saveBad = true; setTimeout(() => toast('alert', 'No se pudo guardar tu progreso', 'Guarda un respaldo en Perfil y libera espacio en el navegador'), 0); } } }
 const cur = () => S.cur;
 const CS = (id = S.cur) => S.C[id] || (S.C[id] = Object.assign(freshC(), { started: Date.now() }));
 const CD = () => course(S.cur);
@@ -292,7 +295,7 @@ const levelDone = lv => CD().units.filter(u => u.lv === lv).every(u => unitDone(
 
 /* ---- repetición espaciada ---- */
 /* g: 1 fallo, 2 la reconociste, 3 la produjiste, 4 al instante (ver motor.js) */
-function touchWord(id, ok, g) { const W = CS().words; W[id] = GSM.review(W[id], ok ? (g == null ? 2 : g) : 1, Date.now()); }
+function touchWord(id, ok, g) { const W = CS().words, was = W[id] && W[id][0] >= 1; W[id] = GSM.review(W[id], ok ? (g == null ? 2 : g) : 1, Date.now()); if (!was && W[id][0] >= 1) { const k = dkey(), d = S.days[k] || (S.days[k] = { l: 0, x: 0 }); d.w = (d.w || 0) + 1; } }
 function touchSent(id, ok, g) { const N = CS().sn; if (!N[id] && ok && g < 3) return; N[id] = GSM.review(N[id], ok ? g : 1, Date.now()); }
 const strength = id => (CS().words[id] ? CS().words[id][0] : -1);
 function addMistake(k, id) { const c = CS(); c.mist = c.mist.filter(m => !(m.k === k && m.id === id)); c.mist.unshift({ k, id }); c.mist = c.mist.slice(0, 150); }
@@ -305,8 +308,9 @@ const countDue = t => dueWords(t).length + dueSents(t).length, dueCount = () => 
 const HAS_TTS = 'speechSynthesis' in window;
 let VOICES = [];
 function loadVoices() { if (HAS_TTS) VOICES = speechSynthesis.getVoices(); }
-function voiceFor(lang) { const p = lang.slice(0, 2); const good = /google|natural|premium|enhanced|neural|siri/i; return VOICES.find(v => v.lang.replace('_', '-') === lang && good.test(v.name)) || VOICES.find(v => v.lang.replace('_', '-') === lang) || VOICES.find(v => v.lang.startsWith(p)) || null; }
+function voiceFor(lang) { const own = S.voices && S.voices[lang] && VOICES.find(v => v.voiceURI === S.voices[lang]); if (own) return own; const p = lang.slice(0, 2); const good = /google|natural|premium|enhanced|neural|siri/i; return VOICES.find(v => v.lang.replace('_', '-') === lang && good.test(v.name)) || VOICES.find(v => v.lang.replace('_', '-') === lang) || VOICES.find(v => v.lang.startsWith(p)) || null; }
 if (HAS_TTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+const noVoice = () => HAS_TTS && VOICES.length > 0 && !voiceFor(M().voice);
 function say(text, slow) {
   if (!HAS_TTS || !text) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/\([^)]*\)/g, '')); u.lang = M().voice; const v = voiceFor(M().voice); if (v) u.voice = v; u.rate = slow ? 0.55 : S.set.rate; speechSynthesis.speak(u); } catch (e) { /* sin voz */ }
@@ -372,6 +376,7 @@ const ICO = {
   down: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   cert: '<rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="15" r="3" fill="currentColor"/><path d="M14.5 17.5L14 22l2-1 2 1-.5-4.5M7 8h7M7 11h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   banana: '<path d="M5 15.5c5.5 3.8 12.6.2 13.4-8.6" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><path d="M18.2 6.6l.7-3M4.6 15.2l-1.4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 Object.assign(ICO, window.GSI || {});
@@ -440,7 +445,7 @@ function mascot(o = {}) {
   if (anim === 'think') fx += '<g class="m-dots">' + R(16, -2, 1, 1, 'mascot-d', 'd1') + R(18, -3, 1, 1, 'mascot-d', 'd2') + R(20, -4, 1, 1, 'mascot-d', 'd3') + '</g>';
   if (anim === 'party' || anim === 'cheer') fx += '<g class="m-conf">' + [[-2, -3, 'gold'], [18, -2, 'acc'], [-1, 1, 'red'], [19, 2, 'ok'], [2, -5, 'pink'], [15, -5, 'gold']].map(([x, y, c], i) => '<rect class="cf c' + i + '" x="' + x + '" y="' + y + '" width="1" height="1" fill="' + C(c) + '"/>').join('') + '</g>';
   if (mood === 'sad') fx += '<g class="m-tear">' + R(5, 4, 1, 1, 'tear') + '</g>';
-  return '<svg class="masc a-' + anim + '" viewBox="-3 -6 25 16" shape-rendering="crispEdges" role="img" aria-label="Grisou">' +
+  return '<svg class="masc a-' + anim + '" viewBox="-3 -6 25 16" shape-rendering="crispEdges" role="img" aria-label="' + th.pet + '">' +
     '<ellipse class="m-shadow" cx="8" cy="9.4" rx="6.5" ry=".7" fill="' + (lit ? '#000' : 'currentColor') + '" opacity=".15"/>' +
     '<g class="m-root"><g class="m-legs">' + legs + '</g><g class="m-body">' + R(2, 0, 12, 7, 'mascot') + arms +
     '<g class="m-eyes">' + eyes + '</g><g class="m-stache">' + stache + '</g>' + acc + '</g>' + fx + '</g></svg>';
@@ -591,8 +596,16 @@ function practiceLesson(mode) {
   else if (mode === 'dictado') items = genSet([['ds', 1]], 10, () => { const s = pick(allS); return sentItem('ds', s, U[s.u], sentPool(s.u)); });
   else if (mode === 'traducir') items = genSet([['ts', 1]], 10, () => { const s = pick(allS); return sentItem('ts', s, U[s.u], sentPool(s.u)); });
   else if (mode === 'fonetica') items = genSet([['p', 3], ['s', 1]], 12, k => k === 'p' ? X.phon() : (w => X.speak(w.fr, w.es))(pick(allW)));
+  else if (mode === 'tarjetas') items = XT.cardLesson();
+  else if (mode === 'conf') items = XT.confItems();
   if (!items.length) items = mixed(u0, allW, allS, Lv, 10);
   return { items, ctx: { type: 'practice', mode } };
+}
+/* repasar justo lo que falló en la lección que acaba de terminar */
+function fixLesson(ms) {
+  const U = CD().units, mk = (m, ks) => { for (const k of ks) { const w = WMAP[m.id], s = SMAP[m.id], it = m.k === 'w' ? wordItem(k, w, poolAround(w.u)) : sentItem(k, s, U[s.u], sentPool(s.u)); if (it) return it; } return null; };
+  const items = ms.flatMap(m => [mk(m, m.k === 'w' ? ['mef', 'mfe'] : ['tfs', 'tf']), mk(m, m.k === 'w' ? ['tef', 'mef'] : ['tsf', 'cz'])]).filter(Boolean);
+  return { items: items.filter((x, i) => i % 2 === 0).concat(items.filter((x, i) => i % 2)), ctx: { type: 'practice', mode: 'errores' } };
 }
 /* ================= sesión diaria: un trayecto de cinco paradas, medido en minutos reales ================= */
 const BLK = {
@@ -699,6 +712,7 @@ const cardScreen = u => () => { grisou('¡Nueva postal para tu álbum!'); return
 function bank(ms, xp, gems, les) {
   const t = dkey(), day = S.days[t] || (S.days[t] = { l: 0, x: 0 }), lv0 = lvlInfo().lv, m0 = (day.ms || 0) / 6e4;
   day.ms = (day.ms || 0) + ms; S.st.ms += ms; CS().ms = (CS().ms || 0) + ms; day.x += xp; S.xp += xp; S.gems += gems; qbump('xp', xp);
+  if (navigator.storage && navigator.storage.persist && !bank.p) { bank.p = 1; navigator.storage.persist().catch(() => { /* el navegador decide */ }); }
   if (les) { day.l += les; day.c = day.c || {}; day.c[S.cur] = (day.c[S.cur] || 0) + les; S.st.les += les; CS().les += les; qbump('les', les); const hr = new Date().getHours(), wd = new Date().getDay(); if (hr < 7) S.st.early++; if (hr >= 23) S.st.night++; if (wd === 0 || wd === 6) S.st.wknd++; }
   let ext = false, mile = null; if ((les || day.ms >= 3e5) && S.last !== t) { S.streak = (S.last && dayDiff(S.last, t) === 1) ? S.streak + 1 : 1; S.last = t; ext = true; S.best = Math.max(S.best, S.streak); if ([3, 7, 14, 30, 50, 100, 200, 365, 500, 1000].includes(S.streak) && !S.miles[S.streak]) { mile = S.streak; S.miles[mile] = Date.now(); S.gems += mile * 5; if (S.freezes < 3) S.freezes++; } }
   const goalHit = m0 < S.mins * 0.85 && day.ms / 6e4 >= S.mins * 0.85; if (goalHit) { S.st.goalDays++; S.gems += 10; }
@@ -767,7 +781,9 @@ function diaryItem() { const u = current()[0], unit = CD().units[u], T = TEMAS[u
 function renderDiary(it) {
   $('#lbody').innerHTML = '<div class="l-kind">Tu diario</div><h2 class="l-q">' + esc(it.tema) + '</h2><p class="sub">Escribe en ' + L() + ', sin traductor. Equivocarte aquí está bien. Intenta usar:</p><div class="chips-w">' + it.ws.map(w => '<button class="chipb" data-say="' + esc(w.fr) + '">' + ico('spk') + esc(w.fr) + ' <small>' + esc(w.es) + '</small></button>').join('') + '</div><textarea class="typebox tall" id="tbox" rows="6" lang="' + M().voice + '" spellcheck="true" placeholder="Unas ' + it.min + ' palabras o más" aria-label="Tu texto"></textarea><p class="sub small" id="dcount">0 palabras</p>' + keyboard('fr');
   $('#lfoot').className = 'l-foot'; $('#lfoot').innerHTML = '<div class="f-in"><div class="f-skip"><button class="btn ghost" data-act="next">Hoy no</button></div><div class="f-btns"><button class="btn" id="checkBtn" data-act="dsave" disabled>Guardar</button></div></div>'; LS.state = 'ok';
-  const t = $('#tbox'); t.addEventListener('input', () => { const n = GSM.words(t.value).length; $('#dcount').textContent = n + (n === 1 ? ' palabra' : ' palabras') + (n >= it.min ? '. ¡Listo para guardar!' : ' de ' + it.min); ready(n >= 3); });
+  const t = $('#tbox'), used = () => { const x = ' ' + norm(t.value).replace(/'/g, "' ") + ' '; $$('.chips-w [data-say]').forEach(c => c.classList.toggle('used', x.includes(' ' + norm(c.dataset.say).replace(M().art, '').trim() + ' '))); };
+  t.addEventListener('input', () => { CS().draft = t.value.trim() ? { p: it.tema, t: t.value } : null; clearTimeout(renderDiary.t); renderDiary.t = setTimeout(save, 600); used(); const n = GSM.words(t.value).length; $('#dcount').textContent = n + (n === 1 ? ' palabra' : ' palabras') + (n >= it.min ? '. ¡Listo para guardar!' : ' de ' + it.min); ready(n >= 3); });
+  const dr = CS().draft; if (dr && dr.t) { t.value = dr.t; t.dispatchEvent(new Event('input')); $('#dcount').textContent += '. Recuperé tu borrador.'; }
 }
 const aiFix = d => 'Soy hispanohablante de México y estudio ' + L() + ' (nivel ' + (d.lv || levelOf(S.cur)) + '). Corrige mi texto. 1) Dame la versión corregida. 2) Explícame en español cada error, uno por renglón, con la regla. 3) Dame una versión más natural, como lo diría un nativo. 4) Dime las dos cosas que más me conviene practicar.\n\nTema: ' + d.p + '\nMi texto:\n' + d.t;
 function aiTalk() { const u = current()[0], unit = CD().units[u], H = HIST().eps[Math.min(u, HIST().eps.length - 1)], ws = shuffle(unit.words.filter(w => CS().words[w.id])).slice(0, 12).map(w => w.fr), bad = CS().mist.slice(0, 8).map(m => m.k === 'w' ? WMAP[m.id] : SMAP[m.id]).filter(Boolean).map(x => x.fr); return 'Eres mi compañero de conversación en ' + L() + '. Soy hispanohablante de México, nivel ' + unit.lv + '.\n\nSituación: ' + (H ? H.es : unit.es) + ' Tú haces el otro personaje.\n\nReglas:\n- Habla solo en ' + L() + ', con frases cortas de nivel ' + unit.lv + '. Una pregunta a la vez y espera mi respuesta.\n- Si me equivoco, repite mi frase bien dicha y sigue la conversación, sin sermones.\n- Si me trabo, dame una pista en español.\n- Tema de gramática que estoy viendo: ' + unit.gt + '.\n' + (ws.length ? '- Haz que use estas palabras: ' + ws.join(', ') + '.\n' : '') + (bad.length ? '- Últimamente fallo en: ' + bad.join(' / ') + '.\n' : '') + '- Después de 10 turnos, termina y dame en español mis 3 errores principales con su corrección.\n\nEmpieza tú.'; }
@@ -851,7 +867,7 @@ const lvColor = lv => 'var(--' + lv.replace('+', '') + ')';
 
 /* ---------- navegación ---------- */
 const ROUTES = [['aprender', 'Hoy', 'path'], ['historias', 'Historias', 'lectura'], ['practicar', 'Practicar', 'dumb'], ['stats', 'Progreso', 'stats'], ['perfil', 'Perfil', 'user']];
-const EXTRA = [['guia', 'Guía', 'gram'], ['palabras', 'Palabras', 'book'], ['diario', 'Diario', 'pen'], ['logros', 'Logros', 'medal'], ['tienda', 'Tienda', 'shop']];
+const EXTRA = [['guia', 'Guía', 'gram'], ['palabras', 'Diccionario', 'book'], ['diario', 'Diario', 'pen'], ['logros', 'Logros', 'medal'], ['tienda', 'Tienda', 'shop']];
 let route = 'aprender';
 function renderNav() {
   const b = ([id, n, ic]) => '<button class="nav-b" data-go="' + id + '"' + (route === id ? ' aria-current="page"' : '') + '>' + ico(ic) + '<span>' + n + '</span></button>';
@@ -860,6 +876,7 @@ function renderNav() {
   $('#logoSide').innerHTML = logoHTML(); $('#logoTop').innerHTML = logoHTML();
 }
 function renderChips() {
+  if (navigator.setAppBadge) { const n = dueCount(); (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { /* solo en la app instalada */ }); }
   const m = minsOf(today());
   $('#chips').innerHTML =
     '<button class="chip mins" data-go="stats" aria-label="' + m + ' de ' + S.mins + ' minutos hoy"><span class="ring" style="--p:' + clamp(m / S.mins * 100, 0, 100) + '"></span><b>' + m + '</b> min</button>' +
@@ -873,7 +890,7 @@ function weekStrip() {
 }
 function renderRail() {
   const tips = CD().units.slice(0, current()[0] + 1).flatMap(u => (u.note || '').split('\n').filter(l => l.startsWith('!')).map(l => l.slice(1))), tip = tips.length ? tips[(new Date().getDate() * 7) % tips.length] : '';
-  $('#rail').innerHTML = '<div class="card"><h3>' + (S.streak ? S.streak + (S.streak === 1 ? ' día' : ' días') + ' de racha' : 'Empieza tu racha hoy') + '</h3>' + weekStrip() + '</div>' + routeCard() + questsCard(true) + (tip ? '<div class="card tip-card"><h3>Consejo de ' + PET() + '</h3><p>' + esc(tip) + '</p></div>' : '');
+  $('#rail').innerHTML = '<div class="card"><h3>' + (S.streak ? S.streak + (S.streak === 1 ? ' día' : ' días') + ' de racha' : 'Empieza tu racha hoy') + '</h3>' + weekStrip() + '</div>' + (route === 'stats' ? '' : routeCard() + questsCard(true)) + (tip ? '<div class="card tip-card"><h3>Consejo de ' + PET() + '</h3><p>' + esc(tip) + '</p></div>' : '');
 }
 
 /* ---------- recompensas: misiones del día y cofres ---------- */
@@ -888,7 +905,7 @@ function qbump(id, v, max) { quests().items.forEach(it => { if (it.id === id) it
 function questsCard(rail) {
   const q = quests(), all = q.items.every(i => i.c);
   return '<div class="card quests' + (rail ? '' : ' mt') + '"><div class="q-h"><div><h3>Misiones del día</h3><small class="sub">' + q.items.filter(i => i.c).length + ' de 3 cofres</small></div>' + (all && !q.bonus ? '<button class="btn sm" data-claim="bonus">' + ico('chest') + 'Cofre grande</button>' : '<span class="q-ch' + (q.bonus ? ' open' : '') + '">' + ico('chest') + '</span>') + '</div>' +
-    q.items.map((it, i) => { const done = it.p >= it.n; return '<div class="q-row"><span class="q-i">' + ico(it.ic) + '</span><div class="q-t"><b>' + it.txt.replace('{n}', it.n) + '</b><div class="bar acc"><i style="width:' + clamp(it.p / it.n * 100, 0, 100) + '%"></i></div></div>' + (it.c ? '<span class="q-ok">' + ico('checkc') + '</span>' : done ? '<button class="btn sm ok q-btn" data-claim="' + i + '">Abrir</button>' : '<span class="q-n mono">' + Math.min(it.p, it.n) + '/' + it.n + '</span>') + '</div>'; }).join('') + '</div>';
+    q.items.map((it, i) => { const done = it.p >= it.n; return '<div class="q-row"><span class="q-i">' + ico(it.ic) + '</span><div class="q-t"><b>' + it.txt.replace('{n}', it.n).replace(/ 1 lecciones perfectas/, ' 1 lección perfecta') + '</b><div class="bar acc"><i style="width:' + clamp(it.p / it.n * 100, 0, 100) + '%"></i></div></div>' + (it.c ? '<span class="q-ok">' + ico('checkc') + '</span>' : done ? '<button class="btn sm ok q-btn" data-claim="' + i + '">Abrir</button>' : '<span class="q-n mono">' + Math.min(it.p, it.n) + '/' + it.n + '</span>') + '</div>'; }).join('') + '</div>';
 }
 function claim(k) {
   const q = quests(); let gain = 0, extra = '';
@@ -927,8 +944,9 @@ function viewAprender() {
       '<li class="cert' + (got ? ' done' : ok ? ' open' : ' lock') + '"><button class="st" ' + (ok ? 'data-cert="' + lv + '"' : 'aria-disabled="true"') + '><i class="dot">' + (got ? ico('check') : '') + '</i><span class="st-t"><b>Certificación ' + lv + '</b><small>' + (got ? 'Aprobada el ' + new Date(got).toLocaleDateString('es-MX') : ok ? '30 preguntas. Necesitas 85 %.' : 'Se abre al terminar las unidades de ' + lv) + '</small></span></button></li></ol></details>';
   }).join('');
   const due = dueCount();
-  return todayCard() + '<div class="quick"><button data-prac="srs">' + ico('brain') + '<span><b>' + due + '</b> por repasar</span></button><button data-act="diary">' + ico('pen') + '<span>Escribir en tu diario</span></button></div>' +
-    '<div class="sec-h"><div><h2>Tu línea</h2><p>Unidad ' + (cu + 1) + ' de 48. ' + (cu < 2 && !CS().floor ? '¿Ya sabes algo?' : '') + '</p></div>' + (cu < 2 && !CS().floor ? '<button class="btn ghost sm" data-act="place">Prueba de ubicación</button>' : '') + '</div>' + by;
+  const plano = S.set.view !== 'lista', cn = NODES[ci];
+  return todayCard() + XT.notice() + '<div class="quick"><button data-prac="srs">' + ico('brain') + '<span><b>' + due + '</b> por repasar</span></button><button data-act="diary">' + ico('pen') + '<span>Escribir en tu diario</span></button></div>' +
+    '<div class="sec-h"><div><h2>Tu línea</h2><p>Unidad ' + (cu + 1) + ' de 48. ' + (cu < 2 && !CS().floor ? '¿Ya sabes algo?' : '') + '</p></div>' + (cu < 2 && !CS().floor ? '<button class="btn ghost sm" data-act="place">Prueba de ubicación</button>' : '') + '</div><div class="seg big-seg" role="group" aria-label="Cómo ver tu línea"><button data-set="view" data-val="plano" aria-pressed="' + plano + '">Plano</button><button data-set="view" data-val="lista" aria-pressed="' + !plano + '">Lista</button></div>' + (plano ? '<button class="card upnext" data-st="' + cu + '"><span class="pi">' + ico(cn.k) + '</span><span class="pt"><small>Lo que sigue en ' + esc(U[cu].t) + '</small><b>' + esc(cn.n) + '</b></span>' + pips(nd(cu, ci)) + '</button>' + XT.mapView() : by);
 }
 
 /* ---------- vista: practicar ---------- */
@@ -936,13 +954,13 @@ function viewPracticar() {
   const due = dueCount(), mist = CS().mist.length, fr = S.cur === 'fr', np = CD().pares.length;
   const P = (attr, em, t, d, tag) => '<button class="prow" ' + attr + '><span class="pi">' + ico(em) + '</span><span class="pt"><b>' + t + '</b><small>' + d + '</small></span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</button>', p = m => 'data-prac="' + m + '"';
   const G = (t, rows) => '<section class="pgrp"><h3>' + t + '</h3><div class="card list">' + rows.filter(Boolean).join('') + '</div></section>';
-  return '<div class="sec-h"><div><h2>Practicar</h2><p>Para reforzar algo en especial. Todo cuenta para tus ' + S.mins + ' minutos.</p></div></div>' +
+  return '<div class="sec-h"><div><h2>Practicar</h2><p>Para reforzar algo en especial. Todo cuenta para tus ' + S.mins + ' minutos.</p></div></div>' + XT.coachCard() +
     G('Hablar', [P('data-act="aitalk"', 'frases', 'Conversar con una IA', 'Te preparo la instrucción con tu nivel, tus palabras y tus errores.'), P(p('sombra'), 'habla', 'Leer en voz alta', 'Escucha, repite y compara tu voz.'), np ? P(p('pares'), 'lips', 'Pares de sonidos', 'Sonidos que al hispanohablante le suenan iguales.', np + ' pares') : '']) +
-    G('Escuchar', [P('data-go="historias"', 'book', 'Historias', esc(CD().hist.nombre) + ', ' + CD().hist.eps.length + ' episodios.'), P(p('dictado'), 'pen', 'Dictado', 'Escribe frases completas de oído.'), P(p('escucha'), 'escucha', 'Oído fino', 'Palabras, frases y sonidos mezclados.'), P(p('hands'), 'spk', 'Manos libres', 'Escucha y repite sin tocar la pantalla.')]) +
-    G('Recordar', [P(p('srs'), 'brain', 'Repaso inteligente', 'Justo lo que estás por olvidar.', due ? due + ' hoy' : ''), P(p('errores'), 'target', 'Tus errores', 'Vuelve a lo que fallaste hasta dominarlo.', mist ? String(mist) : ''), P(p('ff'), 'alert', 'Trampas', 'Palabras que parecen español y no lo son.')]) +
-    G('Escribir y gramática', [P(p('traducir'), 'pen', 'Traducir frases', 'Del español al ' + L() + ', sin opciones.'), fr ? P(p('conj'), 'repaso', 'Conjugador', 'Todos los tiempos que ya viste.') : '', fr ? P(p('tabla'), 'grid', 'Tablas completas', 'Las seis personas de un verbo.') : '', fr ? P(p('numeros'), 'hash', 'Números', 'Soixante-dix, quatre-vingts…') : '', P(p('fonetica'), 'lips', 'Fonética', 'Cómo se lee cada combinación de letras.'), P(p('cultura'), 'map', 'Cultura y expresiones', 'Costumbres y modismos.')]) +
-    G('Jugar', [P(p('surv'), 'heart', 'Supervivencia', 'Tres vidas, sin fin.', 'Récord ' + S.st.surv), P(p('speed'), 'timer', 'Contrarreloj', '60 segundos.', 'Récord ' + S.st.speed), P(p('reto'), 'sparkle', 'Reto del día', '15 preguntas de todo lo que llevas.', S.reto === dkey() ? 'Hecho' : 'XP doble'), P(p('mono'), 'banana', 'Modo Mono', 'Tres minutos solo tocando.')]) +
-    G('Consultar', [P('data-go="guia"', 'gram', 'Guía de gramática', '48 temas explicados desde el español.'), P('data-go="palabras"', 'book', 'Mis palabras', learned() + ' aprendidas.'), P('data-go="diario"', 'pen', 'Mi diario', CS().diary.length ? CS().diary.length + ' textos.' : 'Aún sin textos.')]);
+    G('Escuchar', [P('data-go="historias"', 'book', 'Historias', esc(CD().hist.nombre) + ', ' + CD().hist.eps.length + ' episodios.'), P(p('dictado'), 'pen', 'Dictado', 'Escribe frases completas de oído.'), P(p('escucha'), 'escucha', 'Oído fino', 'Palabras, frases y sonidos mezclados.'), P(p('radio'), 'music', 'Radio', 'Tus episodios seguidos, para el camino.'), P(p('hands'), 'spk', 'Manos libres', 'Escucha y repite sin tocar la pantalla.')]) +
+    G('Recordar', [P(p('srs'), 'brain', 'Repaso inteligente', 'Justo lo que estás por olvidar.', due ? due + ' hoy' : ''), P(p('tarjetas'), 'grid', 'Tarjetas', 'Voltea, sé honesto y desliza.'), XT.confs().length ? P(p('conf'), 'swap', 'Tus confusiones', 'Palabras que tú sueles mezclar.', XT.confs().length + (XT.confs().length === 1 ? ' par' : ' pares')) : '', P(p('errores'), 'target', 'Tus errores', 'Vuelve a lo que fallaste hasta dominarlo.', mist ? String(mist) : ''), P(p('ff'), 'alert', 'Trampas', 'Palabras que parecen español y no lo son.')]) +
+    G('Escribir y gramática', [P(p('traducir'), 'pen', 'Traducir frases', 'Del español al ' + L() + ', sin opciones.'), fr ? P(p('conj'), 'repaso', 'Practicar verbos', 'Todos los tiempos que ya viste.') : '', fr ? P(p('tabla'), 'grid', 'Tablas completas', 'Las seis personas de un verbo.') : '', fr ? P(p('numeros'), 'hash', 'Números', 'Soixante-dix, quatre-vingts…') : '', P(p('fonetica'), 'lips', 'Fonética', 'Cómo se lee cada combinación de letras.'), P(p('cultura'), 'map', 'Cultura y expresiones', 'Costumbres y modismos.')]) +
+    G('Jugar', [P(p('oculta'), 'hash', 'Palabra oculta', 'Una palabra al día, seis intentos.', CS().po && CS().po.day === dkey() && CS().po.end ? 'Hecha' : ''), P(p('surv'), 'heart', 'Supervivencia', 'Tres vidas, sin fin.', 'Récord ' + S.st.surv), P(p('speed'), 'timer', 'Contrarreloj', '60 segundos.', 'Récord ' + S.st.speed), P(p('reto'), 'sparkle', 'Reto del día', '15 preguntas de todo lo que llevas.', S.reto === dkey() ? 'Hecho' : 'XP doble'), P(p('mono'), 'banana', 'Modo Mono', 'Tres minutos solo tocando.')]) +
+    G('Consultar', [P('data-go="guia"', 'gram', 'Guía de gramática', '48 temas explicados desde el español.'), P('data-go="palabras"', 'book', 'Diccionario', 'Busca, guarda y agrega palabras. ' + learned() + ' aprendidas.'), fr ? P('data-act="conjv"', 'repaso', 'Conjugador de consulta', 'Las formas de cualquier verbo del curso.') : '', P('data-go="diario"', 'pen', 'Mi diario', CS().diary.length ? CS().diary.length + ' textos.' : 'Aún sin textos.')]);
 }
 
 /* ---------- stats + placa ---------- */
@@ -960,7 +978,7 @@ function minChart() {
 function memChart() {
   const b = [0, 0, 0, 0, 0, 0, 0]; Object.values(CS().words).forEach(r => { b[clamp(r[0], 0, 6)]++; }); const max = Math.max(1, ...b);
   const lab = ['Hoy', '1 d', '3 d', '1 sem', '2 sem', '1 mes', '3 m+'];
-  return '<div class="vbars">' + b.map((v, i) => '<div><b>' + v + '</b><i style="height:' + (v / max * 100) + '%;opacity:' + (0.35 + i * 0.1) + '"></i><span>' + lab[i] + '</span></div>').join('') + '</div>';
+  return '<div class="vbars">' + b.map((v, i) => '<div title="' + lab[i] + ': ' + v + ' palabras"><b>' + v + '</b><i style="height:' + (v / max * 100) + '%;opacity:' + (0.35 + i * 0.1) + '"></i><span>' + lab[i] + '</span></div>').join('') + '</div>';
 }
 function heatmap() {
   let h = ''; const end = new Date(), s0 = new Date(); s0.setDate(s0.getDate() - 7 * 25 - ((s0.getDay() + 6) % 7));
@@ -973,7 +991,7 @@ function viewStats() {
   const courses = CIDS.filter(id => S.C[id]).map(id => { const c = S.C[id], x = META[id], n = unitsDoneOf(id); return '<div class="crs"><span class="cf">' + x.flag + '</span><div><b>' + x.name + ', ' + levelOf(id) + '</b><div class="bar acc"><i style="width:' + (n / 48 * 100) + '%"></i></div><small>' + n + ' de 48 unidades, ' + learned(id) + ' palabras, ' + ((c.ms || 0) / 36e5).toFixed(1) + ' h' + (Object.keys(c.cert || {}).length ? ', certificado ' + Object.keys(c.cert).join(' ') : '') + '</small></div></div>'; }).join('');
   const rows = [['Hoy', m + ' de ' + S.mins + ' min'], ['Últimos 7 días', wk + ' min'], ['Racha', S.streak + (S.streak === 1 ? ' día' : ' días') + ' (mejor: ' + S.best + ')'], ['Protectores de racha', S.freezes], ['Palabras aprendidas', fmt(learned())], ['Precisión', D.acc + ' %'], ['Trayectos completos', fmt(S.st.ses)], ['Episodios escuchados', fmt(S.st.eps)], ['Textos en tu diario', CS().diary.length], ['Nivel de jugador', lvlInfo().lv + ' (' + fmt(S.xp) + ' XP)']];
   return '<div class="sec-h"><div><h2>Progreso</h2><p>Minutos reales, sin contar pausas.</p></div></div>' +
-    '<div class="card"><h3>Minutos por día</h3>' + minChart() + weekStrip() + '</div><div class="card mt rec">' + rows.map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div><div class="mt">' + routeCard() + '</div>' +
+    '<div class="card"><h3>Minutos por día</h3>' + minChart() + weekStrip() + '</div>' + XT.weekCard() + XT.skillsCard() + XT.forecastCard() + '<div class="card mt rec">' + rows.map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div><div class="mt">' + routeCard() + '</div>' +
     '<div class="card mt"><h3>Tu memoria</h3><p class="sub">Palabras por fuerza del recuerdo. Mañana tocan ' + countDue(Date.now() + 864e5) + ' repasos.</p>' + memChart() + '</div>' +
     '<div class="card mt"><h3>Últimas 26 semanas</h3>' + heatmap() + '</div><div class="mt">' + questsCard() + '</div>' +
     '<div class="linkrow mt"><button data-go="logros">' + ico('medal') + 'Logros y álbum</button><button data-go="tienda">' + ico('shop') + 'Tienda</button></div>' +
@@ -1067,26 +1085,23 @@ function viewPerfil() {
   const seg = (key, vals) => '<div class="seg">' + vals.map(([v, l]) => '<button data-set="' + key + '" data-val="' + v + '" aria-pressed="' + (String(S.set[key]) === String(v)) + '">' + l + '</button>').join('') + '</div>';
   const goalSeg = '<div class="seg">' + MINS.map(v => '<button data-mins="' + v + '" aria-pressed="' + (S.mins === v) + '">' + v + '</button>').join('') + '</div>';
   const sw = (key, l, d) => '<div class="set-row"><label for="sw-' + key + '">' + l + '<small>' + d + '</small></label><input type="checkbox" class="sw" id="sw-' + key + '" data-sw="' + key + '"' + (S.set[key] ? ' checked' : '') + '></div>';
-  const v = voiceFor(M().voice);
+  const v = voiceFor(M().voice), vs = VOICES.filter(x => x.lang.slice(0, 2) === M().voice.slice(0, 2)), IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone, H = t => '<div class="sec-h"><div><h2>' + t + '</h2></div></div>';
   return '<div class="card mt0"><div class="prof"><div class="pm">' + logoMascot() + '</div><div style="min-width:0"><h2>' + esc(S.name || 'Sin nombre') + '</h2><small class="sub">Aprendiendo desde ' + new Date(S.created).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }) + '</small><div class="flags">' + CIDS.filter(id => S.C[id]).map(id => '<span>' + META[id].flag + ' ' + levelOf(id) + '</span>').join('') + '</div><button class="link" data-act="rename">Cambiar nombre</button></div></div></div>' +
-    '<div class="sec-h"><div><h2>Ajustes</h2></div></div><div class="card">' +
+    H('Tu estudio') + '<div class="card">' +
     '<div class="set-row"><label>Minutos al día<small>Tu trayecto diario se arma con este tiempo.</small></label>' + goalSeg + '</div>' +
-    '<div class="set-row"><label>Velocidad de voz<small>' + (HAS_TTS ? (v ? 'Voz: ' + esc(v.name) : 'Voz del sistema') : 'Tu navegador no tiene voz') + '</small></label>' + seg('rate', [[0.7, 'Lenta'], [0.9, 'Normal'], [1.05, 'Rápida']]) + '</div>' +
-    '<div class="set-row"><label>Tema<small>Claro, oscuro o el de tu sistema.</small></label>' + seg('theme', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']]) + '</div>' +
-    sw('mono', 'Modo Mono', 'Todo se contesta tocando, sin teclado. Las certificaciones sí piden escribir.') + sw('turbo', 'Turbo de dominio', 'Una lección perfecta cuenta doble en tu camino: avanzas más rápido en lo que ya dominas.') +
-    sw('strict', 'Modo riguroso', 'Solo vale la respuesta exacta: acentos, artículos y ortografía. Sin él, se aceptan acentos faltantes y errores de dedo (te mostramos la forma correcta).') +
-    sw('mvoice', 'Voz de la mascota', PET() + ' te habla en español: te felicita, te corrige y te lee las guías.') + sw('sound', 'Efectos de sonido', 'Ding al acertar, buzz al fallar.') + sw('haptic', 'Vibración', 'En celulares compatibles.') + sw('auto', 'Audio automático', 'Pronuncia al aparecer cada palabra.') + sw('listen', 'Ejercicios de escucha', 'Dictados y comprensión auditiva.') + sw('speak', 'Ejercicios de pronunciación', 'Usan el micrófono si tu navegador lo permite.') +
-    '</div>' + (installEvt ? '<div class="sec-h"><div><h2>Instalar</h2></div></div><div class="card"><div class="set-row"><label>Grey~Spell como app<small>Ícono en tu pantalla de inicio y funciona sin internet.</small></label><button class="btn sm" data-act="install">Instalar</button></div></div>' : '') +
+    sw('mono', 'Modo Mono', 'Todo se contesta tocando, sin teclado. Las certificaciones sí piden escribir.') + sw('tap', 'Responder con un toque', 'Al elegir una opción se califica de inmediato, sin tocar Comprobar.') + sw('turbo', 'Turbo de dominio', 'Una lección perfecta cuenta doble: avanzas más rápido en lo que ya dominas.') +
+    sw('strict', 'Modo riguroso', 'Solo vale la respuesta exacta. Sin él, se aceptan acentos faltantes y errores de dedo, y te mostramos la forma correcta.') + sw('listen', 'Ejercicios de escucha', 'Dictados y comprensión auditiva.') + sw('speak', 'Ejercicios de pronunciación', 'Usan el micrófono si tu navegador lo permite.') + '</div>' +
+    H('Recordatorio') + '<div class="card"><div class="set-row"><label for="remt">Hora de estudiar<small>Descarga un evento diario con alarma para el calendario de tu teléfono.</small></label><input type="time" id="remt" value="' + esc(S.rem || '19:00') + '"><button class="btn sm" data-act="reminder">Agregar al calendario</button></div></div>' +
+    H('Voz y sonido') + '<div class="card"><div class="set-row"><label for="vsel">Voz en ' + L() + '<small>' + (!HAS_TTS ? 'Tu navegador no tiene voz.' : noVoice() ? 'No está instalada en este dispositivo. <button class="link" data-act="voicehelp">Cómo instalarla</button>' : 'Prueba varias: algunas suenan mucho más naturales.') + '</small></label>' + (vs.length > 1 ? '<select id="vsel">' + vs.map(x => '<option value="' + esc(x.voiceURI) + '"' + (v && v.voiceURI === x.voiceURI ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' : '') + '</div>' +
+    '<div class="set-row"><label>Velocidad de voz</label>' + seg('rate', [[0.7, 'Lenta'], [0.9, 'Normal'], [1.05, 'Rápida']]) + '</div>' +
+    sw('auto', 'Audio automático', 'Pronuncia al aparecer cada palabra.') + sw('mvoice', 'Voz de la mascota', PET() + ' te habla en español: te felicita, te corrige y te lee las guías.') + sw('sound', 'Efectos de sonido', 'Suenan al acertar y al fallar.') + sw('haptic', 'Vibración', 'En celulares compatibles.') + '</div>' +
+    H('Apariencia') + '<div class="card"><div class="set-row"><label>Tema</label>' + seg('theme', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']]) + '</div><div class="set-row"><label>Tamaño de letra</label>' + seg('size', [[1, 'Normal'], [1.12, 'Grande'], [1.25, 'Muy grande']]) + '</div><div class="set-row"><label>Atajos de teclado<small>Si estudias en computadora.</small></label><button class="btn ghost sm" data-act="keys">Ver atajos</button></div></div>' +
+    (installEvt || IOS ? H('Instalar') + '<div class="card"><div class="set-row"><label>Grey~Spell como app<small>' + (installEvt ? 'Ícono en tu pantalla de inicio y funciona sin internet.' : 'En Safari toca Compartir y luego «Agregar a inicio». Funciona sin internet.') + '</small></label>' + (installEvt ? '<button class="btn sm" data-act="install">Instalar</button>' : '') + '</div></div>' : '') +
     '<div class="sec-h"><div><h2>Logo de la app</h2><p>Elige la pose de ' + PET() + ': cambia el logo, el ícono de la pestaña y tu placa. Subir de nivel desbloquea poses.</p></div></div><div class="poses">' + POSES.map(p => { const lk = p.lv > lvlInfo().lv; return '<button class="pose' + (S.logo === p.id ? ' on' : '') + (lk ? ' lk' : '') + '" data-logo="' + p.id + '" aria-pressed="' + (S.logo === p.id) + '">' + mascot({ mood: p.mood, anim: lk ? 'none' : p.anim, wear: p.wear }) + '<span>' + (lk ? ico('lock') + 'Nivel ' + p.lv : p.n) + '</span></button>'; }).join('') + '</div>' +
-    '<div class="sec-h"><div><h2>Tus datos</h2><p>Tu progreso vive solo en este navegador. Guarda un respaldo de vez en cuando.</p></div></div><div class="card"><div class="row-btn"><button class="btn sm" data-act="bkfile">Guardar respaldo</button><button class="btn ghost sm" data-act="import">Restaurar</button><button class="btn ghost sm" data-act="export">Copiar como texto</button><button class="btn ghost sm" data-act="place">Repetir la prueba de ubicación</button><button class="btn ghost sm danger" data-act="reset">Borrar progreso</button></div></div>';
+    '<div class="sec-h"><div><h2>Tus datos</h2><p>Tu progreso vive solo en este navegador. ' + (S.bk ? 'Último respaldo: ' + new Date(S.bk).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' }) + '.' : 'Guarda un respaldo de vez en cuando.') + '</p></div></div><div class="card"><div class="row-btn"><button class="btn sm" data-act="bkfile">Guardar respaldo</button><button class="btn ghost sm" data-act="bksend">Enviar a otro dispositivo</button><button class="btn ghost sm" data-act="import">Restaurar</button><button class="btn ghost sm" data-act="export">Copiar como texto</button><button class="btn ghost sm" data-act="place">Repetir la prueba de ubicación</button><button class="btn ghost sm danger" data-act="reset">Borrar progreso</button></div></div>';
 }
 
-/* ---------- palabras, guía, tienda ---------- */
-function viewPalabras() {
-  const ids = Object.keys(CS().words).filter(id => WMAP[id]).sort((a, b) => strength(a) - strength(b));
-  const rows = ids.map(id => { const w = WMAP[id], s = strength(id); return '<button class="wrow" data-say="' + esc(w.fr) + '" data-q="' + esc(deacc(norm(w.fr + ' ' + w.alts.join(' ') + (M().cyr ? ' ' + translit(norm(w.fr)) : '')))) + '"><b>' + (w.em ? w.em + ' ' : '') + esc(w.fr) + '</b><span>' + esc(w.es) + '</span><span class="str" title="Memoria ' + s + '/6">' + Array.from({ length: 6 }, (_, k) => '<i class="' + (k < s ? 'on' : '') + '"></i>').join('') + '</span></button>'; }).join('');
-  return '<div class="sec-h"><div><h2>Mis palabras</h2><p>' + ids.length + ' vistas, las más débiles primero. Toca para escuchar.</p></div></div><input class="search" id="wsearch" type="search" placeholder="Buscar en ' + L() + ' o español…" aria-label="Buscar palabra"><div class="wlist" id="wlist">' + (rows || '<div class="empty"><div class="em">' + mascot({ mood: 'think' }) + '</div>Aún no ves palabras. ¡Empieza tu primera lección!</div>') + '</div>';
-}
+/* ---------- guía y tienda ---------- */
 let guideTab = 'gram';
 function viewGuia() {
   const tabs = '<div class="seg big-seg"><button data-gtab="gram" aria-pressed="' + (guideTab === 'gram') + '">Gramática</button><button data-gtab="phon" aria-pressed="' + (guideTab === 'phon') + '">Fonética</button></div>';
@@ -1112,25 +1127,39 @@ function viewTienda() {
       else if (id === 'boost' && S.boost > Date.now()) btn = '<button class="btn sm" disabled>Activo</button>';
       else btn = '<button class="btn sm" data-buy="' + id + '"' + (S.gems < cost ? ' disabled' : '') + '>' + ico('croissant') + cost + '</button>';
       return '<div class="item"><div class="ii">' + (cos ? mascot({ wear: { [id]: 1 }, anim: 'idle' }) : ico(em)) + '</div><div><b>' + esc(n) + (id === 'freeze' ? ' (tienes ' + S.freezes + ')' : '') + '</b><small>' + esc(d) + '</small></div>' + btn + '</div>';
-    }).join('') + '</div><p class="sub center small">Los accesorios se ven en Grisou dentro de las lecciones. Para el logo, elige una pose en Perfil.</p>';
+    }).join('') + '</div><p class="sub center small">Los accesorios se ven en ' + PET() + ' dentro de las lecciones. Para el logo, elige una pose en Perfil.</p>';
 }
 
 /* ---------- render principal ---------- */
+let RDAY = '';
 function render() {
   const r = (location.hash || '#aprender').slice(1);
   route = [...ROUTES, ...EXTRA].some(x => x[0] === r) ? r : r === 'ligas' ? 'stats' : r === 'gramatica' ? 'guia' : 'aprender';
-  applyTheme(); renderNav(); renderChips(); renderRail();
-  const V = { historias: viewHistorias, diario: viewDiario, aprender: viewAprender, practicar: viewPracticar, stats: viewStats, logros: viewLogros, perfil: viewPerfil, palabras: viewPalabras, guia: viewGuia, tienda: viewTienda };
+  RDAY = dkey(); XT.regMine(); XT.hideTip(); applyTheme(); renderNav(); renderChips(); renderRail();
+  const V = { historias: viewHistorias, diario: viewDiario, aprender: viewAprender, practicar: viewPracticar, stats: viewStats, logros: viewLogros, perfil: viewPerfil, palabras: XT.viewPalabras, guia: viewGuia, tienda: viewTienda };
   const v = $('#view'); v.innerHTML = V[route](); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
-  if (route === 'palabras') { const inp = $('#wsearch'); if (inp) inp.addEventListener('input', () => { const q = deacc(norm(inp.value)); $$('#wlist .wrow').forEach(row => { row.hidden = !!q && !row.dataset.q.includes(q); }); }); }
+  if (route === 'palabras') XT.mountPalabras();
   if (route === 'stats') plateReady().then(() => drawPlate($('#plate')));
 }
-function applyTheme() { const t = S.set.theme, R0 = document.documentElement; if (t === 'auto') R0.removeAttribute('data-theme'); else R0.setAttribute('data-theme', t); R0.dataset.course = S.cur; const g = SIGN[S.cur]; [['--sign', g[0]], ['--sign-ink', g[1]], ['--cta', g[2] || '#FFCE00'], ['--cta-ink', g[3] || '#101B3B']].forEach(x => R0.style.setProperty(...x)); const a = THEME[S.cur].acc[isDark() ? 1 : 0]; R0.style.setProperty('--acc', a[0]); R0.style.setProperty('--acc-2', a[1]); R0.style.setProperty('--acc-soft', a[2]); R0.style.setProperty('--mascot', THEME[S.cur].body[isDark() ? 1 : 0]); R0.style.setProperty('--mascot-d', THEME[S.cur].dark[isDark() ? 1 : 0]); const mc = $('meta[name="theme-color"]'); if (mc) mc.content = getComputedStyle(document.body).backgroundColor; }
+function applyTheme() { const t = S.set.theme, R0 = document.documentElement; if (t === 'auto') R0.removeAttribute('data-theme'); else R0.setAttribute('data-theme', t); R0.dataset.course = S.cur; R0.style.setProperty('--z', S.set.size || 1); const g = SIGN[S.cur]; [['--sign', g[0]], ['--sign-ink', g[1]], ['--cta', g[2] || '#FFCE00'], ['--cta-ink', g[3] || '#101B3B']].forEach(x => R0.style.setProperty(...x)); const a = THEME[S.cur].acc[isDark() ? 1 : 0]; R0.style.setProperty('--acc', a[0]); R0.style.setProperty('--acc-2', a[1]); R0.style.setProperty('--acc-soft', a[2]); R0.style.setProperty('--mascot', THEME[S.cur].body[isDark() ? 1 : 0]); R0.style.setProperty('--mascot-d', THEME[S.cur].dark[isDark() ? 1 : 0]); const mc = $('meta[name="theme-color"]'); if (mc) mc.content = getComputedStyle(document.body).backgroundColor; }
 function go(r) { if (location.hash === '#' + r) render(); else location.hash = r; window.scrollTo(0, 0); }
 
 /* ================= modal, toasts, confeti ================= */
-function modal(html, mount) { const m = $('#modal'); m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><span class="grab"></span>' + html + '</div>'; m.hidden = false; if (mount) mount(m); }
-function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
+let FOC = null;
+const inert = (sel, on) => { const e = $(sel); if (e) e.inert = on; };
+function modal(html, mount) { const m = $('#modal'); if (m.hidden) FOC = document.activeElement; inert('#app', true); inert('#lesson', true); guard(); m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" tabindex="-1"><span class="grab"></span>' + html + '</div>'; m.hidden = false; const sh = $('.sheet', m), h = $('h2', m); if (h) { h.id = 'mtitle'; sh.setAttribute('aria-labelledby', 'mtitle'); } sh.focus({ preventScroll: true }); if (mount) mount(m); }
+function closeModal() { const m = $('#modal'); if (m.hidden) return; m.hidden = true; m.innerHTML = ''; inert('#lesson', false); inert('#app', !$('#lesson').hidden); if (FOC && FOC.isConnected) FOC.focus({ preventScroll: true }); FOC = null; }
+/* El botón Atrás del teléfono cierra lo que está abierto en vez de sacarte de la app: al abrir algo se agrega
+   una entrada de más al historial (la «guarda») y al regresar se usa para cerrar. */
+let GUARD = false, GHASH = '';
+const opened = () => !$('#modal').hidden || !$('#lesson').hidden;
+function guard() { if (GUARD) return; try { GHASH = location.hash; history.pushState({ gs: 1 }, ''); GUARD = true; } catch (e) { /* historial no disponible */ } }
+window.addEventListener('popstate', () => {
+  if (history.state && history.state.gs) { GUARD = true; GHASH = location.hash; if (!opened()) history.back(); return; }
+  if (location.hash !== GHASH) { GUARD = false; return; }
+  const was = GUARD; GUARD = false;
+  if (opened()) { if (!$('#modal').hidden) { if (S.onb) closeModal(); } else quit(); if (opened()) guard(); } else if (was) history.back();
+});
 function toast(em, t, s) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = '<span class="ti">' + (ICO[em] ? ico(em) : em) + '</span><div>' + esc(t) + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>'; const T = $('#toasts'); while (T.children.length > 1) T.firstChild.remove(); T.appendChild(el); setTimeout(() => el.remove(), 3600); }
 function confetti() { if (RM()) return; const c = document.createElement('div'); c.className = 'confetti'; const cols = ['var(--acc)', 'var(--gold)', 'var(--red)', 'var(--ok)', 'var(--white)', 'var(--flame)']; for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = pick(cols); p.style.animationDuration = 1.6 + Math.random() * 1.8 + 's'; p.style.animationDelay = Math.random() * 0.5 + 's'; c.appendChild(p); } document.body.appendChild(c); setTimeout(() => c.remove(), 4200); }
 function poke(el) {
@@ -1146,11 +1175,15 @@ function poke(el) {
 let LS = null;
 /* tiempo activo: cada pantalla cuenta hasta un tope, así dejar el teléfono sobre la mesa no suma */
 function tick() { if (!LS || !LS.tk) return; const n = Date.now(), long = LS.cur && ['story', 'diary', 'note'].includes(LS.cur.t); LS.act += Math.min(n - LS.tk, long ? 3e5 : 6e4); LS.tk = n; }
-function openStage(label) { const el = $('#lesson'); el.hidden = false; document.body.style.overflow = 'hidden'; el.innerHTML = '<div class="l-top"><button class="l-x" data-act="quit" aria-label="Salir">' + ico('x') + '</button><div class="l-prog" role="progressbar" aria-label="Progreso"><i></i></div><div class="l-combo" id="lcombo">' + (label ? '<span class="xtag">' + label + '</span>' : '') + '</div></div><div class="l-body"><div class="l-inner" id="lbody"></div></div><div class="l-foot" id="lfoot"></div>'; }
+/* la pantalla no se apaga mientras escuchas o lees */
+let WAKE = null;
+function awake() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (LS) WAKE = w; else w.release(); }, () => { /* batería baja o sin permiso */ }); }
+const announce = t => { const l = $('#live'); if (l) l.textContent = t; };
+function openStage(label) { const el = $('#lesson'); el.hidden = false; inert('#app', true); guard(); setTimeout(awake, 0); document.body.style.overflow = 'hidden'; el.innerHTML = '<div class="l-top"><button class="l-x" data-act="quit" aria-label="Salir">' + ico('x') + '</button><div class="l-prog" role="progressbar" aria-label="Progreso"><i><b class="l-ride">' + mascot({ anim: 'none', mood: 'happy' }) + '</b></i></div><div class="l-combo" id="lcombo">' + (label ? '<span class="xtag">' + label + '</span>' : '') + '</div></div><div class="l-body"><div class="l-inner" id="lbody"></div></div><div class="l-foot" id="lfoot"></div>'; }
 function startLesson(pack) {
   if (!pack.items.length) { toast('alert', 'No hay ejercicios disponibles', 'Activa audio o pronunciación en Perfil'); return; }
   closeModal(); stopPlay(); const c = pack.ctx;
-  LS = { ctx: c, queue: pack.items.slice(), total: pack.items.length, step: 0, graded: 0, ok: 0, combo: 0, maxCombo: 0, act: 0, tk: Date.now(), pr: 0, retry: !c.exam && !c.surv && c.type !== 'place' && !(c.seg && c.seg.retry === false), strict: S.set.strict, cur: null, state: 'ask', sel: null, again: new Set(), lives: 3, cards: [] };
+  LS = { ctx: c, queue: pack.items.slice(), total: pack.items.length, step: 0, graded: 0, ok: 0, combo: 0, maxCombo: 0, act: 0, tk: Date.now(), pr: 0, retry: !c.exam && !c.surv && c.type !== 'place' && !(c.seg && c.seg.retry === false), strict: S.set.strict, cur: null, state: 'ask', sel: null, again: new Set(), lives: 3, cards: [], missed: [] };
   LS.label = c.surv ? '' : c.type === 'block' ? BLK[c.b.k].n : c.type === 'place' ? 'Ubicación' : c.cert ? 'Certificación ' + c.lv : c.type === 'jump' ? 'Prueba de salto' : c.exam ? 'Examen' : '';
   openStage(LS.label); next();
 }
@@ -1158,7 +1191,7 @@ function progress() {
   const bar = $('#lesson .l-prog i'), c = LS.ctx, el = $('#lcombo');
   if (c.surv) { bar.style.width = (LS.ok % 6) / 6 * 100 + '%'; el.innerHTML = '<span class="lives" role="img" aria-label="' + LS.lives + ' vidas">' + [0, 1, 2].map(i => ico(i < LS.lives ? 'heart' : 'heartbreak', i < LS.lives ? 'on' : 'off')).join('') + '</span><span class="xtag">' + LS.ok + '</span>'; return; }
   const p = c.type === 'block' ? Math.min(0.96, (c.b.ms + LS.act) / (c.b.m * 6e4 * 0.85)) : c.type === 'place' ? (c.n + (LS.step - (c.s0 || 0)) / 4) / 7 : LS.step / LS.total;
-  LS.pr = Math.max(LS.pr, p); bar.style.width = LS.pr * 100 + '%';
+  LS.pr = Math.max(LS.pr, p); bar.style.width = LS.pr * 100 + '%'; bar.parentNode.setAttribute('aria-valuenow', Math.round(LS.pr * 100));
   if (!c.exam) el.innerHTML = LS.combo >= 3 ? '<span class="combo">' + ico('flame') + LS.combo + '</span>' : LS.label ? '<span class="xtag">' + LS.label + '</span>' : '';
 }
 function next() {
@@ -1169,6 +1202,7 @@ function next() {
 }
 /* salir a medias: el tiempo practicado siempre cuenta */
 function leave() {
+  XT.leave(LS);
   if (LS && LS.hands && LS.heard > 2) bank(Math.min(Date.now() - LS.t0, LS.heard * 15e3), LS.heard, 0, 0);
   if (LS && !LS.hands && !LS.speed && LS.act != null && !LS.after) { tick(); const c = LS.ctx; if (c.type === 'block') { c.b.ms += LS.act; c.b.ok += LS.ok; c.b.n += LS.graded; } if (LS.act > 15e3) bank(LS.act, Math.round(LS.act / 6e4 * 4), 0, 0); LS.act = 0; }
   if (LS && LS.iv) clearInterval(LS.iv); if (LS && LS.tm) clearTimeout(LS.tm); closeLesson();
@@ -1189,7 +1223,7 @@ function foot(mode, data = {}) {
 const ready = on => { const b = $('#checkBtn'); if (b) b.disabled = !on; };
 function promptHTML(it) {
   if (it.listen) return '<div class="bigsay">' + sayBtn(it.audio) + sayBtn(it.audio, true) + '</div>';
-  const big = it.cloze ? '<div class="cloze">' + it.cloze.map(t => t === null ? '<span class="gap" id="gap">&nbsp;</span>' : esc(t)).join(' ') + '</div>' : (it.big ? '<div class="big">' + esc(it.big) + '</div>' : '');
+  const big = it.cloze ? '<div class="cloze">' + it.cloze.map(t => t === null ? '<span class="gap" id="gap">&nbsp;</span>' : esc(t)).join(' ') + '</div>' : (it.big ? '<div class="big">' + (it.audio && it.sid ? XT.glossHTML(it.big) : esc(it.big)) + '</div>' : '');
   return '<div class="prompt"><div class="pm" id="pmasc">' + mascot({ mood: 'think' }) + '</div><div class="bubble">' + (it.audio ? '<div class="bline">' + sayBtn(it.audio) + big + '</div>' : big) + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</div></div>';
 }
 function keyboard(lang) {
@@ -1197,8 +1231,10 @@ function keyboard(lang) {
   if (M().cyr) { const rows = ['й ц у к е н г ш щ з х ъ', 'ф ы в а п р о л д ж э', 'я ч с м и т ь б ю ё']; return '<div class="kbd">' + rows.map(r => '<div>' + r.split(' ').map(c => '<button data-acc="' + c + '">' + c + '</button>').join('') + '</div>').join('') + '<div><button class="wide" data-acc=" ">espacio</button><button data-act="bksp" aria-label="Borrar">⌫</button></div><small class="sub">También puedes escribir en letras latinas: privet = привет</small></div>'; }
   return '<div class="accents">' + M().keys.map(c => '<button data-acc="' + c + '">' + c + '</button>').join('') + '</div>';
 }
+const HINT = '<div class="hintrow"><button class="link" data-act="hint">Dame una pista</button><span id="hintMsg" aria-live="polite"></span></div>';
 function renderItem() {
-  const it = LS.cur, b = $('#lbody');
+  const it = LS.cur, b = $('#lbody'); b.dataset.t = it.t; b.classList.toggle('short', !!it.big && it.big.length < 26 && it.t === 'choice');
+  if (it.t === 'card') return XT.renderCard(it);
   let h = '';
   if (it.t === 'intro') {
     const w = it.w;
@@ -1210,11 +1246,11 @@ function renderItem() {
   if (it.t === 'diary') return renderDiary(it);
   if (it.t === 'note') { const u = CD().units[it.u]; b.innerHTML = '<h2 class="l-q">' + esc(u.gt) + '</h2><div class="prompt"><div class="pm">' + mascot({ mood: 'happy', anim: 'wave' }) + '</div><div class="bubble small-b">Te explico rápido. <button class="btn ghost sm" data-act="readnote" data-u="' + it.u + '">' + ico('voice') + 'Escuchar a ' + PET() + '</button></div></div><div class="card">' + md(u.note) + '</div>'; foot('go', { label: '¡Entendido!' }); return; }
   h += '<h2 class="l-q">' + esc(it.q) + '</h2>';
-  if (it.t === 'choice') h += (it.pics ? '' : promptHTML(it)) + '<div class="opts' + (it.pics ? ' pics' : '') + '" role="listbox">' + it.opts.map((o, i) => { const txt = typeof o === 'string' ? o : o.text; return '<button class="opt' + (it.pics ? ' pic' : '') + '" data-opt="' + i + '" role="option" style="--d:' + i * 40 + 'ms">' + (it.pics ? '<span class="em">' + o.em + '</span>' : '<span class="k">' + (i + 1) + '</span>') + '<span>' + esc(txt) + '</span></button>'; }).join('') + '</div>';
-  else if (it.t === 'read') h += '<div class="passage">' + it.passage.map((s, i) => i === it.hi ? '<mark>' + esc(s) + '</mark>' : esc(s)).join(' ') + '</div><div class="bline">' + sayBtn(it.passage.join(' ')) + sayBtn(it.passage.join(' '), true) + '</div><div class="opts">' + it.opts.map((o, i) => '<button class="opt" data-opt="' + i + '" style="--d:' + i * 40 + 'ms"><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
-  else if (it.t === 'type') h += promptHTML(it) + '<textarea class="typebox" id="tbox" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (it.lang === 'es' ? 'es' : M().voice) + '" placeholder="' + (it.lang === 'es' ? 'Escribe en español' : it.lang === 'num' ? 'Escribe el número' : 'Escribe en ' + L()) + '" aria-label="Tu respuesta"></textarea>' + keyboard(it.lang) + (LS.strict && it.lang !== 'num' ? '<small class="sub">Modo riguroso: acentos y artículos cuentan.</small>' : '');
+  if (it.t === 'choice') h += (it.pics ? '' : promptHTML(it)) + '<div class="opts' + (it.pics ? ' pics' : '') + '" role="radiogroup" aria-label="Opciones">' + it.opts.map((o, i) => { const txt = typeof o === 'string' ? o : o.text; return '<button class="opt' + (it.pics ? ' pic' : '') + '" data-opt="' + i + '" role="radio" aria-checked="false" style="--d:' + i * 40 + 'ms">' + (it.pics ? '<span class="em">' + o.em + '</span>' : '<span class="k">' + (i + 1) + '</span>') + '<span>' + esc(txt) + '</span></button>'; }).join('') + '</div>';
+  else if (it.t === 'read') h += '<div class="passage">' + it.passage.map((s, i) => i === it.hi ? '<mark>' + XT.glossHTML(s) + '</mark>' : XT.glossHTML(s)).join(' ') + '</div><div class="bline">' + sayBtn(it.passage.join(' ')) + sayBtn(it.passage.join(' '), true) + '</div><div class="opts">' + it.opts.map((o, i) => '<button class="opt" data-opt="' + i + '" style="--d:' + i * 40 + 'ms"><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
+  else if (it.t === 'type') h += promptHTML(it) + '<textarea class="typebox" id="tbox" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (it.lang === 'es' ? 'es' : M().voice) + '" placeholder="' + (it.lang === 'es' ? 'Escribe en español' : it.lang === 'num' ? 'Escribe el número' : 'Escribe en ' + L()) + '" aria-label="Tu respuesta"></textarea>' + keyboard(it.lang) + (it.lang === 'num' || LS.ctx.exam ? '' : HINT) + (LS.strict && it.lang !== 'num' ? '<small class="sub">Modo riguroso: acentos y artículos cuentan.</small>' : '');
   else if (it.t === 'table') h += '<div class="prompt"><div class="pm" id="pmasc">' + mascot({ mood: 'think' }) + '</div><div class="bubble"><div class="big" style="font-size:24px">' + esc(it.q.replace('Conjuga ', '')) + '</div><small>' + esc(it.sub || '') + '</small></div></div><div class="ctable">' + it.rows.map((r, i) => '<label><span>' + r.label + '</span><input id="tb' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + r.label + ' …" aria-label="Forma para ' + r.label + '"></label>').join('') + '</div>' + keyboard('fr');
-  else if (it.t === 'tiles') { h += promptHTML(it) + '<div class="tline" id="tline" aria-label="Tu respuesta"></div><div class="bank" id="tbank">' + it.bank.map((t, i) => '<button class="tile" data-tile="' + i + '">' + esc(t) + '</button>').join('') + '</div>'; LS.sel = []; }
+  else if (it.t === 'tiles') { h += promptHTML(it) + '<div class="tline" id="tline" aria-label="Tu respuesta"></div><div class="bank" id="tbank">' + it.bank.map((t, i) => '<button class="tile" data-tile="' + i + '">' + esc(t) + '</button>').join('') + '</div>' + (LS.ctx.exam ? '' : HINT); LS.sel = []; }
   else if (it.t === 'pairs') { const Lf = shuffle(it.pairs.map((w, i) => [i, w.fr])), R = shuffle(it.pairs.map((w, i) => [i, w.es])); h += '<div class="pairs"><div class="col">' + Lf.map(([i, t]) => '<button class="opt" data-pl="' + i + '">' + esc(t) + '</button>').join('') + '</div><div class="col">' + R.map(([i, t]) => '<button class="opt" data-pr="' + i + '">' + esc(t) + '</button>').join('') + '</div></div>'; LS.sel = { l: null, r: null, left: it.pairs.length, miss: 0 }; }
   else if (it.t === 'speak') h += '<div class="prompt"><div class="pm" id="pmasc">' + mascot({ mood: 'happy', anim: 'wave' }) + '</div><div class="bubble"><div class="bline">' + sayBtn(it.text) + '<div class="big" style="font-size:26px">' + esc(it.text) + '</div></div>' + (it.es ? '<small>' + esc(it.es) + '</small>' : '') + '</div></div><button class="mic" id="micBtn" aria-label="Hablar">' + ico('habla') + '</button><p class="center sub" id="micMsg">' + (SR ? 'Toca el micrófono y lee en voz alta.' : 'Escucha, repite en voz alta y marca cómo te fue.') + '</p>' + (CAN_REC ? '<div class="center"><button class="btn ghost sm" data-act="recgo">' + ico('voice') + 'Grabarme y comparar</button></div>' : '') + '<div class="center" id="selfBox">' + (SR ? '<p class="sub small">¿Sin micrófono? Repite en voz alta y márcalo tú:</p>' : '') + '<div class="row-btn center-row"><button class="btn ok sm" data-act="selfok">Lo dije bien</button><button class="btn ghost sm" data-act="selfbad">Me costó</button></div></div>';
   b.innerHTML = h;
@@ -1232,27 +1268,41 @@ function check() {
     const o = it.opts[LS.sel], txt = typeof o === 'string' ? o : o.text; mine = txt; ok = norm(txt) === norm(it.ans);
     $$('#lbody [data-opt]').forEach((bt, i) => { bt.disabled = true; const t = typeof it.opts[i] === 'string' ? it.opts[i] : it.opts[i].text; if (norm(t) === norm(it.ans)) bt.classList.add('right'); else if (i === LS.sel) bt.classList.add('wrong'); });
     if (it.cloze) $('#gap').textContent = it.ans;
-    msg = ok ? (it.reveal ? esc(it.reveal) : it.after ? esc(it.after) : '') : esc(it.ans) + (it.reveal ? '<br>' + esc(it.reveal) : '');
+    msg = ok ? (it.reveal ? esc(it.reveal) : it.after ? XT.glossHTML(it.after) : '') : esc(it.ans) + (it.reveal ? '<br>' + esc(it.reveal) : '');
   } else if (it.t === 'type') {
     const G = grade($('#tbox').value, it.answers, LS.strict && it.lang !== 'num'); mine = $('#tbox').value; ok = G.ok; g = !G.note && fast < 2500 + it.answers[0].length * 260 ? 4 : 3; $('#tbox').readOnly = true;
-    msg = ok ? (G.note ? esc(G.note) : it.lang === 'num' ? esc(it.answers[0] + ' = ' + it.answers[1]) : '') : it.lang === 'num' ? esc(it.answers[0] + ' = ' + it.answers[1]) : diffHTML(mine, it.answers[0]);
+    msg = ok ? (G.note ? esc(G.note) : it.lang === 'num' ? esc(it.answers[0] + ' = ' + it.answers[1]) : it.dict && it.sid ? XT.glossHTML(it.answers[0]) : '') : it.lang === 'num' ? esc(it.answers[0] + ' = ' + it.answers[1]) : diffHTML(mine, it.answers[0]);
   } else if (it.t === 'tiles') {
     const got = LS.sel.map(i => it.bank[i]).join(' '); mine = got; g = it.lang === 'fr' ? 3 : 2; ok = deacc(norm(got)) === deacc(norm(it.answer.join(' ')));
-    msg = ok ? (it.after ? esc(it.after) : '') : diffHTML(got, it.after || it.answer.join(' '));
+    msg = ok ? (it.after ? XT.glossHTML(it.after) : it.listen ? XT.glossHTML(it.audio) : '') : diffHTML(got, it.after || it.answer.join(' '));
   } else if (it.t === 'role') {
     const box = $('#tbox'); mine = box ? box.value : LS.sel.map(i => it.bank[i]).join(' '); g = LS.hint ? 2 : 3; if (box) box.readOnly = true;
     ok = grade(mine, [it.text], false).ok || GSM.similar(mine, it.text) >= 0.75; const same = GSM.plain(mine) === GSM.plain(it.text);
-    msg = ok ? (same ? esc(it.text) : 'Se entiende. En la historia dice: ' + esc(it.text)) : diffHTML(mine, it.text);
+    msg = ok ? (same ? XT.glossHTML(it.text) : 'Se entiende. En la historia dice: ' + esc(it.text)) : diffHTML(mine, it.text);
   } else if (it.t === 'table') {
     let all = true; it.rows.forEach((r, i) => { const inp = $('#tb' + i), g = grade(inp.value, r.answers, LS.strict); inp.readOnly = true; inp.parentNode.classList.add(g.ok ? 'right' : 'wrong'); if (!g.ok) { all = false; inp.value = inp.value + ' ✗ ' + r.answers[0]; } });
     ok = all; if (ok) S.st.table++; msg = ok ? 'Las seis formas, perfectas.' : 'Revisa las formas en rojo.';
   }
+  if (LS.hint) g = Math.min(g, 2);
   resolve(ok, msg, mine, g);
 }
+/* pista: dos letras más de lo que falta, o la siguiente palabra en su lugar. Cuenta como reconocida, no como producida. */
+function hint() {
+  const it = LS.cur; if (LS.state !== 'ask' || LS.ctx.exam) return;
+  if (it.t === 'type') { const a = it.answers[0], c = [...a]; LS.hint = Math.min(c.length, (LS.hint || 0) + 2); $('#hintMsg').textContent = c.slice(0, LS.hint).join('') + (LS.hint < c.length ? '…' : ''); }
+  else if (it.t === 'tiles') {
+    let n = 0; while (n < LS.sel.length && norm(it.bank[LS.sel[n]]) === norm(it.answer[n] || '')) n++;
+    while (LS.sel.length > n) $('#tline .tile:last-child').click();
+    if (n < it.answer.length) { const i = it.bank.findIndex((t, k) => t === it.answer[n] && !LS.sel.includes(k)); LS.hint = (LS.hint || 0) + 1; if (i >= 0) $('#tbank [data-tile="' + i + '"]').click(); }
+  }
+}
+const miss = (k, id) => { if (LS && LS.missed && !LS.missed.some(m => m.id === id)) LS.missed.push({ k, id }); };
 function resolve(ok, msg, mine = '', g = 3) {
   tick(); const it = LS.cur; if (!ok && LS.ctx.surv) LS.lives = Math.max(0, LS.lives - 1); LS.state = ok ? 'ok' : 'bad'; LS.graded++; S.st.ex++; const C = CS(); C.ex++;
   if (ok) { LS.ok++; S.st.ok++; C.ok++; LS.combo++; LS.maxCombo = Math.max(LS.maxCombo, LS.combo); S.st.combo = Math.max(S.st.combo, LS.combo); LS.step++; SFX.ok(); if (it.conj) S.st.conj++; if (it.dict) S.st.dict++; if (it.phon) S.st.phon++; }
   else { LS.combo = 0; SFX.bad(); if (LS.retry && !LS.again.has(it.key)) { LS.again.add(it.key); LS.queue.push(it); } else LS.step++; const lb = $('#lbody'); if (lb && !RM()) { lb.classList.remove('shake-x'); void lb.offsetWidth; lb.classList.add('shake-x'); } }
+  XT.track(it, ok); if (ok && it.cf) XT.confDone(it.cf);
+  if (!ok) { (it.wid || []).forEach(id => miss('w', id)); if (it.sid) miss('s', it.sid); if (it.t === 'choice' && it.wid && mine && it.kind !== 'Género') { const w = WMAP[it.wid[0]], es = norm(it.ans) !== norm(w.fr), x = [w.u, w.u - 1, w.u + 1, w.u - 2, w.u + 2].filter(u => CD().units[u]).flatMap(u => CD().units[u].words).concat(Object.keys(C.words).map(id => WMAP[id]).filter(Boolean)).find(q => norm(es ? q.es : q.fr) === norm(mine)); XT.noteConf(w, x); } }
   const fix = LS.ctx.mode === 'errores' || (LS.ctx.type === 'block' && LS.ctx.b.k === 'rep');
   LS.undo = { w: (it.wid || []).map(id => [id, CS().words[id]]), s: it.sid ? [it.sid, CS().sn[it.sid]] : null, g };
   (it.wid || []).forEach(id => { touchWord(id, ok, g); if (!ok) addMistake('w', id); else if (fix) dropMistake('w', id); });
@@ -1264,13 +1314,13 @@ function resolve(ok, msg, mine = '', g = 3) {
   if (ok) { if (LS.combo === 1 || LS.combo % 4 === 0 || !tgt) grisou(title, tgt); else if (tgt) say(tgt); }
   else grisou(tgt ? pick(['Casi. Se dice así:', 'Uy, casi. Escucha:', 'No pasa nada. Es así:']) : pick(['Casi. Mira la respuesta.', 'No pasa nada, a la próxima.']), tgt);
   let links = ''; if (!ok && !LS.ctx.exam) { if (it.sid && !it.dict && it.t !== 'read') links += '<button class="link" data-guide="' + SMAP[it.sid].u + '">Ver la regla</button>'; if (!LS.ctx.surv && mine && !it.dict && !it.conj && ((it.t === 'type' && it.lang !== 'num') || it.t === 'role')) links += '<button class="link" data-act="override">Mi respuesta también vale</button>'; }
-  progress(); foot(ok ? 'ok' : 'bad', { msg, title, why: ok ? '' : explain(it, mine), links }); save();
+  announce((title || 'La respuesta es:') + ' ' + String(msg || '').replace(/<[^>]+>/g, ' ')); progress(); foot(ok ? 'ok' : 'bad', { msg, title, why: ok ? '' : explain(it, mine), links }); save();
 }
 /* el curso no conoce todas las traducciones posibles: tú puedes corregir al corrector */
 function override() {
   const it = LS.cur, u = LS.undo; if (!u || LS.state !== 'bad') return; LS.undo = null; const C = CS();
   LS.ok++; S.st.ok++; C.ok++; LS.combo++; const q = LS.queue.lastIndexOf(it); if (q >= 0) { LS.queue.splice(q, 1); LS.step++; }
-  u.w.forEach(([id, r]) => { if (r) C.words[id] = r; else delete C.words[id]; touchWord(id, true, 3); dropMistake('w', id); });
+  u.w.forEach(([id, r]) => { if (r) C.words[id] = r; else delete C.words[id]; touchWord(id, true, 3); dropMistake('w', id); }); LS.missed = LS.missed.filter(m => m.id !== it.sid && !(it.wid || []).includes(m.id));
   if (u.s) { if (u.s[1]) C.sn[u.s[0]] = u.s[1]; else delete C.sn[u.s[0]]; touchSent(u.s[0], true, 3); dropMistake('s', u.s[0]); }
   LS.state = 'ok'; save(); next();
 }
@@ -1295,11 +1345,11 @@ function finishLesson() {
   const title = reto ? 'Reto del día superado' : ctx.cert ? 'Certificación ' + ctx.lv + ' aprobada' : ctx.type === 'jump' ? 'Salto aprobado' : ctx.exam ? 'Examen aprobado' : ctx.mode === 'diario' ? 'Guardado en tu diario' : perfect ? 'Lección perfecta' : 'Lección completada', mm = minsOf(r.day);
   $('#lbody').innerHTML = '<div class="result"><div class="rm">' + mascot({ mood: 'happy', anim: 'cheer', wear: ctx.cert ? { crown: 1 } : undefined }) + '</div><h1>' + title + '</h1>' +
     (ctx.type === 'jump' ? '<p class="sub">Desbloqueaste la unidad ' + (ctx.u + 1) + ' y todo lo anterior.</p>' : '') +
-    '<dl class="facts"><div><dt>Hoy llevas</dt><dd>' + mm + ' de ' + S.mins + ' min</dd></div>' + (Ls.graded ? '<div><dt>Aciertos</dt><dd>' + Ls.ok + ' de ' + Ls.graded + '</dd></div>' : '') + '<div><dt>XP</dt><dd>+' + xp + '</dd></div><div><dt>Croissants</dt><dd>+' + gems + '</dd></div></dl>' + (nr.turbo ? '<p class="turbo">' + ico('bolt') + 'Turbo: por no fallar, avanzas doble</p>' : '') + '</div>';
+    '<dl class="facts"><div><dt>Hoy llevas</dt><dd>' + mm + ' de ' + S.mins + ' min</dd></div>' + (Ls.graded ? '<div><dt>Aciertos</dt><dd>' + Ls.ok + ' de ' + Ls.graded + '</dd></div>' : '') + '<div><dt>XP</dt><dd>+' + xp + '</dd></div><div><dt>Croissants</dt><dd>+' + gems + '</dd></div></dl>' + (nr.turbo ? '<p class="turbo">' + ico('bolt') + 'Turbo: por no fallar, avanzas doble</p>' : '') + (Ls.missed.length ? '<div class="left"><h3>Para recordar</h3><div class="wlist">' + Ls.missed.slice(0, 6).map(m => m.k === 'w' ? WMAP[m.id] : SMAP[m.id]).filter(Boolean).map(m => '<button class="wrow two" data-say="' + esc(m.fr) + '"><b>' + esc(m.fr) + '</b><span>' + esc(m.es) + '</span></button>').join('') + '</div></div>' : '') + '</div>';
   $('#lfoot').className = 'l-foot';
-  $('#lfoot').innerHTML = '<div class="f-in"><div></div><div class="f-btns">' + (ctx.type === 'node' ? '<button class="btn ghost" data-act="again">Otra lección</button>' : '') + '<button class="btn" data-act="done">Continuar</button></div></div>';
+  $('#lfoot').innerHTML = '<div class="f-in"><div></div><div class="f-btns">' + (Ls.missed.length ? '<button class="btn ghost" data-act="fixmiss">Repasar errores</button>' : ctx.type === 'node' ? '<button class="btn ghost" data-act="again">Otra lección</button>' : '') + '<button class="btn" data-act="done">Continuar</button></div></div>';
 }
-function closeLesson() { stopPlay(); if (REC) REC.stop(); $('#lesson').hidden = true; $('#lesson').innerHTML = ''; document.body.style.overflow = ''; LS = null; render(); checkAch(); }
+function closeLesson() { stopPlay(); if (REC) REC.stop(); $('#lesson').hidden = true; $('#lesson').innerHTML = ''; document.body.style.overflow = ''; inert('#app', false); if (WAKE) { WAKE.release().catch(() => { /* ya estaba libre */ }); WAKE = null; } XT.hideTip(); LS = null; render(); checkAch(); }
 
 /* ---- supervivencia: resultado ---- */
 function survEnd() {
@@ -1320,8 +1370,7 @@ function startHands() {
   let list = shuffle(base.slice(0, 12)).concat(nw).concat(shuffle(U[cu].sents).slice(0, 4));
   if (list.length < 6) list = U[cu].words.slice(0, 12).concat(U[cu].sents.slice(0, 4));
   LS = { ctx: { type: 'hands' }, hands: true, list, i: 0, heard: 0, paused: false, t0: Date.now(), tok: 0 };
-  const el = $('#lesson'); el.hidden = false; document.body.style.overflow = 'hidden';
-  el.innerHTML = '<div class="l-top"><button class="l-x" data-act="quit" aria-label="Salir">' + ico('x') + '</button><div class="l-prog"><i></i></div><div class="l-combo"><span class="xtag">Manos libres</span></div></div><div class="l-body"><div class="l-inner" id="lbody"></div></div><div class="l-foot" id="lfoot"></div>';
+  openStage('Manos libres');
   handsStep();
 }
 function handsFoot() { $('#lfoot').innerHTML = '<div class="f-in"><div class="f-skip"><button class="btn ghost" data-act="hpause">' + (LS.paused ? 'Seguir' : 'Pausa') + '</button></div><div class="f-btns"><button class="btn" data-act="hnext">Siguiente</button></div></div>'; }
@@ -1359,8 +1408,7 @@ function handsEnd() {
 function startSpeed() {
   const seen = Object.keys(CS().words).filter(id => WMAP[id]).map(id => WMAP[id]); const ws = seen.length >= 10 ? seen : availUnits().flatMap(u => CD().units[u].words);
   LS = { ctx: { type: 'speed' }, score: 0, end: Date.now() + 60000, speed: true, ws, t0: Date.now() };
-  const el = $('#lesson'); el.hidden = false; document.body.style.overflow = 'hidden';
-  el.innerHTML = '<div class="l-top"><button class="l-x" data-act="quit" aria-label="Salir">' + ico('x') + '</button><div class="l-prog"><i style="width:100%;background:var(--acc)"></i></div><div class="timer" id="stimer">60</div></div><div class="l-body"><div class="l-inner" id="lbody"></div></div><div class="l-foot" id="lfoot"><div class="f-in"><div class="mono" id="sscore">Aciertos: 0</div></div></div>';
+  openStage(''); $('#lcombo').innerHTML = '<div class="timer" id="stimer">60</div>'; $('#lfoot').innerHTML = '<div class="f-in"><div class="mono" id="sscore">Aciertos: 0</div></div>';
   speedQ();
   LS.iv = setInterval(() => { if (!LS || !LS.speed) return; const left = Math.max(0, LS.end - Date.now()); $('#stimer').textContent = Math.ceil(left / 1000); $('#lesson .l-prog i').style.width = (left / 600) + '%'; if (left <= 0) speedEnd(); }, 200);
 }
@@ -1375,9 +1423,10 @@ function speedEnd() {
 }
 
 /* ================= eventos ================= */
+function quit() { if (LS && LS.after) closeLesson(); else if (LS && LS.ctx.type === 'block') leave(); else if (LS && (LS.step > 0 || LS.speed) && !LS.hands) modal('<h2>¿Salir de la lección?</h2><p>No contará como terminada, pero tu tiempo y las palabras que ya contestaste sí se guardan.</p><div class="row-btn"><button class="btn ghost" data-act="closemodal">Seguir</button><button class="btn bad" data-act="forcequit">Salir</button></div>'); else leave(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest('button, [data-say]'); if (!t) { if (e.target === $('#modal')) closeModal(); return; }
-  const d = t.dataset;
+  const t = e.target.closest('button, [data-say]'); if (!t) { XT.hideTip(); if (e.target === $('#modal') && S.onb) closeModal(); return; }
+  const d = t.dataset; if (XT.onClick(t, d)) return;
   if (d.say !== undefined && !t.closest('.opt')) { say(d.say, !!d.slow); if (t.classList.contains('say') && !RM()) { t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse'); } return; }
   if (d.go) { go(d.go); return; }
   if (d.ln !== undefined) { lineTap(t, +d.ln); return; }
@@ -1400,7 +1449,7 @@ document.addEventListener('click', e => {
   if (d.mins) { setMins(+d.mins); render(); return; }
   if (d.set) { const v = d.val; S.set[d.set] = isNaN(+v) ? v : +v; save(); render(); if (d.set === 'rate') say(pick(M().hi)[0]); return; }
   if (d.sopt !== undefined && LS && LS.speed) { speedAnswer(+d.sopt); return; }
-  if (d.opt !== undefined && LS && LS.state === 'ask') { LS.sel = +d.opt; $$('#lbody [data-opt]').forEach((bt, i) => bt.classList.toggle('sel', i === LS.sel)); ready(true); SFX.tap(); const o = LS.cur.opts[LS.sel]; if (LS.cur.optSay) say(typeof o === 'string' ? o : o.text); if (LS.cur.cloze) $('#gap').textContent = typeof o === 'string' ? o : o.text; return; }
+  if (d.opt !== undefined && LS && LS.state === 'ask') { LS.sel = +d.opt; $$('#lbody [data-opt]').forEach((bt, i) => { bt.classList.toggle('sel', i === LS.sel); bt.setAttribute('aria-checked', i === LS.sel); }); if (S.set.tap) { check(); return; } ready(true); SFX.tap(); const o = LS.cur.opts[LS.sel]; if (LS.cur.optSay) say(typeof o === 'string' ? o : o.text); if (LS.cur.cloze) $('#gap').textContent = typeof o === 'string' ? o : o.text; return; }
   if (d.acc !== undefined) { const tb = LS && LS.cur && LS.cur.t === 'table' ? LS.focusIn : $('#tbox'); if (tb && !tb.readOnly) { const s = tb.selectionStart ?? tb.value.length, en = tb.selectionEnd ?? s; tb.value = tb.value.slice(0, s) + d.acc + tb.value.slice(en); tb.focus(); tb.selectionStart = tb.selectionEnd = s + d.acc.length; tb.dispatchEvent(new Event('input')); } return; }
   if (d.tile !== undefined && LS && LS.state === 'ask') { const i = +d.tile; if (t.closest('#tbank')) { LS.sel.push(i); t.classList.add('ghost'); const nb = document.createElement('button'); nb.className = 'tile pop-in'; nb.dataset.tile = i; nb.textContent = LS.cur.bank[i]; $('#tline').appendChild(nb); if (LS.cur.lang === 'fr') say(LS.cur.bank[i]); } else { LS.sel.splice(LS.sel.indexOf(i), 1); t.remove(); const g = $('#tbank [data-tile="' + i + '"]'); if (g) g.classList.remove('ghost'); } SFX.tap(); ready(LS.sel.length > 0); return; }
   if ((d.pl !== undefined || d.pr !== undefined) && LS && LS.cur.t === 'pairs') { pairTap(t); return; }
@@ -1421,15 +1470,15 @@ document.addEventListener('click', e => {
   else if (a === 'epgo') openEp(+d.i);
   else if (a === 'eprole') openRole(+d.i);
   else if (a === 'diary') startLesson({ items: [diaryItem()], ctx: { type: 'practice', mode: 'diario' } });
-  else if (a === 'dsave') { const it = LS.cur; CS().diary.push({ d: Date.now(), p: it.tema, t: $('#tbox').value.trim(), lv: it.lv }); S.st.diary++; LS.step++; save(); toast('pen', 'Guardado en tu diario', 'Ahí mismo puedes pedir que lo corrija una IA'); next(); }
+  else if (a === 'dsave') { const it = LS.cur; CS().diary.push({ d: Date.now(), p: it.tema, t: $('#tbox').value.trim(), lv: it.lv }); clearTimeout(renderDiary.t); CS().draft = null; S.st.diary++; LS.step++; save(); toast('pen', 'Guardado en tu diario', 'Ahí mismo puedes pedir que lo corrija una IA'); next(); }
   else if (a === 'aitalk') showPrompt('Conversar con una IA', 'Copia esta instrucción y pégala en Claude, ChatGPT o el chat que uses. En su modo de voz funciona como una llamada. Yo no envío nada por mi cuenta.', aiTalk());
-  else if (a === 'bkfile') { const b = new Blob([JSON.stringify(S)], { type: 'application/json' }), l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'grey-spell-respaldo-' + dkey() + '.json'; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 1500); toast('down', 'Respaldo guardado', 'Está en tus descargas'); }
-  else if (a === 'skip') { const c = LS.cur; resolve(false, esc(c.t === 'role' ? c.text : c.answers ? c.answers[0] : c.answer ? c.after || c.answer.join(' ') : c.rows ? c.rows.map(r => r.answers[0]).join(' · ') : c.ans)); }
+  else if (a === 'bkfile') { const b = new Blob([JSON.stringify(S)], { type: 'application/json' }), l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = 'grey-spell-respaldo-' + dkey() + '.json'; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 1500); S.bk = Date.now(); save(); toast('down', 'Respaldo guardado', 'Está en tus descargas'); if (!LS) render(); }
+  else if (a === 'skip') { const c = LS.cur; if (c.opts) $$('#lbody [data-opt]').forEach((bt, i) => { bt.disabled = true; const o = c.opts[i]; if (norm(typeof o === 'string' ? o : o.text) === norm(c.ans)) bt.classList.add('right'); }); resolve(false, esc(c.t === 'role' ? c.text : c.answers ? c.answers[0] : c.answer ? c.after || c.answer.join(' ') : c.rows ? c.rows.map(r => r.answers[0]).join(' · ') : c.ans)); }
   else if (a === 'bksp') { const tb = LS && LS.cur && LS.cur.t === 'table' ? LS.focusIn : $('#tbox'); if (tb && !tb.readOnly) { tb.value = tb.value.slice(0, -1); tb.focus(); tb.dispatchEvent(new Event('input')); } }
   else if (a === 'noaudio') { S.offL = Date.now() + 15 * 60e3; save(); toast('mute', 'Sin escucha por 15 minutos'); LS.queue = LS.queue.filter(x => !x.listen); LS.total = LS.step + LS.queue.length; next(); }
   else if (a === 'nomic') { S.offS = Date.now() + 15 * 60e3; save(); toast('micoff', 'Sin pronunciación por 15 minutos'); LS.queue = LS.queue.filter(x => x.t !== 'speak'); LS.total = LS.step + LS.queue.length; next(); }
   else if (a === 'selfok' || a === 'selfbad') { S.st.speak++; resolve(a === 'selfok', a === 'selfok' ? '' : esc(LS.cur.text)); }
-  else if (a === 'quit') { if (LS && LS.after) closeLesson(); else if (LS && LS.ctx.type === 'block') leave(); else if (LS && (LS.step > 0 || LS.speed) && !LS.hands) modal('<h2>¿Salir de la lección?</h2><p>No contará como terminada, pero tu tiempo y las palabras que ya contestaste sí se guardan.</p><div class="row-btn"><button class="btn ghost" data-act="closemodal">Seguir</button><button class="btn bad" data-act="forcequit">Salir</button></div>'); else leave(); }
+  else if (a === 'quit') quit();
   else if (a === 'forcequit') { closeModal(); leave(); }
   else if (a === 'closemodal') closeModal();
   else if (a === 'hpause' && LS && LS.hands) { LS.paused = !LS.paused; if (LS.paused) { clearTimeout(LS.tm); try { speechSynthesis.cancel(); } catch (err) { /* nada */ } handsFoot(); } else handsStep(); }
@@ -1439,9 +1488,11 @@ document.addEventListener('click', e => {
   else if (a === 'onbstyle') { S.set.mono = t.dataset.v === '1'; save(); onbLevel(); }
   else if (a === 'close') closeLesson();
   else if (a === 'retry') { const c = LS.ctx; closeLesson(); startLesson(c.cert ? certLesson(c.lv) : c.type === 'jump' ? jumpLesson(c.u) : nodeLesson(c.u, c.ni)); }
-  else if (a === 'done' || a === 'again') {
+  else if (a === 'hint') hint();
+  else if (a === 'done' || a === 'again' || a === 'fixmiss') {
+    if (a === 'fixmiss') LS.fix = LS.missed.slice(0, 6);
     if (LS.after && LS.after.length) { afterScreen(); LS.pendingAgain = LS.pendingAgain || a === 'again'; return; }
-    const again = a === 'again' || LS.pendingAgain, c = LS.ctx, go2 = LS.go; closeLesson(); if (go2) { const n = sesNext(); if (n >= 0) startBlock(n); return; }
+    const again = a === 'again' || LS.pendingAgain, c = LS.ctx, go2 = LS.go, fx = LS.fix; closeLesson(); if (fx) { startLesson(fixLesson(fx)); return; } if (go2) { const n = sesNext(); if (n >= 0) startBlock(n); return; }
     if (again && c.type === 'node') { const [u, i] = nd(c.u, c.ni) >= PER_NODE ? current() : [c.u, c.ni]; startLesson(nodeLesson(u, i)); }
   }
   else if (a === 'speedagain') { closeLesson(); startSpeed(); }
@@ -1461,6 +1512,7 @@ document.addEventListener('click', e => {
   else if (a === 'startnode') { const [u, i] = t.dataset.n.split(',').map(Number); startLesson(nodeLesson(u, i)); }
   else if (a === 'startjump') startLesson(jumpLesson(+t.dataset.u));
   else if (a === 'startcert') startLesson(certLesson(t.dataset.lv));
+  else if (a === 'onbback') ONB()[+d.n]();
   else if (a === 'onbname') { S.name = (($('#nm').value || '').trim().slice(0, 24)) || 'Estudiante'; save(); grisou('¡Mucho gusto, ' + S.name + '! ¿Qué idioma quieres aprender?'); onbCourse(); }
   else if (a === 'onbcourse') { S.cur = t.dataset.c; CS(); save(); setFavicon(); applyTheme(); grisou('¡Hola! Yo soy ' + PET() + '. ¡Vamos a aprender ' + M().adj + '!', pick(M().hi)[0]); onbGoal(); }
   else if (a === 'onbgoal') { setMins(+t.dataset.v); onbStyle(); }
@@ -1473,18 +1525,21 @@ function afterScreen() { $('#lbody').innerHTML = LS.after.shift()(); $('#lfoot')
 function lineTap(t, i) { const e = CD().hist.eps[LS.cur.ep], veil = t.closest('.veil'); if (veil) t.classList.add('show'); else { const x = t.querySelector('span'); x.hidden = !x.hidden; } playLines(e, i, i + 1, false, null); }
 document.addEventListener('toggle', e => { const d = e.target; if (!d.dataset || d.dataset.unit === undefined || !d.open) return; const u = +d.dataset.unit; openU = u; $$('details[data-unit]').forEach(x => { if (x !== d) x.open = false; }); if (!d.querySelector('.nodes')) d.insertAdjacentHTML('beforeend', nodesHTML(CD().units[u], u, ...current())); }, true);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('#modal').hidden) { closeModal(); return; }
-  if (!LS || $('#lesson').hidden) return;
+  if (e.key === 'Escape') { if (!$('#modal').hidden) { if (S.onb) closeModal(); } else if (LS) quit(); return; }
+  if (e.key === '?' && $('#modal').hidden && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { XT.keysHelp(); return; }
+  if (XT.onKey(e)) return;
+  if (!LS || $('#lesson').hidden || !$('#modal').hidden) return;
   if (e.target && (e.target.id === 'tbox' || (e.target.closest && e.target.closest('.ctable')))) return;
+  if (LS.cur && LS.state === 'ask') { if (e.key === ' ' && LS.cur.audio) { e.preventDefault(); say(LS.cur.audio); return; } if (e.key === 'Backspace' && LS.cur.t === 'tiles') { const x = $('#tline .tile:last-child'); if (x) x.click(); return; } if (e.key.toLowerCase() === 'p' && $('[data-act="hint"]')) { hint(); return; } }
   if (LS.speed && /^[1-4]$/.test(e.key)) { speedAnswer(+e.key - 1); return; }
   if (/^[1-9]$/.test(e.key) && LS.state === 'ask') { const bt = $('#lbody [data-opt="' + (+e.key - 1) + '"]'); if (bt) bt.click(); }
   if (e.key === 'Enter') { const bt = $('#lfoot .f-btns .btn:not([disabled]):last-child'); if (bt) { e.preventDefault(); bt.click(); } }
 });
-document.addEventListener('change', e => { if (e.target.id === 'bkfile' && e.target.files[0]) { e.target.files[0].text().then(x => { $('#bkin').value = x; }); return; } const k = e.target.dataset && e.target.dataset.sw; if (k) { S.set[k] = e.target.checked; save(); renderChips(); } });
+document.addEventListener('change', e => { if (e.target.id === 'vsel') { S.voices[M().voice] = e.target.value; save(); say(pick(M().hi)[0]); return; } if (e.target.id === 'remt') { S.rem = e.target.value || '19:00'; save(); return; } if (e.target.id === 'bkfile' && e.target.files[0]) { e.target.files[0].text().then(x => { $('#bkin').value = x; }); return; } const k = e.target.dataset && e.target.dataset.sw; if (k) { S.set[k] = e.target.checked; save(); renderChips(); } });
 window.addEventListener('hashchange', render);
 /* con el teclado abierto, la lección se ajusta a lo que queda visible y el botón no se tapa */
 if (window.visualViewport) { const vv = window.visualViewport, fit = () => { const R0 = document.documentElement, kb = innerHeight - vv.height > 120; R0.style.setProperty('--vvh', vv.height + 'px'); R0.style.setProperty('--vvt', vv.offsetTop + 'px'); document.body.classList.toggle('kb', kb); }; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); if (LS && LS.tk) tick(); } else if (LS && LS.tk) LS.tk = Date.now(); if (!document.hidden && !LS) { checkStreak(); render(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopPlay(); if (LS && LS.tk) tick(); } else if (LS && LS.tk) LS.tk = Date.now(); if (!document.hidden && !LS && $('#modal').hidden) { checkStreak(); if (RDAY !== dkey() || route === 'aprender') render(); } if (!document.hidden && LS) awake(); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.set.theme === 'auto') render(); }); } catch (e) { /* navegador viejo */ }
 
 function pairTap(t) {
@@ -1517,7 +1572,7 @@ function openNode(u, i) {
   const node = NODES[i], unit = CD().units[u], done = nd(u, i), ok = nodeAvail(u, i), lvl = Math.floor(done / PER_LEVEL);
   if (!ok) { modal('<h2>Bloqueado</h2><p>Termina el paso anterior para abrir «' + esc(node.n) + '».</p>' + (!unitAvail(u) ? '<button class="btn block" data-jump="' + u + '">Hacer prueba para saltar aquí</button><div class="gap10"></div>' : '') + '<button class="btn ghost block" data-act="closemodal">Entendido</button>'); return; }
   const full = done >= PER_NODE;
-  const desc = { vocab: 'Palabras nuevas con imágenes, audio, parejas y escritura.', frases: 'Construye y traduce frases reales.', gram: unit.gt + '. Empieza con una guía breve.', escucha: 'Dictados, comprensión auditiva y fonética.', habla: 'Lee en voz alta; Grisou te escucha.', lectura: 'Lee textos breves y demuestra que entiendes.', cultura: 'Trampas para hispanohablantes, costumbres y expresiones.', repaso: 'Toda la unidad más repaso espaciado.', examen: '16 preguntas sin pistas. Necesitas ' + Math.round(examNeed({ type: 'node', u }) * 100) + ' % para abrir la siguiente unidad.' }[node.k];
+  const desc = { vocab: 'Palabras nuevas con imágenes, audio, parejas y escritura.', frases: 'Construye y traduce frases reales.', gram: unit.gt + '. Empieza con una guía breve.', escucha: 'Dictados, comprensión auditiva y fonética.', habla: 'Lee en voz alta; ' + PET() + ' te escucha.', lectura: 'Lee textos breves y demuestra que entiendes.', cultura: 'Trampas para hispanohablantes, costumbres y expresiones.', repaso: 'Toda la unidad más repaso espaciado.', examen: '16 preguntas sin pistas. Necesitas ' + Math.round(examNeed({ type: 'node', u }) * 100) + ' % para abrir la siguiente unidad.' }[node.k];
   modal('<h2>' + esc(node.k === 'gram' ? unit.gt : node.n) + '</h2><p>' + esc(desc) + '</p><div class="crowns left">' + Array.from({ length: LEVELS }, (_, k) => '<i class="' + (k < lvl ? 'on' : '') + '"></i>').join('') + '</div><p class="mono small">' + (full ? 'Dominado por completo.' : 'Dominio ' + Math.min(LEVELS, lvl + 1) + ' de ' + LEVELS + ', lección ' + (done % PER_LEVEL + 1) + ' de ' + PER_LEVEL + '.') + '</p><div class="row-btn">' + (node.k === 'gram' ? '<button class="btn ghost" data-guide="' + u + '">Ver guía</button>' : '') + '<button class="btn" data-act="startnode" data-n="' + u + ',' + i + '">' + (full ? 'Practicar' : done ? 'Continuar' : 'Empezar') + '</button></div>');
 }
 function openJump(u) { modal('<h2>Saltar a la unidad ' + (u + 1) + '</h2><p>16 preguntas de las unidades anteriores. Con 85 % desbloqueas «' + esc(CD().units[u].t) + '» y todo lo anterior.</p><div class="row-btn"><button class="btn ghost" data-act="closemodal">Ahora no</button><button class="btn" data-act="startjump" data-u="' + u + '">Empezar prueba</button></div>'); }
@@ -1534,16 +1589,28 @@ function buy(id) {
 }
 
 /* ---- bienvenida ---- */
+const ONB = () => [onboarding, onbCourse, onbGoal, onbStyle, onbLevel];
+const onbHead = n => '<div class="onb-h"><button class="l-x" data-act="onbback" data-n="' + (n - 1) + '" aria-label="Regresar">' + ico('back') + '</button><span class="onb-p" role="img" aria-label="Paso ' + (n + 1) + ' de 5">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i <= n ? 'on' : '') + '"></i>').join('') + '</span></div>';
 function askName() { modal('<h2>¿Cómo te llamas?</h2><input type="text" id="nm" maxlength="24" value="' + esc(S.name) + '" placeholder="Tu nombre"><div class="row-btn"><button class="btn" data-act="savename">Guardar</button></div>', () => setTimeout(() => $('#nm')?.focus(), 50)); }
-function onboarding() { modal('<div class="onb-m">' + mascot({ mood: 'happy', anim: 'wave', wear: { beret: 1 } }) + '</div><h2 class="center">¡Hola! Soy Grisou</h2><p class="center">Cada día te armo un trayecto con lo que más te conviene: repaso, algo nuevo, una historia, hablar y escribir. Todo explicado desde el español de México.</p><input type="text" id="nm" maxlength="24" placeholder="¿Cómo te llamas?" aria-label="Tu nombre"><button class="btn block" data-act="onbname">Continuar</button>', () => setTimeout(() => $('#nm')?.focus(), 80)); }
-function onbCourse() { modal('<h2>¿Qué idioma quieres aprender?</h2><p>Puedes estudiar los seis; empieza con uno.</p><div class="courses">' + CIDS.map(id => '<button class="course" data-act="onbcourse" data-c="' + id + '"><span class="cpet">' + mascot({ course: id, mood: 'happy', anim: 'idle', wear: {} }) + '</span><span class="cflag">' + META[id].flag + '</span><span class="cinfo"><b>' + META[id].name + ' con ' + THEME[id].pet + '</b><small>' + { fr: 'El idioma del arte, la diplomacia y 29 países.', pt: 'Brasil, Portugal y 260 millones de hablantes.', sv: 'Escandinavia, diseño, fika y lagom.', ru: 'Nuevo alfabeto, Tolstói y 11 husos horarios.', de: 'Europa, ingeniería y 130 millones de hablantes.', en: 'El idioma del trabajo, los viajes e internet.' }[id] + '</small></span></button>').join('') + '</div>'); }
-function onbGoal() { modal('<h2>¿Cuánto tiempo al día?</h2><p>Tu trayecto se arma con esos minutos. Lo puedes cambiar cuando quieras.</p><div class="choicegrid one">' + [[15, 'Para mantener el hábito'], [30, 'Recomendado: alcanza para hablar y escribir cada día'], [45, 'Para avanzar más rápido']].map(([v, d]) => '<button class="opt" data-act="onbgoal" data-v="' + v + '"><b>' + v + ' minutos</b><small>' + d + '</small></button>').join('') + '</div>'); }
-function onbStyle() { modal('<h2>¿Cómo quieres aprender?</h2><p>Lo puedes cambiar en Perfil cuando quieras.</p><div class="choicegrid one"><button class="opt" data-act="onbstyle" data-v="0"><b>Completo</b><small>Tocar, escribir, dictados y hablar. Es como más se aprende.</small></button><button class="opt" data-act="onbstyle" data-v="1"><b>Modo Mono</b><small>Solo tocar: imágenes, audio y parejas. Cero estrés, ideal para empezar.</small></button></div>'); }
-function onbLevel() { modal('<h2>¿Cuánto ' + L() + ' sabes?</h2><div class="choicegrid one"><button class="opt" data-act="onbzero"><b>Empiezo de cero</b><small>Desde la primera palabra.</small></button><button class="opt" data-act="onbplace"><b>Ya sé algo</b><small>Una prueba de 5 minutos encuentra tu unidad.</small></button></div>'); }
+function onboarding() { modal('<div class="onb-m">' + mascot({ mood: 'happy', anim: 'wave', wear: { beret: 1 } }) + '</div><h2 class="center">¡Hola! Soy Grisou</h2><p class="center">Cada día te armo un trayecto con lo que más te conviene: repaso, algo nuevo, una historia, hablar y escribir. Todo explicado desde el español de México.</p><input type="text" id="nm" maxlength="24" placeholder="¿Cómo te llamas?" aria-label="Tu nombre" value="' + esc(S.name === 'Estudiante' ? '' : S.name) + '"><button class="btn block" data-act="onbname">Continuar</button>', () => setTimeout(() => $('#nm')?.focus(), 80)); }
+function onbCourse() { modal(onbHead(1) + '<h2>¿Qué idioma quieres aprender?</h2><p>Puedes estudiar los seis; empieza con uno.</p><div class="courses">' + CIDS.map(id => '<button class="course" data-act="onbcourse" data-c="' + id + '"><span class="cpet">' + mascot({ course: id, mood: 'happy', anim: 'idle', wear: {} }) + '</span><span class="cflag">' + META[id].flag + '</span><span class="cinfo"><b>' + META[id].name + ' con ' + THEME[id].pet + '</b><small>' + { fr: 'El idioma del arte, la diplomacia y 29 países.', pt: 'Brasil, Portugal y 260 millones de hablantes.', sv: 'Escandinavia, diseño, fika y lagom.', ru: 'Nuevo alfabeto, Tolstói y 11 husos horarios.', de: 'Europa, ingeniería y 130 millones de hablantes.', en: 'El idioma del trabajo, los viajes e internet.' }[id] + '</small></span></button>').join('') + '</div>'); }
+function onbGoal() { modal(onbHead(2) + '<h2>¿Cuánto tiempo al día?</h2><p>Tu trayecto se arma con esos minutos. Lo puedes cambiar cuando quieras.</p><div class="choicegrid one">' + [[15, 'Para mantener el hábito'], [30, 'Recomendado: alcanza para hablar y escribir cada día'], [45, 'Para avanzar más rápido']].map(([v, d]) => '<button class="opt" data-act="onbgoal" data-v="' + v + '"><b>' + v + ' minutos</b><small>' + d + '</small></button>').join('') + '</div>'); }
+function onbStyle() { modal(onbHead(3) + '<h2>¿Cómo quieres aprender?</h2><p>Lo puedes cambiar en Perfil cuando quieras.</p><div class="choicegrid one"><button class="opt" data-act="onbstyle" data-v="0"><b>Completo</b><small>Tocar, escribir, dictados y hablar. Es como más se aprende.</small></button><button class="opt" data-act="onbstyle" data-v="1"><b>Modo Mono</b><small>Solo tocar: imágenes, audio y parejas. Cero estrés, ideal para empezar.</small></button></div>'); }
+function onbLevel() { modal(onbHead(4) + '<h2>¿Cuánto ' + L() + ' sabes?</h2><div class="choicegrid one"><button class="opt" data-act="onbzero"><b>Empiezo de cero</b><small>Desde la primera palabra.</small></button><button class="opt" data-act="onbplace"><b>Ya sé algo</b><small>Una prueba de 5 minutos encuentra tu unidad.</small></button></div>'); }
 
 /* ================= arranque ================= */
+const XT = window.GSX({ $, $$, esc, fmt, pick, shuffle, ico, dkey, norm, deacc, GSM, LV, LVNAME, NODES, PER_LEVEL, WMAP, SMAP, say, modal, closeModal, toast, save, mascot, CS, CD, M, L, PET, IRR, PREF, TN, conj, forms, canConj, course, current, unitDone, unitAvail, levelDone, nodesHTML, openJump, lvColor, translit, sayBtn, seeded, SFX, bank, confetti, touchWord, addMistake, dropMistake, miss, tick, next: () => next(), openStage, closeLesson, chatHTML, markLine, playLines, stopPlay, epSeen, noVoice, dueCount, HAS_TTS, render: () => render(), route: () => route, get S() { return S; }, get LS() { return LS; }, set LS(v) { LS = v; } });
+/* otra pestaña guardó algo más nuevo: se adopta, salvo que haya una lección abierta aquí */
+window.addEventListener('storage', e => { if (e.key !== KEY || !e.newValue || LS) return; try { S = migrate(JSON.parse(e.newValue)); render(); } catch (x) { /* se ignora */ } });
 checkStreak(); CS(); setFavicon(); render(); checkAch(true);
 if (!S.onb) onboarding();
-if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo offline */ }));
-window.GreySpell = { THEME, lvlInfo, quests, conj, frNum, course, nodeLesson, practiceLesson, startBlock, SEG, ses, bank, current, pickEp, startPlace, openEp, openRole, migrate, ls: () => LS, setS: o => { S = migrate(o); save(); render(); },  certLesson, survBatch, translit, grade, META, mascot, POSES, state: () => S };
+if (BROKEN) toast('alert', 'No pude leer tu progreso guardado', 'Aparté una copia. Restaura tu respaldo en Perfil.');
+/* accesos directos del ícono de la app: ?ir=… */
+const IR = new URLSearchParams(location.search).get('ir');
+if (IR) { history.replaceState(null, '', location.pathname + location.hash); if (S.onb) { if (IR === 'trayecto') { const n = sesNext(); if (n >= 0) startBlock(n); } else if (IR === 'repaso') startLesson(practiceLesson('srs')); else if (IR === 'oculta') XT.poStart(); else if (IR === 'diccionario') go('palabras'); } }
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; XT.setUpd(); if (!LS && $('#modal').hidden && route === 'aprender') render(); });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo offline */ }));
+}
+window.GreySpell = { XT, abre: k => { const s = CD().units[0].sents[0]; startLesson({ items: [sentItem(k, s, CD().units[0], sentPool(0))], ctx: { type: 'practice', mode: 'prueba' } }); }, THEME, lvlInfo, quests, conj, frNum, course, nodeLesson, practiceLesson, startBlock, SEG, ses, bank, current, pickEp, startPlace, openEp, openRole, migrate, ls: () => LS, setS: o => { S = migrate(o); save(); render(); },  certLesson, survBatch, translit, grade, META, mascot, POSES, state: () => S };
 })();

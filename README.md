@@ -50,7 +50,7 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - **3.2**: plantillas verificadas (full body semi-maximalista y minimalista), análisis de hipertrofia de cada rutina, técnica por ejercicio, cambiar ejercicio, calentamiento automático, discos, aviso de estancamiento y de descarga, mesociclo, volumen de 4 semanas y medidas corporales.
 - **3.1 · Rutina**: asistente que usa el motor de AstraTree (`sbl-tree/engine.js`, también guardado para usarse sin internet) para calcular el volumen por músculo y el RIR según experiencia, edad, sueño, estrés y dieta, y crear las rutinas de un split ya hecho (2 a 6 días). Se agregan aparte de la rutina base full Body, que no se toca. La semana muestra el volumen por músculo contra tu objetivo.
 - **3.0**: lo que cambias en una sesión (orden, nombres, notas, ejercicios nuevos o quitados) se guarda en su rutina al terminar; "Saltar hoy" deja el ejercicio en la rutina. Las ventanas abiertas ya no se pisan entre sí, hay una segunda copia en IndexedDB con copias diarias, papelera de 30 días y respaldo completo `.json`. Además: descanso automático, tipos de serie (`[c]`, `[d]`, `[f]` en el `.hiks`), 1RM, detalle y récords por ejercicio, CSV, meta semanal y racha, peso corporal, tema automático, y un parche de interfaz (desplazamiento exacto al siguiente ejercicio, botón Atrás del teléfono, hojas que se cierran deslizando). La lista completa está en Perfil → *Novedades* (`NEWS` en `index.html`).
-- Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
+- Funciona sin internet: abre desde la copia guardada y se actualiza sola cuando hay conexión. Al publicar cambios, sube `V` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - `vendor/jspdf.umd.min.js` es jsPDF 2.5.1 (MIT). `fonts/` son Big Shoulders Display, Archivo y JetBrains Mono (OFL), guardadas localmente.
 
 ## ArticFit
@@ -155,8 +155,9 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - `motor.js`: memoria FSRS-5, comparación palabra por palabra y pistas de por qué estuvo mal. Sin interfaz y con pruebas.
 - Prueba de ubicación adaptativa, diario, instrucciones listas para conversar o corregir con una IA (la app no envía nada), y respaldo en archivo.
 - Cada idioma: 48 unidades (A1 a C2) × 12 pasos, con cinco niveles de dominio de tres lecciones. Con el primero se avanza. Certificación por nivel (30 preguntas, 85 %).
-- Diseño en `estilo.css` (letrero y línea de metro) con Sofia Sans en `fonts/` (licencia OFL).
-- Pruebas: `node --test grey-spell/tests/*.test.mjs` y `node grey-spell/tests/e2e.js [carpeta para capturas]`.
+- Diseño en `estilo.css` (letrero y línea de metro) con Sofia Sans en `fonts/` (licencia OFL). El archivo cirílico (`-cyrillic-ru-`) está modificado para mostrar las formas rusas por defecto; el original muestra las búlgaras.
+- Pruebas: `node --test grey-spell/tests/*.test.mjs` `node grey-spell/tests/e2e.js [carpeta para capturas]` y `node grey-spell/tests/e2e-extras.js [carpeta]` (lo nuevo de la 6.0).
+- Versión 6.0 (`extras.js`, `glosas.js`): plano de la red, glosas al tocar una palabra, diccionario con fichas y palabras propias, conjugador de consulta, tarjetas, confusiones, habilidades, palabra oculta, radio, recordatorio de calendario y exportación a Anki. La lista completa está en [`grey-spell/MEJORAS.md`](grey-spell/MEJORAS.md).
 - Contenido en `data1.js`–`data3.js` (francés), `data-pt.js`, `data-sv.js`, `data-ru.js`, `data-de.js`, `data-en.js`: vocabulario, frases, guías de gramática, fonética, trampas y cultura.
 - Alemán con los tres géneros (der/die/das) y su propio ejercicio; inglés que acepta contracciones en las dos formas (*I'm* = *I am*).
 - `app.js`: conjugador francés (13 tiempos y tablas completas), modo riguroso, repetición espaciada, teclado cirílico y transliteración, voz y micrófono del navegador.
@@ -165,5 +166,5 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - Estrategia de producto y negocio: [`grey-spell/ESTRATEGIA.md`](grey-spell/ESTRATEGIA.md).
 - Recompensas: nivel de jugador, misiones diarias con cofres, postales por unidad (álbum), premios de racha y poses que se desbloquean por nivel.
 - Stats con gráficas y una placa compartible (PNG). Íconos y banderas propios en SVG (`icons.js`).
-- Instalable y sin conexión (`sw.js`, `manifest.webmanifest`, `icons/`). Al publicar cambios, sube `VERSION` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
+- Instalable y sin conexión (`sw.js`, `manifest.webmanifest`, `icons/`). Al publicar cambios, sube `V` en `sw.js` y el `?v=` de los scripts en `index.html` (evita que el navegador mezcle archivos viejos y nuevos).
 - Todo se guarda en el navegador. Perfil → *Copiar respaldo* para pasarlo a otro dispositivo.
