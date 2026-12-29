@@ -137,6 +137,7 @@ const P = {
 };
 /* asigna un patrón por nombre (y por músculo si no hay coincidencia) */
 const RULES = [
+  [/curl acostado en polea|curl en polea alta/i, 'curlCable'], [/^extensi[oó]n pjr/i, 'triOver'], [/step-down/i, 'stepUp'], [/glute-ham/i, 'nordic'], [/press de serrato/i, 'punch'], [/declinado/i, 'crunchMachine'], [/^press sentado en polea/i, 'pressMachine'], [/^sentadilla (somersault|hatfield)/i, 'squatMachine'],
   [/keenan.*frontal/i, 'keenanFront'], [/keenan/i, 'keenanSag'], [/lat prayer|pullover en polea/i, 'pulloverCable'],
   [/pullover/i, 'pullover'], [/dominad/i, 'pullup'], [/jal[oó]n|pulldown/i, 'pulldown'],
   [/remo con barra|pendlay|yates|remo meadows/i, 'rowBent'], [/remo (con pecho|helms|t con)|remo con mancuerna|kroc/i, 'rowChest'], [/remo/i, 'row'],
@@ -184,10 +185,11 @@ const MAP = {
   'Extensión de rodilla reclinado': 'legExt', 'Reverse nordic': 'revNordic', 'Hip thrust en máquina': 'hipThrust', 'Hip thrust a una pierna': 'hipThrust',
   'Abducción en polea de pie': 'abduction', 'Sentadilla cosaca': 'cossack', 'Elevación de tibial': 'tibial', 'Curl de dedos en polea': 'wristCurl',
   'Press inclinado en Smith': 'pressIncline', 'Jalón ilíaco a una mano': 'pulldown', 'Press de hombro en Smith': 'pressOver', 'Sentadilla en Smith': 'squat', 'Zancada inversa en Smith': 'lunge', 'Puente de glúteo KAS': 'hipThrust', 'Patada a 45° para glúteo medio': 'glKick',
+  'Remo seal con barra': 'rowChest', 'Remo alto en polea a una mano': 'row', 'Pájaro a una mano en polea': ['reverseFly', 'cable-mid-front'], 'Extensión sobre la cabeza a una mano en polea': 'triOver', 'Peso muerto piernas rígidas en polea': ['rdl', 'cable-low'], 'Hiperextensión a 45° a una pierna': 'hyperext', 'Abducción en máquina con torso al frente': 'abduction', 'Flexión lateral en polea': ['sideBend', 'cable-low'], 'Elevación de talones en hack': 'calf', 'Curl de muñeca en polea': ['wristCurl', 'cable-low'],
   'Curl waiter': 'hammer', 'Curl martillo en mitad superior': 'hammer',
 };
 /* sin un dibujo fiable todavía: se muestra la ficha sin figura */
-const HIDE = new Set(['Press-around en polea con cuff', 'Encogimiento por encima de la cabeza', 'Elevación lateral de rango completo', 'JM press en Smith', 'Elevación de rodilla en polea', 'Crunch sentado en polea', 'Curl femoral de pie', 'Supinación en polea', 'Powell raise', 'Flexión lateral de cuello', 'Deslizamiento en pared protraído', 'Y-raise boca abajo (trapecio inferior)',
+const HIDE = new Set(['Press sentado en polea', 'Jalón cruzado en polea', 'Elevación lateral en banco inclinado', 'Curl acostado en polea', 'Curl en polea alta', 'Extensión PJR', 'Sentadilla somersault en Smith', 'Sentadilla Hatfield', 'Step-down Poliquin', 'Glute-ham raise', 'Hiperextensión inversa', 'Crunch en banco declinado', 'Press de serrato en máquina', 'Press-around en polea con cuff', 'Encogimiento por encima de la cabeza', 'Elevación lateral de rango completo', 'JM press en Smith', 'Elevación de rodilla en polea', 'Crunch sentado en polea', 'Curl femoral de pie', 'Supinación en polea', 'Powell raise', 'Flexión lateral de cuello', 'Deslizamiento en pared protraído', 'Y-raise boca abajo (trapecio inferior)',
   'Copenhagen plank', 'Dragon flag', 'JM press en máquina', 'Rotación con cable', 'Giro en máquina (oblicuos)', 'Rotación isométrica de cuello',
   'Desviación cubital', 'Desviación radial', 'Extensión de dedos con banda', 'Pronación y supinación con martillo']);
 const mapOf = name => MAP[name] ? (Array.isArray(MAP[name]) ? MAP[name] : [MAP[name]]) : null;

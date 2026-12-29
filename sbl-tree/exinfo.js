@@ -197,7 +197,30 @@ const NAMES = {
 "Patada a 45° para glúteo medio": ["45° Cable Kickback","glute medius kickback"],
 "Crunch sentado en polea": ["Seated Cable Crunch"],
 "Curl femoral de pie": ["Standing Leg Curl"],
-"Rotación isométrica de cuello": ["Isometric Neck Rotation"]
+"Rotación isométrica de cuello": ["Isometric Neck Rotation"],
+"Press sentado en polea": ["Seated Cable Chest Press", "cable chest press"],
+"Jalón cruzado en polea": ["Cross Body Lat Pull Around", "lat pull around"],
+"Remo seal con barra": ["Seal Row"],
+"Remo alto en polea a una mano": ["Single Arm Cable High Row", "single arm high row"],
+"Elevación lateral en banco inclinado": ["Incline Lying Lateral Raise", "lean incline lateral raise"],
+"Pájaro a una mano en polea": ["Single Arm Cable Rear Delt Fly", "single arm reverse cable fly"],
+"Curl acostado en polea": ["Lying Cable Curl"],
+"Curl en polea alta": ["Overhead Cable Curl", "high cable curl"],
+"Extensión PJR": ["PJR Pullover", "pjr"],
+"Extensión sobre la cabeza a una mano en polea": ["Single Arm Overhead Cable Extension", "single arm overhead tricep extension"],
+"Sentadilla somersault en Smith": ["Smith Machine Somersault Squat", "somersault squat"],
+"Sentadilla Hatfield": ["Hatfield Squat"],
+"Step-down Poliquin": ["Poliquin Step-Down", "poliquin step up"],
+"Peso muerto piernas rígidas en polea": ["Cable Stiff-Leg Deadlift", "cable sldl"],
+"Glute-ham raise": ["GHR", "ghd raise"],
+"Hiperextensión inversa": ["Reverse Hyperextension", "reverse hyper"],
+"Hiperextensión a 45° a una pierna": ["Single Leg 45 Degree Back Extension", "single leg 45 hip extension"],
+"Abducción en máquina con torso al frente": ["Leaning Forward Hip Abduction", "hip abduction lean forward"],
+"Flexión lateral en polea": ["Cable Side Bend"],
+"Crunch en banco declinado": ["Decline Crunch"],
+"Elevación de talones en hack": ["Hack Squat Calf Raise"],
+"Curl de muñeca en polea": ["Cable Wrist Curl"],
+"Press de serrato en máquina": ["Machine Serratus Press", "serratus press"]
 };
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const IDX = {}; for(const k in NAMES) IDX[norm(k)] = NAMES[k];
@@ -243,6 +266,7 @@ const ERR = {
   abd: ['Impulso para abrir o cerrar: control en las dos direcciones.', 'Rango corto: abre y cierra completo.', 'Torso que se inclina para ayudarte: espalda contra el respaldo.'],
   calf: ['Rebotar abajo: el tendón hace el trabajo; pausa 1–2 s estirado.', 'Rango corto: talón bien abajo y punta bien arriba.', 'Doblar las rodillas para empujar (de pie): rodillas fijas.'],
   abs: ['Mover la cadera en lugar de la columna: piensa en enrollar las costillas hacia la pelvis.', 'Tirar del cuello o con los brazos: manos quietas, cuello neutro.', 'Ir rápido: 1 s arriba, 2 s abajo; sin impulso.'],
+  side: ['Inclinarte hacia delante o atrás: el torso baja recto hacia el costado.', 'Empujar la cadera al lado contrario: la pelvis queda quieta y se dobla la cintura.', 'Cargar peso en las dos manos: se anula; usa solo un lado a la vez.'],
   twist: ['Girar con los brazos: los brazos quedan fijos; gira el torso.', 'Mover la cadera: la pelvis queda quieta.', 'Ir rápido con mucho peso: control y rango completo.'],
   rot: ['Mover el codo: queda fijo; solo gira el antebrazo.', 'Compensar girando el torso: torso quieto.', 'Demasiado peso: el manguito es pequeño; 12–20 reps.'],
   scap: ['Doblar los codos: brazos rectos; solo se mueven las escápulas.', 'Rango corto: sube y baja la escápula completo.', 'Impulso: lento y con pausa abajo.'],
@@ -258,7 +282,7 @@ const PAT_ERR = {press: 'press', pressMachine: 'press', pressIncline: 'press', f
   squat: 'squat', squatMachine: 'squat', cossack: 'squat', legPress: 'press_leg', lunge: 'lunge', stepUp: 'lunge', legExt: 'legExt', revNordic: 'legExt',
   legCurlSeat: 'legCurl', legCurlLie: 'legCurl', nordic: 'legCurl', rdl: 'hinge', goodMorning: 'hinge', pullThrough: 'hinge', hyperext: 'hinge',
   hipThrust: 'hip', glKick: 'hip', abduction: 'abd', adduction: 'abd', calf: 'calf', calfSeated: 'calf', tibial: 'calf',
-  crunch: 'abs', crunchMachine: 'abs', revCrunch: 'abs', legRaise: 'abs', abWheel: 'abs', twist: 'twist',
+  crunch: 'abs', crunchMachine: 'abs', revCrunch: 'abs', legRaise: 'abs', abWheel: 'abs', twist: 'twist', sideBend: 'side',
   intRot: 'rot', extRot: 'rot', intRotAbd: 'rot', extRotAbd: 'rot', punch: 'scap', scapDep: 'scap', neckFlex: 'neck', neckExt: 'neck', neckSide: 'neck', farmer: 'carry'};
 /* 3 errores comunes del ejercicio (según su patrón de movimiento) */
 function errs(n, m){ const GD = root.SBLGuides && root.SBLGuides.guide(n); if(GD && GD.err) return GD.err; const F = root.SBLFigures; const k = F && F.patternOf ? F.patternOf(n, m) : null; return ERR[PAT_ERR[k]] || ERR.def; }
@@ -266,7 +290,7 @@ function errs(n, m){ const GD = root.SBLGuides && root.SBLGuides.guide(n); if(GD
    1 = guiada (máquina o polea simple), 2 = media, 3 = alta (peso libre con mucha coordinación o columna cargada) */
 const DIFF3 = new Set(['squat', 'cossack', 'rdl', 'goodMorning', 'rowBent', 'nordic']);
 const DIFF1 = new Set(['pressMachine', 'squatMachine', 'legPress', 'legExt', 'legCurlSeat', 'legCurlLie', 'calf', 'calfSeated', 'abduction', 'adduction', 'crunchMachine', 'pulldown', 'rowChest', 'pushup', 'curlPreacher', 'triPush', 'shrug', 'wristCurl', 'wristExt', 'farmer', 'kelso', 'reverseFly']);
-const DIFF_N = {'Copenhagen plank': 2, 'Sentadilla goblet profunda': 2, 'Dragon flag': 3, 'Curl femoral con deslizadores': 2, 'Remo Kroc': 2};
+const DIFF_N = {'Sentadilla Hatfield': 2, 'Sentadilla somersault en Smith': 2, 'Glute-ham raise': 3, 'Peso muerto piernas rígidas en polea': 2, 'Remo seal con barra': 2, 'Copenhagen plank': 2, 'Sentadilla goblet profunda': 2, 'Dragon flag': 3, 'Curl femoral con deslizadores': 2, 'Remo Kroc': 2};
 const DIFF_TXT = {1: ['Fácil', 'Guiada: se aprende en una sesión y puedes llegar cerca del fallo con seguridad.'],
   2: ['Media', 'Cuida 1 o 2 puntos de técnica; empieza ligero las primeras semanas.'],
   3: ['Alta', 'Mucha coordinación o columna cargada: aprende con poco peso, grábate y deja 1–3 reps en reserva.']};

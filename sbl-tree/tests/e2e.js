@@ -24,7 +24,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   p.on('pageerror', e => errs.push(e.message));
   const U = 'http://app.test/sbl-tree/';
 
-  await p.goto(U + '#biblioteca'); await p.waitForTimeout(1200);
+  await p.goto(U + '#biblioteca'); await p.waitForTimeout(800); await p.selectOption('[data-lib="v"]', 'f'); await p.waitForTimeout(500);
   const r1 = await p.evaluate(() => ({cards: document.querySelectorAll('.excard').length, en: document.querySelector('.excard .en')?.textContent, rec: document.querySelector('.recdet summary')?.textContent, video: document.querySelectorAll('[data-ttk-play]').length}));
   check('biblioteca con nombre en inglés, recomendación y videos', r1.cards >= 24 && r1.en === 'Bench Press' && /reps/.test(r1.rec || '') && r1.video > 10, JSON.stringify(r1));
 
@@ -36,17 +36,17 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r3 = await p.evaluate(() => document.querySelector('.astra-mark')?.textContent || '');
   check('marcas de Astra con apodo (Kelsos → Kelso shrug, sin contar calentamiento)', /2 sesiones/.test(r3) && /65 kg × 8/.test(r3) && /2026-11-27/.test(r3), r3);
 
-  const r4 = await p.evaluate(async () => { const b = document.querySelector('[data-exfav]'); b.click(); await new Promise(r => setTimeout(r, 50)); return [b.textContent, JSON.parse(localStorage.getItem('sbl-exfav') || '[]')]; });
-  check('favorito de ejercicio se guarda', r4[0] === '★' && r4[1].includes('Kelso shrug'), JSON.stringify(r4));
+  const r4 = await p.evaluate(async () => { const b = document.querySelector('[data-exfav]'); b.click(); await new Promise(r => setTimeout(r, 50)); return [b.getAttribute('aria-pressed'), JSON.parse(localStorage.getItem('sbl-exfav') || '[]')]; });
+  check('favorito de ejercicio se guarda', r4[0] === 'true' && r4[1].includes('Kelso shrug'), JSON.stringify(r4));
 
   await p.fill('[data-lib="q"]', ''); await p.waitForTimeout(500);
-  await p.selectOption('[data-lib="f"]', 'astra'); await p.waitForTimeout(300);
+  await p.click('.libf > summary'); await p.selectOption('[data-lib="f"]', 'astra'); await p.waitForTimeout(300);
   const r5 = await p.evaluate(() => [...document.querySelectorAll('.excard h3')].map(h => h.firstChild.textContent).sort());
   check('filtro «ya hechos en Astra»', r5.join('|') === 'Jalón al pecho|Kelso shrug', r5.join(' / '));
 
   await p.selectOption('[data-lib="f"]', ''); await p.selectOption('[data-lib="v"]', 'c'); await p.waitForTimeout(300);
   const r6 = await p.evaluate(() => document.querySelectorAll('.exrow').length);
-  check('vista compacta con los 193', r6 === 193, String(r6));
+  check('vista compacta con los 216', r6 === 216, String(r6));
   await p.click('.exrow >> nth=5'); await p.waitForTimeout(500);
   const r7 = await p.evaluate(() => [document.querySelectorAll('.exrow').length, location.hash]);
   check('tocar una fila abre su ficha', r7[0] === 0 && /#biblioteca\/ex-/.test(r7[1]), r7.join(' '));
@@ -60,7 +60,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('buscador global encuentra ejercicios', r9.some(t => /Lat prayer/i.test(t)), r9.join(' / '));
 
   // 10. errores comunes en la ficha; pausa y velocidad en la figura animada
-  await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(800);
+  await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(600); await p.selectOption('[data-lib="v"]', 'f'); await p.waitForTimeout(500);
   const r10 = await p.evaluate(async () => { const card = [...document.querySelectorAll('.excard')].find(c => c.querySelector('.figbox')); const er = card.querySelectorAll('.errs li').length;
     const fb = card.querySelector('.figbox'); fb.scrollIntoView(); await new Promise(r => setTimeout(r, 300)); const play = fb.querySelector('[data-figctl=play]'), spd = fb.querySelector('[data-figctl=speed]');
     play.click(); const a = fb.querySelector('.fig-live').innerHTML; await new Promise(r => setTimeout(r, 500)); const b = fb.querySelector('.fig-live').innerHTML;
@@ -84,8 +84,8 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r13 = await p.evaluate(async () => { location.hash = '#biblioteca'; await new Promise(r => setTimeout(r, 700));
     const setSel = (k, v) => { const el = document.querySelector(`[data-lib="${k}"]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); };
     setSel('d', '3'); await new Promise(r => setTimeout(r, 300)); const n3 = document.querySelectorAll('.excard').length; setSel('d', ''); setSel('cv', 'arriba'); await new Promise(r => setTimeout(r, 300));
-    const na = document.querySelectorAll('.excard').length; setSel('cv', ''); setSel('v', 'g'); await new Promise(r => setTimeout(r, 400)); const g = document.querySelectorAll('.exgal .gal').length; setSel('v', ''); return [n3, na, g]; });
-  check('filtros por dificultad y curva, galería con todas las figuras', r13[0] === 16 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
+    const na = document.querySelectorAll('.excard').length; setSel('cv', ''); setSel('v', ''); await new Promise(r => setTimeout(r, 400)); const g = document.querySelectorAll('.exgal .gal').length; return [n3, na, g]; });
+  check('filtros por dificultad y curva, galería con todas las figuras', r13[0] === 17 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
 
   // 14. homenaje a los creadores de hipertrofia y escuelas del generador
   const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));
@@ -127,7 +127,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
     const card = document.querySelector('#ex-jalon-al-pecho'); const out = [card.querySelectorAll('.learn-steps li').length, !!card.querySelector('.look'), card.querySelector('details.errs li')?.textContent || ''];
     card.querySelector('[data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(JSON.parse(localStorage.getItem('sbl-vidrev') || '{}')['Jalón al pecho']);
-    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 193'));
+    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 216'));
     document.querySelector('[data-vrevf="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.stgrid .st').length);
     document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
   check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
@@ -222,8 +222,22 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 27. inicio y navegación: músculo, «Más» lleva a todas las secciones; rutina con semana, nota y semanas
   const r27 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, q = s => document.querySelector(s); location.hash = '#inicio'; await w(300); q('[data-hm="gluteos"]').click(); out.mus = document.querySelectorAll('#hm-out .best a').length === 4;
     q('#nav [data-act="more"]').click(); out.more = q('dialog[open]').querySelectorAll('a').length === SECTIONS.length - 1; q('dialog[open] a[href="#mitos"]').click(); await w(300); out.go = !q('dialog[open]') && location.hash === '#mitos' && q('#nav [aria-current]').getAttribute('href') === '#mitos';
-    location.hash = '#programa'; await w(500); out.week = document.querySelectorAll('.wk > *').length === 7 && document.querySelectorAll('.wk .on').length === document.querySelectorAll('.day5').length; out.note = document.querySelectorAll('.q5 li').length === 6; out.weeks = document.querySelectorAll('.wks tbody tr').length > 20; return out; });
+    location.hash = '#programa'; await w(500); out.week = document.querySelectorAll('.wk > *').length === 7 && document.querySelectorAll('.wk .on').length === document.querySelectorAll('.day5').length; out.note = document.querySelectorAll('.ck5 li').length === 6; out.weeks = document.querySelectorAll('.wks tbody tr').length > 20; return out; });
   check('inicio por músculo, menú completo y rutina con semana y nota', Object.values(r27).every(Boolean), JSON.stringify(r27));
+
+  // 28. diseñador: crear desde la automática, editar, sugerencias, deshacer, enlace para compartir y versión corta
+  const r28 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, q = s => document.querySelector(s), own = () => { const a = JSON.parse(localStorage.getItem('sbl-own')); return a.list.find(r => r.id === a.cur); }, dz = (k, x = '') => q(`[data-dz="${k}"]${x}`).click();
+    localStorage.removeItem('sbl-own'); location.hash = '#disena'; await w(400); out.start = document.querySelectorAll('.starts button').length === 3; dz('new-blank'); await w(100); out.blank = document.querySelectorAll('.dz-day').length === 3 && /Nota 0/.test(q('.score5').textContent);
+    dz('add'); q('[data-dzq]').value = 'mariposa'; q('[data-dzq]').dispatchEvent(new Event('input', {bubbles: true})); out.pick = /pec deck/.test(q('.pk').textContent); q('.pk [data-dz="choose"]').click(); out.add = own().days[0].ex.length === 1;
+    const s0 = own().days[0].ex[0].sets; dz('more5'); out.sets = own().days[0].ex[0].sets === s0 + 1; dz('undo'); out.undo = own().days[0].ex[0].sets === s0; const n0 = +q('.rings text').textContent; dz('fix'); await w(300); out.fix = +q('.rings text').textContent > n0;
+    dz('new'); dz('new-auto'); await w(200); out.auto = document.querySelectorAll('.dz-ex').length > 10 && document.querySelectorAll('.wk > *').length === 7; dz('short'); out.short = document.querySelectorAll('.plainl li').length > 1; q('dialog[open] [data-dlg-x]').click();
+    const code = q('a[href*="?rt="]').getAttribute('href').split('rt=')[1], n = JSON.parse(localStorage.getItem('sbl-own')).list.length; location.hash = '#disena/r-' + code; await w(300); out.shared = /Te compartieron/.test(q('.shared').textContent); dz('take'); await w(300); out.take = JSON.parse(localStorage.getItem('sbl-own')).list.length === n + 1 && !q('.shared');
+    location.hash = '#disena/r-xx'; await w(300); out.bad = /no se pudo leer/.test(q('#view').textContent); localStorage.removeItem('sbl-own'); return out; });
+  check('diseñador: crear, editar, sugerir, deshacer, compartir y guardar', Object.values(r28).every(Boolean), JSON.stringify(r28));
+
+  // 29. al volver con «atrás» se conserva la posición
+  await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(450); await p.evaluate(() => { location.hash = '#mitos'; }); await p.waitForTimeout(400); const y29 = await p.evaluate(() => scrollY); await p.goBack(); await p.waitForTimeout(600);
+  const r29 = await p.evaluate(() => scrollY); check('volver conserva la posición', y29 === 0 && Math.abs(r29 - 1500) < 60, `${y29} / ${r29}`);
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

@@ -565,13 +565,13 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=14"></script>
+<script src="../sbl-tree/engine.js?v=15"></script>
 <script src="../sbl-tree/coach.js?v=2"></script>
-<script src="../sbl-tree/figures.js?v=6"></script>
+<script src="../sbl-tree/figures.js?v=7"></script>
 <script src="../sbl-tree/photos.js?v=2"></script>
-<script src="../sbl-tree/tiktok.js?v=5"></script>
-<script src="../sbl-tree/exinfo.js?v=6"></script>
-<script src="../sbl-tree/guides.js?v=4"></script>
+<script src="../sbl-tree/tiktok.js?v=6"></script>
+<script src="../sbl-tree/exinfo.js?v=7"></script>
+<script src="../sbl-tree/guides.js?v=5"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -619,7 +619,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.0.1';
+const APP_VERSION = '4.1.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -2657,7 +2657,7 @@ const NEWS = [
     'El respaldo restaura todo: peso corporal, medidas, notas de técnica y descansos',
     '30 temas en 4 familias, con textos legibles en todos, y pantallas más limpias',
   ]],
-  ['Aprende los 193 ejercicios', [
+  ['Aprende los 216 ejercicios', [
     'Ver ejecución trae «Aprende en 5 pasos» para todos los ejercicios: 40 con guía propia y el resto con la guía de su patrón de movimiento y su clave',
     'Versión más fácil, más difícil y qué hacer si te molesta una zona',
     'Marca «Ya lo domino»: se comparte con las rutas para aprender de AstraTree',
@@ -2671,7 +2671,7 @@ const NEWS = [
   ['Aprende cada ejercicio', [
     'Ver ejecución trae «Aprende en 5 pasos» (montaje, sube, baja, dónde sentirlo y cómo saber que lo haces bien) para los 40 ejercicios más usados',
     'Qué mirar en el video y 3 errores propios de cada uno de esos ejercicios',
-    'Ahora hay video para los 193 ejercicios de AstraTree',
+    'Ahora hay video para los 216 ejercicios de AstraTree',
   ]],
   ['Descanso que te dice qué sigue', [
     'Mientras descansas, la barra dice la siguiente serie: ejercicio, número de serie, peso y tu nota de técnica',
@@ -3274,6 +3274,15 @@ function createTemplate(id){
     exercises: r.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))};
   db.routines.push(rt); saveNow(); closeSheets(); setTimeout(() => { go('rutina', rt.id); toastUndo(`Rutina «${rt.name}» creada`, snap); }, 200);
 }
+/* rutina diseñada en AstraTree (?rt=): una rutina de Astra por cada día. SBLE.decode valida el código */
+function createDesigned(code){
+  if(!SBLE || !SBLE.decode) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
+  const r = SBLE.decode(code); if(!r) return toast('Ese enlace de rutina no se pudo leer');
+  const snap = JSON.stringify(db), plan = SBLE.custom({...sblProfile(), days: r.days.length}, r.days, r.name), days = plan.days.filter(d => d.ex.length); if(!days.length) return toast('Esa rutina no tiene ejercicios');
+  const made = days.map(d => ({id: uid(), sbl: 'propia', name: `${r.name}: ${d.name}`, note: 'Diseñada en AstraTree', editedAt: Date.now(), freq: 1,
+    exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
+  db.routines.push(...made); saveNow(); closeSheets(); setTimeout(() => { go('rutina', made[0].id); toastUndo(made.length === 1 ? 'Rutina creada' : `${made.length} rutinas creadas`, snap); }, 200);
+}
 function showTemplates(){
   if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   sheet(`<div class="row"><h2 class="h-sec">Plantillas verificadas</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
@@ -3791,6 +3800,8 @@ try{ const q = new URLSearchParams(location.search).get('sbl');
   if(q){ const pre = JSON.parse(decodeURIComponent(escape(atob(q)))); history.replaceState(history.state, '', location.pathname); setTimeout(() => showSBL(pre), 1300); }
   const aq = new URLSearchParams(location.search).get('add');
   if(aq){ history.replaceState(history.state, '', location.pathname); setTimeout(() => addByName(aq), 1300); }
+  const dq = new URLSearchParams(location.search).get('rt');
+  if(dq){ history.replaceState(history.state, '', location.pathname); setTimeout(() => createDesigned(dq), 1300); }
   const tq = new URLSearchParams(location.search).get('tpl');
   if(tq && /^[a-z]+$/.test(tq)){ history.replaceState(history.state, '', location.pathname); setTimeout(showTemplates, 1300); } }catch(e){}
 /* novedades: solo a quien ya usaba la app */
