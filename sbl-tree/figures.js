@@ -1,7 +1,7 @@
-/* Figuras SBL (AstraTree): ilustraciones animadas de cada ejercicio, dibujadas en SVG.
+/* Figuras (AstraTree): ilustraciones animadas de cada ejercicio, dibujadas en SVG.
    Una figura articulada (cinemática directa) pasa de la posición inicial a la final; el músculo objetivo se resalta,
    el equipo (polea, mancuerna, barra, máquina, banda) se dibuja y una flecha indica la dirección.
-   Lo usan SBL~Tree y Astra Hik's. Sin dependencias. */
+   Lo usan AstraTree y Astra Hik's. Sin dependencias. */
 'use strict';
 (function(root){
 /* proporciones corregidas según Drillis y Contini (fracción de la estatura): ver estudio/ESTUDIO-ANATOMICO-FIGURAS.md */
@@ -183,10 +183,11 @@ const MAP = {
   'Sentadilla con talones elevados (ciclista)': 'squat', 'Spanish squat': ['squatMachine', 'none'], 'Sentadilla péndulo': 'squatMachine', 'Sentadilla sissy en máquina': 'squatMachine', 'Belt squat': ['squatMachine', 'none'],
   'Extensión de rodilla reclinado': 'legExt', 'Reverse nordic': 'revNordic', 'Hip thrust en máquina': 'hipThrust', 'Hip thrust a una pierna': 'hipThrust',
   'Abducción en polea de pie': 'abduction', 'Sentadilla cosaca': 'cossack', 'Elevación de tibial': 'tibial', 'Curl de dedos en polea': 'wristCurl',
+  'Press inclinado en Smith': 'pressIncline', 'Jalón ilíaco a una mano': 'pulldown', 'Press de hombro en Smith': 'pressOver', 'Sentadilla en Smith': 'squat', 'Zancada inversa en Smith': 'lunge', 'Puente de glúteo KAS': 'hipThrust', 'Patada a 45° para glúteo medio': 'glKick',
   'Curl waiter': 'hammer', 'Curl martillo en mitad superior': 'hammer',
 };
 /* sin un dibujo fiable todavía: se muestra la ficha sin figura */
-const HIDE = new Set(['Supinación en polea', 'Powell raise', 'Flexión lateral de cuello', 'Deslizamiento en pared protraído', 'Y-raise boca abajo (trapecio inferior)',
+const HIDE = new Set(['Press-around en polea con cuff', 'Encogimiento por encima de la cabeza', 'Elevación lateral de rango completo', 'JM press en Smith', 'Elevación de rodilla en polea', 'Crunch sentado en polea', 'Curl femoral de pie', 'Supinación en polea', 'Powell raise', 'Flexión lateral de cuello', 'Deslizamiento en pared protraído', 'Y-raise boca abajo (trapecio inferior)',
   'Copenhagen plank', 'Dragon flag', 'JM press en máquina', 'Rotación con cable', 'Giro en máquina (oblicuos)', 'Rotación isométrica de cuello',
   'Desviación cubital', 'Desviación radial', 'Extensión de dedos con banda', 'Pronación y supinación con martillo']);
 const mapOf = name => MAP[name] ? (Array.isArray(MAP[name]) ? MAP[name] : [MAP[name]]) : null;
@@ -383,7 +384,7 @@ let raf = 0;
 function tick(t){
   raf = 0; const C = live.size ? COLORS() : null;
   for(const el of live){ if(!el.isConnected){ live.delete(el); continue; } if(!el._vis){ el._last = 0; continue; }
-    /* tempo SBL: sube 1 s · aprieta 0,4 s · baja controlado 2,4 s · pausa en el estiramiento 0,6 s */
+    /* tempo controlado: sube 1 s · aprieta 0,4 s · baja controlado 2,4 s · pausa en el estiramiento 0,6 s */
     const dt = el._last ? Math.min(100, t - el._last) : 0; el._last = t; el._t = (el._t || 0) + dt * (el._rate ?? 1);
     const s = el._spec, T = (el._t + el._off) % 4400, k = T < 1000 ? ease(T / 1000) : T < 1400 ? 1 : T < 3800 ? 1 - easeOut((T - 1400) / 2400) : 0;
     const ph = T < 1000 ? 'SUBE · 1 s' : T < 1400 ? 'APRIETA' : T < 3800 ? 'BAJA · 2–3 s' : 'PAUSA EN ESTIRAMIENTO';

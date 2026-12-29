@@ -1,6 +1,6 @@
 # Coach Aaron (@form_function_fit)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree.
 > **Identificación:** el ranking lo nombra «Coach Aaron» sin usuario. Esta cuenta se llama «Coach Aaron», su bio dice «Welcome to the bottom of the niche» (encaja con «Underrated» del ranking) y su contenido es largo e informativo. Es muy probable que sea él; confírmalo si sabes su usuario.
 
 - **Perfil:** https://www.tiktok.com/@form_function_fit
@@ -13,7 +13,7 @@
 
 ## 2. Principios que repite
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | La línea de acción (cómo tira la resistencia contra las fibras) es central | [video](https://www.tiktok.com/@form_function_fit/video/7645780446193765646) | **Coincide (C–D):** mecánica sólida; la evidencia de hipertrofia regional respalda que el ángulo cambia qué región crece. |
 | Por qué es «maximalista» | [video](https://www.tiktok.com/@form_function_fit/video/7686585305373117710) | Postura. |
@@ -30,7 +30,7 @@
 | Lu raise; el mejor deltoides posterior de su vida | [Lu raise](https://www.tiktok.com/@form_function_fit/video/7645887672581459213), [deltoides posterior](https://www.tiktok.com/@form_function_fit/video/7640713231610285325) | D. |
 | Análisis largo del tríceps y de cómo los autores interpretan los estudios | [video](https://www.tiktok.com/@form_function_fit/video/7643823800034872589) | Lectura crítica. |
 
-## 3. Qué toma SBL~Tree de Coach Aaron
+## 3. Qué toma AstraTree de Coach Aaron
 
 1. **Línea de acción** como criterio visible en la ficha de cada ejercicio (qué región sesga y por qué).
 2. **Remo vs Kelso** explicado como acortado vs estirado en la cadena de la espalda media.

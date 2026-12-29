@@ -1,6 +1,6 @@
-# Creadores SBL · expedientes
+# Creadores · expedientes
 
-Expedientes de los creadores que la comunidad considera los mayores exponentes del SBL (science based lifting) en TikTok, según dos rankings hechos por la comunidad (capturas compartidas el 1 de diciembre de 2026). Cada archivo sale de su perfil público, leído sin descargar videos, y cruza lo que enseñan con la evidencia que usa SBL~Tree (niveles A–D).
+Expedientes de los creadores que la comunidad considera los mayores referentes del entrenamiento basado en ciencia en TikTok, según dos rankings hechos por la comunidad (capturas compartidas el 1 de diciembre de 2026). Cada archivo sale de su perfil público, leído sin descargar videos, y cruza lo que enseñan con la evidencia que usa AstraTree (niveles A–D).
 
 | Creador | Perfil | Seguidores | Escuela | Expediente |
 |---|---|---|---|---|
@@ -31,13 +31,13 @@ Expedientes de los creadores que la comunidad considera los mayores exponentes d
 **La gran división: cuánto volumen.**
 - **Minimalistas:** YO, Keenan (FBEOD) y en parte Mundy, con 1 serie por ejercicio.
 - **Maximalistas:** Toosa, Coach Aaron, TNF y Jacob, con varios ejercicios y más series.
-- **Lo que dice la evidencia (Pelland 2025):** el crecimiento sigue subiendo con más series semanales, con rendimientos decrecientes. El minimalismo es lo más eficiente por minuto; el maximalismo da más techo si te recuperas. SBL~Tree ofrece las dos escuelas y te dice cuál pierde qué.
+- **Lo que dice la evidencia (Pelland 2025):** el crecimiento sigue subiendo con más series semanales, con rendimientos decrecientes. El minimalismo es lo más eficiente por minuto; el maximalismo da más techo si te recuperas. AstraTree ofrece las dos escuelas y te dice cuál pierde qué.
 
-**Sin ensayos todavía (nivel D):** Keenan flaps, Kelso shrugs, supinaciones como imprescindibles, extensiones a 45° sobre el rumano, línea de acción fina. Son lógicos y los usa SBL~Tree, pero marcados como D.
+**Sin ensayos todavía (nivel D):** Keenan flaps, Kelso shrugs, supinaciones como imprescindibles, extensiones a 45° sobre el rumano, línea de acción fina. Son lógicos y los usa AstraTree, pero marcados como D.
 
-## Qué cambió en SBL~Tree por estos expedientes
+## Qué cambió en AstraTree por estos expedientes
 
-- Nueva sección **Creadores SBL · homenaje**, con su perfil, su escuela y sus principios con nivel de evidencia.
+- Nueva sección **Creadores · homenaje**, con su perfil, su escuela y sus principios con nivel de evidencia.
 - El **generador de rutinas** tiene escuelas inspiradas en lo que enseñan públicamente:
   - Minimalista de una serie (YO);
   - FBEOD (Keenan);

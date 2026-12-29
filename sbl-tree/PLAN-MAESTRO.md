@@ -1,6 +1,6 @@
 # Plan maestro: rutinas, ejercicios y videos para aprender
 
-> El objetivo: que cualquier persona, en menos de 2 minutos, tenga **la rutina ideal para ella**, sepa **hacer bien cada ejercicio** y tenga **un video correcto de un creador SBL** para aprenderlo, y que eso se conecte con Astra para progresar semana a semana.
+> El objetivo: que cualquier persona, en menos de 2 minutos, tenga **la rutina ideal para ella**, sepa **hacer bien cada ejercicio** y tenga **un video correcto de un creador de hipertrofia** para aprenderlo, y que eso se conecte con Astra para progresar semana a semana.
 > Diagnóstico medido el 1 de diciembre de 2026 sobre el código actual. Cada fase tiene entregables y criterios para darla por terminada.
 
 ## 1. Dónde estamos (diagnóstico medido)
@@ -25,7 +25,7 @@
    - una versión más fácil y otra más difícil;
    - una alternativa si duele.
 3. **Video:** al menos un video verificado por ejercicio, de preferencia de un creador del homenaje, con 2–3 claves de «fíjate en esto». Sigue cargando solo al tocarlo.
-4. **Camino:** listas para aprender por nivel (básicos, intermedios, SBL avanzados) con marca de «aprendido» que se ve también en Astra.
+4. **Camino:** listas para aprender por nivel (básicos, intermedios, avanzados) con marca de «aprendido» que se ve también en Astra.
 
 ## 3. Pilar A · Rutinas
 
@@ -35,7 +35,7 @@
 | A2 | **Lesiones y molestias:** hombro, codo, rodilla, espalda baja → cambia a variantes que no carguen esa zona | Con «hombro» no salen fondos, press tras nuca ni elevaciones dolorosas; prueba automática |
 | A3 | **Balance de volumen:** cada músculo termina entre su mínimo y su máximo semanal; corrige el exceso de hombro | En 280 combinaciones de prueba, 100 % de músculos dentro de rango |
 | A4 | **Superseries antagonistas opcionales** (pecho–espalda, bíceps–tríceps) para sesiones cortas | La sesión de 45 min cabe con el mismo volumen; tiempo estimado mostrado por día |
-| A5 | **Rutina viva con Astra:** lee lo que entrenaste (series, RIR, estancamientos) y propone el siguiente bloque: +1 serie a lo que progresa, cambia lo estancado por el siguiente de su cadena, descarga cuando toca | Con un historial de prueba, el plan cambia como se espera (prueba e2e Astra ↔ SBL~Tree) |
+| A5 | **Rutina viva con Astra:** lee lo que entrenaste (series, RIR, estancamientos) y propone el siguiente bloque: +1 serie a lo que progresa, cambia lo estancado por el siguiente de su cadena, descarga cuando toca | Con un historial de prueba, el plan cambia como se espera (prueba e2e Astra ↔ AstraTree) |
 | A6 | **Comparador de escuelas:** tabla de tiempo por semana, series por músculo y para quién es cada una (minimalista, FBEOD, maximalista…) | Las 7 escuelas se comparan en una vista |
 | A7 | **«Por qué» en cada decisión** con el estudio enlazado (volumen → Pelland 2025, orden → prioridad primero, etc.) | Cada día de la rutina explica sus reglas con al menos un enlace |
 
@@ -58,7 +58,7 @@
 | C2 | **Verificación:** cada video con estado *verificado · variante parecida · pendiente*, revisado contra su ficha; botón «este video no corresponde» que lo marca para revisión | ≥ 90 % verificados; los dudosos se reemplazan |
 | C3 | **Varios videos por ejercicio:** tutorial, error común y variante, cuando existan | Los 40 más usados con al menos 2 |
 | C4 | **«Fíjate en…»:** 2–3 claves por video, ligadas a los 5 pasos de la ficha | Los 40 más usados primero |
-| C5 | **Rutas de aprendizaje:** listas por nivel (12 básicos para empezar, intermedios, SBL avanzados como Keenan flaps y Kelso) con marca «aprendido» que Astra también muestra | 3 rutas completas, progreso guardado |
+| C5 | **Rutas de aprendizaje:** listas por nivel (12 básicos para empezar, intermedios, avanzados como Keenan flaps y Kelso) con marca «aprendido» que Astra también muestra | 3 rutas completas, progreso guardado |
 | C6 | **Siguen ligeros y privados:** solo cargan al tocarlos, sin descargas | Pruebas existentes siguen pasando |
 
 ## 6. Pilar D · Conexión con Astra
@@ -89,7 +89,7 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 - **B5 · imagen:** los ejercicios sin imagen fiable solo salen si no hay otro del mismo músculo. En gimnasio ya no sale ninguno; en «casa» quedan Powell raise y el deslizamiento en pared protraído (14 de 280 rutinas), porque ahí no hay alternativa con imagen. Redibujar esas figuras sigue pendiente.
 
 **Fase 2 · terminada (1 de diciembre de 2026):**
-- **B1 · «Aprende en 5 pasos»:** guías para los 40 ejercicios que más usa el generador (montaje, esfuerzo, regreso al estiramiento, dónde sentirlo y cómo saber que lo haces bien), con su versión más fácil y más difícil. Se ven en la ficha de SBL~Tree y en «Ver ejecución» de Astra.
+- **B1 · «Aprende en 5 pasos»:** guías para los 40 ejercicios que más usa el generador (montaje, esfuerzo, regreso al estiramiento, dónde sentirlo y cómo saber que lo haces bien), con su versión más fácil y más difícil. Se ven en la ficha de AstraTree y en «Ver ejecución» de Astra.
 - **B2 · errores propios:** esos 40 ya tienen 3 errores específicos de cada ejercicio; el resto sigue con los errores de su patrón de movimiento.
 - **C4 · «En el video, fíjate en…»:** 2–3 puntos para mirar en el video de cada uno de esos 40.
 - **C2 · revisión de videos:** en la sección «Revisar videos» y en cada ficha marcas si el video muestra bien el ejercicio («Sí» o «No corresponde»). Puedes copiar la lista de los que no corresponden. La comprobación automática no se pudo hacer: el oEmbed público de TikTok responde igual con un video que no existe.
@@ -101,9 +101,9 @@ Cada fase termina con: pruebas automáticas en verde (motor y navegador de las d
 
 **Fase 4 · terminada (2 de diciembre de 2026):**
 - **B1 · guía para los 179:** 40 con guía propia; los otros 139 con la guía de su patrón de movimiento (33 grupos), marcada como «guía de su patrón», más la clave propia de cada ejercicio. Escribir 139 guías específicas a mano queda como mejora continua.
-- **B3/B4 · variantes y dolor:** versión más fácil (123 ejercicios) y más difícil (124), calculadas con la dificultad técnica y el puntaje SBL. Alternativa si te molesta una zona en los 40 ejercicios que cargan hombro, codo, rodilla o espalda baja.
+- **B3/B4 · variantes y dolor:** versión más fácil (123 ejercicios) y más difícil (124), calculadas con la dificultad técnica y el puntaje de hipertrofia. Alternativa si te molesta una zona en los 40 ejercicios que cargan hombro, codo, rodilla o espalda baja.
 - **C3 · segundo video:** «error común» o corrección para los 12 ejercicios más usados.
-- **C5 · rutas para aprender:** básicos, intermedios y SBL avanzados (12 ejercicios cada una) con marca «aprendido» que comparten SBL~Tree y Astra.
+- **C5 · rutas para aprender:** básicos, intermedios y Avanzados (12 ejercicios cada una) con marca «aprendido» que comparten AstraTree y Astra.
 - **A6 · comparador de escuelas:** series, minutos y volumen de pecho, dorsal y cuádriceps de las 7 escuelas con tus días y minutos, y botón para usar una.
 - **A7 · por qué:** 7 reglas de la rutina con su estudio enlazado.
 - **B6 · datos finos:** fatiga general estimada y minutos para preparar cada ejercicio, en la ficha y en Comparar (nivel D). La región que más crece por ejercicio no se agregó porque no hay datos sólidos para todos.

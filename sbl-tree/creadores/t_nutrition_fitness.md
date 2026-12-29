@@ -1,21 +1,21 @@
 # TNF (@t_nutrition_fitness)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Los veredictos de evidencia son de SBL~Tree. No se guardan teléfonos ni datos de contacto que aparecen en sus descripciones.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Los veredictos de evidencia son de AstraTree. No se guardan teléfonos ni datos de contacto que aparecen en sus descripciones.
 
 - **Perfil:** https://www.tiktok.com/@t_nutrition_fitness
 - **Tamaño:** 1.7 M seguidores · 1 229 videos (dic. 2026). Es, con diferencia, la cuenta más grande del grupo; varios videos superan los 5–10 M de vistas.
 - **Bio:** coaching, consultas, análisis hormonales y productos; tiene app de entrenamiento y un «Fat Loss Manual».
 - **Ranking de la comunidad:** **#1** en el primer ranking («Best nutritional advice · Listen to his advice 10/10 times · Gives out free game about bodybuilding · Got me into SBL») y #7 en el segundo («The Unc · by far best natty sbl»).
 - **Compite** en culturismo natural (foto de escenario en el ranking).
-- **Ya enlazado en SBL~Tree:** 6 videos.
+- **Ya enlazado en AstraTree:** 6 videos.
 
 ## 1. Su enfoque en una frase
 
-**Nutrición y composición corporal primero** (estar magro, comer con precisión, no vivir con grasa alta), técnica limpia sobre peso, y un **volumen moderado-alto** sin miedo a la «redundancia». Es el puente entre el SBL de TikTok y el culturismo natural de competencia.
+**Nutrición y composición corporal primero** (estar magro, comer con precisión, no vivir con grasa alta), técnica limpia sobre peso, y un **volumen moderado-alto** sin miedo a la «redundancia». Es el puente entre el enfoque de TikTok y el culturismo natural de competencia.
 
 ## 2. Principios que repite
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | Vivir con grasa alta frena tu físico; muchos «serios del gym» nunca se ponen magros | [video](https://www.tiktok.com/@t_nutrition_fitness/video/7461041237701840174) (1.9 M), [«Most people are just too fat to think about the development of their mid…»](https://www.tiktok.com/@t_nutrition_fitness/video/7709220142672104717) | **Coincide (B).** La definición muestra el desarrollo real y la masa magra se evalúa mejor sin grasa alta; las fases de volumen largas con mucha grasa no aceleran la hipertrofia en naturales. |
 | La gente no sabe cuánto come; el «come lo que quiere y sigue magro» es falso | [video](https://www.tiktok.com/@t_nutrition_fitness/video/7194578727995591979) (8.9 M), [video](https://www.tiktok.com/@t_nutrition_fitness/video/7712946526976249102) (197 K) | **Coincide (A).** Subestimar la ingesta es la norma en estudios de autorreporte; el balance energético manda. |
@@ -44,7 +44,7 @@
 
 Keenan Malloy, Jacob Oestreicher y otros de la comunidad; colabora con gimnasios y marcas de ropa. Es la referencia del grupo en nutrición y en culturismo natural de competencia.
 
-## 5. Qué toma SBL~Tree de TNF
+## 5. Qué toma AstraTree de TNF
 
 1. **Fase y grasa corporal en el generador:** si la grasa está alta, sugerir definir antes de un volumen largo, y dar calorías y proteína con las calculadoras.
 2. **Escuela «Natural de competencia»:** volumen moderado-alto (12–18 series por músculo y semana), técnica estricta, serrato y pecho bajo incluidos, cardio y pasos.
@@ -54,4 +54,4 @@ Keenan Malloy, Jacob Oestreicher y otros de la comunidad; colabora con gimnasios
 ## 6. Límites
 
 - Publica también humor y temas de vida personal que no se recogen.
-- Ofrece análisis hormonales y productos: SBL~Tree no los evalúa ni los recomienda.
+- Ofrece análisis hormonales y productos: AstraTree no los evalúa ni los recomienda.

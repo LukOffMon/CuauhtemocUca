@@ -1,6 +1,6 @@
 # Devlifts (@devliftsss)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@devliftsss (cuenta secundaria @devliftsss2).
 - **Tamaño:** 118.3 K seguidores · 1 848 videos (dic. 2026).
@@ -13,7 +13,7 @@
 
 ## 2. Principios que repite
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | El 95 % de las veces que alguien no progresa es porque no se esfuerza lo suficiente | [video](https://www.tiktok.com/@devliftsss/video/7508428188855340319) (686 K) | **Coincide (A–B).** La cercanía al fallo es clave (Robinson 2024); la mayoría subestima cuántas reps le quedan. |
 | Torso/pierna es el mejor split; él lo modifica según sus necesidades | [video](https://www.tiktok.com/@devliftsss/video/7438078790938512683) (1.8 M) | **Matiz (A).** Frecuencia 2 por músculo; otros splits con el mismo volumen rinden parecido. |
@@ -28,9 +28,9 @@
 
 ## 3. Temas sensibles
 
-- Menciona que empezó a usar un fármaco (tirzepatida) para la definición ([video](https://www.tiktok.com/@devliftsss/video/7712712887629794574)). SBL~Tree no da consejo sobre fármacos; se registra solo como contexto.
+- Menciona que empezó a usar un fármaco (tirzepatida) para la definición ([video](https://www.tiktok.com/@devliftsss/video/7712712887629794574)). AstraTree no da consejo sobre fármacos; se registra solo como contexto.
 
-## 4. Qué toma SBL~Tree de Devlifts
+## 4. Qué toma AstraTree de Devlifts
 
 1. **Escuela «Torso / Pierna pesado»** en el generador: 1 compuesto pesado + 1 aislamiento por músculo, top set + back-off en los compuestos.
 2. Mensaje claro en la ficha de rutina: **la mayoría no llega cerca del fallo**; registrar RIR honesto en Astra.

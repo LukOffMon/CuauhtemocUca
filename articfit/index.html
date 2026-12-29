@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ArticFit</title>
-<meta name="description" content="ArticFit: calculadora de macros, creador de dietas, recetas y alimentos. Describe o fotografía tu comida y calcula sus macros. Conectado con Astra Hik's y SBL~Tree.">
+<meta name="description" content="ArticFit: calculadora de macros, creador de dietas, recetas y alimentos. Describe o fotografía tu comida y calcula sus macros. Conectado con Astra Hik's y AstraTree.">
 <meta name="theme-color" content="#08131a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -102,7 +102,7 @@ textarea.inp{min-height:96px;resize:vertical}
   <a class="brand" href="#hoy" aria-label="ArticFit, inicio"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0b2531"/><path d="M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20" stroke="#5fd3f3" stroke-width="4.5" stroke-linecap="round"/><path d="M32 12l-5 5M32 12l5 5M32 52l-5-5M32 52l5-5" stroke="#a8ecff" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="6" fill="#ffd166"/></svg><b>Artic<i>Fit</i></b></a>
   <span class="spacer"></span>
   <a class="xlink" href="../astra-hiks/" title="Abrir Astra Hik's: tus entrenamientos">Astra</a>
-  <a class="xlink" href="../sbl-tree/#nutricion" title="Abrir SBL~Tree: la evidencia de nutrición y entrenamiento">SBL</a>
+  <a class="xlink" href="../sbl-tree/#nutricion" title="Abrir AstraTree: la evidencia de nutrición y entrenamiento">Árbol</a>
   <span id="cu-slot" class="cu-slot"></span>
   <button class="icon-btn" id="theme" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
 </div></div></header>
@@ -391,7 +391,7 @@ V.calculadora = () => { const p = S.profile, T = T0(), c = ctx(), ad = adaptiveC
     <li>Pasos: zancada ≈ 0.415 × estatura; caminar cuesta ~0.5 kcal netas por kg y km. Los primeros 3 000 pasos ya están en el factor 1.2.</li>
     <li>Pesas: (MET − 1) × kg × horas, con MET 3–5 según intensidad (Compendium of Physical Activities 2024).</li>
     <li>Fibra 14 g por cada 1 000 kcal (Guías Dietéticas EE. UU.); agua ~35 ml/kg.</li></ul>
-    <p class="small"><a href="../sbl-tree/#nutricion">Toda la evidencia de nutrición en SBL~Tree →</a></p></details>`; };
+    <p class="small"><a href="../sbl-tree/#nutricion">Toda la evidencia de nutrición en AstraTree →</a></p></details>`; };
 
 /* ================= PASOS ================= */
 let PED = {on: false, n: 0, last: 0, avg: 9.8, smooth: 9.8, prev: 0, rising: false, wake: null};
@@ -447,9 +447,9 @@ function weightChart(tr){ const W = 320, H = 140, xs = tr.slice(-60), lo = Math.
 V.ideas = () => { const I = window.ArticIdeas || [], areas = [...new Set(I.map(x => x.area))];
   return `<h1>100 ideas para ArticFit</h1><p class="muted">${I.filter(x => x.done).length} ya están en esta versión (✓); el resto es el plan.</p>${areas.map(a => { const l = I.filter(x => x.area === a); return `<section class="card"><h2>${esc(a)} <span class="small muted">${l.filter(x => x.done).length}/${l.length}</span></h2><ol class="ideas">${l.map(x => `<li class="${x.done ? 'done' : ''}">${x.done ? '<b>✓</b> ' : ''}${esc(x.t)}</li>`).join('')}</ol></section>`; }).join('')}`; };
 V.mas = () => `<h1>Más</h1><div class="grid2">${[['calculadora', 'Calculadora de macros', 'Tu gasto, objetivo y macros'], ['pasos', 'Pasos y gasto', 'Podómetro, atajo de iPhone y entrenos de Astra'], ['progreso', 'Progreso', 'Peso, tendencia y adherencia'], ['alimentos', 'Alimentos', `${E.FOODS.length} alimentos y los tuyos`], ['ideas', '100 ideas', 'Lo que viene'], ['ajustes', 'Ajustes y datos', 'Cuenta, respaldo y tema']].map(([k, t, d]) => `<a class="card" href="#${k}" style="text-decoration:none;color:inherit;margin:0"><h3>${t}</h3><p class="small muted" style="margin:0">${d}</p></a>`).join('')}
-  <a class="card" href="../astra-hiks/" style="text-decoration:none;color:inherit;margin:0"><h3>Astra Hik's →</h3><p class="small muted" style="margin:0">Registra tus entrenamientos; ArticFit cuenta sus calorías.</p></a><a class="card" href="../sbl-tree/" style="text-decoration:none;color:inherit;margin:0"><h3>SBL~Tree →</h3><p class="small muted" style="margin:0">La evidencia de entrenamiento y nutrición.</p></a></div>`;
+  <a class="card" href="../astra-hiks/" style="text-decoration:none;color:inherit;margin:0"><h3>Astra Hik's →</h3><p class="small muted" style="margin:0">Registra tus entrenamientos; ArticFit cuenta sus calorías.</p></a><a class="card" href="../sbl-tree/" style="text-decoration:none;color:inherit;margin:0"><h3>AstraTree →</h3><p class="small muted" style="margin:0">La evidencia de entrenamiento y nutrición.</p></a></div>`;
 V.ajustes = () => `<h1>Ajustes y datos</h1>
-  <section class="card"><h2>Cuenta</h2><p class="small muted">Con una cuenta tus datos se guardan comprimidos en la nube y se sincronizan entre dispositivos. Es la misma cuenta de Astra y SBL~Tree. Las fotos se quedan en este teléfono.</p><button class="btn primary" data-act="account">${window.Cuenta && Cuenta.user ? 'Mi cuenta: ' + esc(Cuenta.user) : 'Entrar o crear cuenta'}</button></section>
+  <section class="card"><h2>Cuenta</h2><p class="small muted">Con una cuenta tus datos se guardan comprimidos en la nube y se sincronizan entre dispositivos. Es la misma cuenta de Astra y AstraTree. Las fotos se quedan en este teléfono.</p><button class="btn primary" data-act="account">${window.Cuenta && Cuenta.user ? 'Mi cuenta: ' + esc(Cuenta.user) : 'Entrar o crear cuenta'}</button></section>
   <section class="card"><h2>Respaldo</h2><div class="row"><button class="btn" data-act="export">Descargar respaldo (.json)</button><label class="btn">Importar respaldo<input type="file" accept="application/json,.json" data-act="import" class="sr-only"></label></div>
     <p class="small muted">${Object.keys(S.log).length} días registrados · ${S.weights.length} pesajes · ${S.custom.length} alimentos propios.</p></section>
   <section class="card"><h2>Borrar</h2><button class="btn ghost" data-act="wipe" style="color:var(--bad)">Borrar todos los datos de este dispositivo</button></section>
@@ -545,7 +545,7 @@ async function scanStart(){ const v = $('#scanv'); if(!v) return; let stream;
 const applyTheme = t => { if(t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
 applyTheme(localStorage.getItem('articfit-theme'));
 $('#theme').addEventListener('click', () => { const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; const n = dark ? 'light' : 'dark'; applyTheme(n); try{ localStorage.setItem('articfit-theme', n); }catch(x){} });
-/* cuenta en la nube: misma cuenta que Astra y SBL~Tree */
+/* cuenta en la nube: misma cuenta que Astra y AstraTree */
 if(window.Cuenta) Cuenta.init({app: 'articfit', label: 'ArticFit', mount: '#cu-slot',
   collect: () => { saveNow(); try{ return localStorage.getItem(KEY); }catch(x){ return null; } },
   apply: raw => { const d = JSON.parse(raw); if(!d || !d.v) return; S = Object.assign(DEF(), d); saveNow(); loadFoods(); ADC = null; route(); },

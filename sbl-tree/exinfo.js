@@ -1,4 +1,4 @@
-/* Datos extra por ejercicio de la biblioteca, compartidos por SBL~Tree y Astra.
+/* Datos extra por ejercicio de la biblioteca, compartidos por AstraTree y Astra.
    NAMES: [nombre en inglés, ...sinónimos y jerga] para buscar por cualquier nombre.
    rec(e): recomendación práctica de reps, descanso y RIR según el tipo del ejercicio (e.t: s = estirado, c = compuesto, i = aislado).
    Rangos con evidencia: hipertrofia similar de ~5 a ~30 reps si se llega cerca del fallo (Schoenfeld 2017, Lopez 2021) → A;
@@ -183,6 +183,20 @@ const NAMES = {
 "Flexión de cuello con disco": ["Neck Flexion Plate"],
 "Extensión de cuello con arnés": ["Neck Harness Extension"],
 "Flexión lateral de cuello": ["Lateral Neck Flexion"],
+"Press-around en polea con cuff": ["Cuffed Cable Press Around","press around"],
+"Press inclinado en Smith": ["Smith Machine Incline Press"],
+"Jalón ilíaco a una mano": ["Iliac Lat Pulldown","single arm iliac pulldown"],
+"Encogimiento por encima de la cabeza": ["Overhead Shrug"],
+"Elevación lateral de rango completo": ["Full ROM Lateral Raise","super rom lateral raise"],
+"Press de hombro en Smith": ["Smith Machine Shoulder Press"],
+"JM press en Smith": ["Smith Machine JM Press"],
+"Sentadilla en Smith": ["Smith Machine Squat"],
+"Elevación de rodilla en polea": ["Cable Hip Flexor Raise","cable knee raise"],
+"Zancada inversa en Smith": ["Smith Machine Reverse Lunge"],
+"Puente de glúteo KAS": ["KAS Glute Bridge","kas"],
+"Patada a 45° para glúteo medio": ["45° Cable Kickback","glute medius kickback"],
+"Crunch sentado en polea": ["Seated Cable Crunch"],
+"Curl femoral de pie": ["Standing Leg Curl"],
 "Rotación isométrica de cuello": ["Isometric Neck Rotation"]
 };
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

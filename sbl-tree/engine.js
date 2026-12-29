@@ -1,5 +1,5 @@
-/* Motor SBL (AstraTree): calcula el volumen, el RIR y la rutina de cada persona.
-   Lo usan SBL~Tree (sitio) y Astra Hik's (app). Sin dependencias; todo en el dispositivo.
+/* Motor de rutinas (AstraTree): calcula el volumen, el RIR y la rutina de cada persona.
+   Lo usan AstraTree (sitio) y Astra Hik's (app). Sin dependencias; todo en el dispositivo.
    Reglas (ver sbl-tree/data.js para la evidencia):
    - Volumen semanal en series fraccionales: el músculo principal cuenta 1 y los que ayudan 0.5.
    - Punto de partida según experiencia, ajustado por sueño, estrés, edad, fase de dieta y recuperación.
@@ -207,7 +207,7 @@ const PAIN = {
 };
 const hiddenOf = e => { const R = typeof window !== 'undefined' ? window : globalThis; return !!(R.SBLFigures && R.SBLFigures.hidden && R.SBLFigures.hidden(e.n) && !(R.SBLPhotos && R.SBLPhotos.photoOf && R.SBLPhotos.photoOf(e.n))); };
 const LIB_ALL = LIB; /* pick usa una vista filtrada (sin los no disponibles) con el mismo nombre */
-function pick(m, t, p, used, idx){
+function pick(m, t, p, used, idx, today){
   const av = avoidSet(p), LIB = av.size && LIB_ALL.some(e => e.m === m && !av.has(nk(e.n))) ? LIB_ALL.filter(e => !av.has(nk(e.n))) : LIB_ALL;
   const lvl = +p.level, gear = String(p.gear || ''), pain = String(p.pain || '');
   const eqOk = e => p.equip === 'casa' ? e.eq !== 'gym' : true;
@@ -220,8 +220,8 @@ function pick(m, t, p, used, idx){
   if(!pool.length) pool = LIB.filter(e => e.m === m);
   if(p.goal !== 'hipertrofia' && t === 'c' && idx === 0){ const k = LIB.find(e => e.m === m && e.k && okEq(e) && !used.has(e.n)); if(k) return k; }
   if(lvl <= 1){ const basic = pool.filter(e => !e.x); if(basic.length) pool = basic; }
-  /* gimnasio: máquinas y poleas primero (SBL). Con prefer 'libre' se respeta el peso libre.
-     Intermedios y avanzados: los ejercicios SBL dedicados suben un poco; el principiante evita los de técnica alta;
+  /* gimnasio: máquinas y poleas primero. Con prefer 'libre' se respeta el peso libre.
+     Intermedios y avanzados: los ejercicios especializados suben un poco; el principiante evita los de técnica alta;
      los ejercicios sin imagen fiable bajan para que la rutina se pueda aprender viendo cada ejercicio. */
   const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0) + (hiddenOf(e) ? -40 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
@@ -230,19 +230,24 @@ function pick(m, t, p, used, idx){
     if(mach.length) pool = rank(mach); else pool = rank(pool);
   } else pool = rank(pool);
   let fresh = pool.filter(e => !used.has(e.n));
-  /* sin repetir en la semana: otra máquina o polea del mismo músculo (de cualquier tipo) y solo después peso libre; el principiante evita las SBL dedicadas hasta el final */
+  /* sin repetir en la semana: otra máquina o polea del mismo músculo (de cualquier tipo) y solo después peso libre; el principiante evita las especializadas hasta el final */
   const machFirst = p.equip !== 'casa' && p.prefer !== 'libre', free = e => e.m === m && okEq(e) && !used.has(e.n);
   const M = e => !machFirst || isMachine(e), steps = lvl >= 2 ? [M, () => true] : lvl === 1 ? [e => M(e) && !e.x, M, () => true] : [e => M(e) && !e.x, e => !e.x, M, () => true];
   for(const ok of steps){ if(fresh.length) break; fresh = rank(LIB.filter(e => free(e) && ok(e))); }
   let e = (fresh.length ? fresh : pool)[idx % (fresh.length || pool.length)];
   /* sin imagen fiable: si hay otro ejercicio del mismo músculo que se pueda ver, se usa ese */
   if(hiddenOf(e)){ const alt = [x => M(x), () => true].map(ok => rank(LIB.filter(x => free(x) && !hiddenOf(x) && ok(x) && (lvl >= 1 || !x.x)))).find(l => l.length); if(alt) e = alt[0]; }
+  /* dos ejercicios iguales en el mismo día (mismo patrón, función y curva) repiten el estímulo: se busca otro del mismo músculo que no baje mucho de puntaje */
+  if(today && today.some(x => redundant(x, e))){ const seen = LIB.some(x => x.m === m && !hiddenOf(x)), needM = LIB.some(x => free(x) && M(x)), ok1 = x => free(x) && (!needM || M(x)) && painOk(x) && (!seen || !hiddenOf(x)) && !today.some(y => redundant(y, x)) && score(x).score >= score(e).score - 20;
+    for(const ok of steps){ const alt = rank(LIB.filter(x => ok1(x) && ok(x))).sort((a, b) => (b.t === t) - (a.t === t)); if(alt[0]) return alt[0]; } }
   return e;
 }
+/* mismo músculo, patrón, función (compuesto, estirado, aislado) y zona pesada del recorrido */
+function redundant(a, b){ const A = libOf(a.n), B = libOf(b.n); return !!(A && B && A.m === B.m && A.t === B.t && patternOf(A.n) === patternOf(B.n) && (cue(A.n) || {}).curve === (cue(B.n) || {}).curve); }
 /* ---- ejercicios que no hay en tu gimnasio ----
    La persona los marca como «no disponible» (por nombre, apodo o nombre en inglés). generate, template y adapt los evitan,
    y replacement() elige el mejor sustituto: mismo músculo, mismo tipo (compuesto / estirado / aislado), equipo parecido,
-   ayudantes en común y mejor puntaje SBL. Si no queda nada del mismo músculo, devuelve null. */
+   ayudantes en común y mejor puntaje de hipertrofia. Si no queda nada del mismo músculo, devuelve null. */
 const nk = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const avoidKey = n => { const L = libOf(n); return nk(L ? L.n : n); };
 function avoidSet(p){ return new Set((p && Array.isArray(p.avoid) ? p.avoid : []).map(avoidKey).filter(Boolean)); }
@@ -289,9 +294,9 @@ function replaceUnavailable(list, opts = {}){
   return out;
 }
 const diffOf = e => { const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; return X && X.diff ? X.diff(e.n, e.m).lv : 2; };
-/* escuelas: inspiradas en lo que enseñan públicamente los creadores SBL (no son sus programas oficiales) */
+/* escuelas: inspiradas en lo que enseñan públicamente los creadores de hipertrofia (no son sus programas oficiales) */
 const SCHOOLS = {
-  sbl: {name: 'SBL equilibrado (recomendado)', who: '', why: 'Volumen según tu perfil, máquinas y ejercicios estirados primero, y la evidencia de volumen aplicada.'},
+  sbl: {name: 'Equilibrado (recomendado)', who: '', why: 'Volumen según tu perfil, máquinas y ejercicios estirados primero, y la evidencia de volumen aplicada.'},
   minimal: {name: 'Minimalista · una serie dura', who: 'YO', sets: 1, why: 'Una serie al fallo por ejercicio, full body. Lo más eficiente por minuto. El volumen semanal queda bajo: ideal con poco tiempo o para mantener; para el máximo la evidencia pide más series.',
     split: {2: 'fb2', 3: 'fb3', 4: 'fb4', 5: 'fb4', 6: 'fb4'}},
   fbeod: {name: 'FBEOD · full body cada dos días', who: 'Keenan Malloy', sets: 1, prio2: true, reps: '4–8', rir: 'RIR 0–1', why: 'Dos sesiones (A y B) que alternas cada 48 h: un ejercicio por categoría, 1 serie de 4–8 reps a 0–1 RIR. Tu músculo prioritario lleva 2 series.', fixed: 'fbeod'},
@@ -334,10 +339,10 @@ function generate(profile){
   const cap = Math.min(lvl === 0 ? 16 : 99, Math.max(12, Math.floor(+p.minutes / 3.2)));
   const perExMax = lvl === 0 ? 3 : sc.heavy ? 4 : 5;
   const target = m => (I.vol[m] ? I.vol[m].start : 6) * mult;
-  const days = dayDefs.map(d => {
+  const days = dayDefs.map(d => { const today = [];
     let ex = d.slots.map(([m, t]) => {
       const i = seen[m] = (seen[m] || 0); seen[m]++;
-      const e = pick(m, t, p, used, i); used.add(e.n);
+      const e = pick(m, t, p, used, i, today); used.add(e.n); today.push(e);
       const direct = target(m) * (1 - (indirect[m] || 0));
       const sets = sc.sets ? sc.sets + (sc.prio2 && m === p.prio ? 1 : 0) : Math.max(2, Math.min(perExMax, Math.round(direct / slots[m])));
       const main = (p.goal !== 'hipertrofia' && e.k) || (sc.heavy && e.t === 'c' && !SMALL.includes(m));
@@ -449,6 +454,49 @@ function generate(profile){
     machines: Math.round(all.filter(e => isMachine({n: e.n})).length / Math.max(1, all.length) * 100), stretch: all.filter(e => e.t === 's').length};
   return {split, days, planned, ind: I, meso, profile: p, school: sc, warn, coverage, summary};
 }
+/* ---- calendario: en qué día de la semana va cada sesión ----
+   Prueba todas las formas de acomodar las sesiones y elige la que menos repite músculo en días seguidos (domingo → lunes incluido). */
+const WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+function clashOf(a, b){ const load = d => { const o = {}; d.ex.forEach(e => o[e.m] = (o[e.m] || 0) + e.sets); return o; }, A = load(a), B = load(b); return Object.keys(A).filter(m => B[m] && Math.min(A[m], B[m]) >= 2 && (m !== 'deltoides' || a.ex.some(x => x.m === m && b.ex.some(y => y.m === m && patternOf(x.n) === patternOf(y.n))))); }
+function calendar(plan){
+  const n = plan.days.length, pack = slots => { const clashes = []; slots.forEach((s, i) => { const t = slots[(i + 1) % 7]; if(s != null && t != null){ const ms = clashOf(plan.days[s], plan.days[t]); if(ms.length) clashes.push({from: WEEK[i], to: WEEK[(i + 1) % 7], muscles: ms}); } }); return {week: WEEK.map((day, i) => ({day, session: slots[i]})), clashes}; };
+  if(plan.school && plan.school.fixed === 'fbeod') return Object.assign(pack([0, null, 1, null, 0, null, null]), {alternate: true});
+  const C = plan.days.map((a, i) => plan.days.map((b, j) => i === j ? 0 : clashOf(a, b).length)); let best = null, cost = Infinity;
+  const rec = (day, slots, left) => {
+    if(day === 7){ if(left.length) return; let c = (slots[6] != null ? .07 : 0) + (slots[5] != null ? .05 : 0), last = -1, first = -1, order = -1;
+      for(let i = 0; i < 7; i++){ const s = slots[i], t = slots[(i + 1) % 7]; if(s == null) continue; if(t != null) c += C[s][t] + .02; if(last >= 0) c += (i - last) * (i - last) * .01; else first = i; last = i; if(s < order) c += .01; order = s; }
+      c += (7 - last + first) * (7 - last + first) * .01 + first * .003; if(c < cost - 1e-9){ cost = c; best = slots.slice(); } return; }
+    if(left.length < 7 - day) rec(day + 1, slots.concat(null), left);
+    left.forEach((s, k) => rec(day + 1, slots.concat(s), left.filter((_, j) => j !== k))); };
+  rec(0, [], plan.days.map((_, i) => i)); return pack(best);
+}
+/* ---- plan semana por semana: series y RIR de cada ejercicio, con descarga al final ----
+   Las series extra van primero a los ejercicios con menos series y nunca pasan el máximo semanal del músculo. */
+function weeks(plan){
+  const last = plan.meso.length - 1, one = !!plan.school.sets, all = plan.days.flatMap((d, di) => d.ex.map((e, ei) => ({key: di + '-' + ei, e}))), max = m => (plan.ind.vol[m] || {max: 8}).max;
+  return plan.meso.map((w, i) => { const deload = i === last, ex = {};
+    for(const {key, e} of all){ const r = (String(e.rir).match(/\d+/g) || [1, 2]).map(Number), hi = Math.max(...r), lo = Math.min(...r), k = last > 1 ? i / (last - 1) : 1;
+      ex[key] = {n: e.n, sets: deload ? Math.max(1, Math.ceil(e.sets / 2)) : e.sets, rir: deload ? '3–4' : String(Math.round(hi - (hi - lo) * k)), reps: e.reps}; }
+    if(!deload && !one && w.factor > 1) for(const m of new Set(all.map(x => x.e.m))){ const own = all.filter(x => x.e.m === m), base = own.reduce((a, x) => a + x.e.sets, 0); let add = Math.min(Math.round(base * w.factor) - base, Math.floor(max(m) - (plan.planned[m] || base)));
+      while(add-- > 0){ const x = own.slice().sort((a, b) => ex[a.key].sets - ex[b.key].sets)[0]; if(ex[x.key].sets >= 5) break; ex[x.key].sets++; } }
+    return {week: w.week, deload, ex, sets: Object.values(ex).reduce((a, x) => a + x.sets, 0)}; });
+}
+/* ---- nota de la rutina: seis revisiones con su razón y cómo subirla. Es una lista de control propia, no una medida validada ---- */
+function quality(plan){
+  const S0 = plan.summary, P0 = plan.profile, cal = calendar(plan), cov = Object.entries(plan.coverage).filter(([m]) => !EXTRA_MUSCLES.includes(m)), out = [];
+  const add = (id, name, max, share, why, fix) => out.push({id, name, max, pts: Math.round(max * Math.max(0, Math.min(1, share))), ok: share >= .9, why, fix: share >= .9 ? '' : fix});
+  const low = cov.filter(([, c]) => c.status === 'bajo').map(([m]) => MUSCLES[m]), high = cov.filter(([, c]) => c.status === 'alto').map(([m]) => MUSCLES[m]), good = cov.filter(([, c]) => c.status === 'en rango' || c.status === 'indirecto').length;
+  add('volumen', 'Volumen por músculo', 30, good / cov.length, `${good} de ${cov.length} músculos dentro de tu rango semanal.`, `${low.length ? 'Bajo: ' + low.join(', ') + '. Sube minutos o días. ' : ''}${high.length ? 'Alto: ' + high.join(', ') + '. Baja el volumen.' : ''}`);
+  const dir = cov.filter(([, c]) => c.direct), twice = dir.filter(([, c]) => c.freq >= 2 || c.sets <= 6).length;
+  add('frecuencia', 'Reparto en la semana', 10, twice / Math.max(1, dir.length), `${twice} de ${dir.length} músculos se entrenan 2 o más veces, o llevan tan pocas series que una basta.`, 'Elige un split que repita los músculos grandes dos veces.');
+  add('descanso', 'Descanso entre sesiones', 15, 1 - cal.clashes.reduce((a, c) => a + c.muscles.length, 0) / 6, cal.clashes.length ? `${cal.clashes.length} ${cal.clashes.length === 1 ? 'par de días seguidos repite' : 'pares de días seguidos repiten'} músculo.` : 'Ningún músculo se repite en días seguidos.', 'Prueba un día menos o un split torso y pierna.');
+  let dup = 0; const pairs = []; plan.days.forEach(d => d.ex.forEach((e, i) => d.ex.slice(0, i).forEach(x => { if(redundant(x, e)){ dup++; pairs.push(`${x.n} y ${e.n}`); } })));
+  add('variedad', 'Ejercicios sin repetir función', 15, 1 - dup / 4, dup ? `Se parecen mucho: ${pairs.slice(0, 2).join('; ')}.` : 'Cada ejercicio del día aporta algo distinto.', 'Cambia uno de los dos con «Cambiar por».');
+  add('ejercicios', 'Calidad de los ejercicios', 15, S0.score / 65, `Puntaje de hipertrofia medio: ${S0.score} de 100.`, 'Marca más equipo disponible o prefiere máquinas y poleas.');
+  const late = plan.days.filter(d => d.min > +P0.minutes + 5);
+  add('tiempo', 'Cabe en tu tiempo', 15, 1 - late.length / plan.days.length, late.length ? `${late.map(d => d.name).join(', ')}: pasa de tus ${P0.minutes} min.` : `Todas las sesiones caben en tus ${P0.minutes} min.`, 'Activa las superseries o sube los minutos.');
+  return {score: out.reduce((a, x) => a + x.pts, 0), checks: out};
+}
 /* ---- rutina viva (plan maestro, fase 3): lee el historial de Astra y propone el siguiente bloque ----
    sessions: [{date: 'AAAA-MM-DD', finished, exercises: [{name, sets: [{w, u, reps, t}]}]}] (formato de Astra).
    Devuelve por músculo: series hechas por semana frente al plan y su estado; ejercicios estancados con su reemplazo; si toca descarga. */
@@ -541,10 +589,10 @@ const KEYS = [
 function guessMuscle(name){ const lib = libOf(name); if(lib) return lib.m; for(const [re, m] of KEYS) if(re.test(name)) return m; return null; }
 function helpersOf(name){ const lib = libOf(name); return lib ? lib.h : []; }
 function toHiks(plan, label){
-  const L = ['#ASTRA-HIKS 1', "# Rutina generada con el motor SBL de AstraTree. Ajusta el peso de cada serie en la app.", ''];
+  const L = ['#ASTRA-HIKS 1', "# Rutina generada con el motor de rutinas de AstraTree. Ajusta el peso de cada serie en la app.", ''];
   plan.days.forEach((d, i) => {
     if(i) L.push('---', '');
-    L.push(`rutina: SBL ${i + 1} · ${d.name}`, `nota: ${label || plan.split.name}`, '');
+    L.push(`rutina: Plan ${i + 1} · ${d.name}`, `nota: ${label || plan.split.name}`, '');
     d.ex.forEach(e => { L.push(`## ${e.n}`, `> ${e.reps} reps · ${e.rir} · ${e.rest}`); const r = parseInt(e.reps, 10) || 8; for(let s = 1; s <= e.sets; s++) L.push(`${s}. ${r} x indf`); L.push(''); });
   });
   return L.join('\n');
@@ -602,7 +650,7 @@ const CUES = {
   'Elevación de talones sentado': ['Rodilla a 90° (sóleo); pausa abajo.', 'abajo'],
   'Crunch en polea': ['Redondea la columna llevando las costillas a la cadera; no jales con los brazos.', 'medio'],
 };
-/* ejercicios SBL dedicados: [nombre, músculo, ayudantes, tipo, equipo, técnica, curva] */
+/* ejercicios especializados: [nombre, músculo, ayudantes, tipo, equipo, técnica, curva] */
 const SBLX = [
   ['Keenan flap frontal (cuff)', 'dorsales', [], 's', 'gym', 'Cuff arriba del codo, polea alta al lado; con el codo flexionado baja el brazo hacia las costillas en el plano frontal. Arriba deja que el dorsal se estire; no jales con la mano.', 'arriba'],
   ['Keenan flap sagital (cuff)', 'dorsales', [], 's', 'gym', 'Cuff arriba del codo, de frente a la polea alta; lleva el codo del frente hacia la cadera (como un pullover con el codo doblado). Torso fijo.', 'arriba'],
@@ -714,6 +762,20 @@ const FUNCX = [
   ['Flexión de cuello con disco', 'cuello', [], 'i', 'ambos', 'Tumbado boca arriba con la cabeza fuera del banco y un disco ligero en la frente (con toalla); lleva la barbilla al pecho.', 'medio'],
   ['Extensión de cuello con arnés', 'cuello', ['espalda-media'], 'i', 'ambos', 'Arnés en la cabeza, torso inclinado; extiende el cuello hacia atrás sin arquear la espalda. Es el movimiento con más evidencia de hipertrofia de cuello.', 'medio'],
   ['Flexión lateral de cuello', 'cuello', [], 'i', 'ambos', 'Tumbado de lado con disco ligero en la sien, o con banda; lleva la oreja al hombro.', 'medio'],
+  ['Press-around en polea con cuff', 'pecho', ['deltoides'], 's', 'gym', 'Brazalete arriba del codo y polea al lado, algo atrás; lleva el codo hacia adelante y cruza la línea media del cuerpo. Sin agarre, el pecho no depende del tríceps.', 'constante'],
+  ['Press inclinado en Smith', 'pecho', ['triceps', 'deltoides'], 'c', 'gym', 'Banco a ~30°, barra guiada hacia la parte alta del pecho; pausa corta abajo. La guía permite acercarte al fallo con menos equilibrio.', 'abajo'],
+  ['Jalón ilíaco a una mano', 'dorsales', ['biceps'], 's', 'gym', 'Polea alta al frente, torso algo inclinado hacia ella; baja el codo pegado al cuerpo hacia la cadera. Arriba deja que el hombro suba para estirar el dorsal.', 'arriba'],
+  ['Encogimiento por encima de la cabeza', 'espalda-media', ['deltoides'], 'i', 'ambos', 'Barra o mancuernas arriba con los brazos rectos; sube los hombros hacia las orejas sin doblar los codos. Trapecio superior en rotación hacia arriba, con carga ligera.', 'arriba'],
+  ['Elevación lateral de rango completo', 'deltoides', ['espalda-media'], 'i', 'ambos', 'Mancuernas ligeras; sube por el lado hasta arriba de la cabeza y baja con control. Alarga el recorrido más allá de los 90° habituales.', 'medio'],
+  ['Press de hombro en Smith', 'deltoides', ['triceps'], 'c', 'gym', 'Sentado con respaldo casi vertical; baja la barra guiada hasta la barbilla con los codos algo adelante y sube sin despegar la espalda.', 'abajo'],
+  ['JM press en Smith', 'triceps', ['pecho'], 'c', 'gym', 'Agarre cerrado; baja la barra guiada hacia la barbilla doblando los codos, que avanzan un poco. Mitad press cerrado, mitad extensión.', 'abajo'],
+  ['Sentadilla en Smith', 'cuadriceps', ['gluteos'], 'c', 'gym', 'Pies un poco adelante de la barra y torso alto; baja tan profundo como puedas sin despegar los talones. La guía reduce el equilibrio.', 'abajo'],
+  ['Elevación de rodilla en polea', 'cuadriceps', ['abdomen'], 'i', 'gym', 'Tobillera en polea baja; sube la rodilla por encima de la cadera sin inclinar el torso. Flexores de cadera, incluido el recto femoral, que la sentadilla trabaja poco.', 'medio'],
+  ['Zancada inversa en Smith', 'gluteos', ['cuadriceps', 'aductores'], 's', 'gym', 'Pie adelante, paso atrás largo y torso algo inclinado; baja hasta estirar el glúteo de la pierna de adelante.', 'abajo'],
+  ['Puente de glúteo KAS', 'gluteos', ['isquios'], 'i', 'ambos', 'Como un hip thrust de recorrido corto: baja solo unos centímetros y vuelve a apretar arriba. Tensión continua en el glúteo contraído.', 'arriba'],
+  ['Patada a 45° para glúteo medio', 'gluteos', [], 'i', 'gym', 'Tobillera en polea baja; lleva la pierna atrás y afuera en diagonal, con la pelvis fija. Glúteo medio y fibras altas del mayor.', 'arriba'],
+  ['Crunch sentado en polea', 'abdomen', [], 's', 'gym', 'Sentado de espaldas a la polea alta con la cuerda junto a la cabeza; redondea la columna hacia abajo y regresa hasta estirar el abdomen.', 'medio'],
+  ['Curl femoral de pie', 'isquios', [], 'i', 'gym', 'Una pierna a la vez, cadera quieta y muslo vertical; dobla la rodilla hasta el final y baja en 2–3 s.', 'arriba'],
   ['Rotación isométrica de cuello', 'cuello', [], 'i', 'casa', 'Con una toalla o la mano, resiste el intento de girar la cabeza 10–20 s por lado. Seguro y sin equipo.', 'constante'],
 ];
 for(const [n, m, h, t, eq, c, cv] of FUNCX){ if(!LIB.some(e => e.n === n)) LIB.push({n, m, h, t, eq, k: false, x: true}); if(!CUES[n]) CUES[n] = [c, cv]; }
@@ -723,10 +785,18 @@ function aliasOf(name){ const X = (typeof window !== 'undefined' ? window : glob
 function alternatives(name, equip){ const m = (libOf(name) || {}).m || guessMuscle(name); if(!m) return []; return LIB.filter(e => e.m === m && e.n.toLowerCase() !== String(name).toLowerCase() && (equip !== 'casa' || e.eq !== 'gym')); }
 /* plantillas fijas: rutinas tipo full body de un ejercicio por músculo */
 const TEMPLATES = [
-  {id: 'semimax', name: 'Full body semi-maximalista', why: 'Versión SBL corregida: un ejercicio por músculo, casi todo en máquinas, con elevación lateral y un compuesto de pierna. Ordénalo por prioridad. 2–3 veces por semana con 1–3 series duras por ejercicio.', sets: 2, min: 60, freq: 3,
+  {id: 'semimax', name: 'Full body semi-maximalista', why: 'Versión con evidencia corregida: un ejercicio por músculo, casi todo en máquinas, con elevación lateral y un compuesto de pierna. Ordénalo por prioridad. 2–3 veces por semana con 1–3 series duras por ejercicio.', sets: 2, min: 60, freq: 3,
     ex: ['Aperturas en máquina (pec deck)', 'Press inclinado en máquina', 'Jalón al pecho', 'Jalón agarre cerrado', 'Kelso shrug', 'Press militar en máquina', 'Elevación lateral en máquina', 'Pushdown con cuerda', 'JM press en máquina', 'Curl predicador en máquina', 'Sentadilla hack o péndulo', 'Extensión de rodilla reclinado', 'Curl femoral sentado', 'Hiperextensión 45° (glúteo)', 'Elevación de talones de pie']},
-  {id: 'minimal', name: 'Full body minimalista (~30 min)', why: 'Versión SBL corregida: 9 ejercicios con tensión en estiramiento y una búlgara para cuádriceps y glúteos. 2 series en los músculos grandes y 1 en el resto, al fallo o casi, 3 veces por semana.', sets: 1, big: ['pecho', 'dorsales', 'cuadriceps', 'isquios'], min: 35, freq: 3,
+  {id: 'minimal', name: 'Full body minimalista (~30 min)', why: 'Versión con evidencia corregida: 9 ejercicios con tensión en estiramiento y una búlgara para cuádriceps y glúteos. 2 series en los músculos grandes y 1 en el resto, al fallo o casi, 3 veces por semana.', sets: 1, big: ['pecho', 'dorsales', 'cuadriceps', 'isquios'], min: 35, freq: 3,
     ex: ['Aperturas en máquina (pec deck)', 'Remo T con pecho apoyado (agarre abierto)', 'Elevación de talones de pie', 'Elevación lateral en máquina', 'Curl reclinado con mancuerna', 'Sentadilla búlgara', 'Pullover sagital en máquina', 'Curl femoral sentado', 'Extensión de tríceps sobre la cabeza (cable)']},
+  {id: 'cinco', name: 'Solo 5 ejercicios (~25 min)', why: 'Lo mínimo para todo el cuerpo: dos empujes, un remo, una rodilla y una cadera. Brazos y pantorrilla trabajan poco: es para semanas ocupadas o para mantener.', sets: 2, min: 25, freq: 3,
+    ex: ['Press inclinado en máquina', 'Remo T con pecho apoyado (agarre abierto)', 'Sentadilla hack o péndulo', 'Peso muerto rumano', 'Elevación lateral en máquina']},
+  {id: 'casa', name: 'Casa con mancuernas (~35 min)', why: 'Siete ejercicios con mancuernas y una silla o banco. Cubre todo el cuerpo sin máquinas.', sets: 2, min: 35, freq: 3,
+    ex: ['Lagartijas con déficit', 'Remo con mancuerna a una mano', 'Sentadilla búlgara', 'Peso muerto rumano', 'Elevación lateral con mancuerna', 'Curl inclinado con mancuernas', 'Extensión sobre la cabeza con mancuerna']},
+  {id: 'unicos', name: 'Full body de ejercicios únicos (~55 min)', why: 'Los ejercicios que popularizó la comunidad de hipertrofia aplicada: brazaletes, poleas y posiciones estiradas. Son lógicos por biomecánica, pero no hay ensayos que muestren que superan a los clásicos.', sets: 2, min: 55, freq: 2,
+    ex: ['Press-around en polea con cuff', 'Keenan flap (cuff, a un brazo)', 'Kelso shrug', 'Elevación lateral con cuff (polea detrás)', 'Bayesian curl (polea detrás)', 'Katana extension', 'Extensión de rodilla reclinado', 'Curl femoral sentado', 'Puente de glúteo KAS', 'Elevación de talones en prensa']},
+  {id: 'brazos', name: 'Brazos y hombro (~30 min)', why: 'Un día extra corto para lo que más rezaga: dos de bíceps, dos de tríceps y dos de hombro con funciones distintas.', sets: 3, min: 30, freq: 1,
+    ex: ['Elevación lateral con cable', 'Curl inclinado con mancuernas', 'Extensión de tríceps sobre la cabeza (cable)', 'Pájaros en máquina (reverse pec deck)', 'Curl martillo', 'Pushdown con cuerda']},
 ];
 function template(id, profile){
   const T = TEMPLATES.find(t => t.id === id); if(!T) return null;
@@ -788,7 +858,7 @@ const EVID = {
   'Press de banca': [10, 'Base progresable'], 'Lagartijas con déficit': [8, 'Kikuchi 2017: lagartija ≈ banca con carga igualada'], 'Press inclinado con mancuernas': [10, 'Porción clavicular (EMG)'],
   'Aducción en máquina': [8, 'Kubo 2019: aductores crecen también con sentadilla profunda'],
 };
-/* SBL prioriza máquinas y poleas: estabilidad, tensión constante, curva ajustable y fallo seguro (preferencia práctica, nivel D;
+/* El motor prioriza máquinas y poleas: estabilidad, tensión constante, curva ajustable y fallo seguro (preferencia práctica, nivel D;
    en hipertrofia la evidencia muestra resultados parecidos a peso libre: Haugen 2023) */
 const STABLE = /m[aá]quina|polea|cable|cuff|prensa|hack|p[eé]ndulo|smith|pec deck|belt squat|jal[oó]n|burro|katana|bayesian|lat prayer|keenan|face pull|quinton|kickback en polea|pushdown|crunch en polea|pallof|rotaci[oó]n (externa|interna) en polea|serratus punch|aducci[oó]n en|abducci[oó]n (de cadera en|en polea)|curl femoral sentado|curl femoral acostado|extensi[oó]n de rodilla|sissy squat en|hip thrust en m|pull-through|patada de gl[uú]teo|giro en m|remo (t con pecho|sentado|unilateral en polea)|encogimiento en polea/i;
 const isMachine = e => STABLE.test(e.n);
@@ -806,5 +876,5 @@ function chain(m){
   for(const it of list){ const k = famKey(it.n), f = fams.find(x => x.k === k && x.score - it.score <= 12); if(f) f.variants.push(it); else fams.push({k, ...it, variants: []}); }
   return fams;
 }
-root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, avoidKey, PATTERNS, patternOf, version: '1.9'};
+root.SBLEngine = {TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, redundant, calendar, weeks, quality, WEEK, avoidKey, PATTERNS, patternOf, version: '2.0'};
 })(typeof window !== 'undefined' ? window : globalThis);

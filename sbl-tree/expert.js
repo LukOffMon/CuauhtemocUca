@@ -1,4 +1,4 @@
-/* Capa experta de SBL~Tree: fichas técnicas, protocolos de decisión y fórmulas.
+/* Capa experta de AstraTree: fichas técnicas, protocolos de decisión y fórmulas.
    Alimenta la sección «Nivel técnico», al coach (ask.js) y al archivo para IA.
    Nivel F = fundamento (anatomía, física, fisiología de libro o aritmética). D = criterio de entrenador, sin ensayos que lo comparen.
    CARDS: [id, grupo, nivel, título, explicación, qué hacer, fuentes, ficha del árbol relacionada]

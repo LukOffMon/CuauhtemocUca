@@ -1,10 +1,10 @@
-# SBL~Tree · Análisis maestro técnico
+# AstraTree · Análisis maestro técnico
 
 > Análisis brutal del sitio tal como está en la rama del PR #30 (2 de diciembre de 2026). Todo lo que tiene número se midió: Playwright en un iPhone 13 emulado con la CPU 4 veces más lenta (un teléfono de gama media), el motor corrido en Node sobre 560–1.680 combinaciones de perfil, y conteos directos del código y de los datos.
 
 ## Veredicto
 
-SBL~Tree tiene **más contenido y más rigor que casi cualquier sitio de su tipo**, pero creció a base de parches: una sola página de 178 KB con 1.369 líneas de JavaScript en línea, 38 secciones en una barra horizontal, vistas redefinidas hasta 3 veces, y todo el contenido (980 KB) descargado antes de mostrar nada. El generador ya hace rutinas completas, pero **solo pone en su rango ideal a 6,5 de 13 músculos** en promedio. Un tercio de las fuentes no enlaza al estudio exacto, los 179 videos no los ha visto nadie, y en tema claro los enlaces no pasan el contraste mínimo de lectura.
+AstraTree tiene **más contenido y más rigor que casi cualquier sitio de su tipo**, pero creció a base de parches: una sola página de 178 KB con 1.369 líneas de JavaScript en línea, 38 secciones en una barra horizontal, vistas redefinidas hasta 3 veces, y todo el contenido (980 KB) descargado antes de mostrar nada. El generador ya hace rutinas completas, pero **solo pone en su rango ideal a 6,5 de 13 músculos** en promedio. Un tercio de las fuentes no enlaza al estudio exacto, los 179 videos no los ha visto nadie, y en tema claro los enlaces no pasan el contraste mínimo de lectura.
 
 | Área | Nota | Lo mejor | Lo peor |
 |---|---|---|---|
@@ -185,7 +185,7 @@ Impacto: **A** alto · **M** medio · **B** bajo. Esfuerzo: **S** horas · **M**
 
 | # | Problema (medido) | Mejora | Imp. | Esf. |
 |---|---|---|---|---|
-| 81 | Sin CI: las 26 pruebas solo corren si alguien las ejecuta | GitHub Actions con motor, datos, e2e de SBL~Tree y Astra en cada PR | A | S |
+| 81 | Sin CI: las 26 pruebas solo corren si alguien las ejecuta | GitHub Actions con motor, datos, e2e de AstraTree y Astra en cada PR | A | S |
 | 82 | Sin pruebas visuales | Capturas de referencia por vista (Playwright) | M | M |
 | 83 | Sin prueba de enlaces externos | Script mensual que revisa DOI, PubMed y TikTok | M | S |
 | 84 | Sin presupuesto de rendimiento | Prueba que falle si una vista pasa de 200 ms o 1.500 nodos | M | S |
@@ -206,8 +206,8 @@ Impacto: **A** alto · **M** medio · **B** bajo. Esfuerzo: **S** horas · **M**
 | 94 | Sin datos estructurados | JSON-LD (`HowTo` por ejercicio, `ScholarlyArticle` por fuente) | B | S |
 | 95 | Sin `llms.txt` ni sitemap | Generarlos | B | S |
 | 96 | El asistente de Astra no muestra los filtros técnicos nuevos | Llevar volumen, reps, RIR, técnica y mesociclo al asistente de Astra | A | S |
-| 97 | SBL~Tree lee Astra solo si comparten navegador | Exportar/importar el perfil y el historial con un código o archivo | M | M |
-| 98 | Sin respaldo de favoritos, plan de 34 pasos y filtros | Exportar e importar el estado de SBL~Tree | B | S |
+| 97 | AstraTree lee Astra solo si comparten navegador | Exportar/importar el perfil y el historial con un código o archivo | M | M |
+| 98 | Sin respaldo de favoritos, plan de 34 pasos y filtros | Exportar e importar el estado de AstraTree | B | S |
 | 99 | Solo español | Inglés con el mismo contenido (los nombres ya existen) | M | L |
 | 100 | Sin métricas de uso para decidir qué mejorar | Contadores locales opcionales (vistas más usadas) y encuesta de 1 pregunta | B | S |
 

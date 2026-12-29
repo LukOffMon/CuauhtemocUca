@@ -1,6 +1,6 @@
 # Elijah Mundy (@coach_mundy_)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree.
 
 - **Perfil:** https://www.tiktok.com/@coach_mundy_
 - **Tamaño:** 196.6 K seguidores · 2 402 videos (dic. 2026).
@@ -14,7 +14,7 @@
 
 ## 2. Principios que repite
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | Un rango de reps es un rango: no hace falta obsesionarse | [video](https://www.tiktok.com/@coach_mundy_/video/7541409433834753310) (302 K) | **Coincide (A).** Entre ~5 y 30 reps se crece parecido si se llega cerca del fallo (Schoenfeld 2017). |
 | Discute «los estudios dicen que 10–20 series por semana son mejores» | [video](https://www.tiktok.com/@coach_mundy_/video/7461275482730908958) (511 K) | **Matiz.** La evidencia sí muestra más crecimiento con más series (Pelland 2025), con rendimientos decrecientes; su punto práctico (series muy duras y bien hechas valen más que volumen flojo) también se sostiene. |
@@ -26,7 +26,7 @@
 | El tema de la atrofia se exageró | [video](https://www.tiktok.com/@coach_mundy_/video/7713987349973142814) | **Coincide (B).** Unas semanas sin entrenar no borran la masa y se recupera rápido. |
 | El «límite natural» preocupa a inseguros con expectativas irreales | [video](https://www.tiktok.com/@coach_mundy_/video/7708193522788142367) | Postura de mentalidad. |
 | Las fiestas no son difíciles: come como siempre | [video](https://www.tiktok.com/@coach_mundy_/video/7711394822417845534) | Sensato. |
-| Vive la vida; obsesionarse con el gimnasio fríe el cerebro | [video](https://www.tiktok.com/@coach_mundy_/video/7710258988167777566), [video](https://www.tiktok.com/@coach_mundy_/video/7644243223006743839) | Salud mental; SBL~Tree lo recoge en recuperación. |
+| Vive la vida; obsesionarse con el gimnasio fríe el cerebro | [video](https://www.tiktok.com/@coach_mundy_/video/7710258988167777566), [video](https://www.tiktok.com/@coach_mundy_/video/7644243223006743839) | Salud mental; AstraTree lo recoge en recuperación. |
 | No hace falta estar al 5 % de grasa siendo casual | [video](https://www.tiktok.com/@coach_mundy_/video/7647923424609733918) | Sensato. |
 | Rango del reverse nordic (progreso de movilidad) | [video](https://www.tiktok.com/@coach_mundy_/video/7709580095404526879) | Coincide con entrenar el recto femoral estirado. |
 | «No levanten pesado» (tras una lesión de bíceps izquierdo) | [video](https://www.tiktok.com/@coach_mundy_/video/7415652302259866910) (2.6 M) | Recordatorio de riesgo con cargas máximas. |
@@ -37,7 +37,7 @@
 - **Kelsos** ([video](https://www.tiktok.com/@coach_mundy_/video/7508099702429207838)).
 - E-book de brazos (anunciado; no se revisó).
 
-## 4. Qué toma SBL~Tree de Mundy
+## 4. Qué toma AstraTree de Mundy
 
 1. La regla **«máximo ~8 series duras por músculo en una sesión»** del generador (ya existía un tope de 11; se baja a 8–10 y se reparte en otro día).
 2. **Rangos de reps flexibles** con doble progresión, sin cifras exactas.

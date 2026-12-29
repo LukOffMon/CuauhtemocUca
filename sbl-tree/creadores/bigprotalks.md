@@ -1,12 +1,12 @@
 # BigPro (@bigprotalks)
 
-> Expediente de creador SBL para SBL~Tree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de SBL~Tree. Sin datos de contacto.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok (recientes y populares), revisado el 1 de diciembre de 2026, solo lectura. Veredictos de evidencia de AstraTree. Sin datos de contacto.
 
 - **Perfil:** https://www.tiktok.com/@bigprotalks (también publica en @bigpro427 y @bigproyap).
 - **Tamaño:** 42.1 K seguidores · 1 138 videos (dic. 2026).
 - **Bio:** códigos de equipo y ropa; coaching 1 a 1 y programas personalizados.
 - **Ranking de la comunidad:** #3 en el segundo ranking («very good evidence based content whilst staying simple. Loved the "entire ant / post day" vids»).
-- **Ya enlazado en SBL~Tree:** 12 videos (curls, prensa, búlgara, pullover sagital, cuff de tríceps, braquial, rotación interna).
+- **Ya enlazado en AstraTree:** 12 videos (curls, prensa, búlgara, pullover sagital, cuff de tríceps, braquial, rotación interna).
 
 ## 1. Su enfoque en una frase
 
@@ -22,11 +22,11 @@
 
 **Qué es:** el día **anterior** lleva pecho, deltoides anterior y lateral, cuádriceps, bíceps, abdomen y tibial; el **posterior** lleva dorsal, espalda media, deltoides posterior, isquios, glúteos, tríceps y pantorrillas. Cada día se repite 2 o 3 veces por semana.
 
-**Veredicto SBL~Tree:** es un split válido. La frecuencia 2–3 por músculo con volumen semanal igualado da resultados parecidos a otros splits (Schoenfeld 2019), y agrupar por cadena simplifica la sesión. SBL~Tree ya tenía «Anterior / Posterior ×2»; ahora sigue su orden y su versión minimalista.
+**Veredicto AstraTree:** es un split válido. La frecuencia 2–3 por músculo con volumen semanal igualado da resultados parecidos a otros splits (Schoenfeld 2019), y agrupar por cadena simplifica la sesión. AstraTree ya tenía «Anterior / Posterior ×2»; ahora sigue su orden y su versión minimalista.
 
 ## 3. Principios que repite
 
-| Lo que enseña | Videos | Veredicto SBL~Tree |
+| Lo que enseña | Videos | Veredicto AstraTree |
 |---|---|---|
 | Supinaciones: tú, yo y Clark las hacemos, pero **no son obligatorias** | [video](https://www.tiktok.com/@bigprotalks/video/7698126571097328926) (583 K), [flexión de codo + supinación](https://www.tiktok.com/@bigprotalks/video/7707096493223677215) (278 K), [video](https://www.tiktok.com/@bigprotalks/video/7705281447325732126) | **Matiz (D).** Más honesto que «obligatorias»: suma una función real del bíceps, sin ensayos de crecimiento. |
 | Puedes sesgar distintas cabezas del bíceps | [video](https://www.tiktok.com/@bigprotalks/video/7669967412262931742) | **Matiz (C).** Hay diferencias regionales con la posición del hombro, pero pequeñas. |
@@ -47,9 +47,9 @@
 - [Su espalda actual](https://www.tiktok.com/@bigprotalks/video/7713475307285581070): aclara que no hace falta tanto, que lo hace porque lo disfruta.
 - [Curls antes de otros ejercicios](https://www.tiktok.com/@bigprotalks/video/7713714859774463246).
 
-## 5. Qué toma SBL~Tree de BigPro
+## 5. Qué toma AstraTree de BigPro
 
 1. **Escuela «Anterior / Posterior»** en el generador, con su versión minimalista (1–2 series por ejercicio) y la estándar (2–3).
 2. Sentadilla y prensa en el día anterior; peso muerto rumano, hip thrust y curl femoral en el posterior.
 3. Las supinaciones como opcionales, no obligatorias.
-4. El formato «sesión completa explicada» como modelo para las fichas de rutina de SBL~Tree: cada día con su orden y el porqué.
+4. El formato «sesión completa explicada» como modelo para las fichas de rutina de AstraTree: cada día con su orden y el porqué.
