@@ -44,7 +44,7 @@ const HORARIO = 'Hora\tLunes\tMartes\tMiércoles\tJueves\tViernes\n7:00-8:00\tFi
         await p.goto(U + hash); await p.waitForFunction(() => typeof PLAN !== 'undefined'); if (!sw) await p.clock.runFor(700); else await p.waitForTimeout(700);
         return { ctx, p, db: () => p.evaluate(() => JSON.parse(JSON.stringify(DB))), txt: s => p.textContent(s || '#content-container'), shot: async n => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png') }); } };
     };
-    const SEEN = { schedule_seenVersion: '5.0.0', schedule_onboarded: '1', schedule_lastDay: '2027-02-08', schedule_term: '2027-1' };
+    const SEEN = { schedule_seenVersion: '5.1.0', schedule_onboarded: '1', schedule_lastDay: '2027-02-08', schedule_term: '2027-1' };
 
     const cierre = async () => {
         const { p, ctx, db, txt, shot } = await open({ time: '2026-12-23T10:00:00-06:00', data: V4 });
@@ -91,7 +91,7 @@ const HORARIO = 'Hora\tLunes\tMartes\tMiércoles\tJueves\tViernes\n7:00-8:00\tFi
         const p2 = await ctx.newPage(); await p2.goto(U + '#tareas'); await p2.waitForFunction(() => typeof PLAN !== 'undefined'); await p2.evaluate(() => { DB.tasks.push({ ...DB.tasks[0], id: 'otra-pest' }); saveDB(); }); await p.waitForTimeout(150); await p.clock.runFor(400); check('dos pestañas no se pisan', (await db()).tasks.some(t => t.id === 'otra-pest')); await ctx.close();
         // vencidas
         const o = await open({ time: '2027-03-20T10:00:00-06:00', data: { ...SEEN, schedule_lastDay: '2027-03-20', schedule_db: JSON.stringify(d) }, hash: '#tareas' }); await o.p.click('text=Limpiar vencidas'); await o.p.click('text=Ya las entregué'); check('limpiar vencidas', !/Vencidas sin completar/.test(await o.txt())); await o.p.click('text=Deshacer'); check('y deshacer', /Vencidas sin completar/.test(await o.txt()));
-        await o.p.evaluate(() => { changeView('today'); }); check('pregunta si ya terminó el semestre', /¿Ya terminó tu semestre\?/.test(await o.txt())); await o.ctx.close();
+        await o.p.evaluate(() => { P.semesterStart = P.semesterEnd = ''; savePrefs(); changeView('today'); }); check('pregunta si ya terminó el semestre', /¿Ya terminó tu semestre\?/.test(await o.txt())); await o.ctx.close();
     };
     const conectar = async () => {
         const { p, ctx, db, txt, shot } = await open({ data: SEEN, hash: '#tareas' });
@@ -108,12 +108,32 @@ const HORARIO = 'Hora\tLunes\tMartes\tMiércoles\tJueves\tViernes\n7:00-8:00\tFi
         await ctx.close();
         const o = await open({ data: SEEN, hash: '#pegar=' + encodeURIComponent(HORARIO) }); check('lo que manda el botón de la compu abre la revisión', /Revisa antes de guardar/.test(await o.txt('#modal-root')) && (await o.db()).classes.length === 0); await o.ctx.close();
     };
+    const calendario = async () => {
+        const mine = { classes: [{ id: 'k1', day: 1, start: '07:00', end: '08:00', subject: 'Física', room: '1', color: '#2563eb' }], examPeriods: [{ id: 'mio', label: 'Mi parcial', start: '2027-02-23', end: '2027-02-25', note: '' }], holidays: [{ date: '2027-02-01', label: 'Puente' }] };
+        const { p, ctx, db, txt, shot } = await open({ time: '2027-03-04T10:00:00-06:00', data: { ...SEEN, schedule_db: JSON.stringify(mine) }, hash: '#hoy' }); let d = await db();
+        check('calendario UCA: agrega lo que falta sin pisar lo tuyo', d.examPeriods.map(x => x.label).join() === 'Mi parcial,Segundo parcial,Tercer parcial,Exámenes finales' && d.holidays.find(h => h.date === '2027-02-01').label === 'Puente' && d.holidays.length === 5 && d.breaks.length === 1, d);
+        check('pone inicio y fin de curso', await p.evaluate(() => P.semesterStart + P.semesterEnd) === '2027-01-252027-06-18');
+        const n = k => p.evaluate(k => itemsForDate(fromKey(k)).length, k);
+        check('clases: sí en día normal y proyectos; no en descanso, vacaciones, parciales ni fuera de curso', (await Promise.all(['2027-03-08', '2027-06-07', '2027-03-15', '2027-04-19', '2027-04-05', '2027-01-18', '2027-06-21'].map(n))).join('') === '1100000');
+        check('ningún evento con fechas volteadas', await p.evaluate(() => UCA_CAL.events.every(e => e.end >= e.start && UCA_KINDS[e.kind])));
+        check('Hoy muestra el pago en curso', /Pago de colegiatura/.test(await txt('#school-card')) && /Hasta mañana/.test(await txt('#school-card')), await txt('#school-card'));
+        await p.clock.runFor(1500); check('el resumen del día avisa que se acaba el pago', /Mañana es el último día: Pago de colegiatura/.test(await txt('#toast-wrap')), await txt('#toast-wrap')); await shot('uca-hoy');
+        await p.evaluate(() => { calMonth = '2027-04'; calSel = '2027-04-05'; changeView('calendar'); }); check('Calendario: dos cosas el mismo día', await p.locator('.cal-day.sel .cal-school i').count() === 2 && /Viaje académico/.test(await txt('#school-month'))); await shot('uca-calendario');
+        await p.evaluate(() => openSchoolCalendar()); check('lista completa', await p.locator('#modal-root .divide-y > div').count() === 30); await shot('uca-lista');
+        const [dl] = await Promise.all([p.waitForEvent('download'), p.click('text=Agregar a mi calendario')]); const ics = fs.readFileSync(await dl.path(), 'utf8');
+        check('.ics de día completo, sin lo que ya pasó', /DTSTART;VALUE=DATE:20270419\r\nDTEND;VALUE=DATE:20270501/.test(ics) && !/20270125/.test(ics));
+        await p.evaluate(() => { closeModal(); removeBreak(DB.breaks[0].id); }); await p.reload(); await p.waitForFunction(() => typeof PLAN !== 'undefined'); check('lo que borras no vuelve solo', (await db()).breaks.length === 0);
+        await p.evaluate(() => { changeView('settings'); useSchoolCalendar(); }); check('Ajustes: volver a poner el calendario', (await db()).breaks.length === 1); await ctx.close();
+        const c = await open({ time: '2026-12-30T10:00:00-06:00', data: { ...SEEN, schedule_db: JSON.stringify({ classes: mine.classes }) }, hash: '#hoy' });
+        await c.p.evaluate(() => openNewTerm()); check('semestre nuevo: fechas ya puestas', await c.p.inputValue('#nt-s') === '2027-01-25'); await c.p.click('text=Guardar y empezar'); d = await c.db();
+        check('cerrar semestre conserva los exámenes del nuevo', d.classes.length === 0 && d.examPeriods.length === 4, d.examPeriods); await c.ctx.close();
+    };
     const offline = async () => {
         const { p, ctx, shot } = await open({ sw: true, data: { ...SEEN }, w: 1366, h: 900, dark: true });
         await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(() => navigator.serviceWorker.controller); await ctx.setOffline(true); await p.reload(); await p.waitForFunction(() => typeof PLAN !== 'undefined');
         check('abre sin internet con estilos, letra e íconos', await p.evaluate(async () => { await document.fonts.ready; return getComputedStyle(document.querySelector('.entry-bg.min-h-screen')).display === 'flex' && document.fonts.check('16px Inter'); })); await shot('11-sin-internet'); await ctx.close();
     };
-    for (const r of await Promise.allSettled([cierre(), importar(), conectar(), offline()])) if (r.status === 'rejected') check('carril completo', false, String(r.reason).slice(0, 600));
+    for (const r of await Promise.allSettled([cierre(), importar(), conectar(), calendario(), offline()])) if (r.status === 'rejected') check('carril completo', false, String(r.reason).slice(0, 600));
     check('sin errores de JavaScript', !errs.length, errs); check('no pide nada a otros servidores (salvo el clima)', !out.length, out);
     await browser.close(); srv.close(); moodle.close(); console.log(failed ? `\n${failed} fallas` : '\nTodo bien'); process.exit(failed ? 1 : 0);
 })();

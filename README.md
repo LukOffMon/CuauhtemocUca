@@ -14,6 +14,8 @@ App web sin servidor que se usa directo desde GitHub Pages:
 
 **Semestre nuevo.** Al abrir la 5 por primera vez, lo del semestre anterior pasa a Herramientas → Historial (se puede restaurar) y las secciones quedan en blanco. Para los siguientes: Ajustes → *Empezar semestre nuevo*. Las semillas `SEED_*` están vacías; si agregas algo ahí usa ids nuevos, porque los borrados se recuerdan por id.
 
+**Calendario oficial.** `UCA_CAL` en `mi-horario/extras.js` tiene las fechas de Prepa UCA (enero – julio 2027). Inicio y fin de curso, descansos, vacaciones y periodos de exámenes se agregan una sola vez al horario sin tocar lo que ya haya; pagos, reuniones, libros y extraordinarios son informativos. Para otro semestre, cambia las fechas y el `id`.
+
 **Conexiones** (Herramientas → Conexiones):
 
 - *Moodle*: con usuario y contraseña, mediante la API oficial de la app móvil (`login/token.php`, servicio `moodle_mobile_app`). La contraseña va del navegador a Moodle y no se guarda; la llave queda en `mihorario_moodle`, fuera de respaldos y enlaces. Trae entregas pendientes, cambios de fecha y lo ya entregado; se actualiza al abrir, máximo una vez por hora.
