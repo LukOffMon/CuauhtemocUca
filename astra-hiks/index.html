@@ -564,7 +564,7 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=18"></script>
+<script src="../sbl-tree/engine.js?v=19"></script>
 <script src="../sbl-tree/coach.js?v=2"></script>
 <script src="../sbl-tree/figures.js?v=9"></script>
 <script src="../sbl-tree/tiktok.js?v=9"></script>
@@ -617,7 +617,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.3.1';
+const APP_VERSION = '4.3.2';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -2632,6 +2632,12 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Astra 4.3.2 · rutina 100 % a tu medida', [
+    'Lo que eliges manda sobre la escuela: series, repeticiones, RIR, split y minutos',
+    'Filtros nuevos: ejercicios poco comunes, un lado a la vez, dónde pesa más, dificultad, montaje y descanso',
+    'De 1 a 7 días y de 20 a 180 minutos por sesión',
+    'El plan te dice qué filtros cumplió y cuáles quedaron a medias',
+  ]],
   ['Astra 4.3 · elige tu mirada', [
     'Universal, técnica o nicho: tres formas de elegir ejercicios en «Rutina a tu medida», con el mismo volumen',
     'La mirada de nicho cubre casi todas las acciones de cada músculo; pide experiencia y se apoya más en la teoría',
@@ -3152,6 +3158,7 @@ const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
   const d = SBLE.DEFAULT_PROFILE, out = {};
   for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
+  { const t = SBLE.tidy(Object.assign({}, d, p)); for(const k of ['cs', 'repx', 'mus', 'fn', 'fav']) out[k] = t[k]; } /* filtros a la medida: el motor ya los valida */
   if(p && p.swaps && typeof p.swaps === 'object') out.swaps = Object.fromEntries(Object.entries(p.swaps).filter(([k, v]) => /^\d+-\d+$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, v.slice(0, 60)]));
   if(p && p.adj && typeof p.adj === 'object') out.adj = Object.fromEntries(Object.entries(p.adj).filter(([k, v]) => SBLE.MUSCLES[k] && Math.abs(+v) <= 3).map(([k, v]) => [k, Math.round(+v)]));
   return Object.assign({}, d, out);
@@ -3182,19 +3189,19 @@ function showSBL(pre){
     const g = SBLE.generate(sblGen(P)), sp = g.split;
     body.innerHTML = `<div class="grid-2">
       ${sblSel('level', 'Experiencia', SBLE.LEVELS.map(l => [l.id, l.name]), P)}
-      ${sblSel('days', 'Días por semana', [2,3,4,5,6].map(d => [d, `${d} días`]), P)}
-      ${sblSel('split', 'Split', splits.map(x => [x.id, x.name]), P)}
+      ${sblSel('days', 'Días por semana', [1,2,3,4,5,6,7].map(d => [d, d === 1 ? '1 día' : `${d} días`]), P)}
+      ${sblSel('mysplit', 'Split', [['', `Automático${P.mysplit ? '' : ': ' + sp.name}`], ...splits.map(x => [x.id, x.name]), ...(P.cs.length ? [['own', 'El que armaste en AstraTree']] : [])], P)}
       ${sblSel('goal', 'Objetivo', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']], P)}
-      ${sblSel('minutes', 'Minutos por sesión', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']], P)}
+      ${sblSel('minutes', 'Minutos por sesión', [20,30,40,45,50,60,75,90,105,120,150,180].map(n => [n, `${n} min`]), P)}
       ${sblSel('prio', 'Músculo prioritario', [['','Ninguno'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('prio2', 'Segunda prioridad', [['','Ninguna'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('vol', 'Volumen semanal', [['mev','Mínimo efectivo (MEV)'],['mav','Adaptativo (MAV)'],['mrv','Alto (MRV)']], P)}
-      ${sblSel('rep', 'Rango de reps', [['sbl','Automático según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)']], P)}
-      ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados']], P)}
+      ${sblSel('rep', 'Rango de reps', [['sbl','Automático según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)'], ...(P.rep === 'propio' ? [['propio','Los que escribiste']] : [])], P)}
+      ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados'], ...[0,1,2,3,4].map(n => [String(n), `RIR ${n} en todo`])], P)}
       ${sblSel('tech', 'Técnica de intensidad', [['','Ninguna'],['parciales','Parciales estirados'],['myo','Myo-reps'],['drop','Drop sets']], P)}
       ${sblSel('meso', 'Mesociclo', [[4,'4 semanas + descarga'],[5,'5 semanas + descarga'],[6,'6 semanas + descarga'],[8,'8 semanas + descarga']], P)}
       ${sblSel('equip', 'Equipo', [['gym','Gimnasio completo'],['casa','Casa']], P)}
-      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas'],['libre','Peso libre']], P)}
+      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas'],['poleas','Sobre todo poleas'],['libre','Peso libre'],['corporal','Peso corporal'],['todo','Me da igual']], P)}
       ${sblSel('age', 'Edad', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']], P)}
       ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
       ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
@@ -3204,7 +3211,10 @@ function showSBL(pre){
       ${sblSel('ss', 'Superseries', [['','Solo si no cabe en tu tiempo'],['1','Siempre'],['0','Nunca']], P)}
       ${sblSel('warm', 'Calentamiento en la nota', [['1','Sí'],['0','No']], P)}
       ${sblSel('sore', '¿Llegas adolorido?', [['no','No'],['si','Sí, seguido']], P)}
+      ${SBLE.PICK.map(([k, , label, list]) => sblSel(k, label, list, P)).join('')}
     </div>
+    ${g.filters.length ? `<div class="muted" style="font-size:13px"><b>Tus filtros</b><br>${g.filters.map(f => `${f.ok ? 'Cumple' : 'A medias'}: ${esc(f.name)}. ${esc(f.why)}`).join('<br>')}</div>` : ''}
+    <a class="btn ghost" href="../sbl-tree/#programa">Ajustar músculo por músculo, funciones y ejercicios fijos en AstraTree</a>
     <div class="field"><label>Cuidar una articulación</label><div class="chips">${Object.entries(SBLE.PAIN).map(([k, z]) => `<button class="chip-b" data-sbl-pain="${k}" aria-pressed="${P.pain.includes(k)}">${esc(z.name)}</button>`).join('')}</div></div>
     <details><summary style="cursor:pointer;font-weight:600;font-size:14px">Equipo de tu gimnasio</summary><div class="chips" style="margin-top:8px">${SBLE.GEAR.map(([k, n]) => `<button class="chip-b" data-sbl-gear="${k}" aria-pressed="${!P.gear || P.gear.includes(k)}">${esc(n)}</button>`).join('')}</div></details>
     ${g.warn.length ? `<div class="muted" style="font-size:13px">${g.warn.map(esc).join('<br>')}</div>` : ''}
@@ -3216,7 +3226,7 @@ function showSBL(pre){
     <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
     <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en AstraTree</a>`;
   };
-  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days') P.split = ''; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
+  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days'){ P.split = ''; P.mysplit = ''; } if(k === 'mysplit' && P.mysplit === 'own') P.days = P.cs.length; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
   w.addEventListener('click', e => { const pa = e.target.closest('[data-sbl-pain]'), ge = e.target.closest('[data-sbl-gear]'); if(!pa && !ge) return; const y = w.firstElementChild.scrollTop, open = !!ge;
     if(pa){ const k = pa.dataset.sblPain; P.pain = P.pain.includes(k) ? P.pain.replace(k, '') : P.pain + k; }
     else { const all = SBLE.GEAR.map(x => x[0]).join(''), k = ge.dataset.sblGear, c = P.gear || all, n = c.includes(k) ? c.replace(k, '') : c + k; if(!n) return toast('Deja al menos un equipo'); P.gear = n.length === all.length ? '' : n; }
@@ -3640,7 +3650,7 @@ function quickSession(kind){
   if(activeS()){ toast('Ya tienes una sesión en curso'); return go('hoy'); } let ex;
   if(kind === 'hotel'){ const free = SBLE.LIB.filter(e => e.eq !== 'gym' && ['k', ''].includes(SBLE.gearOf(e)) && !isUnavail(e.n) && !/barra/i.test(e.n));
     ex = ['cuadriceps', 'pecho', 'dorsales', 'espalda-media', 'isquios', 'deltoides', 'triceps', 'biceps'].map(m => free.filter(e => e.m === m).sort((a, b) => (b.t === 'c') - (a.t === 'c') || SBLE.score(b).score - SBLE.score(a).score)[0]).filter(Boolean).map(e => ({n: e.n, m: e.m, t: e.t, sets: 3, reps: '8–20', rir: 'RIR 0–2', rest: '1.5–2 min'})); }
-  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', minutes: 45, vol: 'mev', ss: '0', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
+  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', mysplit: '', exn: '', spe: '', fill: '', fav: [], fn: [], mus: {}, minutes: 45, vol: 'mev', ss: '0', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
   const f = COACH.fit(ex, {minutes: kind === 'hotel' ? 30 : 20});
   const s = newSession({title: kind === 'hotel' ? 'Hotel' : 'Mantenimiento', exercises: ex.map((e, i) => ({name: e.n, m: e.m, t: e.t, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, sets: Array.from({length: f.n[i]}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))})).filter(e => e.sets.length)});
   for(const e of s.exercises){ const p = prevExercise(s, e.name), l = p && validSets(p.ex).filter(st => st.t !== 'c').pop(); if(l) e.sets.forEach(st => { st.w = l.w; st.u = l.u; }); } saveNow(); render();

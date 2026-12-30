@@ -240,6 +240,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color
 .kpi{background:var(--surface-2);border-radius:10px;padding:8px 10px;min-width:0}.kpi span{display:block;font-size:13px;color:var(--muted);font-weight:550}.kpi b{font-size:17px;overflow-wrap:anywhere}
 .kpi.good b{color:var(--leaf)}.kpi.bad b{color:var(--fruit)}
 .prof .fg{border-top:1px solid var(--line);padding:8px 0}.prof .fg:first-of-type{border-top:0}.fg>summary{cursor:pointer;list-style:none;padding:4px 0}.fg>summary::-webkit-details-marker{display:none}.fg>summary::before{content:'▸ ';color:var(--leaf)}.fg[open]>summary::before{content:'▾ '}
+.mus-g{display:grid;gap:6px}.mus-r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) 66px 62px;gap:6px;align-items:center}.mus-r .inp{padding-inline:8px;min-width:0;width:100%;font-size:14px}.mus-r select.inp{padding-right:20px;background-position:right 4px center}.mus-r b{hyphens:auto;overflow-wrap:anywhere;font-size:14.5px}.mus-r small{display:block;font-size:12px}.mus-h{font-size:12.5px;color:var(--muted)}
+.fnp{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:6px}.fnp legend{font-weight:700;float:left;grid-column:1/-1}.fnp small{display:block;font-size:12px}
+.flt{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.flt li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;font-size:14px}.flt .ok b{color:var(--leaf)}.flt .no b{color:var(--fruit)}
 .field .help{display:block;color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.35}
 .warn5 p{margin:0 0 6px;font-size:14px}.warn5 p:last-child{margin:0}
 .cov .cbar{display:inline-block;width:60px;height:7px;border-radius:5px;background:var(--surface-2);margin-right:6px;vertical-align:middle;overflow:hidden}.cov .cbar i{display:block;height:100%;background:var(--leaf)}
@@ -410,7 +413,7 @@ label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr)
 .et-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--leaf);font-weight:800;font-size:18px;flex:none}.et-on .et-n{background:var(--leaf);color:var(--bg)}.et h3,.et .row p{margin:0}.et-res{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.et-res b{display:block;font-size:22px}
 #et-q .pick+.pick,.card .pick+.pick,.foco-2{margin-top:14px}.foco-m summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}.foco-m summary span{color:var(--leaf);font-weight:600}.foco-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}.foco-2 .pick+.pick{margin-top:0}
 .foco-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin:14px 0}.foco-d h3{margin:0 0 6px}.foco-d ol{margin:0;padding-left:20px}.foco-d li{margin:0 0 8px}.foco-d small{display:block;color:var(--muted)}.foco-n{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--line)}.foco-c li.ok{font-weight:600}
-.nv{border-top:4px solid var(--line);padding-top:8px;margin-top:20px}.nv-l{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 28px}.nv-l li{padding:12px 0;border-bottom:1px solid var(--line)}.nv-l p{margin:4px 0 0}.nv-l div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.nk{font-size:13px;color:var(--muted)}.nk-c,.nv-c{color:var(--fg);font-weight:600}
+.nv{border-top:4px solid var(--line);padding-top:8px;margin-top:20px}.nv-l{margin:14px 0;border-top:1px solid var(--line)}.nv-l>details{border-bottom:1px solid var(--line);scroll-margin-top:80px}.nv-l>details>summary{padding:12px 0;cursor:pointer}.nv-l .nk{margin-left:6px}.nv-b{max-width:68ch;padding:0 0 18px}.nv-b h3{font-size:16px;margin:16px 0 4px}.nv-b p{margin:4px 0}.nv-b ol{margin:4px 0;padding-left:1.4em;display:grid;gap:6px}.nk{font-size:13px;color:var(--muted)}.nk-c,.nv-c{color:var(--fg);font-weight:600}
 .mq-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 24px}.mq{padding:14px 0;border-bottom:1px solid var(--line)}.mq h3{margin:0}.mq p{margin:4px 0;font-size:15px}.mq-l{list-style:none;padding:0;margin:8px 0}.mq-l li{padding:9px 0;border-bottom:1px solid var(--line)}.mq-l small{display:block;color:var(--muted)}.mq-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mq-top p{flex:1;min-width:220px;margin:0}.mq-pic{cursor:pointer;position:relative}.mq-pic:focus-within{outline:3px solid var(--leaf);outline-offset:2px}.mq-img{max-width:min(320px,100%);max-height:320px;border-radius:12px;margin:12px 0;display:block}.mq-no{border-left:4px solid var(--fg);padding:2px 0 2px 14px;margin:12px 0}
 </style>
 </head>
@@ -433,7 +436,7 @@ label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr)
 <nav class="tabs no-print" id="tabs" aria-label="Navegación principal"></nav>
 
 <script src="data.js?v=12"></script>
-<script src="engine.js?v=18"></script>
+<script src="engine.js?v=19"></script>
 <script src="visual.js?v=3"></script>
 <script src="figures.js?v=9"></script>
 <script src="photos.js?v=2"></script>
@@ -446,16 +449,17 @@ label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr)
 <script src="ideas.js?v=6"></script>
 <script src="coach.js?v=2"></script>
 <script src="ask.js?v=3"></script>
-<script src="start.js?v=1"></script>
-<script src="disena.js?v=3"></script>
+<script src="start.js?v=2"></script>
+<script src="disena.js?v=4"></script>
 <script src="biblio.js?v=1"></script>
 <script src="youtube.js?v=1"></script>
 <script src="temas-tiktok.js?v=3"></script>
 <script src="miradas.js?v=1"></script>
 <script src="etapas.js?v=1"></script>
-<script src="nicho.js?v=1"></script>
+<script src="guias-abiertas.js?v=1"></script>
+<script src="nicho.js?v=2"></script>
 <script src="maquinas.js?v=1"></script>
-<script src="vistas.js?v=1"></script>
+<script src="vistas.js?v=2"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -472,7 +476,7 @@ function download(name, text, type){ const a = document.createElement('a'); a.hr
 /* redibuja la vista y conserva posición, foco y paneles abiertos */
 const keyOf = el => !el || !el.closest('#view') ? '' : el.id ? '#' + CSS.escape(el.id) : Object.keys(el.dataset).length ? el.tagName + Object.entries(el.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('') : '';
 function paint(html){
-  const v = $('#view'), y = scrollY, k = keyOf(document.activeElement), sum = d => d.querySelector('summary')?.textContent.replace(/\(.*/, '').trim(), was = new Map([...v.querySelectorAll('details:not(.menu)')].map(d => [sum(d), d.open]));
+  const v = $('#view'), y = scrollY, k = keyOf(document.activeElement), sum = d => d.querySelector('summary')?.textContent.replace(/[(·].*/, '').trim(), was = new Map([...v.querySelectorAll('details:not(.menu)')].map(d => [sum(d), d.open]));
   v.innerHTML = html; v.querySelectorAll('details:not(.menu)').forEach(d => { const o = was.get(sum(d)); if(o !== undefined && o !== d.open && !d.dataset.lazy) d.open = o; });
   scrollTo(0, y); if(k) try{ v.querySelector(k)?.focus({preventScroll: true}); }catch(e){}
 }
@@ -987,7 +991,7 @@ function index(){
   [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)} ${i.tech ? i.tech.mech + ' ' + i.tech.data.map(r => r.join(' ')).join(' ') : ''}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
   if(window.SBLEngine){ const X = window.SBLExInfo; SBLEngine.LIB.forEach(e => { const c = SBLEngine.cue(e.n); add('biblioteca', 'ex-' + slug(e.n), e.n, `${X ? X.aliases(e.n).join(' ') : ''} ${SBLEngine.MUSCLES[e.m] || ''} ${c ? c.cue : ''}`, null); }); }
-  window.SBLNicho.ART.forEach(a => add('nicho', 'n-' + a.id, a.q, `${a.found} ${a.use} ${a.limit}`, a.ev)); window.SBLNicho.OPEN.forEach(g => add('nicho', 'no-verificadas', g.t + ' (no verificada)', `${g.says} ${g.note}`, null));
+  window.SBLNicho.ART.forEach(a => add('nicho', 'n-' + a.id, a.q, `${a.found} ${a.use} ${a.limit}`, a.ev)); window.SBLNicho.OPEN.forEach(g => add('nicho', 'g-' + g.id, g.t + ' (no verificada)', [g.why, ...g.steps, g.err, g.know, g.note].join(' '), null));
   window.SBLEtapas.STAGES.forEach(e => add('etapas', 'etapa-' + e.id, `Etapa ${e.id}: ${e.name}`, `${e.when}. ${e.aims.join(' ')}`, null)); Object.values(window.SBLMaquinas.TYPES).forEach(t => add('maquinas', 'tipos', t.name, 'Máquina. ' + t.look, null));
   (S.COMMUNITY || []).forEach(c => add('comunidad', 'c-' + slug(c.claim), c.claim, `${c.who} ${c.verdict}`, c.ev));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
@@ -1399,7 +1403,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-excm
    tempo, RIR, descanso, técnica, calentamiento y enlaces: guía, video, explorar en TikTok y expediente del creador. */
 const CRE = Object.fromEntries((window.SBLCreators || []).map(c => [c.h, c]));
 const ttSearch = n => `https://www.tiktok.com/search?q=${encodeURIComponent(((XI && XI.en(n)) || n) + ' form')}`;
-const STATUS5 = {'en rango': ['ok', 'En rango'], bajo: ['low', 'Bajo'], alto: ['high', 'Alto'], indirecto: ['ind', 'Indirecto'], falta: ['low', 'Falta']};
+const STATUS5 = {'en rango': ['ok', 'En rango'], bajo: ['low', 'Bajo'], alto: ['high', 'Alto'], indirecto: ['ind', 'Indirecto'], falta: ['low', 'Falta'], fuera: ['ind', 'Lo quitaste']};
 function exLinks(n){
   const v = TT && TT.videoOf(n), cr = v && CRE[v.user];
   return `<div class="exlinks no-print">
@@ -1435,11 +1439,32 @@ const fnMapHTML = f => { const L = EE.LENSES[f.lens], miss = f.list.filter(a => 
   return `<details class="card" id="funciones-plan" ${f.lens === 'universal' ? '' : 'open'}><summary><b>Funciones cubiertas: ${f.done} de ${f.total}</b> <span class="muted">Mirada ${esc(L.name.toLowerCase())}</span></summary>
     <p class="muted">${miss.length ? 'Primero lo que falta, con un ejercicio que lo cubre. No es obligatorio cubrir todo.' : 'Tu semana cubre todas las funciones de esta mirada.'} La letra califica qué tan probado está que esa función trabaje esa región.</p>
     ${tbl({h: ['Función', 'En tu semana', 'Región', 'Evidencia'], r: [...miss, ...f.list.filter(a => a.done)].map(a => [`${EE.MUSCLES[a.m]}: ${a.name.toLowerCase()}`, a.done ? a.by.join(', ') : 'Falta. Prueba: ' + a.can, a.region, a.ev])})}</details>`; };
+/* ---- filtros a la medida ---- */
+const TUNE = [...E.PICK.map(x => x[0]), 'seed', 'mysplit', 'cs', 'repx', 'mus', 'fn', 'fav'], tuned = () => TUNE.some(k => { const v = P[k]; return v && (typeof v !== 'object' || Object.keys(v).length); });
+/* cambia el perfil y redibuja; los cambios por posición (swaps) dejan de tener sentido si cambian los ejercicios */
+const KEEP_SWAPS = ['rest', 'tmp', 'tech', 'warm', 'meso', 'rirm', 'rep', 'repx'];
+function tune(o){ const had = P.swaps && Object.keys(P.swaps).length && !Object.keys(o).every(k => KEEP_SWAPS.includes(k)); Object.assign(P, o); if(had){ P.swaps = {}; P.swapsLive = []; } store.set('profile', P); paint(V.programa()); if(had) toast('Se quitaron tus cambios de ejercicio: la rutina es otra'); }
+const fgBox = (t, sub, body, open) => `<details class="fg" ${open ? 'open' : ''}><summary><b>${t}</b><span class="muted">${sub}</span></summary>${body}</details>`;
+const favHTML = () => `<div class="field" style="grid-column:1/-1"><label for="fav-in">Ejercicios que quieres sí o sí</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="fav-in" list="fav-dl" placeholder="Escribe un ejercicio" autocomplete="off"><button class="btn" data-act="fav-add">Agregar</button></div><datalist id="fav-dl">${E.LIB.map(e => `<option value="${esc(e.n)}">`).join('')}</datalist>
+  ${(P.fav || []).length ? `<div class="chips">${P.fav.map(n => `<button class="chip" data-act="fav-del" data-n="${esc(n)}" aria-label="Quitar ${esc(n)}">${esc(n)} ✕</button>`).join('')}</div>` : ''}<small class="help">Para que uno nunca salga, usa «No disponible en mi gym» en ese ejercicio.</small></div>`;
+function musHTML(MN, g){ const U = P.mus || {}, on = Object.keys(U).length;
+  return fgBox('Músculo por músculo', on ? ` · ${on} ${on === 1 ? 'ajustado' : 'ajustados'}` : ' · más, menos, nada, series exactas y días', `<p class="muted" style="font-size:13px;margin:6px 0">Las series son directas por semana. Aquí también entran cuello, serrato, manguito, cadera y erectores.</p>
+    <div class="mus-g"><div class="mus-r mus-h" aria-hidden="true"><span>Músculo</span><span>Enfoque</span><span>Series</span><span>Días</span></div>${Object.entries(MN).map(([m, n]) => { const u = U[m] || {}, c = g.coverage[m], x = E.EXTRA_MUSCLES.includes(m);
+      return `<div class="mus-r"><span><b>${esc(n)}</b><small class="muted">${c && c.own ? `lleva ${c.own}` : 'sin trabajo directo'}</small></span>
+        <select class="inp" data-mus="${m}" data-mk="lv" aria-label="Enfoque de ${esc(n)}">${[['', x ? 'Auto' : 'Normal'], ...(x ? [['no', 'Nada']] : []), ...(x ? [['mant', 'Un poco'], ['mas', 'Incluir'], ['max', 'Mucho']] : [['no', 'Nada'], ['mant', 'Mantener'], ['menos', 'Menos'], ['mas', 'Más'], ['max', 'Mucho más']])].map(([v, l]) => `<option value="${v}" ${(u.lv || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <input class="inp" type="number" min="1" max="40" inputmode="numeric" data-mus="${m}" data-mk="n" value="${u.n || ''}" placeholder="auto" aria-label="Series por semana de ${esc(n)}">
+        <select class="inp" data-mus="${m}" data-mk="f" aria-label="Días por semana de ${esc(n)}"><option value="">auto</option>${[1, 2, 3, 4, 5, 6, 7].map(i => `<option ${+u.f === i ? 'selected' : ''}>${i}</option>`).join('')}</select></div>`; }).join('')}</div>`, false); }
+function fnPickHTML(MN){ const F = P.fn || []; return fgBox('Funciones que quieres trabajar', F.length ? ` · ${F.length} ${F.length === 1 ? 'elegida' : 'elegidas'}` : ' · por región: glúteo medio, dorsal ilíaco, cuello…',
+  `<p class="muted" style="font-size:13px;margin:6px 0">Marca una y la rutina mete un ejercicio que la cubra.</p>${Object.entries(MN).map(([m, n]) => { const L = E.ACTIONS.filter(a => a.m === m); return L.length ? `<fieldset class="fnp"><legend>${esc(n)}</legend>${L.map(a => `<label class="gear-ck"><input type="checkbox" data-fnp="${a.id}" ${F.includes(a.id) ? 'checked' : ''}> <span>${esc(a.name)} <small class="muted">${esc(a.region)}</small></span></label>`).join('')}</fieldset>` : ''; }).join('')}`, false); }
+const ownSplitHTML = MN => fgBox('Mi split', ' · qué músculos van cada día', `${(P.cs || []).map((d, i) => `<fieldset class="fnp"><legend>Día ${i + 1}</legend><div class="row" style="flex-wrap:nowrap;grid-column:1/-1"><input class="inp" data-csn="${i}" value="${esc(d.name)}" maxlength="40" aria-label="Nombre del día ${i + 1}"><button class="btn ghost sm" data-act="cs-del" data-i="${i}" ${P.cs.length < 2 ? 'disabled' : ''}>Quitar día</button></div>
+  ${Object.entries(MN).map(([m, n]) => `<label class="gear-ck"><input type="checkbox" data-csm="${i}-${m}" ${d.m.includes(m) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}</fieldset>`).join('')}${(P.cs || []).length < 7 ? '<button class="btn sm" data-act="cs-add">Agregar día</button>' : ''}`, true);
+const startOwn = () => E.generate(Object.assign({}, P, {mysplit: P.mysplit === 'own' ? '' : P.mysplit})).days.map(d => ({name: d.name, m: [...new Set(d.ex.filter(e => !e.added).map(e => e.m))]}));
 V.programa = () => {
   const opt = (k, list) => list.map(([v, l]) => `<option value="${v}" ${String(P[k] ?? '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('');
   const splits = E.splitsFor(P.days); if(!splits.some(x => x.id === P.split)) P.split = splits[0].id;
   const g = E.generate(P), I = g.ind, MN = E.MUSCLES, S5 = g.summary;
   const sel = (id, label, k, list, help) => `<div class="field"><label for="${id}">${label}</label><select class="inp" id="${id}" data-p="${k}">${opt(k, list)}</select>${help ? `<small class="help">${help}</small>` : ''}</div>`;
+  const picks = cat => E.PICK.filter(x => x[1] === cat).map(([k, , label, list, help]) => sel('p-' + k, label, k, list, help)).join('');
   const group = (t, sub, body, open) => `<details class="fg" ${open ? 'open' : ''}><summary><b>${t}</b><span class="muted">${sub}</span></summary><div class="form">${body}</div></details>`;
   const astraLink = '../astra-hiks/?sbl=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(P)))));
   const core = Object.keys(MN).filter(m => !E.EXTRA_MUSCLES.includes(m) || g.coverage[m]);
@@ -1458,7 +1483,9 @@ V.programa = () => {
   <section class="card"><h2>Tu semana</h2>${DZ.week(g, 'programa')}
     <p class="muted fine">${cal.alternate ? 'Alterna A y B: la semana siguiente empieza con el que no tocó.' : cal.clashes.length ? `No hay acomodo sin repetir músculo: ${cal.clashes.map(x => `${x.from.toLowerCase()} y ${x.to.toLowerCase()} comparten ${x.muscles.map(m => EE.MUSCLES[m].toLowerCase()).join(', ')}`).join('; ')}.` : 'Ningún músculo se repite en días seguidos.'} Puedes recorrer los días; cuida ese orden.</p></section>
   <div class="two"><div class="col">
-  <details class="card no-print prof" data-prof ${PROFO ? 'open' : ''}><summary><b>Cambiar mi rutina</b> <span class="muted">Días, tiempo, equipo, prioridades y molestias</span></summary>
+  <details class="card no-print prof" data-prof ${PROFO ? 'open' : ''}><summary><b>Cambiar mi rutina</b> <span class="muted">Todo se puede ajustar: ejercicios, músculos, días, series y equipo</span></summary>
+    <p class="muted" style="font-size:13px;margin:6px 0">Lo que elijas aquí manda sobre la escuela. Lo que dejes en automático lo decide el motor.</p>
+    <div class="row"><button class="btn sm" data-act="seed">Probar otra versión</button>${P.seed ? `<button class="btn ghost sm" data-act="seed0">Volver a la original</button>` : ''}${tuned() ? `<button class="btn ghost sm" data-act="untune">Quitar filtros a la medida</button>` : ''}</div>
     ${group('Objetivo y experiencia', ' · mirada, escuela, nivel, prioridades', `
       ${sel('p-lens', 'Mirada', 'lens', Object.entries(E.LENSES).map(([k, v]) => [k, `${v.name}: ${v.short.toLowerCase()}`]), +P.level === 0 ? 'En tus primeros 6 meses el plan usa la universal.' : `${E.LENSES[g.lens].why} <a href="#miradas">Compararlas</a>`)}
       ${sel('p-school', 'Escuela', 'school', Object.entries(E.SCHOOLS || {}).map(([k, v]) => [k, v.name + (v.who ? ' · estilo ' + v.who : '')]))}
@@ -1467,20 +1494,27 @@ V.programa = () => {
       ${sel('p-prio', 'Prioridad 1 (+35 % de volumen)', 'prio', [['', 'Ninguna'], ...Object.entries(MN)])}
       ${sel('p-prio2', 'Prioridad 2 (+20 %)', 'prio2', [['', 'Ninguna'], ...Object.entries(MN)])}`, true)}
     ${group('Agenda', ' · días, split y tiempo', `
-      ${sel('p-days', 'Días por semana', 'days', [2, 3, 4, 5, 6].map(d => [d, d + ' días']))}
-      ${g.school && (g.school.fixed || g.school.split) ? `<div class="field"><label>Split</label><div class="inp" style="display:flex;align-items:center">${esc(g.split.name)}</div><small class="help">Lo fija la escuela.</small></div>` : sel('p-split', 'Split', 'split', splits.map(x => [x.id, x.name]))}
-      ${sel('p-min', 'Minutos por sesión', 'minutes', [[45, '45 min'], [60, '60 min'], [75, '75 min'], [90, '90 min'], [120, '120 min']], 'Tope de series por sesión ≈ minutos ÷ 3,2.')}
+      ${sel('p-days', 'Días por semana', 'days', [1, 2, 3, 4, 5, 6, 7].map(d => [d, d === 1 ? '1 día' : d + ' días']))}
+      ${sel('p-split', 'Split', 'mysplit', [['', P.mysplit ? 'Automático, según la escuela' : 'Automático: ' + g.split.name], ...splits.map(x => [x.id, x.name]), ['own', 'Armarlo yo, día por día']])}
+      ${sel('p-min', 'Minutos por sesión', 'minutes', [20, 30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180].map(n => [n, n + ' min']), 'Es un tope: el plan no lo pasa por más de unos minutos.')}
+      ${picks('agenda')}
       ${sel('p-ss', 'Superseries antagonistas', 'ss', [['', 'Solo si un día no cabe en tu tiempo'], ['1', 'Siempre (ahorra ~35 % del tiempo)'], ['0', 'Nunca']])}`, true)}
+    ${P.mysplit === 'own' ? ownSplitHTML(MN) : ''}
+    ${group('Estilo de ejercicios', ' · comunes o de nicho, curva, un lado, dificultad', picks('estilo') + favHTML(), true)}
+    ${musHTML(MN, g)}
+    ${fnPickHTML(MN)}
     ${group('Volumen e intensidad', ' · MEV/MAV/MRV, reps, RIR, técnicas', `
       ${sel('p-vol', 'Volumen semanal', 'vol', [['mev', 'Mínimo efectivo (MEV) · −25 %'], ['mav', 'Adaptativo (MAV) · recomendado'], ['mrv', 'Alto, cerca del máximo recuperable (MRV) · +20 %']], 'Pelland 2025: más series, más crecimiento con rendimientos decrecientes.')}
-      ${sel('p-rep', 'Rango de repeticiones', 'rep', [['sbl', 'Automático: según el tipo de ejercicio'], ['bajo', 'Bajo (5–10)'], ['medio', 'Medio (8–15)'], ['alto', 'Alto (12–25)']], 'Todos dan hipertrofia cerca del fallo (Schoenfeld 2017).')}
-      ${sel('p-rirm', 'Cercanía al fallo', 'rirm', [['cons', 'Conservadora (+1 RIR)'], ['std', 'Estándar según tu nivel'], ['fallo', 'Al fallo en aislados (RIR 0–1)']], 'Robinson 2024: más cerca del fallo, más crecimiento.')}
+      ${sel('p-rep', 'Rango de repeticiones', 'rep', [['sbl', 'Automático: según el tipo de ejercicio'], ['bajo', 'Bajo (5–10)'], ['medio', 'Medio (8–15)'], ['alto', 'Alto (12–25)'], ['propio', 'Escribir los míos']], 'Todos dan hipertrofia cerca del fallo (Schoenfeld 2017).')}
+      ${P.rep === 'propio' ? [['c', 'Compuestos'], ['s', 'Aislados con el músculo largo'], ['i', 'Aislados cortos']].map(([k, l]) => `<div class="field"><label for="rx-${k}">${l}: repeticiones</label><input class="inp" id="rx-${k}" data-rx="${k}" value="${esc((P.repx || {})[k] || '')}" placeholder="Ej. 6-10" inputmode="text" maxlength="9"></div>`).join('') : ''}
+      ${picks('volumen')}
+      ${sel('p-rirm', 'Cercanía al fallo', 'rirm', [['cons', 'Conservadora (+1 RIR)'], ['std', 'Estándar según tu nivel'], ['fallo', 'Al fallo en aislados (RIR 0–1)'], ...[0, 1, 2, 3, 4].map(n => [String(n), `RIR ${n} en todo`])], 'Robinson 2024: más cerca del fallo, más crecimiento.')}
       ${sel('p-tech', 'Técnica de intensidad', 'tech', [['', 'Ninguna'], ['parciales', 'Parciales estirados'], ['myo', 'Myo-reps'], ['drop', 'Drop sets']], 'Solo en la última serie de aislados en máquina o polea; no en principiantes.')}
       ${sel('p-meso', 'Mesociclo', 'meso', [[4, '4 semanas + descarga'], [5, '5 semanas + descarga'], [6, '6 semanas + descarga'], [8, '8 semanas + descarga']])}
       ${sel('p-warm', 'Calentamiento', 'warm', [['1', 'Incluir (general + aproximación)'], ['', 'No incluir']])}`, true)}
     ${group('Equipo e implementos', ' · dónde entrenas', `
       ${sel('p-equip', 'Equipo', 'equip', [['gym', 'Gimnasio completo'], ['casa', 'Casa (mancuernas y barra)']])}
-      ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas', 'Máquinas y poleas'], ['libre', 'Peso libre']], 'Hipertrofia similar (Haugen 2023); la máquina da estabilidad y fallo seguro.')}`, false)}
+      ${sel('p-prefer', 'Preferir', 'prefer', [['maquinas', 'Máquinas y poleas'], ['poleas', 'Sobre todo poleas'], ['libre', 'Peso libre'], ['corporal', 'Peso corporal'], ['todo', 'Me da igual']], 'Hipertrofia similar (Haugen 2023); la máquina da estabilidad y fallo seguro.')}`, false)}
     ${P.equip !== 'casa' && E.GEAR ? `<details class="gear fg" ${P.gear ? 'open' : ''}><summary><b>Tu gimnasio</b> <span class="muted">· ${P.gear ? `${P.gear.length} de ${E.GEAR.length} tipos de equipo` : 'gimnasio completo'}</span></summary>
       <p class="muted" style="font-size:13px;margin:6px 0">Desmarca lo que no hay: la rutina solo usa lo que tienes.</p>
       <div class="gear-grid">${E.GEAR.map(([k, l]) => `<label class="gear-ck"><input type="checkbox" data-gear="${k}" ${!P.gear || P.gear.includes(k) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></details>` : ''}
@@ -1496,6 +1530,7 @@ V.programa = () => {
     ${I.factors.length ? `<p class="muted" style="font-size:13px;margin:8px 0 0">Ajuste de volumen por tu perfil: ${I.factors.map(([t, x]) => `${esc(t)} (${x > 1 ? '+' : '−'}${Math.round(Math.abs(1 - x) * 100)} %)`).join(' · ')} → <b>${Math.round(I.mult * 100)} %</b>. RIR compuestos ${I.rir[0]}–${I.rir[1]}, aislados ${I.rirIso[0]}–${I.rirIso[1]}.</p>` : ''}
   </details>
   ${g.warn.length ? `<section class="card warn5">${g.warn.map(w => `<p>⚠ ${esc(w)}</p>`).join('')}</section>` : ''}
+  ${g.filters.length ? `<section class="card" id="tus-filtros"><h2>Tus filtros</h2><p class="muted">${g.filters.every(f => f.ok) ? 'La rutina cumple todo lo que pediste.' : 'Lo que no se cumple suele chocar con otro filtro, con tu equipo o con el tiempo.'}</p><ul class="flt">${g.filters.map(f => `<li class="${f.ok ? 'ok' : 'no'}"><b>${f.ok ? 'Cumple' : 'A medias'}</b><span>${esc(f.name)}. <span class="muted">${esc(f.why)}</span></span></li>`).join('')}</ul></section>` : ''}
   ${g.days.map((d, di) => `<section class="card day5" id="dia-${di + 1}"><div class="row"><span class="muted">Día ${di + 1}</span><h3>${esc(d.name)}</h3><span class="spacer"></span><span class="muted num" style="font-size:13px">${d.ex.length} ejercicios · ${d.ex.reduce((a, e) => a + e.sets, 0)} series · ~${d.min} min</span></div>
     ${d.warm ? `<p class="warm5"><b>Calentamiento:</b> ${esc(d.warm)}</p>` : ''}
     <ol class="ex5-list">${d.ex.map((e, ei) => exRow5(e, di, ei)).join('')}</ol>
@@ -1702,8 +1737,9 @@ function route(){
   $('#nav [aria-current]')?.scrollIntoView({inline: 'center', block: 'nearest'});
   requestAnimationFrame(() => {
     const el = anchor && view !== 'expediente' && document.getElementById(anchor);
+    if(el) (el.matches('details') ? el : el.querySelector('details'))?.setAttribute('open', '');
     if(y0) scrollTo(0, y0);
-    else if(el && !el.closest('.solo')){ el.scrollIntoView({block: 'start'}); el.querySelector('details')?.setAttribute('open', ''); el.style.outline = '2px solid var(--leaf)'; setTimeout(() => el.style.outline = '', 1600); }
+    else if(el && !el.closest('.solo')){ el.scrollIntoView({block: 'start'}); el.style.outline = '2px solid var(--leaf)'; setTimeout(() => el.style.outline = '', 1600); }
     else scrollTo(0, 0);
   });
 }
@@ -1722,6 +1758,11 @@ document.addEventListener('click', e => {
   const act = b.dataset.act;
   if(act === 'plan-hiks'){ download(`sbl_${P.days}dias_${P.goal}.hiks`, E.toHiks(E.generate(P)), 'text/plain'); toast('Archivo .hiks descargado'); }
   if(act === 'plan-copy') copy(planText(), 'Rutina');
+  if(act === 'seed') tune({seed: (+P.seed || 0) + 1}); if(act === 'seed0') tune({seed: 0});
+  if(act === 'untune'){ const prev = JSON.parse(JSON.stringify(Object.fromEntries(TUNE.concat('swaps', 'days').map(k => [k, P[k] ?? null])))); tune(Object.fromEntries(TUNE.map(k => [k, E.DEFAULT_PROFILE[k]]))); toastUndo('Filtros a la medida quitados', () => tune(prev)); }
+  if(act === 'fav-del') tune({fav: P.fav.filter(n => n !== b.dataset.n)});
+  if(act === 'fav-add'){ const e = E.libOf($('#fav-in').value.trim()); if(!e) toast('Elige un ejercicio de la lista'); else if((P.fav || []).includes(e.n)) toast('Ya está en tu lista'); else tune({fav: [...(P.fav || []), e.n]}); }
+  if(act === 'cs-add') tune({cs: [...P.cs, {name: `Día ${P.cs.length + 1}`, m: ['pecho']}], days: P.cs.length + 1}); if(act === 'cs-del') tune({cs: P.cs.filter((_, i) => i !== +b.dataset.i), days: P.cs.length - 1});
   if(act === 'unavail' || act === 'unavail-back'){ const n = b.dataset.n, before = unavail(), redraw = () => { if(/programa/.test(location.hash)) paint(V.programa()); };
     if(act === 'unavail'){ setUnavail([...before, n]); const r = E.replacement(n, {avoid: unavail(), equip: P.equip, gear: P.gear}); redraw();
       toastUndo(r ? `${n} no disponible → ${r.n}` : `${n} no disponible: no hay otro del mismo músculo`, () => { setUnavail(before); redraw(); }); }
@@ -1736,7 +1777,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if(e.target.dataset.gear || e.target.dataset.pain){ const pick = k => [...document.querySelectorAll(`[data-${k}]`)].filter(x => x.checked).map(x => x.dataset[k]).join(''); const g = pick('gear'); P.gear = E.GEAR && g.length === E.GEAR.length ? '' : (g || 'x'); P.pain = pick('pain'); store.set('profile', P); paint(V.programa()); return; }
-  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes', 'level', 'age', 'sleep', 'stress', 'meso'].includes(p) ? +e.target.value : e.target.value; if(p === 'days') P.split = ''; store.set('profile', P); paint(V.programa()); }
+  const p = e.target.dataset.p; if(p){ P[p] = ['days', 'minutes', 'level', 'age', 'sleep', 'stress', 'meso'].includes(p) ? +e.target.value : e.target.value; if(p === 'days'){ P.split = ''; P.mysplit = ''; } if(p === 'mysplit' && P.mysplit === 'own'){ P.mysplit = ''; P.cs = startOwn(); P.mysplit = 'own'; P.days = P.cs.length; } tune({[p]: P[p]}); return; }
+  const d = e.target.dataset, v = e.target.value;
+  if(d.mus){ const u = Object.assign({}, (P.mus || {})[d.mus], {[d.mk]: d.mk === 'lv' ? v : v === '' ? '' : Math.max(1, Math.min(d.mk === 'n' ? 40 : 7, Math.round(+v) || 1))}), M = Object.assign({}, P.mus); if(u.lv || u.n || u.f) M[d.mus] = u; else delete M[d.mus]; return tune({mus: M}); }
+  if(d.fnp) return tune({fn: e.target.checked ? [...(P.fn || []), d.fnp] : (P.fn || []).filter(x => x !== d.fnp)});
+  if(d.rx) return tune({repx: Object.assign({}, P.repx, {[d.rx]: v})});
+  if(d.csn) return tune({cs: P.cs.map((x, i) => i === +d.csn ? {name: v, m: x.m} : x)});
+  if(d.csm){ const [i, m] = [+d.csm[0], d.csm.slice(2)], M = P.cs[i].m, n = e.target.checked ? [...M, m] : M.filter(x => x !== m); if(!n.length){ e.target.checked = true; return toast('Deja al menos un músculo en el día'); } return tune({cs: P.cs.map((x, k) => k === i ? {name: x.name, m: n} : x)}); }
 });
 document.addEventListener('input', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });
 document.addEventListener('change', e => { const c = e.target.dataset.c; if(c){ C[c] = e.target.value; store.set('calc', C); calc(); } });

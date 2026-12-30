@@ -15,12 +15,12 @@ const draw = () => { if(location.hash.startsWith('#disena')) paint(view()); };
 const back = (from, to) => { const r = current(); if(!r || !from.length) return; to.push(JSON.stringify(r.days)); r.days = JSON.parse(from.pop()); save(r); draw(); };
 
 /* ---- piezas compartidas con «Tu rutina» ---- */
-const ST = {'en rango': ['ok', 'En rango'], bajo: ['low', 'Bajo'], alto: ['high', 'Alto'], indirecto: ['ind', 'Indirecto'], falta: ['low', 'Falta']};
+const ST = {'en rango': ['ok', 'En rango'], bajo: ['low', 'Bajo'], alto: ['high', 'Alto'], indirecto: ['ind', 'Indirecto'], falta: ['low', 'Falta'], fuera: ['ind', 'Lo quitaste']};
 /* anillos de crecimiento: cada anillo es un músculo y se cierra al llegar a tu volumen de inicio */
 function rings(plan, score){
   const step = 5.6, out = CORE.map((m, i) => { const c = plan.coverage[m], v = plan.ind.vol[m], r = 95 - i * step, share = Math.max(0, Math.min(1, c.sets / v.start)) * 100;
     return `<g data-mv="${m}"><title>${esc(MU[m])}: ${c.sets} de ${v.start} series</title><circle cx="100" cy="100" r="${r}" class="rt"/>${share ? `<circle cx="100" cy="100" r="${r}" class="ra ${ST[c.status][0]}" pathLength="100" stroke-dasharray="${share.toFixed(1)} 100" transform="rotate(-90 100 100)"/>` : ''}</g>`; }).join('');
-  return `<svg class="rings" viewBox="0 0 200 200" role="img" aria-label="Nota ${score} de 100. ${plan.summary.inRange} de ${CORE.length} músculos en rango.">${out}<text x="100" y="109" text-anchor="middle">${score}</text></svg>`;
+  return `<svg class="rings" viewBox="0 0 200 200" role="img" aria-label="Nota ${score} de 100. ${plan.summary.inRange} de ${plan.summary.muscles} músculos en rango.">${out}<text x="100" y="109" text-anchor="middle">${score}</text></svg>`;
 }
 function volume(plan){
   const ms = CORE.concat(E.EXTRA_MUSCLES.filter(m => plan.coverage[m]));
@@ -108,7 +108,7 @@ document.addEventListener('click', ev => {
     choose: () => { const op = pick.e == null ? {type: 'add', d: pick.d, n: b.dataset.n} : {type: 'swap', d: pick.d, e: pick.e, n: b.dataset.n}; dlg.close(); apply(op, op.type === 'add' ? 'Ejercicio agregado' : 'Ejercicio cambiado'); },
     short: () => openShort(d, +b.dataset.min || 30), 'short-ok': () => { const D = r.days.slice(); D[cut.d] = cut.day; dlg.close(); apply(D, 'Versión corta aplicada'); }, 'short-copy': () => copy(textOf(E.custom(p, [cut.day], r.name)), 'Entrenamiento'),
     new: () => open('Crear otra rutina', startHTML()), 'new-auto': () => begin('Mi rutina', E.toDays(E.generate(P))), 'new-blank': () => begin('Mi rutina', [{name: 'Día 1', ex: []}, {name: 'Día 2', ex: []}, {name: 'Día 3', ex: []}]),
-    'new-split': () => { const s = E.SPLITS.find(x => x.id === b.dataset.s); begin(s.name, E.toDays(E.generate(Object.assign({}, P, {days: s.days, split: s.id, school: 'sbl', swaps: null})))); },
+    'new-split': () => { const s = E.SPLITS.find(x => x.id === b.dataset.s); begin(s.name, E.toDays(E.generate(Object.assign({}, P, {days: s.days, mysplit: s.id, school: 'sbl', swaps: null})))); },
     'new-paste': () => open('Pegar una rutina', `<label for="dz-p">Un ejercicio por línea. Una línea con «Día 1» o «Torso» abre un día.</label><textarea class="inp" id="dz-p" rows="10" placeholder="Torso&#10;Jalón al pecho 3x8-12&#10;Press inclinado en máquina 3x8-12&#10;Pierna&#10;Prensa de pierna 3x10"></textarea><p id="dz-pm" role="status"></p><button class="btn primary" data-dz="paste-ok">Crear rutina</button>`),
     'paste-ok': () => { const x = E.fromText($('#dz-p').value); if(!x.days.length){ $('#dz-pm').textContent = 'No reconocí ningún ejercicio. Escribe uno por línea, por ejemplo: Jalón al pecho 3x8-12.'; return; } begin('Rutina pegada', x.days); if(x.unknown.length) toast(`No reconocí: ${x.unknown.slice(0, 3).join(', ')}${x.unknown.length > 3 ? ` y ${x.unknown.length - 3} más` : ''}`); },
     open: () => { const a = all(); a.cur = b.dataset.id; store.set('own', a); undo = []; redo = []; draw(); scrollTo(0, 0); }, 'copy-r': () => { create(r.name + ' (copia)', r.days); draw(); toast('Rutina duplicada'); },

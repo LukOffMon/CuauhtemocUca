@@ -55,14 +55,16 @@ function mix(){ const f = fState(), r = E.focus(P, f.ms, {days: f.days, minutes:
 let NT = '';
 const badge = k => `<span class="nk nk-${k}">${N.STATE[k]}</span>`;
 function nicho(){
+  if(/\/g-\d/.test(location.hash) && !N.OPEN.some(g => g.th === NT && location.hash.endsWith(g.id))) NT = ''; /* un enlace directo gana al filtro */
   const open = N.OPEN.filter(g => !NT || g.th === NT);
   return `<h1>Guías de nicho</h1><p class="lead">Lo fino, con lo que se midió y lo que no se sabe.</p>
   ${N.ART.map(a => `<article class="card" id="n-${a.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(a.q)}</h2>${evBadge(a.ev)}</div><p>${esc(a.found)}</p>${keyBox(a.use)}<p class="muted"><b>Límite.</b> ${esc(a.limit)}</p>
     ${a.ex.length ? `<p>${a.ex.map(ex).join(', ')}</p>` : ''}<div class="row">${a.m ? `<a class="btn no-print" href="#enfoque/${a.m}">Rutina de ${esc(MU[a.m].toLowerCase())}</a>` : ''}${a.src.map(([t, u]) => `<a class="lk" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div></article>`).join('')}
   <section id="no-verificadas" class="nv"><h2>Guías no verificadas</h2>
-    <p><b>AstraTree no respalda estas guías.</b> Son ${N.OPEN.length} publicaciones de <a href="https://www.tiktok.com/@justingomode" target="_blank" rel="noopener">@justingomode</a>, ${N.OPEN.filter(g => g.says).length} resumidas con palabras propias y el resto solo por título. No cambian tu rutina ni cuentan como evidencia. La etiqueta es una lectura rápida, no una revisión.</p>
+    <p><b>AstraTree no respalda estas guías.</b> Son ${N.OPEN.length} guías completas para leer aquí. No cambian tu rutina ni cuentan como evidencia. La etiqueta dice qué tan cerca está la idea original de lo que se sabe.</p>
     ${chips('data-nt', [['', 'Todas'], ...Object.entries(N.TOP)], v => v === NT)}
-    <ul class="nv-l">${open.map(g => `<li><div><a href="${N.url(g)}" target="_blank" rel="noopener"><b>${esc(g.t)}</b></a>${g.says ? badge(g.k) : ''}</div><p>${esc(g.says || 'Sin resumir: solo leímos el título. Ábrela para verla completa.')}</p>${g.note ? `<p class="${g.k === 'c' ? 'nv-c' : 'muted'}">${esc(g.note)}</p>` : ''}</li>`).join('')}</ul></section>`;
+    <div class="nv-l">${open.map(g => `<details class="more" id="g-${g.id}"><summary><b>${esc(g.t)}</b> ${badge(g.k)}</summary><div class="nv-b"><p>${esc(g.why)}</p>${g.note ? `<p class="nv-c">Precaución: ${esc(g.note)}</p>` : ''}<h3>Cómo hacerlo</h3><ol>${g.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><h3>Error común</h3><p>${esc(g.err)}</p><h3>Qué se sabe</h3><p>${esc(g.know)}</p></div></details>`).join('')}</div>
+    <p class="muted fine">Temas tomados de <a href="https://www.tiktok.com/@justingomode" target="_blank" rel="noopener">@justingomode</a>. El texto es de AstraTree.</p></section>`;
 }
 
 /* ---- máquinas ---- */

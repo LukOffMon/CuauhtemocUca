@@ -298,3 +298,36 @@ test('miradas: principiante, molestias, equipo y prioridad mandan sobre la mirad
   assert.ok(sets({prio: 'gluteos'}) > sets({}));
   const ss = v => E.generate({level: 1, days: 3, minutes: 45, sleep: 5.5, stress: 3, ss: v}).days.some(d => d.ex.some(e => e.ss)); assert.ok(ss('') && ss('1') && !ss('0'));
 });
+/* ---- filtros a la medida ---- */
+require('../exinfo.js');
+const VIDEO = {level: 3, days: 3, school: 'fbeod', lens: 'nicho', goal: 'mixto', minutes: 120, prio: 'dorsales', prio2: 'espalda-media', ss: '0', vol: 'mrv', rep: 'bajo', rirm: 'cons', prefer: 'maquinas', phase: 'deficit'};
+test('a la medida: lo que elige la persona manda sobre la escuela', () => {
+  const g = E.generate(VIDEO), all = g.days.flatMap(d => d.ex);
+  assert.ok(g.summary.sets >= 50, 'series ' + g.summary.sets); assert.ok(g.days.every(d => d.min >= 85 && d.min <= 123), 'minutos ' + g.days.map(d => d.min));
+  assert.ok(g.functions.done >= 30, 'funciones ' + g.functions.done); assert.ok(g.summary.inRange >= 8, 'en rango ' + g.summary.inRange);
+  for(const n of ['Press de banca', 'Dominadas', 'Sentadilla con barra']) assert.ok(!all.some(e => e.n === n), n);
+  assert.ok(all.every(e => !/RIR 0/.test(e.rir)), 'RIR conservador'); assert.ok(all.filter(e => E.libOf(e.n).x).length > all.length * .5, 'especializados');
+});
+test('a la medida: cada filtro cambia la rutina y se cumple', () => {
+  const base = {level: 3, days: 4, minutes: 90}, ok = (o, part) => { const g = E.generate({...base, ...o}), f = g.filters.filter(x => x.name.includes(part)); assert.ok(f.length && f.every(x => x.ok), JSON.stringify(o) + ' ' + JSON.stringify(g.filters)); return g; };
+  ok({rare: 'raros'}, 'Tipo'); ok({rare: 'probados'}, 'Tipo'); ok({curve: 'abajo'}, 'Dónde'); ok({uni: 'uni'}, 'Un lado'); ok({uni: 'bi'}, 'Un lado'); ok({iso: 'solo'}, 'Compuestos'); ok({iso: 'comp'}, 'Compuestos'); ok({dif: '1'}, 'Dificultad'); ok({mount: '1'}, 'Montaje');
+  ok({prefer: 'poleas'}, 'Preferir'); ok({prefer: 'libre'}, 'Preferir'); for(const n of ['3', '6', '10']) ok({exn: n, minutes: 120}, 'por sesión'); for(const n of ['1', '2', '3']) ok({spe: n}, 'por ejercicio'); ok({fill: '1', vol: 'mrv'}, 'Llenar');
+  ok({mus: {pecho: {lv: 'no'}, cuello: {n: 9, f: 3}, deltoides: {n: 20}}}, 'Cuello'); ok({mus: {pecho: {lv: 'no'}}}, 'Sin pecho'); ok({mus: {deltoides: {n: 20}}}, 'Hombros');
+  ok({fav: ['Katana extension', 'Press de banca']}, 'fijos'); for(const a of E.ACTIONS) ok({fn: [a.id]}, 'Funciones');
+  const own = ok({mysplit: 'own', cs: [{name: 'Uno', m: ['pecho', 'cuello']}, {name: 'Dos', m: ['cuadriceps', 'isquios']}], mus: {cuello: {n: 6}}}, 'Cuello'); assert.equal(own.days.length, 2); assert.ok(own.days[0].ex.every(e => ['pecho', 'cuello'].includes(e.m)) && own.days[1].ex.every(e => ['cuadriceps', 'isquios'].includes(e.m)));
+  assert.ok(E.generate({...base, rep: 'propio', repx: {c: '4-7', s: '9-11', i: '20'}}).days.flatMap(d => d.ex).filter(e => e.m !== 'cuello').every(e => e.reps === {c: '4–7', s: '9–11', i: '20'}[e.t]));
+  assert.ok(E.generate({...base, rirm: '3'}).days.flatMap(d => d.ex).every(e => e.rir === 'RIR 3')); assert.ok(E.generate({...base, rest: 'corto'}).days.flatMap(d => d.ex).every(e => /s$/.test(e.rest)));
+  const names = g => g.days.flatMap(d => d.ex.map(e => e.n)).join(); assert.notEqual(names(E.generate(base)), names(E.generate({...base, seed: 1}))); assert.equal(names(E.generate({...base, seed: 1})), names(E.generate({...base, seed: 1})));
+  assert.deepEqual(E.generate(base).filters, []);
+});
+test('a la medida: ninguna combinación rompe el plan y un enlace manipulado se limpia', () => {
+  let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n, one = a => a[rnd(a.length)], M = Object.keys(E.MUSCLES);
+  for(let i = 0; i < 1500; i++){ const p = {level: rnd(4), days: 1 + rnd(7), minutes: one([20, 30, 45, 60, 90, 120, 180]), equip: one(['gym', 'gym', 'casa']), prefer: one(['maquinas', 'poleas', 'libre', 'corporal', 'todo']), lens: one(Object.keys(E.LENSES)), school: one(Object.keys(E.SCHOOLS)), goal: one(['hipertrofia', 'mixto', 'fuerza']), vol: one(['mev', 'mav', 'mrv']), rirm: one(['std', 'cons', 'fallo', '0', '4']), pain: one(['', 'h', 'rl', 'mat']), seed: rnd(5)};
+    for(const [k, , , list] of E.PICK) if(rnd(3) === 0) p[k] = one(list)[0];
+    if(rnd(2)) p.mus = {[one(M)]: {lv: one(['no', 'mant', 'mas', 'max']), f: one(['', 1, 2, 3])}, [one(M)]: {n: 1 + rnd(20)}}; if(rnd(3) === 0) p.fn = [one(E.ACTIONS).id]; if(rnd(3) === 0) p.fav = [one(E.LIB).n]; if(rnd(6) === 0){ p.mysplit = 'own'; p.cs = Array.from({length: 1 + rnd(5)}, () => ({name: 'x', m: [one(M), one(M)]})); }
+    const at = JSON.stringify(p), g = E.generate(p), all = g.days.flatMap(d => d.ex); assert.ok(g.days.length && all.length, at); E.quality(g); E.weeks(g); E.calendar(g);
+    for(const d of g.days) assert.equal(new Set(d.ex.map(e => e.n)).size, d.ex.length, at);
+    for(const e of all){ assert.ok(e.sets >= 1 && e.sets <= 10 && Number.isInteger(e.sets) && E.libOf(e.n) && e.reps && e.rir && e.rest && e.tempo, at + e.n); if(e.m === 'cuello') assert.match(e.rir, /RIR 2–3/); } }
+  const bad = E.generate({cs: 'x', mus: {zzz: {n: 5}, pecho: {n: 1e9, lv: '<b>'}}, fn: ['nada'], fav: ['<img>'], repx: 3, rare: 'hack', exn: '999', mysplit: 'own', seed: 'a'});
+  assert.deepEqual([bad.profile.cs, bad.profile.mus, bad.profile.fn, bad.profile.fav, bad.profile.rare, bad.profile.exn, bad.profile.seed], [[], {}, [], [], '', '', 0]);
+});

@@ -34,7 +34,7 @@ function profile(a, base){
   a = Object.assign({}, DEFAULTS, a || {}); const L = LEVELS[+a.level] || LEVELS[0], novice = L.id === 0;
   const days = Math.min(L.maxDays, Math.max(2, +a.days || 3)), health = a.goal === 'salud';
   return Object.assign({}, base || {}, {level: L.id, days, split: '', goal: health ? 'hipertrofia' : GOALS[a.goal] ? a.goal : 'hipertrofia', minutes: +a.minutes || 60, equip: a.equip === 'casa' ? 'casa' : 'gym', pain: String(a.pain || ''),
-    school: 'sbl', prefer: 'maquinas', rep: 'sbl', warm: '1', vol: health ? 'mev' : 'mav', rirm: novice ? 'cons' : 'std'}, novice ? {tech: '', ss: '', prio: '', prio2: ''} : {});
+    school: 'sbl', mysplit: '', prefer: 'maquinas', rep: 'sbl', warm: '1', vol: health ? 'mev' : 'mav', rirm: novice ? 'cons' : 'std'}, novice ? {tech: '', ss: '', prio: '', prio2: ''} : {});
 }
 root.SBLStart = {LEVELS, GOALS, DEFAULTS, profile};
 })(typeof window !== 'undefined' ? window : globalThis);
