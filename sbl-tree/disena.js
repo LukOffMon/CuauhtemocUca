@@ -24,7 +24,7 @@ function rings(plan, score){
 }
 function volume(plan){
   const ms = CORE.concat(E.EXTRA_MUSCLES.filter(m => plan.coverage[m]));
-  return `<ul class="vol5">${ms.map(m => { const c = plan.coverage[m], top = Math.max(c.max * 1.2, c.sets), pc = x => (x / top * 100).toFixed(1) + '%', [cl, lb] = ST[c.status];
+  return `<ul class="vol5">${ms.map(m => { const c = plan.coverage[m], top = Math.max(c.max * 1.2, c.sets), pc = x => (x / top * 100).toFixed(1) + '%', [cl, lb] = E.EXTRA_MUSCLES.includes(m) && c.status === 'bajo' ? ['ind', 'Extra'] : ST[c.status];
     return `<li data-mv="${m}"><span>${esc(MU[m])}${m === plan.profile.prio ? ' <i class="pr">prioridad</i>' : ''}</span><span class="vb" role="img" aria-label="${c.sets} series, rango ${c.min} a ${c.max}"><i class="band" style="left:${pc(c.min)};width:${pc(c.max - c.min)}"></i><i class="fill ${cl}" style="width:${pc(c.sets)}"></i></span><b class="num">${c.sets}</b><small class="st5 ${cl}">${lb}</small></li>`; }).join('')}</ul>`;
 }
 const checks = q => `<ul class="ck5">${q.checks.map(x => `<li class="${x.ok ? '' : 'no'}"><b>${esc(x.name)}</b><span class="num">${x.pts} de ${x.max}</span><small>${esc(x.why)}${x.fix ? ` ${esc(x.fix)}` : ''}</small></li>`).join('')}</ul>`;

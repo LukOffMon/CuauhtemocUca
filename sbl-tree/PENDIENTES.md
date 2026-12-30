@@ -128,3 +128,12 @@
 Además: 23 ejercicios nuevos con guía propia (216 en total) y 520 videos más de TikTok.
 
 **Límites:** la nota resume reglas del sitio y no predice crecimiento. El enlace compartido lleva la rutina completa dentro, así que cualquiera que lo tenga puede leerla.
+
+## Miradas: universal, técnica y nicho (30 dic 2026)
+
+Hecho: tres miradas en el generador, mapa de 55 acciones por músculo con nivel de evidencia, rúbrica biomecánica de 6 criterios en cada ficha, 18 ejercicios nuevos (234 en total), 73 videos más, sección «Universal, técnica o nicho», 10 atletas simulados y expedientes de lemrant y Fran Pérez.
+
+Falta:
+- Que una persona confirme los 18 montajes nuevos contra su video; se describieron viendo fotogramas. El menos claro es «Flexión de dedos del pie con correa».
+- Evaluar Astra con atletas reales: los 10 perfiles son simulados.
+- Un ejercicio directo de rotación externa de cadera con video verificado.

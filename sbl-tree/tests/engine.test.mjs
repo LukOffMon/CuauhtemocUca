@@ -221,7 +221,7 @@ test('fase 3: superseries y minutos, rutina viva con historial de Astra y ajuste
   assert.ok(sum(E.generate({level: 2, days: 4, adj: {pecho: -1}}), 'pecho') < sum(E.generate({level: 2, days: 4}), 'pecho'));
 });
 
-test('fase 4: guía para los 216, variantes, rutas, segundo video y datos finos', () => {
+test('fase 4: guía para todos, variantes, rutas, segundo video y datos finos', () => {
   require('../tiktok.js'); const GD = globalThis.SBLGuides, X = globalThis.SBLExInfo, T = globalThis.SBLTikTok;
   for(const e of E.LIB){ const g = GD.guideAny(e.n); assert.ok(g && g.set && g.up && g.down && g.feel && g.ok && g.look.length >= 2, 'sin guía: ' + e.n); const f = X.fine(e.n, e.m); assert.ok(f && ['baja', 'media', 'alta'].includes(f.fat), e.n); }
   assert.ok(E.LIB.filter(e => { const v = GD.variants(e.n); return v.easy || v.hard; }).length >= 150, 'variantes');
@@ -277,4 +277,24 @@ test('no disponible: generate, template y adapt nunca lo usan; replaceUnavailabl
 test('la rutina viva también mide la fuerza de ejercicios con nombre propio (placas y peso corporal)', () => {
   const run = u => E.adapt({}, [1, 5, 9, 13, 17, 21].map((d, i) => ({date: `2026-12-${String(d).padStart(2, '0')}`, exercises: [{name: 'Mi jalón raro', m: 'dorsales', sets: [{reps: String(u === 'indf' ? 6 + i : 8), w: u === 'indf' ? '' : String(5 + i), u}]}]})), '2026-12-22').muscles.find(m => m.m === 'dorsales').status;
   assert.equal(run('pl'), 'progresa'); assert.equal(run('indf'), 'progresa');
+});
+test('miradas: acciones completas, universal sin nicho y cobertura creciente dentro del tiempo', () => {
+  const all = new Set(E.ACTIONS.flatMap(a => a.ex));
+  for(const e of E.LIB){ assert.ok(all.has(e.n), 'sin acción: ' + e.n); const b = E.biomech(e.n); assert.ok(b.score >= 0 && b.score <= 100 && b.parts.length === 6 && b.parts.every(q => q.why), e.n); }
+  for(const a of E.ACTIONS){ assert.ok(E.MUSCLES[a.m] && /^[ABCD]$/.test(a.ev), a.id); for(const n of a.ex) assert.equal(E.libOf(n)?.n, n, a.id + ': ' + n); }
+  for(const days of [2, 3, 4, 5, 6]) for(const level of [1, 2, 3]) for(const minutes of [45, 75, 120]) for(const equip of ['gym', 'casa']){
+    const G = ['universal', 'tecnico', 'nicho'].map(lens => E.generate({lens, days, level, minutes, equip})), at = days + '/' + level + '/' + minutes + '/' + equip;
+    assert.ok(G[0].days.every(d => d.ex.every(e => !E.libOf(e.n).z)), 'nicho en universal ' + at); assert.ok(G[1].days.every(d => d.ex.every(e => !E.libOf(e.n).z)));
+    const nic = g => E.functionMap(g.days, {lens: 'nicho', level, equip}).done; assert.ok(nic(G[2]) >= nic(G[0]) - 1, at); /* con poco equipo y tiempo puede quedar una función abajo */
+    for(const g of G){ assert.ok(g.days.every(d => d.min <= minutes + 15), at + ' ' + g.lens + ' ' + g.days.map(d => d.min)); for(const d of g.days){ assert.equal(new Set(d.ex.map(e => e.n)).size, d.ex.length, at); assert.ok(d.ex.every(e => e.sets >= 1 && E.libOf(e.n)), at); } }
+  }
+});
+test('miradas: principiante, molestias, equipo y prioridad mandan sobre la mirada', () => {
+  assert.deepEqual(E.generate({level: 0, lens: 'nicho'}).days, E.generate({level: 0}).days); assert.equal(E.generate({level: 0, lens: 'nicho'}).lens, 'universal');
+  for(const lens of ['tecnico', 'nicho']){ const g = E.generate({lens, level: 3, days: 5, minutes: 90, pain: 'hr', avoid: ['Hip thrust en máquina']});
+    for(const d of g.days) for(const e of d.ex){ assert.ok(!E.PAIN.h.re.test(e.n) && !E.PAIN.r.re.test(e.n), e.n); assert.notEqual(e.n, 'Hip thrust en máquina'); }
+    assert.ok(E.generate({lens, level: 3, equip: 'casa'}).days.every(d => d.ex.every(e => E.libOf(e.n).eq !== 'gym'))); }
+  const sets = p => E.generate({level: 2, days: 4, minutes: 60, ...p}).days.reduce((a, d) => a + d.ex.reduce((x, e) => x + (e.m === 'gluteos' ? e.sets : 0), 0), 0);
+  assert.ok(sets({prio: 'gluteos'}) > sets({}));
+  const ss = v => E.generate({level: 1, days: 3, minutes: 45, sleep: 5.5, stress: 3, ss: v}).days.some(d => d.ex.some(e => e.ss)); assert.ok(ss('') && ss('1') && !ss('0'));
 });

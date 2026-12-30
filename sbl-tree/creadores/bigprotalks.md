@@ -53,3 +53,18 @@
 2. Sentadilla y prensa en el día anterior; peso muerto rumano, hip thrust y curl femoral en el posterior.
 3. Las supinaciones como opcionales, no obligatorias.
 4. El formato «sesión completa explicada» como modelo para las fichas de rutina de AstraTree: cada día con su orden y el porqué.
+
+## Anexo: las láminas de @bigpro427 (29 de diciembre de 2026)
+
+Su cuenta @bigpro427 (92.9 K seguidores) publica carruseles de láminas. La idea central: **piensa en la acción del músculo y usa lo mínimo que la cubra; suma solo si quieres más.**
+
+| Lámina | Idea | Evidencia |
+|---|---|---|
+| [Dos ejercicios o uno](https://www.tiktok.com/@bigpro427/photo/7686349383117442335) | Uno entrena el músculo; dos reparten las series entre más regiones | B |
+| [Dorsal](https://www.tiktok.com/@bigpro427/photo/7645919039440555294) | Aducción y extensión de hombro | C |
+| [Pecho](https://www.tiktok.com/@bigpro427/photo/7645478486018182431) | Plano e inclinado bastan para la mayoría | C |
+| [Volumen](https://www.tiktok.com/@bigpro427/photo/7695246799484767518) | Empieza bajo y sube hasta donde avances más rápido | A |
+| [Descanso](https://www.tiktok.com/@bigpro427/photo/7694479374350814494) | De 1 a 5 minutos según el ejercicio | B |
+| [Día posterior](https://www.tiktok.com/@bigpro427/photo/7664057278970055967) | Tabla de músculo, acción, ejercicio y alternativas | — |
+
+Inspira la mirada **Técnica** del generador. No es su programa oficial.

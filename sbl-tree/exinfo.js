@@ -12,6 +12,24 @@ const NAMES = {
 "Aperturas con cable bajas a altas": ["Low To High Cable Fly"],
 "Aperturas con mancuernas": ["Dumbbell Fly"],
 "Fondos en paralelas": ["Chest Dips"],
+"Curl jetpack en polea (brazos fijos atrás)": ["Jetpack Curl","curl jetpack","stabilised bayesian curl"],
+"Extensión de tríceps Boi en máquina": ["Boi Extension","boi extension"],
+"Extensión de cadera Honored One en máquina": ["Honored One Extension","honored one"],
+"Curl femoral sentado con cadera rotada": ["Hip-Rotated Seated Leg Curl"],
+"Sentadilla sussy en máquina de extensión": ["Sussy Squat","sussy squat"],
+"Flexión de cadera para recto femoral en máquina": ["Rectus Femoris Hip Flexion","rec fem hip flexion"],
+"Aducción con cadera extendida en máquina": ["Neutral-Hip Adduction"],
+"Extensión de cadera profunda en máquina asistida (aductor mayor)": ["Deep Hip Extension (Adductor Magnus)","adductor magnus extension"],
+"Elevación de talones en máquina asistida": ["Assisted Machine Calf Raise"],
+"TKE inverso para gemelo en máquina": ["Reverse TKE","reverse tke"],
+"Flexión de dedos del pie con correa": ["Toe Flexion","toe curl"],
+"Crunch cat vomit en máquina de extensión": ["Cat Vomit Crunch","cat vomit"],
+"Kelso en máquina de predicador": ["Preacher Machine Kelso"],
+"Depresión escapular en máquina": ["Machine Scapular Depression"],
+"Protracción acostado en máquina (serrato)": ["Lying Machine Protraction"],
+"Rotación interna de cadera sentado en máquina": ["Seated Hip Internal Rotation"],
+"Rotación interna de cadera de pie en máquina": ["Standing Hip Internal Rotation"],
+"Extensión de columna en máquina": ["Machine Spinal Extension","spinal extension"],
 "Lagartijas con déficit": ["Deficit Push Ups"],
 "Jalón al pecho": ["Lat Pulldown","lat pulldown","polea al pecho","jalon","pulldown"],
 "Dominadas": ["Pull-Up","chin up","chin-up","barra fija"],
@@ -272,9 +290,11 @@ const ERR = {
   scap: ['Doblar los codos: brazos rectos; solo se mueven las escápulas.', 'Rango corto: sube y baja la escápula completo.', 'Impulso: lento y con pausa abajo.'],
   neck: ['Usar impulso: el cuello no tolera tirones; lento.', 'Demasiado peso al empezar: empieza muy ligero y sube poco a poco.', 'Forzar el final del rango: muévete solo en el rango sin dolor.'],
   carry: ['Encoger o dejar caer los hombros: hombros neutros y torso alto.', 'Pasos rápidos: camina lento y estable.', 'Soltar antes por el agarre: usa el agarre como límite y súbelo poco a poco.'],
+  hipRot: ['Girar la pelvis para llegar más lejos: solo rota el muslo dentro de la cadera.', 'Doblar o estirar la rodilla: el ángulo queda fijo.', 'Demasiado peso: son músculos pequeños; 12–20 reps sin tirones.'],
+  spineExt: ['Mover la cadera en vez de la espalda: la pelvis queda pegada al apoyo.', 'Cargar mucho desde el primer día: empieza muy ligero y sube poco a poco.', 'Pasar de la posición recta: termina con la espalda larga, sin arquearla con fuerza.'],
   def: ['Usar impulso: sube 1 s y baja 2–3 s.', 'Rango corto: busca el estiramiento completo del músculo.', 'Demasiado peso: si no controlas la bajada, baja la carga.'],
 };
-const PAT_ERR = {press: 'press', pressMachine: 'press', pressIncline: 'press', fly: 'fly', flyLow: 'fly', flyCable: 'fly', dips: 'dips', pushup: 'pushup',
+const PAT_ERR = {hipRot: 'hipRot', spineExt: 'spineExt', press: 'press', pressMachine: 'press', pressIncline: 'press', fly: 'fly', flyLow: 'fly', flyCable: 'fly', dips: 'dips', pushup: 'pushup',
   pulldown: 'pull', pullup: 'pull', pulloverCable: 'pullover', keenanSag: 'pullover', keenanFront: 'pullover', pullover: 'pullover',
   rowChest: 'row', row: 'row', rowBent: 'row', kelso: 'kelso', shrug: 'shrug', lateralCable: 'lateral', lateral: 'lateral', yRaise: 'lateral', scaption: 'lateral', frontRaise: 'lateral',
   pressOver: 'pressOver', reverseFly: 'rear', facePull: 'rear', curlCable: 'curl', curlIncline: 'curl', curlSpider: 'curl', hammer: 'curl', curlPreacher: 'preacher',
@@ -289,8 +309,8 @@ function errs(n, m){ const GD = root.SBLGuides && root.SBLGuides.guide(n); if(GD
 /* dificultad técnica 1–3 por patrón de movimiento (práctica de entrenadores, nivel D):
    1 = guiada (máquina o polea simple), 2 = media, 3 = alta (peso libre con mucha coordinación o columna cargada) */
 const DIFF3 = new Set(['squat', 'cossack', 'rdl', 'goodMorning', 'rowBent', 'nordic']);
-const DIFF1 = new Set(['pressMachine', 'squatMachine', 'legPress', 'legExt', 'legCurlSeat', 'legCurlLie', 'calf', 'calfSeated', 'abduction', 'adduction', 'crunchMachine', 'pulldown', 'rowChest', 'pushup', 'curlPreacher', 'triPush', 'shrug', 'wristCurl', 'wristExt', 'farmer', 'kelso', 'reverseFly']);
-const DIFF_N = {'Sentadilla Hatfield': 2, 'Sentadilla somersault en Smith': 2, 'Glute-ham raise': 3, 'Peso muerto piernas rígidas en polea': 2, 'Remo seal con barra': 2, 'Copenhagen plank': 2, 'Sentadilla goblet profunda': 2, 'Dragon flag': 3, 'Curl femoral con deslizadores': 2, 'Remo Kroc': 2};
+const DIFF1 = new Set(['pressMachine', 'squatMachine', 'legPress', 'legExt', 'legCurlSeat', 'legCurlLie', 'calf', 'calfSeated', 'abduction', 'adduction', 'crunchMachine', 'pulldown', 'rowChest', 'pushup', 'curlPreacher', 'triPush', 'shrug', 'wristCurl', 'wristExt', 'farmer', 'kelso', 'reverseFly', 'hipRot', 'spineExt']);
+const DIFF_N = {'Extensión de columna en máquina': 2, 'Curl jetpack en polea (brazos fijos atrás)': 2, 'Sentadilla sussy en máquina de extensión': 2, 'Flexión de cadera para recto femoral en máquina': 2, 'Extensión de cadera profunda en máquina asistida (aductor mayor)': 2, 'Aducción con cadera extendida en máquina': 2, 'Sentadilla Hatfield': 2, 'Sentadilla somersault en Smith': 2, 'Glute-ham raise': 3, 'Peso muerto piernas rígidas en polea': 2, 'Remo seal con barra': 2, 'Copenhagen plank': 2, 'Sentadilla goblet profunda': 2, 'Dragon flag': 3, 'Curl femoral con deslizadores': 2, 'Remo Kroc': 2};
 const DIFF_TXT = {1: ['Fácil', 'Guiada: se aprende en una sesión y puedes llegar cerca del fallo con seguridad.'],
   2: ['Media', 'Cuida 1 o 2 puntos de técnica; empieza ligero las primeras semanas.'],
   3: ['Alta', 'Mucha coordinación o columna cargada: aprende con poco peso, grábate y deja 1–3 reps en reserva.']};

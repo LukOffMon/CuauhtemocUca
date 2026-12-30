@@ -3,7 +3,7 @@
    Lo usan AstraTree y Astra Hik's. Sin dependencias. */
 'use strict';
 (function(root){
-const PATTERNS = ['curl', 'curlIncline', 'curlPreacher', 'curlCable', 'curlSpider', 'supination', 'triOver', 'triPush', 'triLying', 'triKick', 'press', 'pressIncline', 'pressMachine', 'pressOver', 'pushup', 'dips', 'fly', 'flyCable', 'flyLow', 'reverseFly', 'lateral', 'lateralCable', 'yRaise', 'frontRaise', 'pulldown', 'pullup', 'keenanFront', 'keenanSag', 'pullover', 'pulloverCable', 'row', 'rowChest', 'rowBent', 'shrug', 'kelso', 'facePull', 'extRot', 'intRot', 'scaption', 'punch', 'squat', 'squatMachine', 'legPress', 'lunge', 'stepUp', 'legExt', 'legCurlSeat', 'legCurlLie', 'nordic', 'revNordic', 'rdl', 'goodMorning', 'hyperext', 'pullThrough', 'hipThrust', 'glKick', 'abduction', 'adduction', 'cossack', 'calf', 'calfSeated', 'crunch', 'crunchMachine', 'legRaise', 'revCrunch', 'abWheel', 'twist', 'sideBend', 'plank', 'neckFlex', 'neckExt', 'neckSide', 'wristCurl', 'wristExt', 'hammer', 'tibial', 'scapDep', 'extRotAbd', 'intRotAbd', 'farmer'];
+const PATTERNS = ['hipRot', 'spineExt', 'curl', 'curlIncline', 'curlPreacher', 'curlCable', 'curlSpider', 'supination', 'triOver', 'triPush', 'triLying', 'triKick', 'press', 'pressIncline', 'pressMachine', 'pressOver', 'pushup', 'dips', 'fly', 'flyCable', 'flyLow', 'reverseFly', 'lateral', 'lateralCable', 'yRaise', 'frontRaise', 'pulldown', 'pullup', 'keenanFront', 'keenanSag', 'pullover', 'pulloverCable', 'row', 'rowChest', 'rowBent', 'shrug', 'kelso', 'facePull', 'extRot', 'intRot', 'scaption', 'punch', 'squat', 'squatMachine', 'legPress', 'lunge', 'stepUp', 'legExt', 'legCurlSeat', 'legCurlLie', 'nordic', 'revNordic', 'rdl', 'goodMorning', 'hyperext', 'pullThrough', 'hipThrust', 'glKick', 'abduction', 'adduction', 'cossack', 'calf', 'calfSeated', 'crunch', 'crunchMachine', 'legRaise', 'revCrunch', 'abWheel', 'twist', 'sideBend', 'plank', 'neckFlex', 'neckExt', 'neckSide', 'wristCurl', 'wristExt', 'hammer', 'tibial', 'scapDep', 'extRotAbd', 'intRotAbd', 'farmer'];
 /* asigna un patrón por nombre (y por músculo si no hay coincidencia) */
 const RULES = [
   [/curl acostado en polea|curl en polea alta/i, 'curlCable'], [/^extensi[oó]n pjr/i, 'triOver'], [/step-down/i, 'stepUp'], [/glute-ham/i, 'nordic'], [/press de serrato/i, 'punch'], [/declinado/i, 'crunchMachine'], [/^press sentado en polea/i, 'pressMachine'], [/^sentadilla (somersault|hatfield)/i, 'squatMachine'],
@@ -35,10 +35,28 @@ const RULES = [
   [/ab wheel/i, 'abWheel'], [/rotaci[oó]n con cable|giro|pallof/i, 'twist'], [/flexi[oó]n lateral con/i, 'sideBend'], [/plank|plancha/i, 'plank'],
   [/flexi[oó]n de cuello/i, 'neckFlex'], [/extensi[oó]n de cuello/i, 'neckExt'], [/cuello/i, 'neckSide'], [/farmer/i, 'farmer'],
 ];
-const BY_MUSCLE = {pecho: 'press', dorsales: 'pulldown', 'espalda-media': 'row', deltoides: 'lateral', biceps: 'curl', triceps: 'triPush', antebrazo: 'wristCurl', cuadriceps: 'squat', isquios: 'legCurlSeat', gluteos: 'hipThrust', aductores: 'adduction', pantorrillas: 'calf', abdomen: 'crunch', manguito: 'extRot', serrato: 'punch', cuello: 'neckSide'};
+const BY_MUSCLE = {pecho: 'press', dorsales: 'pulldown', 'espalda-media': 'row', deltoides: 'lateral', biceps: 'curl', triceps: 'triPush', antebrazo: 'wristCurl', cuadriceps: 'squat', isquios: 'legCurlSeat', gluteos: 'hipThrust', aductores: 'adduction', pantorrillas: 'calf', abdomen: 'crunch', manguito: 'extRot', serrato: 'punch', cuello: 'neckSide', cadera: 'hipRot', erectores: 'spineExt'};
 /* asignación explícita (revisada a mano); gana sobre RULES */
 const MAP = {
   /* sin foto desde la revisión (la foto mostraba otra variante): */ 'Kelso shrug': 'kelso', 'Sentadilla búlgara': 'lunge', 'Jalón unilateral con cuff': 'pulldown', 'Remo unilateral en polea (codo a la cadera)': 'row', 'Pec deck a una mano': 'fly', 'Reverse pec deck a una mano': 'reverseFly', 'Curl predicador en polea a una mano': 'curlPreacher', 'Curl femoral sentado a una pierna': 'legCurlSeat', 'Elevación de talones a una pierna con mancuerna': 'calf',
+  'Curl jetpack en polea (brazos fijos atrás)': 'curlCable',
+  'Extensión de tríceps Boi en máquina': 'triPush',
+  'Extensión de cadera Honored One en máquina': 'hyperext',
+  'Curl femoral sentado con cadera rotada': 'legCurlSeat',
+  'Sentadilla sussy en máquina de extensión': 'legExt',
+  'Flexión de cadera para recto femoral en máquina': 'legExt',
+  'Aducción con cadera extendida en máquina': 'adduction',
+  'Extensión de cadera profunda en máquina asistida (aductor mayor)': 'adduction',
+  'Elevación de talones en máquina asistida': 'calf',
+  'TKE inverso para gemelo en máquina': 'calf',
+  'Flexión de dedos del pie con correa': 'calf',
+  'Crunch cat vomit en máquina de extensión': 'crunchMachine',
+  'Kelso en máquina de predicador': 'kelso',
+  'Depresión escapular en máquina': 'scapDep',
+  'Protracción acostado en máquina (serrato)': 'punch',
+  'Rotación interna de cadera sentado en máquina': 'hipRot',
+  'Rotación interna de cadera de pie en máquina': 'hipRot',
+  'Extensión de columna en máquina': 'spineExt',
   'Bayesian curl (polea detrás)': 'curlCable', 'Curl reclinado con mancuerna': 'curlIncline', 'Curl inclinado en polea': 'curlIncline',
   'Katana extension': 'triOver', 'Extensión de tríceps cruzada en polea': 'triPush', 'Extensión de tríceps en polea con cuff': 'triPush', 'Kickback en polea': 'triKick',
   'Press Larsen / banca con pausa': 'press', 'Press inclinado bajo (15°) con mancuernas': 'pressIncline', 'Press sagital en máquina (pecho alto)': 'pressMachine', 'Press Z': 'pressOver',

@@ -7,6 +7,7 @@ Expedientes de los creadores que la comunidad considera los mayores referentes d
 | TNF | [@t_nutrition_fitness](https://www.tiktok.com/@t_nutrition_fitness) | 1.7 M | Natural de competencia · nutrición | [t_nutrition_fitness.md](t_nutrition_fitness.md) |
 | Jacob Oestreicher | [@jacoboestreichercoaching](https://www.tiktok.com/@jacoboestreichercoaching) | 1.9 M | Volumen alto · carbohidratos | [jacoboestreichercoaching.md](jacoboestreichercoaching.md) |
 | Clark Kent | [@clarkybateman](https://www.tiktok.com/@clarkybateman) | 625 K | Inspiración · técnica | [clarkybateman.md](clarkybateman.md) |
+| Fran Pérez | [@franperezjurado](https://www.tiktok.com/@franperezjurado) | 134 K | Universal · evidencia en español | [franperezjurado.md](franperezjurado.md) |
 | Elijah Mundy | [@coach_mundy_](https://www.tiktok.com/@coach_mundy_) | 197 K | Simplificar · pocas series duras | [coach_mundy_.md](coach_mundy_.md) |
 | Devlifts | [@devliftsss](https://www.tiktok.com/@devliftsss) | 118 K | Torso/pierna pesado · OCB pro natural | [devliftsss.md](devliftsss.md) |
 | Tren Baby | [@tren.baby2](https://www.tiktok.com/@tren.baby2) | 110 K | Humor y cultura | [tren.baby2.md](tren.baby2.md) |
@@ -16,7 +17,7 @@ Expedientes de los creadores que la comunidad considera los mayores referentes d
 | BigPro | [@bigprotalks](https://www.tiktok.com/@bigprotalks) | 42 K | Anterior / posterior | [bigprotalks.md](bigprotalks.md) |
 | Toosa | [@toosa_got_it](https://www.tiktok.com/@toosa_got_it) | 32 K | Maximalismo con estudios · curls | [toosa_got_it.md](toosa_got_it.md) |
 | jacksongoesnd | [@jacksongoesnd](https://www.tiktok.com/@jacksongoesnd) | 20 K | Rankings · rehabilitación de hombro | [jacksongoesnd.md](jacksongoesnd.md) |
-| lemrant_da_lifta | [@lemrant_da_lifta](https://www.tiktok.com/@lemrant_da_lifta) | 9 K | Sátira creativa | [lemrant_da_lifta.md](lemrant_da_lifta.md) |
+| lemrant_da_lifta | [@lemrant_da_lifta](https://www.tiktok.com/@lemrant_da_lifta) | 9.9 K | Nicho · cada acción articular | [lemrant_da_lifta.md](lemrant_da_lifta.md) |
 | Coach Aaron | [@form_function_fit](https://www.tiktok.com/@form_function_fit) | 4.5 K | Línea de acción · anatomía | [form_function_fit.md](form_function_fit.md) |
 
 ## Síntesis: en qué coinciden y en qué no
@@ -45,8 +46,9 @@ Expedientes de los creadores que la comunidad considera los mayores referentes d
   - Maximalista (Toosa);
   - Torso/Pierna pesado (Devlifts);
   - Natural de competencia (TNF).
+- El generador tiene tres **miradas** para elegir ejercicios: Universal (Fran Pérez), Técnica (BigPro) y Nicho (lemrant).
 
   Ninguna es el programa oficial de esa persona.
 - Más ideas para la guía de dolor (hombro de jacksongoesnd, lesiones de Coach Aaron, tendinitis de Clark Kent) y para nutrición (TNF, Jacob).
 
-> Los perfiles públicos cambian. Las cifras son del 1 de diciembre de 2026. Estos archivos no contienen datos privados ni de contacto.
+> Los perfiles públicos cambian. Las cifras son del 1 de diciembre de 2026; las de lemrant y Fran Pérez, del 29 de diciembre. Fran Pérez no sale en los rankings: lo agregó AstraTree. Estos archivos no contienen datos privados ni de contacto.
