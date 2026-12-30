@@ -175,13 +175,18 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 24. coach de preguntas, nivel técnico, modo técnico y archivo para IA
   const r24 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, ask = async q => { location.hash = '#inicio'; await w(150); location.hash = '#coach'; await w(250); document.querySelector('#ask-q').value = q; document.querySelector('#ask-f').requestSubmit(); await w(150); return document.querySelector('#view').textContent; };
     const a = await ask('me estanqué en press de banca'); out.link = document.querySelector('#view article a[href^="#tecnico/"]')?.getAttribute('href'); out.estanc = /sin mejorar/.test(a) && !!document.querySelector('#view .srcs a[href*="pubmed"]');
-    out.calc = /106\.7 kg/.test(await ask('80 kg x 8 rir 2')); out.urg = /no se resuelve con entrenamiento/.test(await ask('me dio dolor de pecho')); out.no = /No está en la base/.test(await ask('capital de Francia'));
+    out.calc = /106\.7 kg/.test(await ask('80 kg x 8 con 2 en reserva'));
+    const urgent = await ask('Tengo dolor de pecho después de 80 kg x 8');
+    out.urg = /atención médica urgente/.test(urgent) && !/1RM|Copiar para mi IA/.test(urgent);
+    const renal = await ask('Peso 70 kg, tengo insuficiencia renal, cuánta proteína debo comer');
+    out.renal = /profesional de salud/.test(renal) && !/112|Copiar para mi IA/.test(renal);
+    out.no = /No está en la base/.test(await ask('capital de Francia'));
     out.xss = (await ask('<img src=x onerror=window.__x=1>'), !window.__x && !document.querySelector('#view img[src="x"]'));
     location.hash = out.link; await w(400); out.card = !!document.querySelector(out.link.replace('#tecnico/', '#'));
     document.querySelector('[data-tg="dolor"]').click(); out.filt = document.querySelectorAll('#view h2').length;
     location.hash = '#tronco'; await w(300); document.querySelector('[data-act="tech"]').click(); out.open = [...document.querySelectorAll('#view details.tech')].every(d => d.open); out.deep = document.querySelectorAll('#view a[href^="#tecnico/"]').length; document.querySelector('[data-act="tech"]').click();
     const k = SBLAsk.knowledge(); out.k = k.ejercicios.length === SBLEngine.LIB.length && k.ejercicios.every(e => e.guia) && Object.keys(k.consejos_del_coach).length > 5; return out; });
-  check('coach, nivel técnico y archivo para IA', r24.estanc && r24.calc && r24.urg && r24.no && r24.xss && r24.card && r24.filt === 1 && r24.open && r24.deep > 30 && r24.k, JSON.stringify(r24));
+  check('coach, nivel técnico y archivo para IA', r24.estanc && r24.calc && r24.urg && r24.renal && r24.no && r24.xss && r24.card && r24.filt === 1 && r24.open && r24.deep > 30 && r24.k, JSON.stringify(r24));
 
   // 25. empieza aquí: seis respuestas dan un plan, se guarda, se marca el avance y se puede cambiar
   const r25 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, prof = localStorage.getItem('sbl-profile'), q = s => document.querySelector(s); localStorage.removeItem('sbl-start');
@@ -190,6 +195,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     q('[data-start="equip"][data-v="casa"]').click(); q('[data-start="pain"][data-v="r"]').click(); out.focus = document.activeElement.dataset.v === 'r'; q('[data-act="start-go"]').click(); await w(200);
     const P = JSON.parse(localStorage.getItem('sbl-profile')); out.prof = P.level === 0 && P.days === 4 && P.equip === 'casa' && P.pain === 'r'; out.ex = document.querySelectorAll('#view .ex5-list li').length >= 3 && document.querySelectorAll('#view .ex5-list a[href*="tiktok.com"]').length >= 3;
     q('[data-act="start-chk"]').click(); out.chk = /1 \/ 12/.test(q('#view .kpis').textContent); location.hash = '#programa'; await w(300); out.plan = q('#p-days').value === '4' && q('#p-level').value === '0';
+    location.hash = '#etapas'; await w(250); const original = localStorage.getItem('sbl-profile'); q('[data-et="15"]').click(); await w(200); out.still = localStorage.getItem('sbl-profile') === original; location.hash = '#empieza'; await w(250); out.same = /Desde cero/.test(q('#view h1').textContent); location.hash = '#etapas'; await w(200); q('[data-et-apply]').click(); await w(200); location.hash = '#empieza'; await w(200); out.changed = /Avanzado/.test(q('#view h1').textContent); location.hash = '#etapas'; await w(200); q('[data-et-undo]').click(); await w(200); out.back = JSON.parse(localStorage.getItem('sbl-profile')).level === 0; localStorage.removeItem('sbl-etapa'); localStorage.removeItem('sbl-plan-prev');
     location.hash = '#inicio'; await w(200); out.home = /Seguir mi plan/.test(q('.hero').textContent) && document.querySelectorAll('h2.grp').length === 5; out.name = !/\bSBL\b/.test(document.body.innerText);
     localStorage.removeItem('sbl-start'); if(prof) localStorage.setItem('sbl-profile', prof); else localStorage.removeItem('sbl-profile'); return out; });
   check('empieza aquí: plan desde cero, límites, avance e inicio agrupado', Object.values(r25).every(Boolean), JSON.stringify(r25));
@@ -218,7 +224,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 27. inicio y navegación: músculo, «Más» lleva a todas las secciones; rutina con semana, nota y semanas
   const r27 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, q = s => document.querySelector(s); location.hash = '#inicio'; await w(300); q('[data-hm="gluteos"]').click(); out.mus = document.querySelectorAll('#hm-out .best a').length === 4;
     q('#nav [data-act="more"]').click(); out.more = q('dialog[open]').querySelectorAll('a').length === SECTIONS.length - 1; q('dialog[open] a[href="#mitos"]').click(); await w(300); out.go = !q('dialog[open]') && location.hash === '#mitos' && q('#nav [aria-current]').getAttribute('href') === '#mitos';
-    location.hash = '#programa'; await w(500); out.week = document.querySelectorAll('.wk > *').length === 7 && document.querySelectorAll('.wk .on').length === document.querySelectorAll('.day5').length; out.note = document.querySelectorAll('.ck5 li').length === 6; out.weeks = document.querySelectorAll('.wks tbody tr').length > 20; return out; });
+    location.hash = '#programa'; await w(500); out.week = document.querySelectorAll('.wk > *').length === 7 && document.querySelectorAll('.wk .on').length === document.querySelectorAll('.day5').length; out.note = document.querySelectorAll('.ck5 li').length === 6; out.weeks = document.querySelectorAll('.wks tbody tr').length > 20; const week = document.querySelector('.wks tbody'), before = week.innerHTML; document.querySelectorAll('.wks thead th').forEach(th => th.click()); out.weeks = out.weeks && before === week.innerHTML && !document.querySelector('.wks th button,.wks [aria-sort]'); return out; });
   check('inicio por músculo, menú completo y rutina con semana y nota', Object.values(r27).every(Boolean), JSON.stringify(r27));
 
   // 28. diseñador: crear desde la automática, editar, sugerencias, deshacer, enlace para compartir y versión corta
@@ -243,10 +249,11 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
 
   // 30. etapa, rutina enfocada, guías de nicho y máquinas
   const r30 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), out = {}, get = k => JSON.parse(localStorage.getItem('sbl-' + k) || 'null'), prof = localStorage.getItem('sbl-profile');
-    ['etapa', 'foco', 'gym', 'unavail', 'own'].forEach(k => localStorage.removeItem('sbl-' + k));
+    ['etapa', 'plan-prev', 'foco', 'gym', 'unavail', 'own'].forEach(k => localStorage.removeItem('sbl-' + k));
     location.hash = '#etapas'; await w(300); out.quince = document.querySelectorAll('[id^="etapa-"]').length === 15;
-    q('[data-etq="t0"]').click(); q('[data-q]').click(); await w(100); out.novato = get('etapa').id === 1 && get('profile').lens === 'universal'; location.hash = '#inicio'; await w(300); out.base = !q('.nx') && /Aprender/.test(q('.todo').textContent);
-    location.hash = '#etapas'; await w(300); for(const x of ['t7', 'r2', 'g2', 'm2', 'n2']) q(`[data-etq="${x}"]`).click(); q('[data-q]').click(); await w(100); out.avanzado = get('etapa').id >= 12 && get('profile').lens === 'nicho';
+    q('[data-etq="t0"]').click(); q('[data-q]').click(); await w(100); q('[data-et-apply]')?.click(); await w(120); const antes = localStorage.getItem('sbl-profile'); out.novato = get('etapa').id === 1 && P.level === 0 && P.lens === 'universal'; location.hash = '#inicio'; await w(300); out.base = !q('.nx') && /Aprender/.test(q('.todo').textContent);
+    location.hash = '#etapas'; await w(300); for(const x of ['t7', 'r2', 'g2', 'm2', 'n2']) q(`[data-etq="${x}"]`).click(); q('[data-q]').click(); await w(100); out.avanzado = get('etapa').id >= 12 && localStorage.getItem('sbl-profile') === antes;
+    q('[data-et-apply]')?.click(); await w(120); out.aceptado = get('profile').lens === 'nicho'; q('[data-et-undo]')?.click(); await w(120); out.deshacer = get('profile').level === 0; q('[data-et-apply]')?.click(); await w(100);
     location.hash = '#inicio'; await w(300); out.nichoPrimero = /Guías de nicho/.test(q('.todo a').textContent) && document.querySelectorAll('.nx a').length === 6;
     location.hash = '#enfoque/cuello'; await w(300); out.cuello = /cuello/i.test(q('#foco-out h2').textContent) && document.querySelectorAll('.foco-d li').length >= 3;
     q('[data-foco-form] input').value = 'tibial y cuello 2 dias 15 min'; q('[data-foco-form]').requestSubmit(); await w(150); out.texto = get('foco').ms.join() === 'cuello,pantorrillas' && get('foco').days === 2 && get('foco').min === 15 && document.querySelectorAll('.foco-d > div').length === 2;
@@ -262,6 +269,19 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     q('[data-mqform] input').value = '<b>Marca X</b>'; q('[data-mqform]').requestSubmit(); await w(200); out.mia = get('gym').mine[0] === '<b>Marca X</b>' && !q('#falta li b b');
     ['etapa', 'foco', 'gym', 'unavail', 'own'].forEach(k => localStorage.removeItem('sbl-' + k)); if(prof) localStorage.setItem('sbl-profile', prof); return out; });
   check('etapas, rutina enfocada, nicho y máquinas', Object.values(r30).every(Boolean), JSON.stringify(r30));
+
+  // AT-08. Una tabla simple admite ratón y teclado, con orden numérico.
+  await p.goto(U + '#evaluador');
+  await p.fill('#ev-t', 'Press de banca 10\nCurl femoral sentado 2');
+  await p.click('[data-act="ev-run"]');
+  const col = p.locator('#ev-out .sortable th').nth(1), btn = col.locator('button');
+  const ordered = dir => p.$eval('#ev-out .sortable tbody td:nth-child(2)', (cells, dir) => {
+    const v = cells.map(c => Number(c.textContent)); return v.includes(10) && v.includes(2) && v.every((n,i) => !i || dir * (n - v[i-1]) >= 0);
+  }, dir);
+  await btn.click();
+  check('orden ascendente con ratón', await col.getAttribute('aria-sort') === 'ascending' && await ordered(1));
+  await btn.press('Enter');
+  check('orden descendente con teclado', await col.getAttribute('aria-sort') === 'descending' && await ordered(-1));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

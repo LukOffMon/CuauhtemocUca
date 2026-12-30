@@ -12,16 +12,26 @@ function etapas(){
   const card = e => `<article class="card et ${cur && cur.id === e.id ? 'et-on' : ''}" id="etapa-${e.id}"><div class="row"><span class="et-n num">${e.id}</span><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><p class="muted">${esc(e.when)}</p></div></div>
     <ul class="apply">${e.aims.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p><b>Todavía no:</b> ${esc(e.avoid.charAt(0).toLowerCase() + e.avoid.slice(1))}</p><p><b>Pasas a la siguiente cuando:</b> ${esc(e.next.charAt(0).toLowerCase() + e.next.slice(1))}</p>
     <div class="row no-print">${e.links.map(l => `<a class="btn" href="#${l}">${esc(linkName(l))}</a>`).join('')}${cur && cur.id === e.id ? '' : `<button class="btn" data-et="${e.id}">Esta es la mía</button>`}</div></article>`;
-  return `<h1>Tu etapa</h1><p class="muted">Quince etapas, del primer día al atleta que pone a prueba ideas. La tuya decide qué ves primero y con qué ejercicios empieza tu rutina. Puedes cambiarla cuando quieras.</p>
+  return `<h1>Tu etapa</h1><p class="muted">Quince etapas, del primer día al atleta que pone a prueba ideas. Elegir una etapa cambia el orden de lectura. Para cambiar tu rutina, revisa y acepta la propuesta por separado.</p>
   <section class="card" id="et-q">${X.QUESTIONS.map(([k, q, o]) => `<fieldset class="pick"><legend>${esc(q)}</legend>${chips('data-etq', o.map((l, i) => [k + i, l]), v => v === k + a[k])}</fieldset>`).join('')}
-    <div class="et-res"><div><span class="muted">Te toca la etapa ${prev.id} de 15</span><b>${esc(prev.name)}</b></div><button class="btn primary" data-et="${prev.id}" data-q>Usar esta etapa</button></div></section>
-  ${cur ? `<h2>Tu etapa ahora</h2>${card(cur)}` : ''}<h2>Las quince</h2><div class="crgrid">${X.STAGES.filter(e => !cur || e.id !== cur.id).map(card).join('')}</div>
+    <div class="et-res"><div><span class="muted">Te toca la etapa ${prev.id} de 15</span><b>${esc(prev.name)}</b></div><button class="btn primary" data-et="${prev.id}" data-q>Usar para leer</button></div></section>
+  ${cur ? `<h2>Tu etapa de lectura</h2>${card(cur)}${stagePlan(cur)}` : ''}<h2>Las quince</h2><div class="crgrid">${X.STAGES.filter(e => !cur || e.id !== cur.id).map(card).join('')}</div>
   <p class="muted">Los límites entre etapas son criterio de entrenador. Ningún estudio los define.</p>`;
 }
 let QA = null;
 const linkName = l => { const [k, a] = l.split('/'); return a === 'cuello' ? 'Rutina de cuello' : a === 'no-verificadas' ? 'Guías no verificadas' : a === 'volumen' ? 'Volumen' : (SECTIONS.find(s => s[0] === k) || [, k])[1]; };
+function stagePlan(e){
+  const ST = window.SBLStart, before = E.generate(P), next = E.generate(ST.proposal(P, e)), prev = store.get('plan-prev', null);
+  const summary = g => `${esc(ST.active(g.profile).short)}, mirada ${esc(E.LENSES[g.lens].name)}, ${g.summary.sets} series semanales y unos ${g.summary.minutes} min por sesión`;
+  return `<section class="card"><h2>Plan activo · versión ${P.planVersion}</h2><p>${summary(before)}.</p>
+    ${+P.level === e.level && P.lens === e.lens ? '' : `<p>Si aplicas la propuesta de esta etapa, quedaría así. ${summary(next)}. Pueden cambiar ejercicios y esfuerzo. Conservamos tus sustituciones y solo aplicamos las compatibles con la nueva posición y tus restricciones.</p>
+    <button class="btn primary" data-et-apply="${e.id}">Aplicar al entrenamiento</button>`}
+    ${prev && prev.version === P.planVersion ? '<button class="btn" data-et-undo>Deshacer cambio de plan</button>' : ''}</section>`;
+}
 function setStage(id, answers){ const e = X.of(+id); if(!e) return;
-  store.set('etapa', {id: e.id, a: answers || (store.get('etapa', null) || {}).a || null}); if(P.level !== e.level || P.lens !== e.lens) P.swaps = {}; P.level = e.level; P.lens = e.lens; store.set('profile', P); QA = null; }
+  if(store.set('etapa', {id: e.id, a: answers || (store.get('etapa', null) || {}).a || null})) QA = null;
+}
+
 
 /* ---- rutina enfocada ---- */
 const GROUP = [['Torso', ['pecho', 'dorsales', 'espalda-media', 'deltoides', 'biceps', 'triceps', 'antebrazo']], ['Pierna y abdomen', ['cuadriceps', 'isquios', 'gluteos', 'aductores', 'pantorrillas', 'abdomen']], ['Lo que casi nadie entrena', ['cuello', 'manguito', 'serrato', 'cadera', 'erectores']]];
@@ -49,7 +59,7 @@ function mix(){ const f = fState(), r = E.focus(P, f.ms, {days: f.days, minutes:
   const base = JSON.parse(JSON.stringify(cur ? cur.days : E.toDays(E.generate(P)))), B = base.length || 1, R = r.days.length; if(!base.length) base.push({name: 'Día 1', ex: []});
   r.days.forEach((f5, j) => { const d = base[R <= B ? Math.floor(j * B / R) : j % B]; f5.ex.forEach(e => { const z = d.ex.find(y => y.n === e.n); if(z) z.sets = (+z.sets || 0) + e.sets; else d.ex.push(e); }); });
   if(base.some(d => d.ex.length > 16 || d.ex.some(e => e.sets > 10))){ toast('No cabe: un día pasaría de 16 ejercicios o de 10 series en uno. Baja los días o los minutos'); return; }
-  window.SBLDesigner.begin(`${cur ? cur.name : 'Mi rutina'} + ${f.ms.map(m => MU[m].toLowerCase()).join(' y ')}`.slice(0, 60), base); toast('Se creó una copia. Tu rutina anterior sigue guardada'); }
+  if(window.SBLDesigner.begin(`${cur ? cur.name : 'Mi rutina'} + ${f.ms.map(m => MU[m].toLowerCase()).join(' y ')}`.slice(0, 60), base)) toast('Se creó una copia. Tu rutina anterior sigue guardada'); }
 
 /* ---- guías de nicho ---- */
 let NT = '';
@@ -71,7 +81,7 @@ function nicho(){
 let Q = '', QT = '', PIC = null, DBV = null, PICU = '';
 const gym = () => Object.assign({yes: [], no: [], mine: []}, store.get('gym', null) || {});
 /* g.auto = lo que quitaron las máquinas; lo que la persona excluyó a mano nunca se toca */
-function setGym(g){ const old = g.auto || [], keep = unavail().filter(n => !old.includes(n)); g.auto = M.gone(g.no).filter(n => !keep.includes(n)); store.set('gym', g); setUnavail([...keep, ...g.auto]); const c = $1('#mq-n'); if(c) c.textContent = count(g); }
+function setGym(g){ const old = g.auto || [], keep = unavailState().list.filter(n => !old.includes(n)); g.auto = M.gone(g.no).filter(n => !keep.includes(n)); if(!store.set('gym', g)) return; setUnavail([...keep, ...g.auto]); const c = $1('#mq-n'); if(c) c.textContent = count(g); }
 const count = g => `${g.yes.length} marcadas que sí, ${g.no.length} que no.`;
 const have = t => { const g = gym(), y = g.yes.includes(t), n = g.no.includes(t); return `<span class="row no-print mq-h"><button class="chip" data-mq="yes" data-t="${t}" aria-pressed="${y}">La tengo</button><button class="chip" data-mq="no" data-t="${t}" aria-pressed="${n}">No la tengo</button></span>`; };
 const typeCard = t => { const v = M.TYPES[t]; return `<article class="mq"><h3>${esc(v.name)}</h3><p>${esc(v.look)}</p><p class="muted">${v.m.length ? v.m.map(m => esc(MU[m])).join(', ') : 'Cardio'}</p>${v.ex.length ? `<p>${v.ex.slice(0, 3).map(ex).join(', ')}</p>` : ''}${have(t)}</article>`; };
@@ -89,7 +99,7 @@ function maquinas(){
     ${PICU ? `<img class="mq-img" src="${PICU}" alt="Tu foto">` : ''}<div id="mq-pic" aria-live="polite">${picHTML()}</div></section>
   <section class="card"><h2>Buscar en ${n.toLocaleString('es-MX')} fichas</h2><div class="row no-print"><input class="inp" type="search" data-mqq value="${esc(Q)}" placeholder="Marca o movimiento: hammer remo, neck" aria-label="Buscar máquina" style="flex:1;min-width:200px"><select class="inp" data-mqt aria-label="Tipo de máquina"><option value="">Todos los tipos</option>${Object.entries(M.TYPES).map(([k, v]) => `<option value="${k}" ${QT === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div><div id="mq-out" aria-live="polite">${results()}</div>
     <p class="muted">Son fichas publicadas por 72 fabricantes y tiendas. Un mismo modelo puede salir más de una vez y no están todas las del mundo.</p></section>
-  <h2 id="tipos">¿Cuáles hay en tu gimnasio?</h2><p class="muted">Al marcar «No la tengo», tu rutina deja de proponer lo que solo se hace ahí. <span id="mq-n" aria-live="polite">${count(g)}</span></p><div class="mq-g">${Object.keys(M.TYPES).map(typeCard).join('')}</div>
+  <h2 id="tipos">¿Cuáles hay en tu gimnasio?</h2><p class="muted">«La tengo» es un registro parcial. Puedes usar otras máquinas salvo que las descartes. Al marcar «No la tengo», tu rutina deja de proponer lo que solo se hace ahí. <span id="mq-n" aria-live="polite">${count(g)}</span></p><div class="mq-g">${Object.keys(M.TYPES).map(typeCard).join('')}</div>
   <section class="card" id="falta"><h2>¿Falta la tuya?</h2><p>Queda guardada solo para ti, como no identificada. No se usa para recomendarte ejercicios.</p><form data-mqform class="row no-print"><input class="inp" name="n" required maxlength="60" placeholder="Marca y nombre de la placa" aria-label="Marca y nombre" style="flex:1;min-width:200px"><button class="btn">Agregar</button></form>
     ${g.mine.length ? `<ul class="mq-l">${g.mine.map((x, i) => `<li><b>${esc(x)}</b><small>Sin identificar <button class="lk no-print" data-mqdel="${i}">Quitar</button></small></li>`).join('')}</ul>` : ''}</section>`;
 }
@@ -98,7 +108,10 @@ const out = () => { const o = $1('#mq-out'); if(o) o.innerHTML = results(); }, p
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if(!t) return; const d = t.dataset;
   if(d.etq){ const s = store.get('etapa', null); QA = Object.assign({}, X.DEFAULTS, {t: X.timeFrom(astraSessions().map(z => z.date || z.at || z.start))}, s && s.a, QA, {[d.etq[0]]: +d.etq.slice(1)}); paint(etapas()); const b = $1(`[data-etq="${d.etq}"]`); if(b) b.focus({preventScroll: true}); }
-  else if(d.et){ const a = 'q' in d ? QA : null; setStage(d.et, a); paint(etapas()); toast('Etapa: ' + X.of(+d.et).name + '. Tu rutina ya la usa'); }
+  else if(d.et){ setStage(d.et, 'q' in d ? QA : null); paint(etapas()); toast('Etapa de lectura actualizada. Tu plan sigue igual.'); }
+  else if(d.etApply){ const e = X.of(+d.etApply); if(!e || e !== stage()) return;
+    if(store.set('plan-prev', {profile: P, version: P.planVersion + 1}) && setProfile(window.SBLStart.proposal(P, e))){ paint(etapas()); toast('Plan actualizado. Puedes deshacer el cambio aquí.'); } }
+  else if('etUndo' in d){ const prev = store.get('plan-prev', null); if(prev && prev.version === P.planVersion && setProfile(prev.profile)) paint(etapas()); }
   else if(d.foco){ const f = fState(), on = f.ms.includes(d.foco); if(!on && f.ms.length > 3){ toast('Máximo cuatro músculos'); return; } setF({ms: on ? f.ms.filter(m => m !== d.foco) : [...f.ms, d.foco], q: ''}); paint(enfoque()); const b = f.open ? $1(`[data-foco="${d.foco}"]`) : $1('.foco-m summary'); if(b) b.focus({preventScroll: true}); if(!f.open) scrollTo(0, 0); }
   else if(d.focod){ setF({days: +d.focod}); paint(enfoque()); } else if(d.focot){ setF({min: +d.focot}); paint(enfoque()); }
   else if(d.focoDo === 'save'){ const f = fState(), r = E.focus(P, f.ms, {days: f.days, minutes: f.min}); window.SBLDesigner.begin(r.name, r.days); }

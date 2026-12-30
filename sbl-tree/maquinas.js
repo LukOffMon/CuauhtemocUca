@@ -86,7 +86,41 @@ function search(db, q, type, limit = 40){
   return {total, rows};
 }
 /* ejercicios que dejan de estar disponibles: solo los que ninguna otra máquina marcada como «no la tengo» deja vivos */
-function gone(no){ const N = new Set(no), by = {}; for(const [t, v] of Object.entries(TYPES)) for(const n of v.ex) (by[n] = by[n] || []).push(t); return Object.keys(by).filter(n => by[n].every(t => N.has(t))); }
+/* Cada grupo de máquinas admite alternativas. Los grupos distintos se necesitan a la vez. */
+const stations = [
+  [/press sagital en máquina/i, ['press-inclinado', 'press-multi']],
+  [/press de serrato/i, ['press-pecho', 'press-multi']],
+  [/pullover de tríceps/i, ['pullover', 'polea-ajustable', 'cruce-poleas']],
+  [/en máquina de extensión|TKE inverso|protracción acostado/i, ['extension-pierna', 'ext-curl-combo']],
+  [/honored one|depresión escapular en máquina/i, ['curl-femoral', 'curl-femoral-acostado']],
+  [/kelso en máquina/i, ['biceps']], [/rotación interna de cadera sentado/i, ['aductor', 'abd-add']],
+  [/rotación interna de cadera de pie/i, ['multi-hip']], [/burro/i, ['pantorrilla']],
+  [/glute-ham|banco romano horizontal|horizontal en banco romano/i, ['isquio-ghd']],
+  [/hiperextensión a 45/i, ['lumbar']], [/hatfield/i, ['rack']]
+];
+function requirements(e){
+  const base = root.SBLEngine.requirements(e), groups = [];
+  let types = Object.keys(TYPES).filter(t => TYPES[t].ex.includes(e.n));
+  if(base.gear === 'c'){
+    if(!/^Jalón (al pecho|agarre cerrado)$/.test(e.n)){
+      types = /cruzados|Y-raise|aperturas con cable/i.test(e.n) ? ['cruce-poleas'] : ['polea-ajustable', 'cruce-poleas'];
+      if(/^Jalón/.test(e.n)) types = types.concat('jalon', 'jalon-remo-combo');
+      if(e.n === 'Remo sentado en polea') types.push('jalon-remo-combo');
+    }
+  } else if(base.gear === 's') types = ['smith'];
+  else if(base.gear === 'q') types = ['torre-dominadas'];
+  else if(!types.length) types = (stations.find(([re]) => re.test(e.n)) || [])[1] || [];
+  if(types.length) groups.push(types);
+  if(base.extra.includes('banco') && !types.includes('banco') && (!types.length && base.gear !== 'g' || ['c','s','b'].includes(base.gear))) groups.push(['banco']);
+  return {...base, groups};
+}
+let inventory;
+function gone(no){
+  if(!no.length) return [];
+  if(!inventory) inventory = root.SBLEngine.LIB.map(e => [e.n, requirements(e).groups]);
+  const absent = new Set(no);
+  return inventory.filter(([, groups]) => groups.some(g => g.every(t => absent.has(t)))).map(([n]) => n);
+}
 /* foto → tipos probables. Por debajo de SEEN no se parece a ninguna máquina conocida y se dice */
 const SEEN = .45, SURE = .6;
 function classify(model, vec){
@@ -112,5 +146,5 @@ async function recognize(blob, say = () => {}){
   const out = await net(await proc(await X.RawImage.fromBlob(blob))), v = Array.from(out.image_embeds.data), n = Math.hypot(...v);
   return classify(model, v.map(x => x / n));
 }
-root.SBLMaquinas = {TYPES, search, gone, classify, typesOf, load, recognize, SEEN, SURE};
+root.SBLMaquinas = {TYPES, requirements, search, gone, classify, typesOf, load, recognize, SEEN, SURE};
 })(typeof window !== 'undefined' ? window : globalThis);

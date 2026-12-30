@@ -251,7 +251,7 @@ const ASTRA = [
   ...G('Ejecución y técnica', [
     '✓ «Ver ejecución» con foto real o figura animada',
     '✓ Figura con tempo controlado y fases',
-    '✓ Puntaje de hipertrofia y lugar en la cadena del ejercicio',
+    '✓ Preferencia del motor y lugar en la cadena del ejercicio',
     '✓ Mejores de la cadena sugeridos en la ficha',
     '✓ Enlace a la ficha en AstraTree',
     'Ver ejecución desde la rutina (sin sesión en curso)',

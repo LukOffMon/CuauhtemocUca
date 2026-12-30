@@ -5,8 +5,29 @@
    Para actualizar: cambia el texto, agrega la fuente en SOURCES y sube UPDATED. */
 'use strict';
 window.SBL = (() => {
-const UPDATED = '2026-12-29';
+const UPDATED = '2026-12-30';
 const pm = q => 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(q);
+
+const PROTEIN = {
+  ganar: {range: [1.6, 2.2], unit: 'peso corporal', population: 'adultos sanos que entrenan fuerza', phase: 'ganar o mantener', source: 'morton2018'},
+  definir: {range: [2, 2.4], unit: 'peso corporal', population: 'deportistas adultos sanos', phase: 'déficit', source: 'hector2018'},
+  competir: {range: [2.3, 3.1], unit: 'masa libre de grasa', population: 'culturistas naturales', phase: 'preparación para competir', source: 'helms2014'}
+};
+function proteinText(key){ const r = PROTEIN[key];
+  return `${r.range.join('–')} g/kg de ${r.unit} al día para ${r.population} (${r.phase})`; }
+/* Se redondea solo el total. Las primeras comidas reciben los gramos que sobran. */
+function protein(kg, key, meals = 4){
+  const rule = PROTEIN[key];
+  if(!rule || rule.unit !== 'peso corporal' || !(kg >= 30 && kg <= 250) || !Number.isInteger(meals) || meals < 2 || meals > 6) return null;
+  const daily = rule.range.map(x => Math.round(kg * x));
+  return {rule, daily, portions: Array.from({length: meals}, (_, i) => daily.map(x => Math.floor(x / meals) + (i < x % meals ? 1 : 0)))};
+}
+function energy({kg, age, cm, act, sex}){
+  if(!(kg >= 30 && kg <= 250 && Number.isInteger(age) && age >= 18 && age <= 100 && cm >= 120 && cm <= 230 && [1.375, 1.55, 1.725].includes(act) && ['h', 'm'].includes(sex))) return null;
+  const round = x => Math.round(x / 10) * 10, tdee = round((10 * kg + 6.25 * cm - 5 * age + (sex === 'h' ? 5 : -161)) * act);
+  const cut = f => tdee - Math.min(500, Math.floor(tdee * f / 10) * 10);
+  return {tdee, gain: [round(tdee * 1.05), round(tdee * 1.15)], deficit: [cut(.15), cut(.10)]};
+}
 
 const LEVELS = {
   A: {name: 'Fuerte', desc: 'Varios metaanálisis o ensayos grandes apuntan a lo mismo. Aplícalo sin dudar.'},
@@ -17,7 +38,7 @@ const LEVELS = {
 
 const SOURCES = {
   pelland2025: {t: 'The Resistance Training Dose Response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gains', a: 'Pelland, Remmert, Robinson, Hinson, Zourdos', y: 2025, j: 'Sports Medicine (preprint SportRxiv 2024)', url: 'https://sportrxiv.org/index.php/server/preprint/view/460'},
-  remmert2025: {t: 'Is there too much of a good thing? Meta-regressions of the effect of per-session volume on hypertrophy and strength', a: 'Remmert, Pelland, Robinson, Hinson, Zourdos', y: 2025, j: 'SportRxiv (preprint)', url: 'https://sportrxiv.org/index.php/server/preprint/view/537'},
+  remmert2025: {t: 'Is There Too Much of a Good Thing? Meta-regressions of the Effect of Per-Session Volume on Hypertrophy and Strength: A Systematic Review', a: 'Remmert, Pelland, Robinson, Hinson, Zourdos', y: 2026, j: 'Sports Medicine, en línea el 8 de diciembre', url: 'https://pubmed.ncbi.nlm.nih.gov/43155272/', preprint: 'https://sportrxiv.org/index.php/server/preprint/view/537'},
   schoenfeld2017vol: {t: 'Dose-response relationship between weekly resistance training volume and increases in muscle mass', a: 'Schoenfeld, Ogborn, Krieger', y: 2017, j: 'Journal of Sports Sciences', url: pm('Schoenfeld Ogborn Krieger 2017 dose-response weekly resistance training volume muscle mass')},
   robinson2024: {t: 'Exploring the dose–response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy: a series of meta-regressions', a: 'Robinson, Pelland, Remmert, Refalo, Jukic, Steele, Zourdos', y: 2024, j: 'Sports Medicine 54(9)', url: 'https://doi.org/10.1007/s40279-024-02069-2'},
   refalo2024: {t: 'Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals', a: 'Refalo, Helms, Robinson, Hamilton, Fyfe', y: 2024, j: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/38393985/'},
@@ -54,7 +75,8 @@ const SOURCES = {
   schoenfeld2018dist: {t: 'How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution', a: 'Schoenfeld, Aragon', y: 2018, j: 'Journal of the International Society of Sports Nutrition', url: pm('Schoenfeld Aragon 2018 how much protein single meal muscle-building distribution')},
   murphy2022: {t: 'Energy deficiency impairs resistance training gains in lean mass but not strength: a meta-analysis and meta-regression', a: 'Murphy, Koehler', y: 2022, j: 'Scandinavian Journal of Medicine & Science in Sports', url: 'https://pubmed.ncbi.nlm.nih.gov/34623696/'},
   iraki2019: {t: 'Nutrition recommendations for bodybuilders in the off-season: a narrative review', a: 'Iraki, Fitschen, Espinar, Helms', y: 2019, j: 'Sports', url: pm('Iraki 2019 nutrition recommendations bodybuilders off-season narrative review')},
-  helms2014: {t: 'Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation', a: 'Helms, Aragon, Fitschen', y: 2014, j: 'Journal of the International Society of Sports Nutrition', url: pm('Helms Aragon Fitschen 2014 evidence-based recommendations natural bodybuilding contest preparation')},
+  helms2014: {t: 'Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation', a: 'Helms, Aragon, Fitschen', y: 2014, j: 'Journal of the International Society of Sports Nutrition', url: 'https://pubmed.ncbi.nlm.nih.gov/24864135/'},
+  hector2018: {t: 'Protein Recommendations for Weight Loss in Elite Athletes: A Focus on Body Composition and Performance', a: 'Hector, Phillips', y: 2018, j: 'International Journal of Sport Nutrition and Exercise Metabolism', url: 'https://pubmed.ncbi.nlm.nih.gov/29182451/'},
   barakat2020: {t: 'Body recomposition: can trained individuals build muscle and lose fat at the same time?', a: 'Barakat, Pearson, Escalante, et al.', y: 2020, j: 'Strength and Conditioning Journal', url: pm('Barakat 2020 body recomposition trained individuals build muscle lose fat')},
   burke2023: {t: 'The effects of creatine supplementation combined with resistance training on regional measures of muscle hypertrophy: a systematic review with meta-analysis', a: 'Burke, Piñero, Coleman, et al.', y: 2023, j: 'Nutrients', url: 'https://pubmed.ncbi.nlm.nih.gov/37432300/'},
   kreider2017: {t: 'International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine', a: 'Kreider, Kalman, Antonio, et al.', y: 2017, j: 'JISSN', url: pm('Kreider 2017 ISSN position stand creatine safety efficacy')},
@@ -114,9 +136,9 @@ const TRUNK = [
       'Si no recuperas (rendimiento que baja varias sesiones, dolores raros, sueño malo), baja volumen antes que intensidad.',
       'Una serie "efectiva" es una serie dura: 0–3 reps en reserva. Las series de calentamiento no cuentan.']},
   {id: 'sesion', title: 'Volumen por sesión', ev: 'B', src: ['remmert2025'],
-    rec: 'Hasta ~11 series fraccionales por músculo en una sesión siguen sumando para hipertrofia; después cada serie extra aporta muy poco. Para fuerza, ~2 series directas por sesión ya capturan casi todo.',
-    nums: [['Hipertrofia (punto de rendimiento decreciente)', '~11 series fraccionales / músculo / sesión'], ['Fuerza', '~2 series directas / sesión']],
-    why: 'Remmert et al. (2025) analizaron el volumen por sesión: ambos modelos muestran rendimientos decrecientes. Es un preprint, faltan datos con volúmenes muy altos.',
+    rec: 'Más series por sesión se asociaron con mayores ganancias, con rendimientos decrecientes. Si baja la calidad, prueba repartirlas. Cuenta todas las series.',
+    nums: [['Hipertrofia (referencia de detectabilidad)', '~11 series fraccionales / músculo / sesión'], ['Fuerza', '~2 series directas / sesión']],
+    why: 'Remmert et al. (2026). Cerca de esos valores el modelo dejó de detectar con suficiente probabilidad una ventaja adicional. Hay pocos datos a volúmenes altos. Contar cada serie indirecta como media es una convención.',
     apply: ['Si quieres 20 series/semana de un músculo, repártelas en 2–3 sesiones en vez de meterlas en una.',
       'Si tu sesión pasa de ~6–8 series duras del mismo músculo, considera mover parte a otro día.']},
   {id: 'frecuencia', title: 'Frecuencia', ev: 'A', src: ['schoenfeld2019freq', 'pelland2025'],
@@ -205,14 +227,14 @@ const TRUNK = [
 
 /* NUTRICIÓN Y RECUPERACIÓN */
 const FUEL = [
-  {id: 'proteina', title: 'Proteína diaria', ev: 'A', src: ['morton2018', 'nunes2022'],
-    rec: '1.6 g por kg de peso al día cubre a casi todos; hasta 2.2 g/kg si quieres asegurar (o en déficit).',
-    nums: [['Objetivo', '1.6–2.2 g/kg/día'], ['En déficit', '2.0–2.4 g/kg de masa magra (Helms 2014)'], ['Mayores de 65', '≥ 1.2–1.6 g/kg']],
+  {id: 'proteina', title: 'Proteína diaria', ev: 'A', src: ['morton2018', 'nunes2022', 'hector2018', 'helms2014'],
+    rec: proteinText('ganar') + '. Es un margen práctico a partir del promedio y la incertidumbre del modelo de Morton.',
+    nums: [['Ganar o mantener', proteinText('ganar')], ['Definición deportiva', proteinText('definir')], ['Helms 2014', proteinText('competir')]],
     why: 'Morton 2018 (49 estudios): por encima de ~1.6 g/kg/día no se vio más ganancia de masa libre de grasa (punto de corte aproximado). Nunes 2022 lo confirma en jóvenes con entrenamiento.',
-    apply: ['Ejemplo: 75 kg × 1.8 = 135 g/día.', 'Fuentes completas: huevo, carne, pescado, lácteos, whey; combinadas: frijol + maíz/arroz, soya.']},
+    apply: ['En déficit usamos la parte alta del intervalo de Hector y Phillips (1.6–2.4 g/kg de peso corporal al día en deportistas). El cálculo para competición requiere conocer la masa libre de grasa.', 'Fuentes completas: huevo, carne, pescado, lácteos, whey; combinadas: frijol + maíz/arroz, soya.']},
   {id: 'distribucion', title: 'Reparto de la proteína', ev: 'B', src: ['trommelen2023', 'schoenfeld2018dist'],
-    rec: '3–5 comidas con ~0.4 g/kg cada una es una buena práctica. El "máximo de 30 g por comida" es un mito: el cuerpo usa más, solo que más lento.',
-    nums: [['Por comida', '~0.4 g/kg (≈ 25–45 g)'], ['Comidas', '3–5 al día'], ['Antes de dormir', '30–40 g de caseína o lácteos ayudan']],
+    rec: 'Divide el total diario entre tus comidas como orientación. Puedes ajustar la distribución según tu horario.',
+    nums: [['Por comida', 'Total diario dividido entre comidas'], ['Comidas', '3–5 al día'], ['Antes de dormir', '30–40 g de caseína o lácteos ayudan']],
     why: 'Trommelen 2023: 100 g de proteína dieron una respuesta anabólica mayor y más larga (> 12 h) que 25 g. Lo que manda es el total del día.',
     apply: ['Si solo puedes hacer 2 comidas grandes, también funciona. El total diario primero.']},
   {id: 'superavit', title: 'Calorías para ganar músculo', ev: 'B', src: ['iraki2019'],
@@ -220,10 +242,10 @@ const FUEL = [
     nums: [['Superávit', '+200 a +400 kcal/día'], ['Ganancia de peso', '0.25–0.5 % del peso/semana']],
     why: 'Recomendaciones de off-season para culturistas naturales (Iraki 2019): superávits grandes agregan sobre todo grasa.',
     apply: ['Pésate 3–7 días por semana y mira el promedio semanal, no el número de un día.']},
-  {id: 'deficit', title: 'Déficit y mantener músculo', ev: 'B', src: ['murphy2022', 'helms2014'],
-    rec: 'En definición, mantén el déficit en ~500 kcal/día o menos, la proteína alta y el entrenamiento pesado. Baja 0.5–1 % de tu peso por semana.',
-    nums: [['Déficit máximo recomendado', '~500 kcal/día'], ['Pérdida', '0.5–1 % del peso/semana']],
-    why: 'Murphy y Koehler 2022: un déficit de ~500 kcal/día ya impidió ganar masa magra; la fuerza se mantuvo.',
+  {id: 'deficit', title: 'Déficit y mantener músculo', ev: 'B', src: ['murphy2022', 'helms2014', 'hector2018'],
+    rec: 'El calculador ilustra una reducción del 10 al 15 % del mantenimiento, con un máximo práctico de 500 kcal al día. Revisa la tendencia semanal y tu rendimiento.',
+    nums: [['Criterio del calculador', 'Hasta 500 kcal/día'], ['Deportistas', proteinText('definir')]],
+    why: 'En la metarregresión de Murphy y Koehler (2022), la ganancia media estimada de masa magra llegó a cero cerca de 500 kcal diarias de déficit. La respuesta individual varía.',
     apply: ['No bajes el volumen de golpe en definición: el entrenamiento es la señal para conservar músculo.']},
   {id: 'recomp', title: 'Recomposición (ganar músculo y perder grasa a la vez)', ev: 'C', src: ['barakat2020'],
     rec: 'Sí es posible, sobre todo en principiantes, en quienes regresan tras una pausa y en personas con más grasa. Proteína alta + calorías cerca de mantenimiento + buen entrenamiento.',
@@ -261,7 +283,7 @@ const STRENGTH = [
   {id: 'f-dosis', title: 'Dosis mínima y volumen para fuerza', ev: 'B', src: ['androulakis2020', 'ralston2017', 'remmert2025'],
     rec: 'Con poco volumen ya se gana fuerza: 1 serie de 6–12 reps a 70–85 % 2–3 veces por semana es una dosis mínima eficaz en entrenados. Más volumen ayuda, con techo bajo por sesión.',
     nums: [['Dosis mínima', '1 serie × 6–12 reps, 2–3×/sem'], ['Por sesión', '~2 series directas capturan la mayoría del efecto']],
-    why: 'Androulakis-Korakakis 2020 y Remmert 2025.', apply: ['Para fuerza: mejor más frecuencia con pocas series de calidad que una sesión con muchas series.']},
+    why: 'Androulakis-Korakakis 2020 y Remmert 2026.', apply: ['Para fuerza: mejor más frecuencia con pocas series de calidad que una sesión con muchas series.']},
   {id: 'f-auto', title: 'Autorregulación (RPE/RIR)', ev: 'B', src: ['helms2016rpe'],
     rec: 'Ajusta la carga del día con RPE/RIR en vez de porcentajes fijos: si hoy rindes más, sube; si dormiste mal, baja.',
     nums: [['RPE 10', '0 RIR (fallo)'], ['RPE 8', '2 RIR'], ['RPE 6', '4 RIR']],
@@ -426,7 +448,7 @@ const EXTRA = {
   /* tronco */
   volumen: {key: '10–20 series duras por músculo a la semana; sube de 2 en 2 si recuperas.', sum: 'Volumen es el número de series duras que hace cada músculo por semana. Es la variable con la relación dosis-respuesta más clara: más series, más crecimiento, pero cada serie extra rinde menos. Cuenta en series fraccionales (los compuestos dan media serie a los músculos que ayudan). Empieza en tu rango según experiencia y súbelo poco a poco mientras sigas progresando y recuperando.',
     table: T(['Nivel', 'Inicio (series/sem)', 'Máximo útil', 'Mantener'], ['Principiante', '8', '12', '3'], ['Novato', '12', '18', '4'], ['Intermedio', '15', '22', '5'], ['Avanzado', '18', '27+', '6'])},
-  sesion: {key: 'No más de ~11 series fraccionales por músculo en una sesión: reparte.', sum: 'Meter todo el volumen en un día tiene rendimientos decrecientes. Si quieres más series, súbele frecuencia.', table: T(['Series/semana del músculo', 'Sesiones mínimas'], ['≤ 10', '1–2'], ['11–20', '2'], ['21–30', '3'], ['30+', '3–4'])},
+  sesion: {key: 'Unas 11 series fraccionales por músculo son una referencia estadística.', sum: 'Meter todo el volumen en un día tiene rendimientos decrecientes. Si quieres más series, súbele frecuencia.', table: T(['Series/semana del músculo', 'Ejemplo de reparto'], ['≤ 10', '1–2'], ['11–20', '2'], ['21–30', '3'], ['30+', '3–4'])},
   frecuencia: {key: 'Entrena cada músculo 2+ veces por semana para repartir volumen.', sum: 'Con el volumen igualado, la frecuencia casi no cambia la hipertrofia. Su valor es práctico: permite más series de calidad sin sesiones eternas. En fuerza, practicar el levantamiento más seguido sí ayuda.', table: T(['Días/semana', 'Split sugerido', 'Frecuencia por músculo'], ['2', 'Full body ×2', '2'], ['3', 'Full body ×3', '3'], ['4', 'Torso/Pierna ×2', '2'], ['5', 'Torso/Pierna + Empuje/Jalón/Pierna', '~2'], ['6', 'Empuje/Jalón/Pierna ×2 o Torso/Pierna ×3', '2–3'])},
   fallo: {key: '0–3 reps en reserva; máquinas y aislamientos al fallo, compuestos a 1–2.', sum: 'RIR son las reps que te quedan. Para crecer, termina cerca del fallo; para fuerza importa menos. Llegar al fallo en compuestos pesados cuesta mucha fatiga por poco beneficio extra.', table: T(['Ejercicio', 'RIR principiante', 'RIR intermedio/avanzado'], ['Sentadilla, peso muerto, press con barra', '2–3', '1–3'], ['Máquinas compuestas (prensa, hack, press)', '1–2', '0–2'], ['Aislamientos (curl, laterales, extensiones)', '1–2', '0–1'], ['Última serie de un aislamiento', '1', '0 (+ parciales)'])},
   carga: {key: '6–15 reps es lo más eficiente; 5–30 también hace crecer si llegas cerca del fallo.', sum: 'La carga casi no importa para crecer si el esfuerzo es alto. Sí importa para la fuerza máxima, que necesita peso pesado. Usa reps más bajas en compuestos y más altas en aislamientos y músculos chicos.', table: T(['Tipo', 'Reps hipertrofia', 'Reps fuerza'], ['Compuesto pesado', '5–10', '1–6'], ['Máquina compuesta', '6–12', '4–8'], ['Aislamiento', '8–15', '6–10'], ['Deltoide lateral, pantorrillas, abdomen', '12–25', '—'])},
@@ -442,10 +464,10 @@ const EXTRA = {
   cardio: {key: 'Haz cardio: 2–3 sesiones de 20–40 min, mejor bici o caminar inclinado.'},
   estiramiento: {key: 'Pausa cargada en el estiramiento al terminar la última serie; estirar aparte es opcional.'},
   /* nutrición */
-  proteina: {key: '1.6–2.2 g/kg de peso al día.', table: T(['Peso', '1.6 g/kg', '2.2 g/kg'], ['60 kg', '96 g', '132 g'], ['70 kg', '112 g', '154 g'], ['80 kg', '128 g', '176 g'], ['90 kg', '144 g', '198 g'], ['100 kg', '160 g', '220 g'])},
-  distribucion: {key: 'El total del día manda; 3–5 comidas con 25–45 g es lo práctico.'},
+  proteina: {key: proteinText('ganar'), table: T(['Peso', '1.6 g/kg', '2.2 g/kg'], ['60 kg', '96 g', '132 g'], ['70 kg', '112 g', '154 g'], ['80 kg', '128 g', '176 g'], ['90 kg', '144 g', '198 g'], ['100 kg', '160 g', '220 g'])},
+  distribucion: {key: 'Reparte el total diario entre tus comidas.'},
   superavit: {key: 'Superávit pequeño: +5–15 % y 0.25–0.5 % de peso por semana.', table: T(['Nivel', 'Ganancia de peso/mes sugerida'], ['Principiante', '1–1.5 % del peso'], ['Intermedio', '0.5–1 %'], ['Avanzado', '0.25–0.5 %'])},
-  deficit: {key: 'Déficit ≤ 500 kcal/día, proteína alta y entrenamiento pesado.'},
+  deficit: {key: 'Un déficit prolongado puede dificultar la ganancia de masa magra.'},
   recomp: {key: 'Proteína alta + calorías de mantenimiento + progresión = recomposición.'},
   creatina: {key: '3–5 g de creatina monohidratada todos los días.', table: T(['Suplemento', 'Evidencia', 'Dosis'], ['Creatina monohidratada', 'A', '3–5 g/día'], ['Cafeína', 'A', '3–6 mg/kg antes'], ['Proteína en polvo', 'A (como comida)', 'Para completar el total'], ['Beta-alanina', 'B (series largas)', '3–6 g/día'], ['BCAA / EAA con proteína suficiente', 'No aportan', '—'], ['"Pre-entrenos" con mezcla', 'Lo que funcione es la cafeína', '—'])},
   cafeina: {key: 'Cafeína 3–6 mg/kg, 30–60 min antes, nunca tarde.'},
@@ -556,7 +578,7 @@ const TABLES = [
   {id: 't-rir', title: 'Escala RIR / RPE', sum: 'Cómo leer el esfuerzo de una serie.', src: ['helms2016rpe', 'halperin2022'], ...T(['RPE', 'RIR', 'Sensación', 'Uso'], ['10', '0', 'No sale otra', 'Última serie de aislamientos'], ['9', '1', 'Quedaba una', 'Máquinas'], ['8', '2', 'Quedaban dos', 'Compuestos'], ['7', '3', 'Firme', 'Principiantes, días malos'], ['≤ 6', '4+', 'Fácil', 'Calentamiento, descarga'])},
   {id: 't-tecnicas', title: 'Técnicas avanzadas', sum: 'Cuándo usar cada técnica de intensidad.', src: ['havers2026', 'krzysztofik2019', 'lsuperset2024'], ...T(['Técnica', 'Cómo', 'Mejor en', 'Nivel'], ['Drop set', 'Al fallo, −20–30 % y sigue', 'Máquinas y mancuernas', 'B'], ['Superserie antagonista', 'Dos músculos opuestos seguidos', 'Brazos, pecho/espalda', 'B'], ['Myo-reps', 'Activación + mini series', 'Aislamientos', 'C'], ['Rest-pause', '10–20 s y más reps', 'Máquinas', 'C'], ['Parciales estirados', 'Después del fallo, mitad estirada', 'Pantorrillas, curl, laterales', 'B'], ['BFR', 'Bandas, 20–30 % 1RM', 'Brazos y piernas', 'B'])},
   {id: 't-fatiga', title: 'Señales de fatiga', sum: 'Qué hacer según lo que notas.', src: ['coleman2024'], ...T(['Señal', 'Acción'], ['Rindes igual o mejor', 'Sigue o suma una serie'], ['Rindes menos 1 sesión', 'Normal; ajusta RIR'], ['Rindes menos 2–3 sesiones', 'Baja volumen 20–30 %'], ['Dolor articular', 'Cambia el ejercicio'], ['Todo te cuesta, duermes mal', 'Semana de descarga'])},
-  {id: 't-dieta', title: 'Nutrición por fase', sum: 'Calorías, proteína y ritmo de cambio.', src: ['iraki2019', 'helms2014', 'murphy2022', 'morton2018'], ...T(['Fase', 'Calorías', 'Proteína', 'Cambio de peso'], ['Volumen', '+5–15 %', '1.6–2.2 g/kg', '+0.25–0.5 %/sem'], ['Mantenimiento / recomposición', '± 0', '1.8–2.2 g/kg', '≈ 0'], ['Definición', '−300 a −500 kcal', '2.0–2.4 g/kg magra', '−0.5–1 %/sem'])},
+  {id: 't-dieta', title: 'Nutrición por fase', sum: 'Calorías, proteína y ritmo de cambio.', src: ['hector2018', 'iraki2019', 'helms2014', 'murphy2022', 'morton2018'], ...T(['Fase', 'Calorías', 'Proteína', 'Cambio de peso'], ['Volumen', '+5–15 %', proteinText('ganar'), '+0.25–0.5 %/sem'], ['Mantenimiento / recomposición', '± 0', proteinText('ganar'), '≈ 0'], ['Definición', 'Ejemplo de 10–15 % con tope de 500 kcal', proteinText('definir'), '−0.5–1 %/sem'])},
   {id: 't-suple', title: 'Suplementos', sum: 'Lo que funciona y lo que no.', src: ['burke2023', 'kreider2017', 'guest2021'], ...T(['Suplemento', 'Nivel', 'Dosis', 'Para qué'], ['Creatina monohidratada', 'A', '3–5 g/día', 'Rendimiento y algo de músculo'], ['Cafeína', 'A', '3–6 mg/kg', 'Rendimiento'], ['Proteína en polvo', 'A', 'según faltante', 'Completar proteína'], ['Beta-alanina', 'B', '3–6 g/día', 'Series largas'], ['BCAA', '—', '—', 'No aporta si comes suficiente proteína'], ['Glutamina', '—', '—', 'Sin efecto en hipertrofia'])},
   {id: 't-ajustes', title: 'Ajustes del volumen según tu vida', sum: 'Cómo el motor de rutinas baja o sube tu volumen inicial.', src: ['lamon2021', 'murphy2022', 'older2024'], ...T(['Factor', 'Ajuste'], ['Duermes < 6 h', '−15 %'], ['Duermes 6–7 h', '−7 %'], ['Estrés alto', '−15 %'], ['Déficit calórico', '−10 %'], ['Superávit', '+5 %'], ['50–64 años', '−10 %'], ['65+ años', '−25 %'], ['Llegas adolorido', '−15 %'], ['Objetivo fuerza', '−20 % (más carga, menos series)'], ['Músculo prioritario', '+35 %'])},
   {id: 't-fraccional', title: 'Cómo contar series fraccionales', sum: 'Cuánto cuenta cada ejercicio para cada músculo.', src: ['pelland2025'], ...T(['Ejercicio (1 serie)', 'Principal', 'Media serie a'], ['Press de banca', 'Pecho 1', 'Tríceps, deltoides'], ['Jalón / dominada', 'Dorsales 1', 'Bíceps, espalda media'], ['Remo', 'Dorsales o espalda media 1', 'Bíceps'], ['Sentadilla / prensa', 'Cuádriceps 1', 'Glúteos, aductores'], ['Peso muerto rumano', 'Isquios 1', 'Glúteos, espalda'], ['Press militar', 'Deltoides 1', 'Tríceps'], ['Curl / extensión', 'Bíceps o tríceps 1', '—'])},
@@ -681,7 +703,7 @@ FUEL.push(
     rec: 'El ayuno intermitente combinado con ejercicio baja grasa y peso sin efectos claros sobre la masa magra. No es superior a una restricción normal; úsalo si te ayuda a cumplir.',
     nums: [['Masa magra', 'sin diferencia clara'], ['Clave', 'proteína total y entrenamiento']],
     why: 'Metaanálisis en red 2024 (78 ensayos) y metaanálisis 2026: sin efecto significativo en masa libre de grasa.',
-    apply: ['Si ayunas, mete 2–3 comidas con 0.4–0.55 g/kg de proteína en tu ventana.'],
+    apply: ['Si ayunas, reparte el total diario de proteína entre las comidas de tu ventana.'],
     table: T(['Situación', 'Ayuno'], ['Te ayuda a comer menos', 'Útil'], ['Te cuesta llegar a tu proteína', 'Cuidado'], ['Fase de volumen', 'Poco práctico'])},
   {id: 'refeeds', title: 'Refeeds y diet breaks', ev: 'C', src: ['peos2021'],
     key: 'En definiciones largas, 1–2 días a mantenimiento por semana o semanas de pausa ayudan a sostener la dieta.',
@@ -786,7 +808,7 @@ TABLES.unshift(
       ['2026', 'Adolescentes', 'Aumento pequeño de masa muscular, seguro', 'B'],
       ['2025', 'Carbohidratos', 'No aumentan la hipertrofia', 'B'],
       ['2025', 'Superseries', 'Mismos resultados, sesiones mucho más cortas', 'B'],
-      ['2025', 'Volumen por sesión (preprint)', 'Rendimientos decrecientes después de ~11 series fraccionales', 'B'],
+      ['2026', 'Volumen por sesión', 'La referencia de 11 series fraccionales depende del método de detección', 'B'],
       ['2025', 'Parciales estirados en entrenados', 'Igual que el rango completo', 'B'],
       ['2025', 'Elevación lateral cable vs mancuerna', 'Igual', 'C'],
       ['2025', 'Hiperplasia', 'Poco probable en humanos', 'B'],
@@ -800,7 +822,7 @@ TABLES.unshift(
       ['2024', 'BFR con carga baja', 'Hipertrofia similar a cargas altas', 'B'])},
   {id: 't-estorba', title: 'Lo que estorba tus ganancias', sum: 'Lo que la evidencia asocia con menos músculo o fuerza.', src: ['murphy2022', 'lamon2021', 'pinero2024', 'lilja2018', 'parr2014', 'kassiano2022var'],
     ...T(['Factor', 'Efecto', 'Qué hacer', 'Nivel'],
-      ['Déficit > 500 kcal/día', 'Frena la ganancia de masa magra', 'Déficit moderado y proteína alta', 'B'],
+      ['Déficit prolongado', 'Puede frenar la ganancia de masa magra', 'Déficit moderado y proteína alta', 'B'],
       ['Dormir poco', 'Menos síntesis de proteína y peor entreno', '7–9 h', 'B'],
       ['Agua fría justo después', 'Algo menos de hipertrofia', 'Sepárala varias horas', 'B'],
       ['Ibuprofeno en dosis altas diarias', 'Menos hipertrofia y fuerza', 'Solo cuando haga falta', 'C'],
@@ -849,7 +871,7 @@ const ERRORS = [
   ['Ignorar el deltoide lateral', 'Los presses casi no lo hacen crecer. Elevaciones laterales directas.', 'C'],
   ['Solo pushdowns para tríceps', 'La cabeza larga crece mucho más con extensiones sobre la cabeza.', 'B'],
   ['Solo curl femoral acostado', 'El sentado da más hipertrofia de isquios.', 'B'],
-  ['Déficit agresivo', 'Más de ~500 kcal/día frena la masa magra.', 'B'],
+  ['Déficit agresivo', 'Puede dificultar la ganancia de masa magra.', 'B'],
   ['Proteína baja', 'Menos de ~1.6 g/kg deja crecimiento en la mesa.', 'A'],
   ['Dormir poco', 'Baja la síntesis de proteína y la calidad del entreno.', 'B'],
   ['Copiar el volumen de un avanzado', 'El volumen depende de tu experiencia y recuperación. Empieza en tu rango.', 'B'],
@@ -897,9 +919,9 @@ const QUIZ = [
   ['¿Qué curl femoral dio más hipertrofia de isquios?', ['Acostado', 'Sentado', 'De pie'], 1, 'isquios'],
   ['¿Cuánto descanso entre series es razonable en compuestos?', ['30 s', '2–3 min', '10 min'], 1, 'descanso'],
   ['Con el volumen igualado, entrenar un músculo 1 o 3 veces por semana…', ['Da hipertrofia parecida', 'Triplica el crecimiento', 'Lo frena'], 0, 'frecuencia'],
-  ['¿Cuánta proteína al día cubre a casi todos?', ['0.8 g/kg', '1.6–2.2 g/kg', '4 g/kg'], 1, 'proteina'],
+  ['¿Qué margen diario por peso corporal usa el sitio para adultos sanos que entrenan fuerza en mantenimiento?', ['0.8 g/kg', '1.6–2.2 g/kg', '4 g/kg'], 1, 'proteina'],
   ['¿El cuerpo solo usa 30 g de proteína por comida?', ['Sí', 'No: usa más, más lento', 'Solo 10 g'], 1, 'distribucion'],
-  ['¿Qué déficit ya impidió ganar masa magra?', ['~100 kcal/día', '~500 kcal/día', 'Ninguno'], 1, 'deficit'],
+  ['¿Con qué déficit se estimó una ganancia media nula de masa magra en Murphy y Koehler?', ['~100 kcal/día', '~500 kcal/día', 'Ninguno'], 1, 'deficit'],
   ['¿Qué suplemento tiene la mejor evidencia?', ['BCAA', 'Creatina monohidratada', 'Glutamina'], 1, 'creatina'],
   ['¿El cardio impide ganar músculo?', ['Sí', 'No', 'Solo de noche'], 1, 'cardio'],
   ['Las máquinas frente al peso libre para hipertrofia…', ['Peores', 'Iguales', 'Inútiles'], 1, 'maquinas'],
@@ -1131,14 +1153,14 @@ Object.assign(SOURCES, {
 });
 const TECH = {
   volumen: {mech: 'Cada serie dura recluta las fibras de umbral alto y activa la señal de síntesis proteica (vía mTORC1) en ese músculo. Más series suman más tiempo bajo tensión alta, pero cada serie extra agrega menos señal y más fatiga, de ahí la curva que se aplana.',
-    data: [['Pelland et al. 2025/2026', 'Metarregresión (Sports Medicine)', '67 estudios', 'Más series semanales → más hipertrofia con rendimientos decrecientes; el conteo fraccional (indirectas = 0.5) fue el que mejor predijo'], ['Schoenfeld et al. 2017', 'Metaanálisis dosis-respuesta', '15 estudios', 'Cada serie semanal extra se asoció con ~0.37 % más de crecimiento; 10+ series > menos de 5'], ['Remmert et al. 2025', 'Metarregresión (preprint)', 'mismo cuerpo de estudios', 'Por sesión: punto de rendimiento decreciente ~11 series fraccionales (hipertrofia) y ~2 directas (fuerza)']],
+    data: [['Pelland et al. 2025/2026', 'Metarregresión (Sports Medicine)', '67 estudios', 'Más series semanales → más hipertrofia con rendimientos decrecientes; el conteo fraccional (indirectas = 0.5) fue el que mejor predijo'], ['Schoenfeld et al. 2017', 'Metaanálisis dosis-respuesta', '15 estudios', 'Cada serie semanal extra se asoció con ~0.37 % más de crecimiento; 10+ series > menos de 5'], ['Remmert et al. 2026', 'Metarregresión (Sports Medicine)', 'Volumen por sesión', 'Referencias del modelo de detectabilidad, unas 11 series fraccionales (hipertrofia) y ~2 directas (fuerza)']],
     limits: 'La mayoría de estudios duran 6–12 semanas y usan no entrenados o recreativos; con volúmenes muy altos (30+ series) hay pocos datos. El volumen "óptimo" depende de tu recuperación.',
-    protocol: ['Calcula tu inicio (ver Frutos o Tablas → Dosis por nivel).', 'Cuenta series fraccionales: compuesto = 1 al principal + 0.5 a cada ayudante.', 'Repártelo en 2–3 sesiones (≤ ~11 fraccionales por músculo por sesión).', 'Cada 2–3 semanas: si progresas y recuperas, +1–2 series en los músculos que quieres mejorar.', 'Si rindes menos 2–3 sesiones seguidas, baja 20–30 % o descarga.'],
+    protocol: ['Calcula tu inicio (ver Frutos o Tablas → Dosis por nivel).', 'Cuenta series fraccionales: compuesto = 1 al principal + 0.5 a cada ayudante.', 'Repártelo en 2–3 sesiones si la fatiga te limita.', 'Cada 2–3 semanas: si progresas y recuperas, +1–2 series en los músculos que quieres mejorar.', 'Si rindes menos 2–3 sesiones seguidas, baja 20–30 % o descarga.'],
     measure: 'Reps con la misma carga en tu ejercicio principal de cada músculo, más una medida (cinta) o foto cada 4 semanas.'},
   frecuencia: {mech: 'La síntesis proteica sube ~24–48 h tras entrenar (menos en entrenados), lo que llevó a pensar que entrenar más seguido sumaría. En la práctica, con el mismo volumen semanal, la frecuencia casi no cambia el resultado: la señal total importa más que cómo se reparte.',
     data: [['Schoenfeld et al. 2019', 'Metaanálisis', '25 estudios', 'Sin diferencia significativa con volumen igualado'], ['Pelland et al. 2025/2026', 'Metarregresión', '67 estudios', 'Sin efecto propio consistente en hipertrofia; sí en fuerza'], ['Metaanálisis 2026 (preprint)', 'Ensayos con volumen igualado', '16 ensayos, 380 personas', '1–3 sesiones/semana: sin efecto grande ni claro']],
     limits: 'Pocos estudios con frecuencias de 4+ por músculo y con volúmenes muy altos, donde repartir podría importar más.',
-    protocol: ['Define el volumen semanal primero.', 'Divídelo para que ninguna sesión pase de ~11 series fraccionales del mismo músculo.', 'Para fuerza en un levantamiento, practícalo 2–3 veces por semana.'],
+    protocol: ['Define el volumen semanal primero.', 'Si se concentran muchas series, prueba repartirlas sin recortar el recuento.', 'Para fuerza en un levantamiento, practícalo 2–3 veces por semana.'],
     measure: 'Calidad de las últimas series de cada sesión: si caen mucho, reparte en más días.'},
   fallo: {mech: 'Al acercarte al fallo, las fibras de umbral bajo se fatigan y el sistema nervioso recluta las de umbral alto (principio del tamaño). Además la velocidad baja, y por la relación fuerza-velocidad cada fibra activa genera más fuerza: por eso las últimas reps son las más estimulantes. El fallo real agrega poco extra y mucha fatiga.',
     data: [['Robinson et al. 2024', 'Metarregresiones (Sports Medicine)', 'RIR estimado como variable continua', 'Hipertrofia mejora al terminar más cerca del fallo; la fuerza es similar en un rango amplio de RIR'], ['Refalo et al. 2023', 'Metaanálisis (Sports Medicine)', '15 estudios', 'Fallo vs no fallo: diferencia trivial (ES 0.19); relación probablemente no lineal'], ['Refalo et al. 2024', 'Ensayo dentro del sujeto, entrenados', '18 personas (12 H, 6 M), 8 semanas, 2×/sem', 'Grosor de cuádriceps: fallo +0.181 cm vs 1–2 RIR +0.182 cm; más pérdida de velocidad con fallo']],
@@ -1193,7 +1215,7 @@ const TECH = {
   proteina: {mech: 'El músculo crece cuando la síntesis supera a la degradación de forma sostenida. Los aminoácidos (sobre todo leucina) activan la síntesis; el entrenamiento la potencia y prolonga.',
     data: [['Morton et al. 2018', 'Metaanálisis y metarregresión', '49 estudios, 1863 personas', 'Por encima de ~1.6 g/kg/día no se vio más masa libre de grasa (punto de corte aproximado)'], ['Nunes et al. 2022', 'Metaanálisis', '74 ensayos', 'Jóvenes con entrenamiento: beneficio con ≥ 1.6 g/kg; mayores de 65: con 1.2–1.59']],
     limits: 'El 1.6 es un promedio con incertidumbre: subir a 2.2 asegura a quien está por encima del promedio.',
-    protocol: ['Peso × 1.6–2.2 g al día.', '3–5 tomas de 0.4–0.55 g/kg.', 'En déficit, ve al rango alto.'],
+    protocol: [proteinText('ganar'), 'Divide el total diario entre el número de comidas.', proteinText('definir')],
     measure: 'Registra 3 días típicos de comida y suma la proteína.'},
   distribucion: {mech: 'Una comida grande se absorbe más lento y mantiene la síntesis más tiempo; no hay un "techo" de 30 g.',
     data: [['Trommelen et al. 2023', 'Ensayo con trazadores (Cell Reports Medicine)', '0, 25 o 100 g tras entrenar; 12 h', '100 g: respuesta mayor y > 12 h; 13 g incorporados al músculo vs 4.5 g con 25 g']],
@@ -1201,9 +1223,9 @@ const TECH = {
     protocol: ['Asegura el total del día; reparte como te acomode (3–5 comidas es práctico).'],
     measure: 'Total diario de proteína.'},
   deficit: {mech: 'Con poca energía disponible se activan vías de ahorro (AMPK) y baja la síntesis; el estímulo de entrenamiento compite con la falta de sustrato.',
-    data: [['Murphy y Koehler 2022', 'Metaanálisis y metarregresión', '—', 'Masa magra menor con déficit (ES −0.57); ~500 kcal/día ya impidió ganarla; fuerza similar']],
+    data: [['Murphy y Koehler 2022', 'Metaanálisis y metarregresión', '—', 'Masa magra menor con déficit (ES −0.57); ganancia media estimada nula cerca de 500 kcal/día de déficit']],
     limits: 'La "masa magra" incluye agua y glucógeno; parte del efecto puede ser eso.',
-    protocol: ['Déficit ≤ 500 kcal/día (0.5–1 % del peso por semana).', 'Proteína 2.0–2.4 g/kg de masa magra.', 'Mantén cargas pesadas y el volumen.'],
+    protocol: ['Ajusta según la tendencia semanal y la recuperación.', proteinText('definir'), 'Helms 2014 propone otro cálculo. ' + proteinText('competir')],
     measure: 'Cargas de tus ejercicios principales: si caen mucho, el déficit es demasiado.'},
   creatina: {mech: 'Aumenta la fosfocreatina muscular: más reps por serie y más volumen de calidad; también retiene agua dentro de la célula.',
     data: [['Burke et al. 2023', 'Metaanálisis', '10 estudios, 44 resultados', 'Efecto pequeño en grosor muscular (≈ 0.10–0.16 cm; ES 0.11)'], ['ISSN 2017', 'Postura', '—', 'Segura en personas sanas a dosis normales']],
@@ -1427,7 +1449,7 @@ const MAXIMALISM = {title: 'Maximalismo: entrenar cada músculo por todas sus fu
     ['Variedad de ejercicios', 'La variación sistemática mejora la hipertrofia regional; la variación aleatoria y excesiva puede estorbar (Kassiano 2022)', '2–4 ejercicios por músculo grande'],
     ['Rotar cada 2 semanas', 'Más hipertrofia regional del cuádriceps que solo sentadilla (Fonseca 2014)', 'Variación planeada, no al azar'],
     ['Variar cada sesión al azar', 'Resultados similares y más motivación en entrenados (Baz-Valle 2019)', 'Útil si te aburres; no es superior'],
-    ['Series por sesión', 'Rendimientos decrecientes después de ~11 fraccionales por músculo (Remmert 2025)', 'Reparte 80 ejercicios en 4–6 días'],
+    ['Series por sesión', 'Rendimientos decrecientes después de ~11 fraccionales por músculo (Remmert 2026)', 'Reparte 80 ejercicios en 4–6 días'],
     ['Músculos accesorios', 'Manguito, serrato, cuello, antebrazo: poco volumen basta', '2–6 series/sem, al final'],
   ]},
   apply: ['Usa el mapa de funciones para elegir 2–3 funciones por músculo grande, no todas.', 'Reparte el maximalismo en una semana de 4–6 días; cada ejercicio con 1–3 series duras.', 'Ordena de lo más a lo menos importante para ti: los accesorios al final.', 'Mide: si un músculo no progresa, quizá le falta volumen, no más variedad.']};
@@ -1531,5 +1553,5 @@ const COMMUNITY = [
   {claim: 'El serrato anterior y el pecho bajo están olvidados', who: 'TNF, YO Talks', v: 'sin', ev: 'D', src: [],
     verdict: 'Son regiones con funciones propias (protracción; aducción desde arriba) que muchas rutinas no cargan directo. Agregar un ejercicio específico es razonable.'},
 ];
-return {UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, FUNCTIONS, MAXIMALISM, OPPS, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP, COMMUNITY, COMMUNITY_DATE};
+return {PROTEIN, proteinText, protein, energy, UPDATED, LEVELS, SOURCES, ROOTS, TRUNK, FUEL, STRENGTH, RECOVERY, MUSCLES, GLOSSARY, MYTHS, TABLES, LEARN, FISIO, AUDIT, FUNCTIONS, MAXIMALISM, OPPS, REFS, ERRORS, PAIN, STUDYGUIDE, QUIZ, ROADMAP, COMMUNITY, COMMUNITY_DATE};
 })();

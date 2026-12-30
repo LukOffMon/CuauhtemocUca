@@ -73,7 +73,7 @@ const NEW = {
     pob: 'Metaanálisis', dur: '—', res: 'Los tendones se vuelven más rígidos y fuertes con cargas altas y contracciones sostenidas.', uso: 'Para tendones fuertes: cargas altas y controladas, progresión paciente.'},
   /* --- nutrición, definición y competencia --- */
   jager2017: {t: 'International Society of Sports Nutrition position stand: protein and exercise', a: 'Jäger, Kerksick, Campbell, et al.', y: 2017, j: 'Journal of the International Society of Sports Nutrition', tema: 'nutrición',
-    pob: 'Posición de expertos', dur: '—', res: '1.4–2.0 g/kg al día en tomas de ~20–40 g cada 3–4 horas.', uso: 'Base de la calculadora de proteína.'},
+    pob: 'Posición de expertos', dur: '—', res: 'En personas activas, 1.4–2.0 g/kg de peso corporal al día en tomas de ~20–40 g cada 3–4 horas.', uso: 'Es una posición de expertos.'},
   schoenfeld2018meal: {t: 'How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution', a: 'Schoenfeld, Aragon', y: 2018, j: 'Journal of the International Society of Sports Nutrition', tema: 'nutrición',
     pob: 'Revisión', dur: '—', res: 'Unos 0.4 g/kg por comida en al menos 4 comidas maximiza la síntesis de proteína a lo largo del día.', uso: 'Reparte la proteína en 4 comidas o más.'},
   slater2019: {t: 'Is an energy surplus required to maximize skeletal muscle hypertrophy associated with resistance training', a: 'Slater, Dieter, Marsh, et al.', y: 2019, j: 'Frontiers in Nutrition', tema: 'nutrición',
@@ -98,7 +98,7 @@ const OLD = {
   pedrosa2022: {tema: 'longitud', pob: 'Mujeres sin entrenar', res: 'Las parciales en la parte estirada de la extensión de rodilla dieron más crecimiento que las de la parte acortada.', uso: 'Prioriza el tramo estirado del rango.'},
   wolf2023: {tema: 'longitud', pob: 'Metaanálisis', res: 'Las parciales en longitud larga dieron hipertrofia parecida o algo mayor que el rango completo.', uso: 'Rango completo con énfasis en el estiramiento; parciales estiradas al final de la serie.'},
   kubo2019: {tema: 'longitud', pob: 'Hombres sin entrenar', res: 'La sentadilla profunda hizo crecer más glúteo y aductores que la media sentadilla; el cuádriceps creció parecido.', uso: 'Baja profundo si tu cadera lo permite.'},
-  morton2018: {tema: 'nutrición', pob: 'Metaanálisis', res: 'El beneficio de la proteína para la masa magra se aplana alrededor de 1.6 g/kg al día.', uso: 'Apunta a 1.6–2.2 g/kg; más casi no suma, pero no estorba.'},
+  morton2018: {tema: 'nutrición', pob: 'Metaanálisis', res: 'El beneficio de la proteína para la masa magra se aplana alrededor de 1.6 g/kg de peso corporal al día en adultos sanos que entrenan fuerza.', uso: window.SBL.proteinText('ganar')},
   trommelen2023: {tema: 'nutrición', pob: 'Adultos jóvenes', res: 'Una toma grande de 100 g de proteína prolongó la respuesta anabólica más que una de 25 g.', uso: 'Si comes pocas veces, las tomas grandes también se aprovechan.'},
   haugen2023: {tema: 'equipo', pob: 'Metaanálisis', res: 'Máquinas y peso libre dieron hipertrofia y fuerza parecidas.', uso: 'Elige lo que te deje llegar cerca del fallo con buena técnica; por eso este método prefiere máquinas estables.'},
   singer2024: {tema: 'recuperación', pob: 'Metaanálisis bayesiano', res: 'Descansar más de ~90 s dio un poco más de hipertrofia que descansos cortos; más allá de 2–3 min la diferencia no es clara.', uso: 'Descanso «Auto» de Astra: 2:30 compuestos, 1:30 aislados.'},

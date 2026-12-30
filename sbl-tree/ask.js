@@ -45,24 +45,61 @@ function rank(q){
   return D.map(d => { let s = 0, hit = 0; for(const [i, l] of raw.entries()){ let best = 0; for(const w of l){ const f = d.tf.get(w); if(f) best = Math.max(best, idf(w) * f * 2.2 / (f + 1.2 * (.4 + .6 * d.len / avg)) + (d.tt.has(w) ? idf(w) * .8 : 0)); } if(best) hit += wt[i]; s += best; } return {d, cover: stuck && d.id === 'r-estanc' ? 1 : hit / all, s: s * d.boost * (stuck && d.id === 'r-estanc' ? 5 : 1) * (def && d.kind === 'Término' ? 2.2 : 1) * (hurt ? (!d.pain ? .6 : part && !norm(d.title).includes(part) ? (d.id === 'r-dolor' ? 1.5 : .4) : 2) : 1) * (.4 + .6 * hit / all)}; }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
 }
 /* señales que nunca se tratan como duda de gimnasio */
-const RED = [[/dolor (de|en el|del) pecho|duele (el|mi|mucho el) pecho|opresion|desmay|me desvanec|no puedo respirar|falta de aire/, 'r-pecho'], [/orina.*(oscur|cafe|negra|coca|cola)|rabdo/, 'r-orina'], [/hormigue|esfinter|adormec|se me duerme/, 'r-hormigueo']];
+const RED = [[/dolor (de|en el|en|del) pecho|dolor toracico|duele (el|mi|mucho el) pecho|opresion|desmay|me desvanec|no puedo respirar|falta de aire/, 'r-pecho'], [/orina.*(oscur|cafe|negra|coca|cola)|rabdo/, 'r-orina'], [/hormigue|esfinter|adormec|se me duerme/, 'r-hormigueo']];
 const r1 = n => Math.round(n * 10) / 10;
-/* cuentas directas: «80x8», «proteína 70 kg» */
+/* Solo se descartan negaciones directas. Una duda o señal mezclada queda fuera del cálculo. */
+const LIMITS = [
+  [/renal|nefropat|dialisis|rinon(?:es)? (?:enferm|danad)|(?:problemas? (?:de|del|en los)|un solo|solo un|un unico|me falta un) rinon/, 'renal'],
+  [/embaraz|gestacion|lactancia|amamant/, 'embarazo'], [/diabet|insulina/, 'dm2'], [/hipertens|presion alta/, 'hta'],
+  [/ozempic|semaglutida|glp.?1/, 'glp1'], [/\b(?:menor(?:es)? de edad|soy menor|adolescente|nin[oa]s?)\b|\b(?:[1-9]|1[0-7])\s*anos\b/, 'menor'],
+  [/enfermedad|insuficiencia|cardiopat|hepatit|cirrosis|cancer|anorexia|bulimia|medicacion|medicamentos?|tratamiento|anticoagul|medicad[oa]|trastorno aliment/, 'salud']
+];
+function scope(q){
+  const t = norm(q).replace(/\s+/g, ' '), doubt = /\b(?:quiza|tal vez|no se si|posible|duda|sospech|creo que|y si|no estoy segur)/.test(t);
+  const stated = doubt ? t : t.replace(/\b(?:sin|no (?:tengo|padezco|sufro de|estoy)) (?:una? )?(?:(?:insuficiencia|enfermedad|problemas?) renal(?:es)?|diabetes|hipertension|embaraz(?:o|ada)|dolor (?:de|en el) pecho|tratamiento|medicacion)\b/g, '').replace(/\bno me duele el pecho\b/g, '');
+  const health = stated.replace(/\b(?:hace|llevo|entreno desde) \d+ anos\b/g, '');
+  const red = RED.find(([re]) => re.test(stated)), limit = LIMITS.find(([re]) => re.test(health));
+  return {alert: red && red[1], limit: limit && limit[1]};
+}
+function parseLift(q){
+  const t = norm(q).replace(/,/g, '.'), lifts = [...t.matchAll(/(?:^|[^\w.+-])(\d+(?:\.\d+)?)\s*(kg|kilos?|lbs?|libras?)?\s*(?:x|×|por)\s*(\d+(?:\.\d+)?)\b/g)];
+  if(!lifts.length) return null;
+  const [, weight, unit, reps] = lifts[0], tail = t.replace(lifts[0][0], ' ');
+  const effort = [...tail.matchAll(/\b(?:rir|reserva)\s*[:=]?\s*(-?\d+(?:\.\d+)?)\b|(?:^|[^\w.-])(\d+(?:\.\d+)?)\s*(?:rir|(?:reps? |repeticiones )?en reserva)\b/g)];
+  const rir = effort.length ? +(effort[0][1] || effort[0][2]) : /\bal fallo\b/.test(t) && !/\bno\b/.test(t) ? 0 : null;
+  if(lifts.length !== 1 || effort.length > 1 || !(+weight > 0 && +weight <= 1500) || !Number.isInteger(+reps) || +reps < 1 || +reps > 20 ||
+    (rir !== null && (!Number.isInteger(rir) || rir < 0 || rir > 10)) || /\d\s*(?:-|a|o)\s*\d|no se|quizas?/.test(t) || (rir === null && /rir|reserva/.test(t))) return {unclear: true};
+  return {weight: +weight, unit: /^l/.test(unit) ? 'lb' : 'kg', reps: +reps, rir};
+}
 function calc(q){
-  const t = norm(q).replace(/,/g, '.'), m = /(\d+(?:\.\d+)?)\s*(kg|lb)?\s*(?:x|×|por)\s*(\d{1,2})\b(?:.*?(?:rir|reserva)\s*(\d))?/.exec(t);
-  if(m && +m[3] > 0 && +m[3] <= 20 && +m[1] > 0){ const u = m[2] || 'kg', rm = +m[1] * (1 + (+m[3] + +(m[4] || 0)) / 30), w = r => r1(rm / (1 + (r + 2) / 30)); return `1RM estimado: ${r1(rm)} ${u}${m[4] ? ` (con ${m[4]} en reserva)` : ' (si fue al fallo)'}. Con 2 en reserva: ${w(5)} ${u} para 5 reps, ${w(8)} para 8 y ${w(12)} para 12.`; }
-  const k = /(\d{2,3}(?:\.\d+)?)\s*(kg|kilos|lb|libras)/.exec(t); if(k && /protein/.test(t)){ const kg = /^l/.test(k[2]) ? +k[1] * .45359237 : +k[1]; if(kg >= 30 && kg <= 250) return `Con ${k[1]} ${k[2]}: ${Math.round(kg * 1.6)}–${Math.round(kg * 2.2)} g de proteína al día. En déficit: ${Math.round(kg * 1.8)}–${Math.round(kg * 2.7)} g.`; }
+  const {alert, limit} = scope(q); if(alert || limit) return '';
+  const t = norm(q).replace(/,/g, '.'), lift = parseLift(q);
+  if(lift){
+    if(lift.unclear) return 'Indica una sola serie con carga, unidad, repeticiones y RIR.';
+    const {weight, unit, reps, rir} = lift, rm = weight * (1 + (reps + (rir ?? 0)) / 30);
+    return `${weight} ${unit} × ${reps} reps. ${rir === null ? 'RIR desconocido. Solo si fue al fallo' : `RIR ${rir}`}. 1RM estimado con Epley: ${r1(rm)} ${unit}.`;
+  }
+  const k = /(?:^|[^\w.+-])(\d+(?:\.\d+)?)\s*(kg|kilos?|lbs?|libras?)\b/.exec(t);
+  if(k && /protein/.test(t)){
+    if(/masa (?:magra|libre de grasa)|competicion|competencia/.test(t)) return 'La calculadora usa peso corporal. Para competir, Helms (2014) usa masa libre de grasa.';
+    const kg = /^l/.test(k[2]) ? +k[1] * .45359237 : +k[1], key = /deficit|definicion|definir|perder grasa/.test(t) ? 'definir' : 'ganar', p = root.SBL.protein(kg, key);
+    if(p) return `${p.daily.join('–')} g de proteína al día con ${k[1]} ${k[2]}. Margen orientativo de ${root.SBL.proteinText(key)}.`;
+  }
   return '';
 }
 function ask(q){
-  const red = RED.find(([re]) => re.test(norm(q))), L = rank(q), {D} = index(); let top = L.filter(x => x.cover >= .45 && x.s >= 4);
-  const urgent = red ? D.find(d => d.id === red[1]) : null, main = urgent || (top[0] && top[0].d) || null;
-  return {q, urgent: !!urgent, calc: calc(q), main, more: (urgent ? L : top).map(x => x.d).filter(d => d !== main).slice(0, 5), sure: !!urgent || !!top[0] && top[0].s >= 8 && top[0].cover >= .6};
+  const {alert, limit} = scope(q);
+  if(alert || limit){
+    const main = alert && index().D.find(d => d.id === alert) || {id: limit || alert, title: 'Consulta individual', body: alert ? 'Detén la actividad y solicita atención médica.' : 'Las pautas generales para adultos sanos pueden no corresponder a tu situación. La edad, la salud y el tratamiento pueden cambiar las necesidades. Consulta a un profesional de salud para acordar tu pauta individual.', src: []};
+    return {q, urgent: !!alert, limited: true, calc: '', main, more: [], sure: true};
+  }
+  const top = rank(q).filter(x => x.cover >= .45 && x.s >= 4);
+  return {q, urgent: false, calc: calc(q), main: top[0] && top[0].d || null, more: top.slice(1, 6).map(x => x.d), sure: !!top[0] && top[0].s >= 8 && top[0].cover >= .6};
 }
 const cite = ids => ids.map(i => root.SBL.SOURCES[i]).filter(Boolean).map(s => `${s.a} (${s.y}) ${s.url}`);
 const line = d => `[${d.kind}${d.ev ? ` · evidencia ${d.ev}` : ''}] ${d.title}\n${d.body}${d.use ? `\nQué hacer: ${d.use}` : ''}${d.src.length ? `\nFuentes: ${cite(d.src).join(' | ')}` : ''}`;
 /* pregunta + solo lo relevante: cabe en cualquier IA y la obliga a citar */
-function pack(q, me){ const a = ask(q), L = [a.main, ...a.more, ...rank(q).map(x => x.d)].filter(Boolean), u = [...new Set(L)].slice(0, 12); return `${prompt()}\n\n## Mis datos\n${me || 'Sin datos: pregúntame lo que falte.'}\n\n## Extractos de la base para esta pregunta\n${u.map(line).join('\n\n')}\n\n## Mi pregunta\n${q}`; }
+function pack(q, me){ const a = ask(q); if(a.limited) return [a.main.title, a.main.body, a.main.use].filter(Boolean).join("\n"); const L = [a.main, ...a.more, ...rank(q).map(x => x.d)].filter(Boolean), u = [...new Set(L)].slice(0, 12); return `${prompt()}\n\n## Mis datos\n${me || 'Sin datos: pregúntame lo que falte.'}\n\n## Extractos de la base para esta pregunta\n${u.map(line).join('\n\n')}\n\n## Mi pregunta\n${q}`; }
 function prompt(){
   const S = root.SBL;
   return `Eres coach de hipertrofia y fuerza basado en evidencia. Tu fuente principal es la base AstraTree (${S.UPDATED}).
@@ -85,9 +122,9 @@ function prompt(){
 /* base completa para IA: conocimiento, reglas, fórmulas, ejercicios con guía y consejos del coach; sin ideas, quiz ni hoja de ruta */
 function knowledge(){
   const S = root.SBL, E = root.SBLEngine, G = root.SBLGuides, X = root.SBLExInfo, C = root.SBLCoach;
-  return {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
-    ejercicios: E ? E.LIB.map(e => { const c = E.cue(e.n), g = G && G.guideAny(e.n); return {nombre: e.n, tambien: X ? X.aliases(e.n) : [], musculo: E.MUSCLES[e.m], ayudan: E.helpersOf(e.n).map(h => E.MUSCLES[h] || h), tipo: {s: 'estirado', c: 'compuesto', i: 'aislado'}[e.t], equipo: e.eq, clave: c ? c.cue : '', puntaje: E.score(e).score, guia: g || undefined}; }) : [],
-    rutinas: E ? {divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), escuelas: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
+  return {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, proteina: S.PROTEIN, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
+    ejercicios: E ? E.LIB.map(e => { const c = E.cue(e.n), g = G && G.guideAny(e.n); return {nombre: e.n, tambien: X ? X.aliases(e.n) : [], musculo: E.MUSCLES[e.m], ayudan: E.helpersOf(e.n).map(h => E.MUSCLES[h] || h), tipo: {s: 'estirado', c: 'compuesto', i: 'aislado'}[e.t], equipo: e.eq, clave: c ? c.cue : '', preferencia_del_motor: E.score(e).score, guia: g || undefined}; }) : [],
+    rutinas: E ? {criterio: E.preference, divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), escuelas: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
 }
-root.SBLAsk = {ask, rank, calc, pack, prompt, knowledge, cite, count: () => index().D.length, version: '1.0'};
+root.SBLAsk = {ask, scope, parseLift, rank, calc, pack, prompt, knowledge, cite, count: () => index().D.length, version: '1.0'};
 })(typeof window !== 'undefined' ? window : globalThis);
