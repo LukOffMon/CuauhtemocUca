@@ -125,11 +125,14 @@ const CSS = `.cu-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99
 .cu-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:10000;font:600 14px system-ui;max-width:90vw}`;
 function css(){ if(document.getElementById('cu-css')) return; const s = document.createElement('style'); s.id = 'cu-css'; s.textContent = CSS; document.head.appendChild(s); }
 function toast(t){ const d = document.createElement('div'); d.className = 'cu-toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
-let ov = null;
-function close(){ if(ov){ ov.remove(); ov = null; } }
-function modal(html, sticky){ close(); css(); ov = document.createElement('div'); ov.className = 'cu-ov';
+let ov = null, back = null;
+function close(){ if(ov){ ov.remove(); ov = null; back?.focus?.(); } }
+function modal(html, sticky){ const from = ov ? back : document.activeElement; close(); back = from; css(); ov = document.createElement('div'); ov.className = 'cu-ov';
   ov.innerHTML = `<div class="cu-dlg" role="dialog" aria-modal="true" aria-label="Cuenta">${sticky ? '' : '<button class="cu-x" aria-label="Cerrar" data-x>×</button>'}${html}</div>`;
   ov.addEventListener('click', e => { if(!sticky && (e.target === ov || e.target.closest('[data-x]'))) close(); });
+  ov.addEventListener('keydown', e => { if(e.key === 'Escape' && !sticky){ e.stopPropagation(); return close(); } if(e.key !== 'Tab') return;
+    const f = [...ov.querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled && x.offsetParent), a = f[0], z = f[f.length - 1]; if(!a) return;
+    if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } });
   document.body.appendChild(ov); setTimeout(() => ov && ov.querySelector('input,button:not([data-x])')?.focus(), 30); return ov.firstElementChild; }
 function strength(p){ let s = 0; if(p.length >= 8) s++; if(p.length >= 12) s++; if(/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if(/\d/.test(p)) s++; if(/[^A-Za-z0-9]/.test(p)) s++; return s; }
 const qSel = (i, val) => `<div class="cu-q"><label>Pregunta ${i + 1}<select data-q="${i}">${QUESTIONS.map(q => `<option ${q === val ? 'selected' : ''}>${esc(q)}</option>`).join('')}<option value="__">Escribir mi propia pregunta…</option></select></label>

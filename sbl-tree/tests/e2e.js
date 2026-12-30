@@ -229,7 +229,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
 
   // 28. diseñador: crear desde la automática, editar, sugerencias, deshacer, enlace para compartir y versión corta
   const r28 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, q = s => document.querySelector(s), own = () => { const a = JSON.parse(localStorage.getItem('sbl-own')); return a.list.find(r => r.id === a.cur); }, dz = (k, x = '') => q(`[data-dz="${k}"]${x}`).click();
-    localStorage.removeItem('sbl-own'); location.hash = '#disena'; await w(400); out.start = document.querySelectorAll('.starts button').length === 3; dz('new-blank'); await w(100); out.blank = document.querySelectorAll('.dz-day').length === 3 && /Nota 0/.test(q('.score5').textContent);
+    Object.assign(P, SBLEngine.DEFAULT_PROFILE, {days: 3}); localStorage.removeItem('sbl-own'); location.hash = '#disena'; await w(400); out.start = document.querySelectorAll('.starts button').length === 3; dz('new-blank'); await w(100); out.blank = document.querySelectorAll('.dz-day').length === 3 && /Nota editorial 0/.test(q('.score5').textContent);
     dz('add'); q('[data-dzq]').value = 'mariposa'; q('[data-dzq]').dispatchEvent(new Event('input', {bubbles: true})); out.pick = /pec deck/.test(q('.pk').textContent); q('.pk [data-dz="choose"]').click(); out.add = own().days[0].ex.length === 1;
     const s0 = own().days[0].ex[0].sets; dz('more5'); out.sets = own().days[0].ex[0].sets === s0 + 1; dz('undo'); out.undo = own().days[0].ex[0].sets === s0; const n0 = +q('.rings text').textContent; dz('fix'); await w(300); out.fix = +q('.rings text').textContent > n0;
     dz('new'); dz('new-auto'); await w(200); out.auto = document.querySelectorAll('.dz-ex').length > 10 && document.querySelectorAll('.wk > *').length === 7; dz('short'); out.short = document.querySelectorAll('.plainl li').length > 1; q('dialog[open] [data-dlg-x]').click();
@@ -275,7 +275,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   await p.fill('#ev-t', 'Press de banca 10\nCurl femoral sentado 2');
   await p.click('[data-act="ev-run"]');
   const col = p.locator('#ev-out .sortable th').nth(1), btn = col.locator('button');
-  const ordered = dir => p.$eval('#ev-out .sortable tbody td:nth-child(2)', (cells, dir) => {
+  const ordered = dir => p.$$eval('#ev-out .sortable tbody td:nth-child(2)', (cells, dir) => {
     const v = cells.map(c => Number(c.textContent)); return v.includes(10) && v.includes(2) && v.every((n,i) => !i || dir * (n - v[i-1]) >= 0);
   }, dir);
   await btn.click();

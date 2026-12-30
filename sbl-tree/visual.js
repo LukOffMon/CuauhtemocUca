@@ -6,12 +6,12 @@
 const S = window.SBL; if(!S) return;
 const pm = q => 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(q);
 Object.assign(S.SOURCES, {
-  kinoshita2023: {t: 'Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training', a: 'Kinoshita, Maeo, Kusagawa, et al.', y: 2023, j: 'Frontiers in Physiology 14:1272106', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835/'},
-  kikuchi2017: {t: 'Effects of push-up vs. bench press training on muscle hypertrophy and strength with equalized load', a: 'Kikuchi, Nakazato', y: 2017, j: 'Journal of Exercise Science & Fitness', url: 'https://pubmed.ncbi.nlm.nih.gov/29541130/'},
-  pedrosa2025curl: {t: 'Preacher vs incline curl: regional elbow flexor hypertrophy (proximal vs distal)', a: 'Pedrosa, et al.', y: 2025, j: 'International Journal of Sports Medicine', url: 'https://pubmed.ncbi.nlm.nih.gov/39809454/'},
-  regional2023: {t: 'Regional hypertrophy of the elbow flexors after preacher-curl training', a: 'varios autores', y: 2023, j: 'Journal of Human Kinetics', url: 'https://pubmed.ncbi.nlm.nih.gov/37559762/'},
-  legext2024: {t: 'The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise', a: 'varios autores', y: 2024, j: 'Journal of Sports Sciences', url: 'https://pubmed.ncbi.nlm.nih.gov/39699974/'},
-  halperin2022: {t: 'Does self-perceived proximity to failure predict actual repetitions in reserve? (precisión del RIR)', a: 'Halperin, Malleron, Horowitz, et al.', y: 2022, j: 'Sports Medicine (metaanálisis de precisión del RIR)', url: pm('Halperin 2022 accuracy repetitions in reserve meta-analysis')},
+  kinoshita2023: {t: 'Triceps surae muscle hypertrophy is greater after standing versus seated calf-raise training', a: 'Kinoshita, Maeo, Kobayashi, et al.', y: 2023, j: 'Front Physiol 14:1272106', tema: 'ejercicios', url: 'https://pubmed.ncbi.nlm.nih.gov/38156065/', pob: '14 adultos sin entrenar, 12 semanas, resonancia', res: 'De pie creció más el gastrocnemio y el tríceps sural completo (5.6 frente a 2.1 %); el sóleo, similar.', uso: 'Pantorrilla con la rodilla extendida.'},
+  kikuchi2017: {t: 'Low-load bench press and push-up induce similar muscle hypertrophy and strength gain', a: 'Kikuchi, Nakazato', y: 2017, j: 'J Exerc Sci Fit', pmid: '29541130', doi: '10.1016/j.jesf.2017.06.003', url: 'https://pubmed.ncbi.nlm.nih.gov/29541130/'},
+  pedrosa2025curl: {t: 'Distinct muscle growth and strength adaptations after preacher and incline biceps curls', a: 'Kassiano et al.', y: 2025, j: 'Int J Sports Med', pmid: '39809454', doi: '10.1055/a-2517-0509', url: 'https://pubmed.ncbi.nlm.nih.gov/39809454/'},
+  regional2023: {t: 'Regional Hypertrophy: The Effect of Exercises at Long and Short Muscle Lengths in Recreationally Trained Women', a: 'Zabaleta-Korta et al.', y: 2023, j: 'J Hum Kinet', pmid: '37559762', doi: '10.5114/jhk/163561', url: 'https://pubmed.ncbi.nlm.nih.gov/37559762/'},
+  legext2024: {t: 'The effects of hip flexion angle on quadriceps femoris muscle hypertrophy in the leg extension exercise', a: 'Larsen et al.', y: 2025, j: 'J Sports Sci', pmid: '39699974', doi: '10.1080/02640414.2024.2444713', url: 'https://doi.org/10.1080/02640414.2024.2444713', online: '2024-12-19'},
+  halperin2022: {t: 'Accuracy in Predicting Repetitions to Task Failure in Resistance Exercise: A Scoping Review and Exploratory Meta-analysis', a: 'Halperin, Malleron, Horowitz, et al.', y: 2022, j: 'Sports Med', pmid: '34542869', doi: '10.1007/s40279-021-01559-x', url: 'https://pubmed.ncbi.nlm.nih.gov/34542869/', online: '2021-09-20'},
 });
 
 /* ---- Gráficas con datos publicados ---- */
@@ -21,7 +21,7 @@ const CHARTS = [
     read: 'Metaanálisis de 15 estudios: cada serie extra suma, pero cada vez menos. Pelland 2025 (67 estudios) confirma la curva: el crecimiento sigue subiendo más allá de 10 series, la fuerza se aplana antes.', so: 'Empieza en ~10 series por músculo y sube de 2 en 2 solo si dejas de progresar y te recuperas.'},
   {id: 'g-sentadilla', title: 'Sentadilla profunda vs media: dónde crece (Kubo 2019, RM)', kind: 'pairs', unit: '% de volumen muscular', ev: 'B', src: ['kubo2019'], legend: ['Completa (140°)', 'Media (90°)'],
     data: [['Glúteo mayor', 6.7, 2.2], ['Aductores', 6.2, 2.7], ['Cuádriceps', 4.9, 4.6], ['Isquios', 0, 0]],
-    read: '17 hombres, 10 semanas. La profundidad triplicó glúteo y aductores; el cuádriceps creció igual y los isquios no crecieron en ninguno.', so: 'Baja hasta donde controles. Para isquios necesitas curl femoral o bisagra: la sentadilla no basta.'},
+    read: '17 hombres, 10 semanas. Con más profundidad, el glúteo creció unas 3 veces más y los aductores unas 2.3. El cuádriceps creció parecido. En isquios no se detectó un cambio claro: el 0 marca eso, no un cero medido.', so: 'Baja hasta donde controles. Para isquios necesitas curl femoral o bisagra: la sentadilla no basta.'},
   {id: 'g-femoral', title: 'Curl femoral sentado vs acostado (Maeo 2021, RM)', kind: 'pairs', unit: '% de volumen muscular', ev: 'B', src: ['maeo2021'], legend: ['Sentado (cadera flexionada)', 'Acostado'],
     data: [['Isquios completos', 14, 9], ['Monoarticular (bíceps corto)', 10, 9]],
     read: '20 adultos, 12 semanas, una pierna en cada máquina (diseño intra-sujeto). La diferencia viene de los biarticulares, que se estiran más con la cadera flexionada.', so: 'Elige el curl sentado como curl principal; el acostado queda como variante.'},

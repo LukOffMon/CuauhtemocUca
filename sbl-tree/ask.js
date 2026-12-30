@@ -22,8 +22,8 @@ function docs(){
   for(const i of [...S.ROOTS.map(x => ['raiz', x]), ...S.FISIO.map(x => ['fisiologia', x])]) add('Principio', i[0], i[1].id, i[1].ev, i[1].title, i[1].sum, i[1].pts[i[1].pts.length - 1], i[1].src);
   for(const m of S.MUSCLES) add('Músculo', 'musculos', m.id, m.ev, `${m.name}: cómo entrenarlo`, `${m.fn} ${m.sets} series por semana. ${m.keys.join(' ')}`, 'Ejercicios: ' + m.ex.slice(0, 4).map(e => e[0]).join(', ') + '.', m.src);
   for(const [q, v, d, src] of S.MYTHS) add('Mito', 'mitos', '', null, q, `${v[0].toUpperCase() + v.slice(1)}. ${d}`, '', src);
-  S.PAIN.forEach(([t, d], i) => add('Molestia', 'evaluador', 'dolor', 'D', t, d, 'Si es fuerte, empeora o no se va, consulta a un profesional.', [], PAIN));
-  S.ERRORS.forEach(([t, d, ev]) => add('Error común', 'evaluador', 'errores', ev, t, d, '', []));
+  S.PAIN.forEach(([t, d], i) => add('Molestia', 'aprende', 'dolor', 'D', t, d, 'Si es fuerte, empeora o no se va, consulta a un profesional.', [], PAIN));
+  S.ERRORS.forEach(([t, d, ev]) => add('Error común', 'aprende', 'errores', ev, t, d, '', []));
   for(const [t, , ev, d, src] of S.GLOSSARY) add('Término', 'glosario', 't-' + slug(t), ev, t, d, '', src, '', .8);
   if(E) for(const e of E.LIB){ const c = E.cue(e.n), g = G && G.guideAny(e.n); add('Ejercicio', 'biblioteca', 'ex-' + slug(e.n), null, e.n, `${E.MUSCLES[e.m]}. ${c ? c.cue : ''}`, g && g.err ? 'Errores: ' + [].concat(g.err).join('; ') : '', [], X ? X.aliases(e.n).join(' ') : '', .5); }
   /* biblioteca de estudios: lo que dice cada tema, con los estudios que cita */
@@ -96,7 +96,42 @@ function ask(q){
   const top = rank(q).filter(x => x.cover >= .45 && x.s >= 4);
   return {q, urgent: false, calc: calc(q), main: top[0] && top[0].d || null, more: top.slice(1, 6).map(x => x.d), sure: !!top[0] && top[0].s >= 8 && top[0].cover >= .6};
 }
-const cite = ids => ids.map(i => root.SBL.SOURCES[i]).filter(Boolean).map(s => `${s.a} (${s.y}) ${s.url}`);
+/* El índice se arma después de cargar las extensiones de SOURCES y Biblio. */
+function catalog(sources, studies){
+  const byId = new Map(), records = new Set();
+  const add = (key, s) => {
+    const pmid = String(s.id || s.pmid || (/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/.exec(s.url) || [])[1] || '').trim();
+    const doi = (s.doi || (/10\.\d{4,9}\/[^?#]+/.exec(s.url) || [''])[0]).trim().toLowerCase().replace(/^https?:\/\/doi.org\//, '').replace(/\/$/, '');
+    const ids = [String(key), pmid, doi].filter(Boolean);
+    const found = [...new Set(ids.map(i => byId.get(i)).filter(Boolean))];
+    const entry = found[0] || {...s};
+    if(found.length > 1) for(const other of found.slice(1)){
+      records.delete(other);
+      for(const [id, value] of byId) if(value === other) byId.set(id, entry);
+    }
+    if(pmid) entry.pmid = pmid;
+    if(doi) entry.doi = doi;
+    entry.kind = entry.kind || s.kind || ({M:'revisiones', R:'revisiones', S:'revisiones', G:'guías', E:'artículos'})[s.type] ||
+      (s.url.includes('?term=') ? 'búsquedas' : /youtube|tiktok/.test(s.url) ? 'videos' :
+      /review|meta.analysis|meta.regression|revisión|metaanálisis/i.test(s.t) ? 'revisiones' : 'artículos');
+    records.add(entry);
+    ids.forEach(i => byId.set(i, entry));
+  };
+  studies.forEach(s => add(s.id, s));
+  Object.entries(sources).forEach(([key, s]) => add(key, s));
+  const counts = {};
+  for(const s of records) counts[s.kind] = (counts[s.kind] || 0) + 1;
+  return {counts, size: records.size, resolve: key => byId.get(String(key).trim().toLowerCase())};
+}
+let registry;
+const references = () => registry || (registry = catalog(root.SBL.SOURCES, root.SBLBiblio?.studies || []));
+const resolve = id => references().resolve(id);
+const missing = id => 'Referencia sin resolver [' + id + ']';
+const cite = ids => ids.map(id => {
+  const s = resolve(id);
+  if(!s) return missing(id);
+  return s.a + ' (' + s.y + '). ' + s.t + '. ' + s.j + '. ' + (s.pmid ? 'PMID ' + s.pmid + '. ' : '') + (s.doi ? 'DOI ' + s.doi + '. ' : '') + s.url;
+});
 const line = d => `[${d.kind}${d.ev ? ` · evidencia ${d.ev}` : ''}] ${d.title}\n${d.body}${d.use ? `\nQué hacer: ${d.use}` : ''}${d.src.length ? `\nFuentes: ${cite(d.src).join(' | ')}` : ''}`;
 /* pregunta + solo lo relevante: cabe en cualquier IA y la obliga a citar */
 function pack(q, me){ const a = ask(q); if(a.limited) return [a.main.title, a.main.body, a.main.use].filter(Boolean).join("\n"); const L = [a.main, ...a.more, ...rank(q).map(x => x.d)].filter(Boolean), u = [...new Set(L)].slice(0, 12); return `${prompt()}\n\n## Mis datos\n${me || 'Sin datos: pregúntame lo que falte.'}\n\n## Extractos de la base para esta pregunta\n${u.map(line).join('\n\n')}\n\n## Mi pregunta\n${q}`; }
@@ -119,12 +154,46 @@ function prompt(){
 - Propón cómo medir el resultado y cuándo revisar (4–8 semanas).
 - No diagnostiques lesiones ni des dosis de fármacos. Responde en el idioma de la persona.`;
 }
-/* base completa para IA: conocimiento, reglas, fórmulas, ejercicios con guía y consejos del coach; sin ideas, quiz ni hoja de ruta */
+/* Datos opcionales, solo para la copia visible. El perfil antiguo no indica qué se confirmó. */
+function personal(p, selected = [], marks = {}){
+  const E = root.SBLEngine, out = [];
+  if(selected.includes('plan')){
+    const g = E.generate(p);
+    out.push('Configuración del plan (puede incluir supuestos). Objetivo ' + p.goal + '. Nivel ' + root.SBLStart.active(p).short + '. Mirada ' + E.LENSES[g.lens].name + '. ' + g.days.length + ' sesiones de ' + p.minutes + ' min. Equipo ' + p.equip + '. Fase ' + p.phase + '.');
+  }
+  if(selected.includes('age') && +p.age > 0) out.push('Edad declarada para esta consulta, ' + p.age + ' años.');
+  if(selected.includes('sleep') && +p.sleep > 0) out.push('Sueño declarado para esta consulta, ' + p.sleep + ' h.');
+  if(selected.includes('pain') && p.pain) out.push('Hay molestias marcadas en el plan.');
+  if(selected.includes('marks')) for(const [n, x] of Object.entries(marks).filter(([, x]) => x.e1 > 0).sort((a, b) => b[1].n - a[1].n).slice(0, 12))
+    out.push('Marca importada de Astra. ' + n + ', ' + x.kg + ' kg × ' + x.reps + ' (1RM estimado ' + Math.round(x.e1) + ' kg).');
+  return out.join('\n') || 'Sin datos personales confirmados.';
+}
+const coverage = 'Base educativa con ejercicios, reglas, fuentes, temas de Biblio, nicho, guías abiertas, etapas, máquinas y miradas. Sin perfiles, marcas, videos, quiz ni configuración personal.';
+
 function knowledge(){
   const S = root.SBL, E = root.SBLEngine, G = root.SBLGuides, X = root.SBLExInfo, C = root.SBLCoach;
-  return {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, proteina: S.PROTEIN, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
+  const base = {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, proteina: S.PROTEIN, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
     ejercicios: E ? E.LIB.map(e => { const c = E.cue(e.n), g = G && G.guideAny(e.n); return {nombre: e.n, tambien: X ? X.aliases(e.n) : [], musculo: E.MUSCLES[e.m], ayudan: E.helpersOf(e.n).map(h => E.MUSCLES[h] || h), tipo: {s: 'estirado', c: 'compuesto', i: 'aislado'}[e.t], equipo: e.eq, clave: c ? c.cue : '', preferencia_del_motor: E.score(e).score, guia: g || undefined}; }) : [],
     rutinas: E ? {criterio: E.preference, divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), escuelas: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
+  if(root.SBLBiblio){
+    base.estudios = root.SBLBiblio.studies;
+    base.temas = root.SBLBiblio.topics;
+    base.tipos_de_estudio = root.SBLBiblio.TYPES;
+  }
+  if(root.SBLNicho){
+    base.nicho = root.SBLNicho.ART;
+    base.guias_abiertas = root.SBLNicho.OPEN;
+    base.alcance = 'Nicho es una opción de variedad sin superioridad demostrada. Las guías abiertas son educativas y no alimentan al motor.';
+  }
+  if(root.SBLEtapas) base.etapas = root.SBLEtapas.STAGES;
+  if(root.SBLMaquinas) base.maquinas = root.SBLMaquinas.TYPES;
+  if(root.SBLMiradas) base.miradas = root.SBLMiradas.TOPICS.map(({v, ...t}) => t);
+  if(S.CHARTS) base.graficas = S.CHARTS;
+  const modulos = {};
+  for(const [key, value] of Object.entries(base)) if(value && typeof value === 'object')
+    modulos[key] = {version: 1, cantidad: Object.keys(value).length};
+  base.manifiesto = {version: 2, fecha: S.UPDATED, modulos, recursos: references().counts};
+  return base;
 }
-root.SBLAsk = {ask, scope, parseLift, rank, calc, pack, prompt, knowledge, cite, count: () => index().D.length, version: '1.0'};
+root.SBLAsk = {docs: () => index().D, ask, scope, parseLift, rank, calc, pack, prompt, knowledge, personal, coverage, cite, catalog, references, resolve, missing, count: () => index().D.length, version: '1.0'};
 })(typeof window !== 'undefined' ? window : globalThis);

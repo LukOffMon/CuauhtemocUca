@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
-for(const file of ['engine','exinfo','maquinas','etapas','start','storage','data','guides']) require('../' + file + '.js');
+for(const file of ['engine','exinfo','maquinas','etapas','start','storage','data','studies','expert','visual','creators','coach','biblio','ask','guides']) require('../' + file + '.js');
 const E = SBLEngine, M = SBLMaquinas, ST = SBLStart;
 const html = file => fs.readFileSync(new URL(file + '/index.html', import.meta.url), 'utf8');
 const tree = html('..'), astra = html('../../astra-hiks');
@@ -120,4 +120,21 @@ test('AT-16 y AT-17 | los scripts de ambas páginas compilan y los cálculos se 
   const calc = new Function('S','C','$','srcLinks',part(tree,'function calc(){','/* ---- Pregunta') + ';return calc;')(SBL,C,k=>out[k]??={},()=> '');
   calc(); assert.match(out['#o-prot'].innerHTML,/150–180 g/); assert.match(out['#o-prot'].innerHTML,/2 × 38–45 g y 2 × 37–45 g/);
   C.kg=110; calc(); assert.match(out['#o-kcal'].innerHTML,/3240–3370/);
+});
+const HTML = (await import('node:fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8'), SW = (await import('node:fs')).readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+test('AT-41: dolor y errores abren la vista que contiene su ancla', () => {
+  for(const d of globalThis.SBLAsk.docs().filter(d => d.id === 'dolor' || d.id === 'errores')) assert.equal(d.sec, 'aprende');
+  const v = HTML.slice(HTML.indexOf('V.aprende ='), HTML.indexOf('V.aprende =') + 4000); assert.ok(v.includes('id="dolor"') && v.includes('id="errores"'));
+});
+test('AT-14: ningún tema bibliográfico pierde sus citas al copiar', () => {
+  for(const t of globalThis.SBLBiblio.topics){ const c = globalThis.SBLAsk.cite(t.refs); assert.equal(c.length, t.refs.length, t.id); assert.ok(c.every(x => /https?:/.test(x)), t.id); }
+});
+test('AT-10: ninguna afirmación de creadores lleva nivel A por un porcentaje sin fuente', () => {
+  assert.doesNotMatch((JSON.stringify(globalThis.SBLCreators || '')), /95 % de los estancados/);
+});
+test('AT-34: el respaldo HTML del service worker es solo para navegar', async () => {
+  const on = {}, hit = {'index.html': 'HTML'}, ctx = {self: {addEventListener: (k, f) => on[k] = f}, location: {origin: 'https://x'}, URL, Request: class {}, Response: {error: () => 'ERROR'}, fetch: () => Promise.reject(new Error('sin red')), caches: {match: async r => hit[typeof r === 'string' ? r : 'nada']}};
+  (await import('node:vm')).runInNewContext(SW, ctx);
+  const get = async mode => { let r; on.fetch({request: {method: 'GET', url: 'https://x/sbl-tree/a.json', mode}, respondWith: p => r = p}); return r; };
+  assert.equal(await get('navigate'), 'HTML'); assert.equal(await get('cors'), 'ERROR');
 });
