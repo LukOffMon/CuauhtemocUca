@@ -57,7 +57,7 @@ const LIMITS = [
 function scope(q){
   const t = norm(q).replace(/\s+/g, ' '), doubt = /\b(?:quiza|tal vez|no se si|posible|duda|sospech|creo que|y si|no estoy segur)/.test(t);
   const stated = doubt ? t : t.replace(/\b(?:sin|no (?:tengo|padezco|sufro de|estoy)) (?:una? )?(?:(?:insuficiencia|enfermedad|problemas?) renal(?:es)?|diabetes|hipertension|embaraz(?:o|ada)|dolor (?:de|en el) pecho|tratamiento|medicacion)\b/g, '').replace(/\bno me duele el pecho\b/g, '');
-  const health = stated.replace(/\b(?:hace|llevo|entreno desde) \d+ anos\b/g, '');
+  const health = stated.replace(/\b(?:hace|llevo|entreno desde) \d+ anos\b|\b\d+ anos (?:de )?(?:entren|experiencia|en el gim|en el gym|haciendo|levantando)\w*/g, '');
   const red = RED.find(([re]) => re.test(stated)), limit = LIMITS.find(([re]) => re.test(health));
   return {alert: red && red[1], limit: limit && limit[1]};
 }
