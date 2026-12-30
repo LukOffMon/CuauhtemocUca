@@ -139,11 +139,15 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - El generador de rutina exporta `.hiks` para importarlo en Astra Hik's como rutinas base.
 - Sección *Para IA*: descarga la base curada como `sbl-tree.json` (con protocolos, fórmulas y ejercicios con guía) y las instrucciones para que una IA responda como coach.
 - **Pregunta al coach** (`sbl-tree/ask.js`): busca en la base sin internet, cita sus fuentes, pone la seguridad primero y dice cuándo no sabe. No es un modelo de lenguaje; «Copiar para mi IA» arma la pregunta con los extractos necesarios.
-- **Ejecuciones en TikTok** (`sbl-tree/tiktok.js`): más de 1,000 enlaces para los 234 ejercicios; los que están en español salen primero. Solo se guarda el enlace; el video se ve en TikTok.
+- **Ejecuciones en TikTok** (`sbl-tree/tiktok.js`): más de 1,000 enlaces para los 284 ejercicios; los que están en español salen primero. Solo se guarda el enlace; el video se ve en TikTok.
 - **Videos** (`sbl-tree/temas-tiktok.js`): con los de ejercicio suman 2,125 videos de TikTok de 1,000 creadores, en estantes por músculo, tema, creador, rutinas minimalistas, ejercicios únicos e inspiración. Se filtran, se guardan y se ven en la página. El modo *Guías detalladas* (`sbl-tree/youtube.js`) reúne 120 videos largos de YouTube con fecha y resumen. Todos se eligieron por su descripción; no se vieron completos.
 - **Estudios** (`sbl-tree/biblio.js`): 883 estudios de PubMed en 86 temas de entrenamiento, dieta, suplementos, sueño, salud, etapas y lesiones. Con las fuentes que ya había suman 1,060. Cada tema dice qué se sabe, qué hacer y su nivel de evidencia; los resúmenes salen casi siempre del abstract.
 - **Motor 2.0**: evita dos ejercicios con la misma función el mismo día, acomoda las sesiones en la semana, da las series de cada semana hasta la descarga y califica la rutina de 0 a 100 con la razón de cada punto.
 - **Diseña tu rutina** (`sbl-tree/disena.js`, motor 3.0): editor de rutinas propias. El motor cuenta el volumen por músculo, califica cada cambio y propone mejoras con la razón de cada una. Lista completa en `sbl-tree/PENDIENTES.md`.
+- **Etapas** (`sbl-tree/etapas.js`): 15 categorías de progreso que ordenan el inicio y la biblioteca y fijan con qué nivel y mirada parte la rutina.
+- **Rutina de un solo músculo** (`SBLEngine.focus`, vista en `sbl-tree/vistas.js`): de uno a cuatro músculos, con días y minutos.
+- **Guías de nicho** (`sbl-tree/nicho.js`): 18 propias con estudio y límite, y 85 no verificadas de @justingomode que no alimentan al motor ni al coach.
+- **Máquinas** (`sbl-tree/maquinas.js`, `maquinas.json`): 12,788 fichas de producto y reconocimiento por foto en el dispositivo (`maquinas-modelo.json` sobre MobileCLIP-S0, descargado al usarlo).
 - **Empieza aquí** (`sbl-tree/start.js`): seis preguntas dan una rutina, la primera sesión explicada y un plan de 4 semanas, desde cero hasta avanzado.
 - **Nivel técnico** (`sbl-tree/expert.js`): fichas, protocolos «si pasa esto, haz esto» y fórmulas. Nivel F = anatomía, física o aritmética.
 - Calculadoras: 1RM, proteína y calorías. Búsqueda en todo el árbol.

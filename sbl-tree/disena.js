@@ -29,7 +29,7 @@ function volume(plan){
 }
 const checks = q => `<ul class="ck5">${q.checks.map(x => `<li class="${x.ok ? '' : 'no'}"><b>${esc(x.name)}</b><span class="num">${x.pts} de ${x.max}</span><small>${esc(x.why)}${x.fix ? ` ${esc(x.fix)}` : ''}</small></li>`).join('')}</ul>`;
 const week = (plan, link) => { const c = E.calendar(plan); return `<div class="wk">${c.week.map(w => w.session == null ? `<div class="off"><b>${w.day}</b>Descanso</div>` : `<a class="on" href="#${link}/dia-${w.session + 1}"><b>${w.day}</b>${esc(plan.days[w.session].name)}</a>`).join('')}</div>`; };
-const modes = on => `<div class="seg no-print" role="group" aria-label="Forma de armar la rutina"><a href="#programa" ${on === 'programa' ? 'aria-current="true"' : ''}>Automática</a><a href="#disena" ${on === 'disena' ? 'aria-current="true"' : ''}>Hecha por ti</a></div>`;
+const modes = on => `<div class="seg no-print" role="group" aria-label="Forma de armar la rutina"><a href="#programa" ${on === 'programa' ? 'aria-current="true"' : ''}>Automática</a><a href="#disena" ${on === 'disena' ? 'aria-current="true"' : ''}>Hecha por ti</a><a href="#enfoque" ${on === 'enfoque' ? 'aria-current="true"' : ''}>Un solo músculo</a></div>`;
 
 /* ---- editor ---- */
 const prof = r => Object.assign({}, P, {days: r.days.length, split: '', school: 'sbl', avoid: unavail()});
@@ -139,5 +139,5 @@ document.addEventListener('keydown', ev => { if((ev.ctrlKey || ev.metaKey) && /^
 /* al pasar por un músculo se resalta su anillo y su renglón */
 const mark = m => document.querySelectorAll('[data-mv]').forEach(x => x.classList.toggle('hl', !!m && x.dataset.mv === m));
 document.addEventListener('pointerover', ev => { const x = ev.target.closest && ev.target.closest('[data-mv]'); mark(x && x.dataset.mv); });
-window.SBLDesigner = {view, rings, volume, checks, week, modes};
+window.SBLDesigner = {view, rings, volume, checks, week, modes, begin};
 })();

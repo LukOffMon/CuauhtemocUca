@@ -137,3 +137,55 @@ Falta:
 - Que una persona confirme los 18 montajes nuevos contra su video; se describieron viendo fotogramas. El menos claro es «Flexión de dedos del pie con correa».
 - Evaluar Astra con atletas reales: los 10 perfiles son simulados.
 - Un ejercicio directo de rotación externa de cadera con video verificado.
+
+## El nicho primero (30 dic 2026)
+
+Cuarenta cosas que no había:
+
+1. Quince etapas de progreso, de «Día uno» a «Experimentador».
+2. Cinco preguntas que te colocan en tu etapa.
+3. La primera respuesta se llena con tu historial de Astra, si lo hay.
+4. Cada etapa dice qué hacer, qué evitar y cuándo pasas a la siguiente.
+5. La etapa fija el nivel y la mirada con que arranca tu rutina.
+6. El inicio cambia de orden según tu etapa: lo básico primero al empezar, el nicho primero si eres avanzado.
+7. La biblioteca se ordena según tu etapa.
+8. Orden manual: primero nicho o primero básicos.
+9. Rutina de uno a cuatro músculos en un toque.
+10. Escribir la rutina: «cuello 3 días 20 min».
+11. Días y minutos ajustables, con resultado al instante.
+12. Lista de funciones que cubre la rutina y las que deja fuera.
+13. Avisos de seguridad y de progresión para cuello.
+14. El cuello nunca se programa al fallo.
+15. Los isométricos se muestran en segundos.
+16. Sumar los días enfocados a tu rutina, en una copia.
+17. Guardar la rutina enfocada y editarla.
+18. Mandar la rutina enfocada a Astra.
+19. Acceso a la rutina enfocada desde el buscador.
+20. Acceso desde cada músculo del inicio.
+21. Acceso junto a «Automática» y «Hecha por ti».
+22. 50 ejercicios de nicho nuevos (284 en total).
+23. Cuello en todas sus direcciones, con máquina, arnés y banda.
+24. Guía propia para cada uno de los 50.
+25. Nombre en inglés para los 50.
+26. Un video de TikTok para cada uno de los 50.
+27. 18 guías de nicho con estudio, uso y límite.
+28. 85 guías no verificadas de @justingomode, separadas del contenido oficial.
+29. Etiqueta rápida en cada guía no verificada: coincide, a medias, opinión o precaución.
+30. Filtro por tema en las guías no verificadas.
+31. Catálogo de 12,788 fichas de máquinas con marca y enlace.
+32. Búsqueda de máquinas por marca, movimiento o jerga en español.
+33. 67 tipos de máquina, cada uno con una descripción para reconocerlo.
+34. Identificar una máquina con una foto, sin enviarla a ningún servidor.
+35. Cinco opciones con su margen de error, en vez de un veredicto.
+36. «No la reconozco» cuando la foto no se parece a nada conocido.
+37. «No está en la lista» cuando falta la máquina, sin adivinar.
+38. Agregar tu máquina como no identificada.
+39. Marcar las máquinas que tienes y las que no; la rutina deja de usar lo que solo se hace en las que faltan.
+40. Etapas, guías de nicho y máquinas dentro del buscador general.
+
+**Límites:** las etapas son criterio de entrenador. El catálogo reúne fichas de producto, no modelos únicos. El reconocimiento por foto acertó a la primera 58 de cada 100 veces con marcas que no conocía, 76 entre tres y 82 entre cinco; se midió con fotos de catálogo, no con fotos de teléfono en un gimnasio.
+
+Falta:
+- Que una persona confirme los 50 montajes nuevos contra su video: se eligieron por título y descripción.
+- Medir la foto con imágenes tomadas en gimnasios reales.
+- Resumir 30 de las 85 guías no verificadas: solo se leyó su título y así lo dice cada una.

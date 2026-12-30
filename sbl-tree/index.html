@@ -337,7 +337,7 @@ select.inp,.cmp-figs select{appearance:none;-webkit-appearance:none;min-height:4
 .btn{transition:background-color .15s,border-color .15s}.btn:hover{border-color:var(--leaf)}.btn.primary:hover{background:var(--leaf-2)}.btn:active,.chip:active{transform:translateY(1px)}
 button:disabled{opacity:.35;cursor:default}
 .lead{font-size:17.5px;color:var(--muted)}.fine{font-size:13px}
-.seg{max-width:360px}.seg a{display:grid;place-items:center;min-height:44px;border-radius:11px;font-weight:700;color:var(--muted);text-decoration:none}.seg a[aria-current]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.seg{max-width:440px}.seg:has(> :nth-child(3)){grid-template-columns:repeat(3,1fr)}.seg a{display:grid;text-align:center;place-items:center;min-height:44px;border-radius:11px;font-weight:700;color:var(--muted);text-decoration:none}.seg a[aria-current]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
 /* pasos del plan */
 label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start}label.chk::before{content:none}
 
@@ -404,6 +404,14 @@ label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr)
 .wk>*{min-height:58px}@media (max-width:699px){.top5 .rings{max-width:190px}}
 .ex5-img.ph svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (max-width:620px){.cardhead{flex-wrap:wrap!important}.cardhead>h2,.cardhead>h3,.cardhead>div:first-child{order:1;flex:1 1 calc(100% - 92px)!important}.cardhead>.chk{order:0}.cardhead>.chk~h2,.cardhead>.chk~h3{flex-basis:calc(100% - 180px)!important}.cardhead>.ev,.cardhead>.tag,.cardhead>.verdict,.cardhead>.num{order:3}.cardhead>.fav{order:2}}
+
+/* etapas, enfoque, nicho y máquinas */
+.lst.lst-on{display:grid}.nx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 24px}.nx a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}.nx b{display:block}.nx small{color:var(--muted);font-size:14px}.nx a:hover b{color:var(--leaf)}
+.et-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--leaf);font-weight:800;font-size:18px;flex:none}.et-on .et-n{background:var(--leaf);color:var(--bg)}.et h3,.et .row p{margin:0}.et-res{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}.et-res b{display:block;font-size:22px}
+#et-q .pick+.pick,.card .pick+.pick,.foco-2{margin-top:14px}.foco-m summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}.foco-m summary span{color:var(--leaf);font-weight:600}.foco-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}.foco-2 .pick+.pick{margin-top:0}
+.foco-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin:14px 0}.foco-d h3{margin:0 0 6px}.foco-d ol{margin:0;padding-left:20px}.foco-d li{margin:0 0 8px}.foco-d small{display:block;color:var(--muted)}.foco-n{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--line)}.foco-c li.ok{font-weight:600}
+.nv{border-top:4px solid var(--line);padding-top:8px;margin-top:20px}.nv-l{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 28px}.nv-l li{padding:12px 0;border-bottom:1px solid var(--line)}.nv-l p{margin:4px 0 0}.nv-l div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.nk{font-size:13px;color:var(--muted)}.nk-c,.nv-c{color:var(--fg);font-weight:600}
+.mq-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 24px}.mq{padding:14px 0;border-bottom:1px solid var(--line)}.mq h3{margin:0}.mq p{margin:4px 0;font-size:15px}.mq-l{list-style:none;padding:0;margin:8px 0}.mq-l li{padding:9px 0;border-bottom:1px solid var(--line)}.mq-l small{display:block;color:var(--muted)}.mq-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mq-top p{flex:1;min-width:220px;margin:0}.mq-pic{cursor:pointer;position:relative}.mq-pic:focus-within{outline:3px solid var(--leaf);outline-offset:2px}.mq-img{max-width:min(320px,100%);max-height:320px;border-radius:12px;margin:12px 0;display:block}.mq-no{border-left:4px solid var(--fg);padding:2px 0 2px 14px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -425,25 +433,29 @@ label.chk{padding:9px 12px;display:grid;grid-template-columns:24px minmax(0,1fr)
 <nav class="tabs no-print" id="tabs" aria-label="Navegación principal"></nav>
 
 <script src="data.js?v=12"></script>
-<script src="engine.js?v=17"></script>
+<script src="engine.js?v=18"></script>
 <script src="visual.js?v=3"></script>
 <script src="figures.js?v=9"></script>
 <script src="photos.js?v=2"></script>
-<script src="tiktok.js?v=8"></script>
+<script src="tiktok.js?v=9"></script>
 <script src="creators.js?v=3"></script>
 <script src="studies.js?v=3"></script>
 <script src="expert.js?v=2"></script>
-<script src="guides.js?v=6"></script>
-<script src="exinfo.js?v=8"></script>
+<script src="guides.js?v=7"></script>
+<script src="exinfo.js?v=9"></script>
 <script src="ideas.js?v=6"></script>
 <script src="coach.js?v=2"></script>
 <script src="ask.js?v=3"></script>
 <script src="start.js?v=1"></script>
-<script src="disena.js?v=2"></script>
+<script src="disena.js?v=3"></script>
 <script src="biblio.js?v=1"></script>
 <script src="youtube.js?v=1"></script>
 <script src="temas-tiktok.js?v=3"></script>
 <script src="miradas.js?v=1"></script>
+<script src="etapas.js?v=1"></script>
+<script src="nicho.js?v=1"></script>
+<script src="maquinas.js?v=1"></script>
+<script src="vistas.js?v=1"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -465,8 +477,8 @@ function paint(html){
   scrollTo(0, y); if(k) try{ v.querySelector(k)?.focus({preventScroll: true}); }catch(e){}
 }
 const GROUPS = [
-  ['Empieza y entrena', [['empieza', 'Empieza aquí'], ['programa', 'Tu rutina'], ['miradas', 'Universal, técnica o nicho'], ['disena', 'Diseña tu rutina'], ['aprender', 'Aprende los ejercicios'], ['biblioteca', 'Ejercicios'], ['coach', 'Pregunta al coach'], ['videos', 'Videos'], ['domina', 'Tu camino por niveles']]],
-  ['Entiende el porqué', [['claves', 'Lo esencial'], ['estudios', 'Estudios'], ['raiz', 'Principios'], ['tronco', 'Variables del entrenamiento'], ['musculos', 'Músculos'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'], ['fuerza', 'Fuerza'], ['mitos', 'Mitos'], ['aprende', 'Errores y dolor'], ['glosario', 'Glosario'], ['quiz', 'Quiz']]],
+  ['Empieza y entrena', [['empieza', 'Empieza aquí'], ['etapas', 'Tu etapa'], ['programa', 'Tu rutina'], ['enfoque', 'Rutina de un solo músculo'], ['maquinas', 'Máquinas'], ['miradas', 'Universal, técnica o nicho'], ['disena', 'Diseña tu rutina'], ['aprender', 'Aprende los ejercicios'], ['biblioteca', 'Ejercicios'], ['coach', 'Pregunta al coach'], ['videos', 'Videos'], ['domina', 'Tu camino por niveles']]],
+  ['Entiende el porqué', [['nicho', 'Guías de nicho'], ['claves', 'Lo esencial'], ['estudios', 'Estudios'], ['raiz', 'Principios'], ['tronco', 'Variables del entrenamiento'], ['musculos', 'Músculos'], ['nutricion', 'Nutrición'], ['recuperacion', 'Recuperación'], ['fuerza', 'Fuerza'], ['mitos', 'Mitos'], ['aprende', 'Errores y dolor'], ['glosario', 'Glosario'], ['quiz', 'Quiz']]],
   ['Herramientas', [['evaluador', 'Evalúa una rutina'], ['calculadoras', 'Calculadoras'], ['cadenas', 'Ranking de ejercicios'], ['comparar', 'Comparar ejercicios'], ['plan', 'Plan de 34 pasos'], ['tablas', 'Tablas de consulta'], ['favoritos', 'Favoritos']]],
   ['Profundiza', [['tecnico', 'Nivel técnico'], ['fisiologia', 'Fisiología'], ['funciones', 'Mapa de funciones'], ['graficas', 'Gráficas'], ['recientes', 'Lo más reciente'], ['fuentes', 'Fuentes'], ['creadores', 'Creadores'], ['comunidad', 'Comunidad y evidencia'], ['ia', 'Para tu IA']]],
   ['Sobre el proyecto', [['revisar-videos', 'Revisar videos'], ['ideas', '450 ideas'], ['ruta', 'Hoja de ruta'], ['pendientes', 'Pendientes'], ['plan-maestro', 'Plan maestro'], ['analisis', 'Análisis técnico']]],
@@ -566,6 +578,7 @@ V.funciones = () => { const M = S.MAXIMALISM;
 /* ---- Miradas: universal, técnica y nicho ---- */
 const MI = window.SBLMiradas, LENS_C = {universal: 'mc-u', tecnico: 'mc-t', nicho: 'mc-n'};
 const mirVid = id => { pool(); const c = PMAP.get(id); return c ? `<button class="lk no-print" data-clip="${id}">@${esc(c.user)}: ${esc(c.title)}</button>` : ''; };
+for(const k of ['etapas', 'enfoque', 'nicho', 'maquinas']) V[k] = () => window.SBLVistas[k]();
 V.miradas = () => { const E = EE, now = E.lensOf(P), k3 = Object.keys(E.LENSES), G = Object.fromEntries(k3.map(k => [k, E.generate(Object.assign({}, P, {lens: k, swaps: {}}))]));
   return `<h1>Universal, técnica o nicho</h1>
   <p class="muted">Tres formas serias de elegir ejercicios. Ninguna es la correcta para todos: la universal tiene más respaldo y pide menos; la de nicho afina más y se apoya más en la teoría. Aquí las comparas con tus datos: ${P.days} días de ${P.minutes} minutos.</p>
@@ -974,6 +987,8 @@ function index(){
   [['tronco', S.TRUNK], ['nutricion', S.FUEL], ['recuperacion', S.RECOVERY], ['fuerza', S.STRENGTH]].forEach(([sec, list]) => list.forEach(i => add(sec, i.id, i.title, `${i.key || ''} ${i.rec} ${i.why} ${(i.apply || []).join(' ')} ${tt(i.table)} ${i.tech ? i.tech.mech + ' ' + i.tech.data.map(r => r.join(' ')).join(' ') : ''}`, i.ev)));
   S.TABLES.forEach(t => add('tablas', t.id, t.title, `${t.sum} ${tt(t)}`, null));
   if(window.SBLEngine){ const X = window.SBLExInfo; SBLEngine.LIB.forEach(e => { const c = SBLEngine.cue(e.n); add('biblioteca', 'ex-' + slug(e.n), e.n, `${X ? X.aliases(e.n).join(' ') : ''} ${SBLEngine.MUSCLES[e.m] || ''} ${c ? c.cue : ''}`, null); }); }
+  window.SBLNicho.ART.forEach(a => add('nicho', 'n-' + a.id, a.q, `${a.found} ${a.use} ${a.limit}`, a.ev)); window.SBLNicho.OPEN.forEach(g => add('nicho', 'no-verificadas', g.t + ' (no verificada)', `${g.says} ${g.note}`, null));
+  window.SBLEtapas.STAGES.forEach(e => add('etapas', 'etapa-' + e.id, `Etapa ${e.id}: ${e.name}`, `${e.when}. ${e.aims.join(' ')}`, null)); Object.values(window.SBLMaquinas.TYPES).forEach(t => add('maquinas', 'tipos', t.name, 'Máquina. ' + t.look, null));
   (S.COMMUNITY || []).forEach(c => add('comunidad', 'c-' + slug(c.claim), c.claim, `${c.who} ${c.verdict}`, c.ev));
   S.MUSCLES.forEach(m => add('musculos', m.id, m.name, `${m.fn} ${m.keys.join(' ')} ${m.ex.map(e => e[0] + ' ' + e[2]).join(' ')}`, m.ev));
   S.GLOSSARY.forEach(g => add('glosario', 't-' + slug(g[0]), g[0], g[3], g[2]));
@@ -991,7 +1006,8 @@ function searchView(q){
   const snip = t => { const k = norm(t), i = Math.max(0, k.indexOf(words[0]) - 50); return (i ? '…' : '') + t.slice(i, i + 170) + '…'; };
   const SN = Object.fromEntries(SECTIONS);
   const vids = pool().filter(c => words.every(w => norm(`${c.title} ${c.user} ${c.ex || ''} ${EE.MUSCLES[c.m] || ''}`).includes(w)));
-  return `<h1>Buscar: «${esc(q)}»</h1><p class="muted">${res.length} resultado${res.length === 1 ? '' : 's'}</p>${shelf('Videos', vids, {q})}
+  const fo = /rutina|entrenar|solo|d[ií]as/i.test(q) && window.SBLVistas.parse(q);
+  return `<h1>Buscar: «${esc(q)}»</h1>${fo ? `<p><a class="btn primary" href="#enfoque/${fo.ms.join('+')}/${fo.days}/${fo.min}">Armar una rutina solo de ${esc(fo.ms.map(m => EE.MUSCLES[m].toLowerCase()).join(', '))}</a></p>` : ''}<p class="muted">${res.length} resultado${res.length === 1 ? '' : 's'}</p>${shelf('Videos', vids, {q})}
     <div class="results">${res.map(({it}) => `<a class="result" href="#${it.sec}${it.id ? '/' + it.id : ''}"><span>${esc(SN[it.sec])}${it.ev ? ' · ' + it.ev : ''}</span><b>${hl(it.title)}</b><span>${hl(snip(it.text))}</span></a>`).join('') || '<div class="card muted">Nada encontrado en los textos. Prueba con otra palabra (ej. "estiramiento", "descanso", "dorsal").</div>'}</div>`;
 }
 
@@ -1063,9 +1079,11 @@ function exCard(e){
 }
 const galHTML = e => `<a class="gal" href="#biblioteca/ex-${slug(e.n)}"><span class="im">${figBox(e, 'mini')}</span><span class="gn">${esc(e.n)}</span><small>${esc(EE.MUSCLES[e.m])}, ${EE.score(e).score}</small></a>`;
 let LIBN = 24;
+/* las etapas de nicho ven primero lo raro; las de base, al final */
+const rare = e => e.z ? 2 : e.x ? 1 : 0, libFirst = () => { if(LIBF.o === 'nicho') return 1; if(LIBF.o === 'base') return -1; const s = window.SBLVistas.stage(); return !s ? 0 : s.feed === 'nicho' ? 1 : s.feed === 'base' ? -1 : 0; };
 V.biblioteca = () => {
   const list = EE.LIB.filter(e => (!LIBF.m || e.m === LIBF.m) && (!LIBF.t || e.t === LIBF.t) && (!LIBF.eq || e.eq === LIBF.eq || e.eq === 'ambos') && (!LIBF.q || (XI ? XI.matches(e.n, LIBF.q) : norm(e.n).includes(norm(LIBF.q)))) && (!LIBF.f || (LIBF.f === 'fav' ? EXFAV.has(e.n) : LIBF.f === 'astra' ? !!astraMarks()[e.n] : !astraMarks()[e.n])) && (!LIBF.x || e.x) && (!LIBF.mq || (LIBF.mq === 'm') === EE.isMachine(e)) && (!LIBF.cv || (EE.cue(e.n) || {}).curve === LIBF.cv) && (!LIBF.d || (XI && XI.diff ? String(XI.diff(e.n, e.m).lv) : '') === LIBF.d) && (!LIBF.pt || moveOf(e) === LIBF.pt) && (!LIBF.h || e.h.includes(LIBF.h)) && (!LIBF.pn || !(EE.PAIN && EE.PAIN[LIBF.pn] && EE.PAIN[LIBF.pn].re.test(e.n))) && (!LIBF.vd || (LIBF.vd === 'v' ? !!(TT && TT.videoOf(e.n)) : LIBF.vd === 'p' ? !!(PH && PH.photoOf(e.n)) : !(TT && TT.videoOf(e.n)))) && (!LIBF.sc || EE.score(e).score >= +LIBF.sc))
-    .sort((a, b) => LIBF.o === 'score' ? EE.score(b).score - EE.score(a).score : 0);
+    .sort((a, b) => LIBF.o === 'score' ? EE.score(b).score - EE.score(a).score : libFirst() * (rare(b) - rare(a)));
   const anchor = decodeURIComponent(location.hash).split('/')[1];
   if(anchor){ const i = list.findIndex(e => 'ex-' + slug(e.n) === anchor); if(i >= LIBN) LIBN = i + 6; }
   const solo = anchor && EE.LIB.findIndex(e => 'ex-' + slug(e.n) === anchor);
@@ -1075,7 +1093,7 @@ V.biblioteca = () => {
   const nf = Object.entries(LIBF).filter(([k, v]) => v && !['v', 'o', 'q', 'm'].includes(k)).length;
   const sel = (k, opts, lb) => `<select class="inp" data-lib="${k}"${lb ? ` aria-label="${lb}"` : ''}>${opts.map(([v, l]) => `<option value="${v}" ${(LIBF[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   return `<h1>Ejercicios</h1>
-  <div class="tools no-print"><div class="r1"><input class="inp" type="search" data-lib="q" value="${esc(LIBF.q)}" placeholder="Buscar: jalón, mariposa, lat pulldown" aria-label="Buscar ejercicio">${sel('o', [['', 'Por músculo'], ['score', 'Mejor puntaje']], 'Orden')}${sel('v', [['', 'Galería'], ['f', 'Fichas completas'], ['c', 'Lista']], 'Vista')}</div>
+  <div class="tools no-print"><div class="r1"><input class="inp" type="search" data-lib="q" value="${esc(LIBF.q)}" placeholder="Buscar: jalón, mariposa, lat pulldown" aria-label="Buscar ejercicio">${sel('o', [['', 'Según tu etapa'], ['nicho', 'Primero nicho'], ['base', 'Primero básicos'], ['score', 'Mejor puntaje']], 'Orden')}${sel('v', [['', 'Galería'], ['f', 'Fichas completas'], ['c', 'Lista']], 'Vista')}</div>
   <div class="mus-p" role="group" aria-label="Músculo"><button class="chip" data-libm="" aria-pressed="${!LIBF.m}">Todos</button>${Object.entries(EE.MUSCLES).map(([k, n]) => `<button class="chip" data-libm="${k}" aria-pressed="${LIBF.m === k}">${esc(n)}</button>`).join('')}</div>
   <details class="more libf" ${nf ? 'open' : ''}><summary>Más filtros${nf ? ` (${nf} activos)` : ''}</summary><div class="form" style="margin-top:8px">
     <fieldset class="lf"><legend>Anatomía</legend>
@@ -1619,21 +1637,24 @@ V.estudios = () => { const T = S.STUDY_TOPICS || {}, SRC = Object.entries(S.SOUR
 V.enlaces = V.estudios;
 
 /* ---- inicio ---- */
-const ICO = {disena: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>', programa: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.2 2 4.3-4"/>', biblioteca: '<path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/>', videos: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>', mas: '<path d="M5 7h14M5 12h14M5 17h14"/>', coach: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>', estudios: '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/>'};
+const ICO = {nicho: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', enfoque: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="3"/>', maquinas: '<path d="M5 20V4h14v16M9 4v9h6V4M9 16h6M3 20h18"/>', aprender: '<path d="M4 5h7v15H5a1 1 0 0 1-1-1zM20 5h-7v15h6a1 1 0 0 0 1-1z"/>', funciones: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6h8M7 8l4 8M17 8l-4 8"/>', disena: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', inicio: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>', programa: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8.5 15l2.2 2 4.3-4"/>', biblioteca: '<path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/>', videos: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>', mas: '<path d="M5 7h14M5 12h14M5 17h14"/>', coach: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>', estudios: '<path d="M12 6c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/>'};
 const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`, DZ = window.SBLDesigner;
 V.disena = () => DZ.view();
 let HM = store.get('hm', 'pecho'); if(!EE.MUSCLES[HM]) HM = 'pecho';
 const musHub = () => { const top = EE.chain(HM).slice(0, 4), vs = pool().filter(c => c.m === HM);
-  return `<div class="best">${top.map(f => { const ph = PH.photoOf(f.n); return `<a href="#biblioteca/ex-${slug(f.n)}">${ph ? `<img src="img/ex/${ph}-1.webp" alt="" loading="lazy">` : ''}<span>${esc(f.n)}<small>${EE.score(EE.libOf(f.n)).score} de 100 para crecer</small></span></a>`; }).join('')}</div>${shelf('Videos de ' + EE.MUSCLES[HM].toLowerCase(), vs, {m: HM})}`; };
+  return `<div class="best">${top.map(f => { const ph = PH.photoOf(f.n); return `<a href="#biblioteca/ex-${slug(f.n)}">${ph ? `<img src="img/ex/${ph}-1.webp" alt="" loading="lazy">` : ''}<span>${esc(f.n)}<small>${EE.score(EE.libOf(f.n)).score} de 100 para crecer</small></span></a>`; }).join('')}</div>${shelf('Videos de ' + EE.MUSCLES[HM].toLowerCase(), vs, {m: HM})}<p><a class="btn" href="#enfoque/${HM}">Rutina solo de ${EE.MUSCLES[HM].toLowerCase()}</a></p>`; };
 V.inicio = () => { const st = store.get('start', null), all = pool();
   const own = store.get('own', null), n5 = own && own.list ? own.list.length : 0;
-  const todo = [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['disena', 'Diseñar una rutina', n5 ? `Tienes ${n5} ${n5 === 1 ? 'guardada' : 'guardadas'}` : 'La armas tú y el motor la revisa'], ['biblioteca', 'Aprender un ejercicio', `${EE.LIB.length} con foto o figura, pasos y video`], ['videos', 'Ver videos', `${all.length.toLocaleString('es-MX')} videos cortos de TikTok`], ['coach', 'Resolver una duda', 'Respuestas con números y fuentes'], ['estudios', 'Ver qué dice la ciencia', `${TOTAL.toLocaleString('es-MX')} estudios en ${BB.topics.length} temas`]];
+  const VI = window.SBLVistas, X5 = window.SBLEtapas, et = VI.stage(), feed = et ? et.feed : 'medio', todo = X5.FEED[feed];
+  const more = [['etapas', 'Tu etapa', et ? `${et.id} de 15: ${et.name}` : 'Cinco preguntas ordenan todo a tu medida'], ['biblioteca', 'Ejercicios', `${EE.LIB.length} con pasos y video`], ['videos', 'Videos', `${all.length.toLocaleString('es-MX')} videos cortos de TikTok`], ['estudios', 'Estudios', `${TOTAL.toLocaleString('es-MX')} estudios en ${BB.topics.length} temas`], ['coach', 'Coach', 'Respuestas con números y fuentes'], ['disena', 'Diseñar', n5 ? `Tienes ${n5} ${n5 === 1 ? 'rutina guardada' : 'rutinas guardadas'}` : 'La armas tú y el motor la revisa']].filter(x => !todo.some(y => y[0] === x[0]));
   return `<div class="home-top"><section class="hero">
-    <h1>Entrena con ciencia, desde tu primer día.</h1>
+    <h1>${feed === 'base' ? 'Entrena con ciencia, desde tu primer día.' : 'El detalle que otros no te explican.'}</h1>
     <p class="muted">Una rutina hecha para ti, cada ejercicio con pasos y video, y la razón de cada decisión. Sin cuentas y sin costo.</p>
-    <div class="row"><a class="btn primary" href="#empieza">${st ? 'Seguir mi plan' : 'Empezar'}</a><a class="btn" href="../astra-hiks/">Registrar en Astra</a></div></section>${treeSVG()}</div>
+    <div class="row">${et && et.feed !== 'base' ? '<a class="btn primary" href="#programa">Ver mi rutina</a>' : `<a class="btn primary" href="#empieza">${st ? 'Seguir mi plan' : 'Empezar'}</a>`}<a class="btn" href="#etapas">${et ? `Etapa ${et.id}: ${esc(et.name)}` : 'Encontrar mi etapa'}</a><a class="btn" href="../astra-hiks/">Registrar en Astra</a></div></section>${treeSVG()}</div>
   <h2>¿Qué quieres hacer hoy?</h2>
   <nav class="todo" aria-label="Acciones principales">${todo.map(([k, t, d]) => `<a href="#${k}">${ico(k)}<span><b>${t}</b><small>${d}</small></span></a>`).join('')}</nav>
+  ${feed === 'base' ? '' : `<h2>Guías de nicho</h2><div class="nx">${window.SBLNicho.ART.slice(0, 6).map(a => `<a href="#nicho/n-${a.id}"><b>${esc(a.q)}</b><small>${esc(a.use)}</small></a>`).join('')}</div>`}
+  <nav class="lst lst-on" aria-label="Más secciones">${more.map(([k, t, d]) => `<a href="#${k}"><b>${t}</b><span>${esc(d)}</span></a>`).join('')}</nav>
   <h2>Elige un músculo</h2>
   <div class="mus-p" role="group" aria-label="Músculo">${MAIN_MUS.map(m => `<button class="chip" data-hm="${m}" aria-pressed="${m === HM}">${esc(EE.MUSCLES[m])}</button>`).join('')}</div>
   <div id="hm-out" style="min-width:0">${musHub()}</div>
@@ -1651,7 +1672,7 @@ const moreDlg = document.createElement('dialog'); moreDlg.setAttribute('aria-lab
 moreDlg.innerHTML = `<div class="dlg-h"><h2 id="more-t">Todo AstraTree</h2><button class="x" data-dlg-x aria-label="Cerrar">✕</button></div><div class="more-b">${GROUPS.map(([g, l]) => `<h3>${esc(g)}</h3><div>${l.map(([id, n]) => `<a href="#${id}">${esc(n)}</a>`).join('')}</div>`).join('')}</div>`;
 
 /* ---- Navegación por #sección/ancla ---- */
-const WIDE = ['videos', 'programa', 'disena', 'biblioteca', 'inicio', 'estudios'];
+const WIDE = ['maquinas', 'etapas', 'enfoque', 'videos', 'programa', 'disena', 'biblioteca', 'inicio', 'estudios'];
 function side(NAV, on){ const el = $('#side'); if(!el.innerHTML){ const top = new Set(NAV.map(n => n[0])); el.innerHTML = `${document.querySelector('header .brand').outerHTML}${NAV.map(([id, n]) => `<a class="it" href="#${id}">${ico(id)}${n}</a>`).join('')}<hr>${GROUPS.map(([g, l]) => `<details name="side"><summary>${esc(g)}</summary>${l.filter(x => !top.has(x[0])).map(([id, n]) => `<a href="#${id}">${esc(n)}</a>`).join('')}</details>`).join('')}<hr><a class="it" href="../astra-hiks/">Astra</a><a class="it" href="../articfit/">ArticFit</a>`; }
   el.querySelectorAll('a[href^="#"]:not(.brand)').forEach(a => { const c = a.getAttribute('href') === '#' + on; c ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if(c) a.closest('details')?.setAttribute('open', ''); }); }
 /* cada página del historial recuerda su posición: al volver quedas donde estabas */
@@ -1732,7 +1753,7 @@ route();
 if(window.Cuenta) Cuenta.init({app: 'sbl', label: 'AstraTree', mount: '#cu-slot',
   collect: () => { const o = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith('sbl-')) o[k] = localStorage.getItem(k); } }catch(e){} const ks = Object.keys(o).sort(); return ks.length ? JSON.stringify(ks.reduce((a, k) => (a[k] = o[k], a), {})) : null; },
   apply: raw => { const o = JSON.parse(raw); try{ Object.keys(localStorage).filter(k => k.startsWith('sbl-') && !(k in o)).forEach(k => localStorage.removeItem(k)); for(const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }catch(e){} setTimeout(() => location.reload(), 600); },
-  isEmpty: raw => { try{ const o = JSON.parse(raw); return !['sbl-profile', 'sbl-fav', 'sbl-exfav', 'sbl-plan34', 'sbl-learned', 'sbl-vidrev', 'sbl-ev-text', 'sbl-calc', 'sbl-calc2', 'sbl-quiz-best', 'sbl-vidfav', 'sbl-own'].some(k => k in o); }catch(e){ return true; } }});
+  isEmpty: raw => { try{ const o = JSON.parse(raw); return !['sbl-profile', 'sbl-fav', 'sbl-exfav', 'sbl-plan34', 'sbl-learned', 'sbl-vidrev', 'sbl-ev-text', 'sbl-calc', 'sbl-calc2', 'sbl-quiz-best', 'sbl-vidfav', 'sbl-own', 'sbl-etapa', 'sbl-gym', 'sbl-foco'].some(k => k in o); }catch(e){ return true; } }});
 </script>
 </body>
 </html>
