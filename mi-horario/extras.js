@@ -76,13 +76,14 @@ function termOverHtml() {
 function openNewTerm() {
     const n = DB.classes.length + DB.tasks.length + DB.exams.length, y = new Date();
     const label = y.getMonth() >= 6 ? `Agosto – diciembre ${y.getFullYear()}` : `Enero – junio ${y.getFullYear()}`;
+    const cal = todayKey() <= UCA_CAL.prefillUntil ? UCA_CAL : { start: '', end: '' };
     openModal(`${modalHead('Empezar semestre nuevo', 'fa-box-archive')}
         ${n ? `<p class="text-sm text-gray-600 mb-3">Se guardan en Historial ${plural(DB.classes.length, 'clase', 'clases')}, ${plural(DB.tasks.length, 'tarea', 'tareas')} y ${plural(DB.exams.length, 'examen', 'exámenes')}, con tus calificaciones, faltas y notas. Las secciones quedan en blanco. Puedes restaurarlo después.</p>
         <label class="lbl" for="nt-l">Nombre del semestre que termina</label><input id="nt-l" maxlength="60" class="field w-full mb-3" value="${esc(label)}">` : ''}
         <div class="grid grid-cols-2 gap-3">
             <div class="col-span-2"><label class="lbl" for="nt-g">Tu grupo nuevo (opcional)</label><input id="nt-g" maxlength="30" class="field w-full" placeholder="6A INF" value="${n ? '' : esc(P.group)}"></div>
-            <div><label class="lbl" for="nt-s">Empieza</label><input id="nt-s" type="date" class="field w-full" value="${n ? '' : P.semesterStart}"></div>
-            <div><label class="lbl" for="nt-e">Termina</label><input id="nt-e" type="date" class="field w-full" value="${n ? '' : P.semesterEnd}"></div>
+            <div><label class="lbl" for="nt-s">Empieza</label><input id="nt-s" type="date" class="field w-full" value="${n ? cal.start : P.semesterStart}"></div>
+            <div><label class="lbl" for="nt-e">Termina</label><input id="nt-e" type="date" class="field w-full" value="${n ? cal.end : P.semesterEnd}"></div>
         </div>
         <p class="text-xs text-gray-500 mt-2">Si aún no sabes las fechas, déjalas vacías y ponlas después en Ajustes.</p>
         <div class="flex justify-end gap-2 mt-5"><button onclick="closeModal()" class="btn btn-ghost">Cancelar</button><button onclick="startNewTerm()" class="btn btn-brand">${n ? 'Guardar y empezar' : 'Guardar'}</button></div>`);
@@ -95,6 +96,7 @@ function startNewTerm() {
         const next = closeTerm(DB, val('nt-l').trim().slice(0, 60) || 'Semestre anterior', false);
         if (!next) return showToast('No hay espacio para guardar el historial. Descarga un respaldo y vuelve a intentarlo.', 'danger');
         DB = next; saveDB();
+        if (todayKey() <= UCA_CAL.prefillUntil) addSchoolDates(); // cerrar el semestre borra los periodos de exámenes
     }
     P.group = g; P.semesterStart = s; P.semesterEnd = e; savePrefs(); PLAN = loadPlan();
     if (g || s) markSetup('dates');
@@ -586,4 +588,146 @@ function studySettingsHtml() {
         <div class="flex items-center gap-2 mb-3 text-sm">${t('wfrom', 'Desde')} a ${t('wto', 'Hasta')}</div>
         <div class="flex flex-wrap gap-3"><label class="text-xs font-semibold text-gray-500">Máximo al día<select class="field block mt-1" onchange="setStudy('max', +this.value)">${[45, 60, 90, 120, 180, 240].map(n => `<option value="${n}" ${P.study.max === n ? 'selected' : ''}>${formatMinutes(n)}</option>`).join('')}</select></label>
         <label class="text-xs font-semibold text-gray-500">Cada bloque<select class="field block mt-1" onchange="setStudy('session', +this.value)">${[25, 30, 45, 60, 90].map(n => `<option value="${n}" ${P.study.session === n ? 'selected' : ''}>${n} min</option>`).join('')}</select></label></div>`;
+}
+
+// ---------------------------------------------------------------
+// Calendario académico oficial de Prepa UCA, enero – julio 2027
+// Copiado del calendario impreso. Para otro semestre: cambia UCA_CAL y su id.
+// ---------------------------------------------------------------
+const UCA_KINDS = {
+    curso: { label: 'Curso', icon: 'fa-flag', color: '#1d4ed8' },
+    parcial: { label: 'Exámenes parciales', icon: 'fa-file-signature', color: '#ef4444' },
+    final: { label: 'Exámenes finales', icon: 'fa-file-signature', color: '#b91c1c' },
+    proyecto: { label: 'Proyectos integradores', icon: 'fa-layer-group', color: '#ea580c' },
+    descanso: { label: 'Suspensión de labores', icon: 'fa-umbrella-beach', color: '#0284c7' },
+    vacaciones: { label: 'Vacaciones', icon: 'fa-umbrella-beach', color: '#15803d' },
+    pago: { label: 'Pago de colegiatura', icon: 'fa-calendar-check', color: '#0891b2' },
+    inscripcion: { label: 'Reinscripción', icon: 'fa-id-card', color: '#4f46e5' },
+    libros: { label: 'Venta de libros', icon: 'fa-book', color: '#a21caf' },
+    viaje: { label: 'Viaje académico', icon: 'fa-location-arrow', color: '#db2777' },
+    junta: { label: 'Reunión', icon: 'fa-user-tie', color: '#475569' },
+    extra: { label: 'Extraordinarios', icon: 'fa-clipboard-list', color: '#b45309' }
+};
+const UCA_CAL = {
+    id: 'uca-2027-1', start: '2027-01-25', end: '2027-06-18', prefillUntil: '2027-02-28',
+    events: [
+        ['extra', '2026-12-28', '', 'Extraordinarios: último día para pagar'],
+        ['descanso', '2027-01-01', '', 'Suspensión de labores: Año Nuevo'],
+        ['extra', '2027-01-04', '2027-01-05', 'Extraordinarios: aplicación'],
+        ['inscripcion', '2027-01-11', '2027-01-15', 'Reinscripción'],
+        ['libros', '2027-01-18', '2027-01-22', 'Venta de libros'],
+        ['curso', '2027-01-25', '', 'Inicio de curso'],
+        ['descanso', '2027-02-01', '', 'Suspensión de labores: Día de la Constitución'],
+        ['junta', '2027-02-04', '', 'Reunión de padres de familia'],
+        ['extra', '2027-02-09', '2027-02-10', 'Extraordinarios: solicitud'],
+        ['extra', '2027-02-11', '', 'Extraordinarios: último día para pagar'],
+        ['parcial', '2027-02-22', '2027-02-26', 'Primer parcial'],
+        ['pago', '2027-03-01', '2027-03-05', 'Pago de colegiatura'],
+        ['extra', '2027-03-10', '2027-03-11', 'Extraordinarios: aplicación'],
+        ['descanso', '2027-03-15', '', 'Suspensión de labores: Natalicio de Benito Juárez'],
+        ['descanso', '2027-03-25', '2027-03-26', 'Suspensión de labores: Jueves y Viernes Santo'],
+        ['pago', '2027-04-01', '2027-04-05', 'Pago de colegiatura'],
+        ['parcial', '2027-04-05', '2027-04-09', 'Segundo parcial'],
+        ['viaje', '2027-04-15', '2027-04-18', 'Viaje académico'],
+        ['vacaciones', '2027-04-19', '2027-04-30', 'Vacaciones'],
+        ['pago', '2027-05-01', '2027-05-05', 'Pago de colegiatura'],
+        ['junta', '2027-05-07', '', 'Reunión académica'],
+        ['parcial', '2027-05-17', '2027-05-21', 'Tercer parcial'],
+        ['pago', '2027-06-01', '2027-06-05', 'Pago de colegiatura'],
+        ['proyecto', '2027-06-07', '2027-06-11', 'Proyectos integradores'],
+        ['final', '2027-06-14', '2027-06-18', 'Exámenes finales'],
+        ['curso', '2027-06-18', '', 'Fin de curso'],
+        ['extra', '2027-06-23', '2027-06-24', 'Extraordinarios: solicitud'],
+        ['extra', '2027-06-25', '', 'Extraordinarios: último día para pagar'],
+        ['extra', '2027-07-08', '2027-07-09', 'Extraordinarios: aplicación'],
+        ['inscripcion', '2027-07-12', '2027-07-16', 'Reinscripción']
+    ].map(([kind, start, end, label]) => ({ kind, start, end: end || start, label }))
+};
+// Pone en el horario lo que cambia las clases. Solo agrega lo que falta: nunca borra ni mueve lo tuyo
+function addSchoolDates() {
+    let n = 0;
+    const free = (list, e) => !list.some(x => x.start <= e.end && x.end >= e.start);
+    UCA_CAL.events.forEach(e => {
+        if (e.kind === 'descanso') {
+            for (let d = fromKey(e.start); dateKey(d) <= e.end; d = addDays(d, 1)) if (!DB.holidays.some(h => h.date === dateKey(d))) { DB.holidays.push({ date: dateKey(d), label: e.label }); n++; }
+        } else if (e.kind === 'vacaciones') {
+            if (free(DB.breaks, e)) { DB.breaks.push({ id: uid('br'), label: e.label, start: e.start, end: e.end }); n++; }
+        } else if (e.kind === 'parcial' || e.kind === 'final') {
+            if (free(DB.examPeriods, e)) { DB.examPeriods.push({ id: uid('ep'), _seed: null, label: e.label, start: e.start, end: e.end, note: '' }); n++; }
+        }
+    });
+    DB.holidays.sort((a, b) => a.date.localeCompare(b.date));
+    ['breaks', 'examPeriods'].forEach(c => DB[c].sort((a, b) => a.start.localeCompare(b.start)));
+    saveDB(); return n;
+}
+// Una sola vez por semestre; si después borras algo, no vuelve
+function autoSchoolCalendar() {
+    if (loadSetting(STORAGE_KEYS.schoolCal, '') === UCA_CAL.id || todayKey() > UCA_CAL.end) return;
+    if (P.semesterEnd && P.semesterEnd < UCA_CAL.start) { P.semesterStart = ''; P.semesterEnd = ''; }
+    if (!P.semesterStart && !P.semesterEnd) { P.semesterStart = UCA_CAL.start; P.semesterEnd = UCA_CAL.end; savePrefs(); }
+    addSchoolDates(); saveSetting(STORAGE_KEYS.schoolCal, UCA_CAL.id);
+}
+function useSchoolCalendar() {
+    P.semesterStart = UCA_CAL.start; P.semesterEnd = UCA_CAL.end; savePrefs();
+    const n = addSchoolDates(); saveSetting(STORAGE_KEYS.schoolCal, UCA_CAL.id);
+    showToast(n ? `Fechas del semestre puestas y ${plural(n, 'fecha agregada', 'fechas agregadas')} ✅` : 'Fechas del semestre puestas. Lo demás ya lo tenías ✅', 'ok', 4000); refreshAll();
+}
+const schoolEventsOn = k => UCA_CAL.events.filter(e => k >= e.start && k <= e.end);
+function schoolRange(e) {
+    if (e.start === e.end) return fmtShort(fromKey(e.start));
+    return e.start.slice(0, 7) === e.end.slice(0, 7) ? `${fromKey(e.start).getDate()} – ${fmtShort(fromKey(e.end))}` : `${fmtShort(fromKey(e.start))} – ${fmtShort(fromKey(e.end))}`;
+}
+function schoolWhen(e) {
+    const t = todayKey();
+    if (e.end < t) return 'Ya pasó';
+    if (e.start > t) { const n = Math.round((fromKey(e.start) - fromKey(t)) / DAY); return n === 1 ? 'Mañana' : `En ${n} días`; }
+    if (e.start === e.end) return 'Hoy';
+    return e.end === t ? 'Último día' : `Hasta ${relDay(fromKey(e.end))}`;
+}
+function schoolRow(e) {
+    const k = UCA_KINDS[e.kind], past = e.end < todayKey();
+    return `<div class="flex items-center gap-3 py-2 ${past ? 'opacity-60' : ''}"><i class="fa-solid ${k.icon} flex-shrink-0 text-center" style="color:${k.color};width:1.25rem"></i>
+        <span class="flex-grow min-w-0"><span class="block text-sm font-semibold text-gray-800">${esc(e.label)}</span><span class="block text-xs text-gray-500">${schoolRange(e)}</span></span>
+        <span class="text-xs font-semibold text-gray-500 whitespace-nowrap">${schoolWhen(e)}</span></div>`;
+}
+const schoolRows = l => `<div class="divide-y divide-gray-100">${l.map(schoolRow).join('')}</div>`;
+// Tarjeta de Hoy: lo que está pasando y lo que sigue
+function schoolCardHtml() {
+    const l = UCA_CAL.events.filter(e => e.end >= todayKey()).slice(0, 4);
+    return l.length ? `<div class="surface-card rounded-xl p-4 shadow-sm" id="school-card"><p class="font-bold text-gray-900 mb-1"><i class="fa-solid fa-school brand-text mr-2"></i>Fechas de la escuela</p>${schoolRows(l)}
+        <button onclick="openSchoolCalendar()" class="text-xs font-semibold brand-text mt-2 hover:underline">Ver todo el semestre →</button></div>` : '';
+}
+// Debajo del calendario mensual
+function schoolMonthHtml(ym) {
+    const l = UCA_CAL.events.filter(e => e.start.slice(0, 7) <= ym && e.end.slice(0, 7) >= ym);
+    if (!l.length) return '';
+    return `<div class="surface-card rounded-xl p-4 shadow-sm lg:col-span-2 self-start" id="school-month"><div class="flex items-center justify-between gap-2 mb-1"><p class="font-bold text-gray-900"><i class="fa-solid fa-school brand-text mr-2"></i>Fechas de la escuela</p>
+        <button onclick="openSchoolCalendar()" class="btn btn-ghost btn-sm">Ver semestre</button></div>${schoolRows(l)}</div>`;
+}
+const schoolBarHtml = k => { const l = schoolEventsOn(k); return l.length ? `<span class="cal-school" title="${esc(l.map(e => e.label).join(' · '))}">${l.map(e => `<i style="background:${UCA_KINDS[e.kind].color}"></i>`).join('')}</span>` : ''; };
+function openSchoolCalendar() {
+    const months = [...new Set(UCA_CAL.events.map(e => e.start.slice(0, 7)))];
+    openModal(`${modalHead('Calendario escolar UCA', 'fa-school')}
+        <p class="text-sm text-gray-500 mb-3">Preparatoria, enero – julio 2027. Clases del ${fmtShort(fromKey(UCA_CAL.start))} al ${fmtShort(fromKey(UCA_CAL.end))}. Las fechas de extraordinarios son solo si debes presentar alguno.</p>
+        ${months.map(m => `<p class="sec-title mt-4 mb-1">${fromKey(m + '-01').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}</p>${schoolRows(UCA_CAL.events.filter(e => e.start.startsWith(m)))}`).join('')}
+        <p class="text-xs text-gray-500 mt-4">Tomado del calendario oficial. Si la escuela cambia una fecha, vale lo que diga Coordinación.</p>
+        <div class="flex flex-wrap justify-end gap-2 mt-4"><button onclick="exportSchoolICS()" class="btn btn-brand"><i class="fa-solid fa-calendar-plus"></i>Agregar a mi calendario (.ics)</button></div>`);
+}
+// Avisos del resumen del día: lo que empieza o se acaba hoy o mañana
+function schoolSummary() {
+    const t = todayKey(), tm = dateKey(addDays(new Date(), 1));
+    return UCA_CAL.events.map(e => {
+        const day = e.start === t ? 'Hoy' : e.start === tm ? 'Mañana' : '';
+        if (e.start === e.end) return day && `${day}: ${e.label}`;
+        if (e.end === t || e.end === tm) return `${e.end === t ? 'Hoy' : 'Mañana'} es el último día: ${e.label}`;
+        return day && `${day} empieza: ${e.label}`;
+    }).filter(Boolean).map(x => `<br>🏫 ${esc(x)}`).join('');
+}
+function exportSchoolICS() {
+    const stamp = icsStamp(), l = UCA_CAL.events.filter(e => e.end >= todayKey());
+    if (!l.length) return showToast('Todas las fechas de este calendario ya pasaron.', 'warn');
+    const day = k => k.replace(/-/g, '');
+    downloadFile('calendario-uca.ics', icsWrap(l.map(e => ['BEGIN:VEVENT', `UID:${UCA_CAL.id}-${e.kind}-${e.start}@mi-horario`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.start)}`,
+        `DTEND;VALUE=DATE:${day(dateKey(addDays(fromKey(e.end), 1)))}`, `SUMMARY:${icsEscape(e.label)}`, 'TRANSP:TRANSPARENT', ...icsAlarm('-PT6H', 'Mañana: ' + e.label), 'END:VEVENT']), 'Calendario UCA'), 'text/calendar');
+    showToast('Archivo descargado. Ábrelo para agregarlo a tu calendario 📅', 'ok');
 }

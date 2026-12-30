@@ -1,7 +1,7 @@
 // Service worker de Mi Horario Escolar: permite abrir la app sin internet.
 // La página se pide primero a la red (así ves la versión más nueva), pero si la señal
 // está lenta se abre la copia guardada sin hacerte esperar.
-const VERSION = '5.0.0'; // súbela junto con APP_VERSION y los ?v= de la página
+const VERSION = '5.1.0'; // súbela junto con APP_VERSION y los ?v= de la página
 const CACHE = 'mi-horario-v' + VERSION;
 const PAGE = 'Mi%20Horario%20Escolar.html';
 const PAGE_URL = new URL(PAGE, self.registration.scope).href;

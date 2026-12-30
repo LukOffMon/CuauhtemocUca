@@ -277,6 +277,8 @@
         .cal-day .num { font-size: .8rem; font-weight: 700; color: var(--text-strong); }
         .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; }
         .cal-dots i { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+        .cal-school { display: flex; gap: 2px; margin-top: auto; }
+        .cal-school i { flex: 1; height: 4px; border-radius: 2px; }
         .cal-tag { font-size: .6rem; font-weight: 700; border-radius: .25rem; padding: 0 .2rem; color: #fff; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         @media (max-width: 639px) { .cal-day { min-height: 3.2rem; } .cal-tag { display: none; } }
 
@@ -336,8 +338,8 @@
         @media (min-width: 640px) { .imp-row .field { font-size: .85rem; } }
     </style>
     <!-- Estilos, letra e íconos propios (se regeneran con mi-horario/build.sh) -->
-    <link rel="stylesheet" href="mi-horario/estilos.css?v=5.0.0">
-    <script src="mi-horario/motor.js?v=5.0.0"></script>
+    <link rel="stylesheet" href="mi-horario/estilos.css?v=5.1.0">
+    <script src="mi-horario/motor.js?v=5.1.0"></script>
 </head>
 <body class="bg-[var(--brand-bg)] text-gray-800 font-sans min-h-screen flex flex-col">
 
@@ -454,7 +456,7 @@
         // =================================================================
         // CONFIGURACIÓN RÁPIDA (puedes editar estos valores)
         // =================================================================
-        const APP_VERSION = '5.0.0';          // Cambia este número para volver a mostrar la ventana de novedades
+        const APP_VERSION = '5.1.0';          // Cambia este número para volver a mostrar la ventana de novedades
         const DEFAULT_MOODLE_URL = 'https://aulasvirtualesuc.ucuauhtemoc.edu.mx/my/courses.php';
         const UCONLINE_URL = 'https://uca.uconline.mx/app/home';
         const DEFAULT_ALEKS_URL = 'https://www.aleks.com/';
@@ -518,7 +520,8 @@
             pomoLog: 'schedule_pomoLog', cards: 'schedule_cards', pin: 'schedule_pin', lastBackup: 'schedule_lastBackup',
             lastDay: 'schedule_lastDay', activity: 'schedule_activity', achSeen: 'schedule_achSeen', onboarded: 'schedule_onboarded',
             // Nuevos en 5.0
-            plan: 'schedule_plan', archive: 'schedule_archive', term: 'schedule_term', setup: 'schedule_setup'
+            plan: 'schedule_plan', archive: 'schedule_archive', term: 'schedule_term', setup: 'schedule_setup',
+            schoolCal: 'schedule_schoolCal'
         };
 
         const THEMES = {
@@ -1354,7 +1357,7 @@
             if (due24) parts.push(`${plural(due24, 'entrega', 'entregas')} en menos de 24 h`);
             const hol = holidayFor(new Date());
             const msg = hol ? `Hoy no hay clases: ${esc(hol.label)} 🎉` : parts.length ? `Hoy tienes ${parts.join(' y ')}.` : 'Hoy no tienes clases ni entregas urgentes. 😎';
-            setTimeout(() => showToast(`☀️ <b>Resumen del día</b><br>${msg}`, 'info', 9000), 1200);
+            setTimeout(() => showToast(`☀️ <b>Resumen del día</b><br>${msg}${schoolSummary()}`, 'info', 9000), 1200);
         }
 
         // ---------------------------------------------------------------
@@ -1866,7 +1869,8 @@
                 ${nextExams.length ? `<button onclick="changeView('exams')" class="w-full text-left surface-card rounded-xl p-4 shadow-sm border-l-4" style="border-left-color:#ef4444">
                     <p class="font-bold text-gray-900 mb-2"><i class="fa-solid fa-file-signature text-red-500 mr-2"></i>Próximos exámenes</p>
                     ${nextExams.map(x => `<div class="flex items-center justify-between gap-2 py-1"><span class="text-sm font-semibold text-gray-800 truncate">${esc(x.e.subject)}<span class="block text-xs font-normal text-gray-500">${relDay(x.day)} · ${x.e.start}</span></span>${examChip(x.e)}</div>`).join('')}
-                </button>` : ''}`;
+                </button>` : ''}
+                ${schoolCardHtml()}`;
 
             container.innerHTML = `${realToday ? captureHtml() : ''}${dayNav}${realToday ? heroHtml(st) + (setupPending() ? setupHtml() : '') + (termLooksOver() ? termOverHtml() : '') + nextStepHtml() : ''}${notes}
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -2012,6 +2016,7 @@
                     <span class="num">${d.getDate()}${hol ? ' <i class="fa-solid fa-umbrella-beach text-sky-500 text-[10px]"></i>' : ''}${per ? ' <i class="fa-solid fa-file-signature text-red-500 text-[10px]"></i>' : ''}</span>
                     <span class="cal-dots">${list.slice(0, 8).map(x => x.type === 'exam' ? `<i style="background:#ef4444;border-radius:2px"></i>` : `<i style="background:${x.d.completed ? '#9ca3af' : safeColor(x.d.color)}"></i>`).join('')}</span>
                     ${list.slice(0, 2).map(x => `<span class="cal-tag" style="background:${x.type === 'exam' ? '#ef4444' : safeColor(x.d.color)}">${esc(x.type === 'exam' ? x.e.subject : x.d.title)}</span>`).join('')}
+                    ${schoolBarHtml(k)}
                 </button>`);
             }
             const sel = fromKey(calSel), selList = byDay[calSel] || [], selItems = itemsForDate(sel), selHol = holidayFor(sel);
@@ -2028,11 +2033,12 @@
                         <div class="cal mb-1">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('')}</div>
                         <div class="cal" id="cal-swipe">${cells.join('')}</div>
                         <p class="text-xs text-gray-400 mt-2 flex flex-wrap gap-x-4 gap-y-1"><span><i class="fa-solid fa-circle text-amber-400"></i> El color del día indica cuántas entregas pendientes hay</span>
-                            <span><i class="fa-solid fa-square text-red-500"></i> Examen</span><span><i class="fa-solid fa-umbrella-beach text-sky-500"></i> Día sin clases</span></p>
+                            <span><i class="fa-solid fa-square text-red-500"></i> Examen</span><span><i class="fa-solid fa-umbrella-beach text-sky-500"></i> Día sin clases</span><span><i class="fa-solid fa-minus brand-text"></i> Fecha de la escuela</span></p>
                     </div>
                     <div class="surface-card rounded-xl p-4 shadow-sm self-start">
                         <p class="font-bold text-gray-900 capitalize">${fmtDate(sel)}</p>
                         ${selHol ? `<p class="text-sm text-sky-700 mt-1"><i class="fa-solid fa-umbrella-beach mr-1"></i>${esc(selHol.label)}</p>` : ''}
+                        ${schoolEventsOn(calSel).length ? `<p class="sec-title mt-3 mb-1">Escuela</p>${schoolRows(schoolEventsOn(calSel))}` : ''}
                         <p class="sec-title mt-3 mb-1">${examPeriodFor(sel) ? 'Exámenes' : 'Clases'}</p>
                         ${selItems.length ? selItems.map(i => `<div class="flex items-center gap-2 py-1 text-sm"><span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${safeColor(i.color)}"></span><span class="tabular-nums text-gray-500 w-24">${i.start}–${i.end}</span><span class="font-semibold text-gray-800 truncate">${i.isExam ? '📝 ' : ''}${esc(i.subject)}</span></div>`).join('') : '<p class="text-sm text-gray-500">Sin clases.</p>'}
                         <p class="sec-title mt-3 mb-1">Entregas</p>
@@ -2042,6 +2048,7 @@
                             <button onclick="openTaskEditor(null, {due:'${calSel}'})" class="btn btn-brand btn-sm"><i class="fa-solid fa-plus"></i>Tarea este día</button>
                         </div>
                     </div>
+                    ${schoolMonthHtml(calMonth)}
                 </div>`;
             enableSwipe($('cal-swipe'), dir => calShift(dir));
         }
@@ -3360,7 +3367,8 @@
                         'Exporta un archivo .ics para Google Calendar, Apple Calendar u Outlook. Las entregas llevan alarmas 1 día, 3 horas y 30 min antes, así te avisa tu teléfono aunque la app esté cerrada. Las clases se saltan los periodos de exámenes y los días sin clases.',
                         `<button onclick="exportDeadlinesICS()" class="btn btn-brand">Entregas pendientes (.ics)</button>
                          <button onclick="exportClassesICS()" class="btn btn-ghost">Horario de clases (.ics)</button>
-                         <button onclick="exportExamsICS()" class="btn btn-ghost">Exámenes (.ics)</button>`)}
+                         <button onclick="exportExamsICS()" class="btn btn-ghost">Exámenes (.ics)</button>
+                         <button onclick="exportSchoolICS()" class="btn btn-ghost">Fechas de la escuela (.ics)</button>`)}
                     ${card('fa-arrows-rotate', 'Pasar a otro dispositivo',
                         'Genera un enlace (o código QR) con todos tus datos. Ábrelo en tu otro celular o compu y listo: no necesitas cuenta ni servidor. Puedes protegerlo con contraseña.',
                         `<button onclick="openSyncLink()" class="btn btn-brand"><i class="fa-solid fa-link"></i>Crear enlace / QR</button>`)}
@@ -3486,7 +3494,7 @@
             try { Object.keys(localStorage).filter(k => k.startsWith('schedule_') && k !== STORAGE_KEYS.pin).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
             Object.entries(data).forEach(([k, v]) => { if (k.startsWith('schedule_') && k !== STORAGE_KEYS.pin && typeof v === 'string' && v.length < 4e6) saveSetting(k, v); });
             P = loadPrefs();
-            DB = loadDB(); saveDB(); PLAN = loadPlan();
+            DB = loadDB(); saveDB(); autoSchoolCalendar(); PLAN = loadPlan();
             applyTheme(loadSetting(STORAGE_KEYS.theme, 'azul')); applyMode(loadSetting(STORAGE_KEYS.mode, 'auto')); applyLayoutPrefs();
             applyStudentName(loadSetting(STORAGE_KEYS.name, ''));
             lastFaviconN = -1;
@@ -3613,7 +3621,7 @@
                 <button onclick="shareText('Mis datos de Mi Horario', __syncUrl)" class="btn btn-ghost btn-sm"><i class="fa-solid fa-share-nodes"></i>Compartir</button></div>
                 <div id="sync-qr" class="mt-4 flex justify-center"></div>`;
             if (url.length > 2900) { $('sync-qr').innerHTML = '<p class="text-xs text-gray-500 text-center">Tus datos son muy grandes para un QR; usa “Copiar” o “Compartir”.</p>'; return; }
-            loadScript('mi-horario/qrcode.min.js?v=5.0.0').then(() => {
+            loadScript('mi-horario/qrcode.min.js?v=5.1.0').then(() => {
                 const box = $('sync-qr'); if (!box || !window.QRCode) return;
                 box.innerHTML = '<div class="bg-white p-3 rounded-xl" id="sync-qr-in"></div>';
                 new QRCode($('sync-qr-in'), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
@@ -3755,6 +3763,9 @@
                     <div class="flex flex-wrap items-center gap-2 mb-4 text-sm"><label class="flex items-center gap-2"><input id="st-ron" type="checkbox" class="w-4 h-4" ${P.recess.on ? 'checked' : ''}>Activo</label>
                         <input id="st-rs" type="time" value="${esc(P.recess.start)}" class="field py-1"> a <input id="st-re" type="time" value="${esc(P.recess.end)}" class="field py-1">
                         <button onclick="saveRecess()" class="btn btn-ghost btn-sm">Guardar</button></div>
+                    <p class="lbl">Calendario oficial UCA (enero – julio 2027)</p>
+                    <div class="flex flex-wrap gap-2 mb-4"><button onclick="openSchoolCalendar()" class="btn btn-ghost btn-sm"><i class="fa-solid fa-school"></i>Ver fechas</button>
+                        <button onclick="useSchoolCalendar()" class="btn btn-ghost btn-sm" title="Pone inicio y fin de curso, y agrega descansos, vacaciones y exámenes que falten"><i class="fa-solid fa-arrows-rotate"></i>Usar en mi horario</button></div>
                     <p class="lbl">Semestre (fuera de estas fechas no hay clases)</p>
                     <div class="flex flex-wrap items-center gap-2 mb-1 text-sm"><input id="st-ss" type="date" value="${esc(P.semesterStart)}" class="field py-1"> a <input id="st-se" type="date" value="${esc(P.semesterEnd)}" class="field py-1">
                         <button onclick="saveSemester()" class="btn btn-ghost btn-sm">Guardar</button></div>
@@ -3845,7 +3856,7 @@
             [['fa-plus', 'Nueva tarea', () => openTaskEditor()], ['fa-chalkboard-user', 'Agregar clase', () => openClassEditor()], ['fa-file-signature', 'Agregar examen', () => openExamEditor()],
              ['fa-stopwatch', 'Iniciar Pomodoro', () => { studyTab = 'pomo'; changeView('study'); pomoStart(); }], ['fa-expand', 'Modo enfoque', openFocus], ['fa-moon', 'Cambiar claro/oscuro', toggleDark],
              ['fa-graduation-cap', 'Abrir Moodle', openMoodle], ['fa-laptop-code', 'Abrir ALEKS', () => window.open(getAleksUrl(), '_blank', 'noopener')],
-             ['fa-calendar-plus', 'Exportar entregas a calendario', exportDeadlinesICS], ['fa-cloud-arrow-down', 'Descargar respaldo', exportBackup], ['fa-arrows-rotate', 'Pasar a otro dispositivo', openSyncLink],
+             ['fa-school', 'Calendario escolar UCA: pagos, exámenes y descansos', openSchoolCalendar], ['fa-calendar-plus', 'Exportar entregas a calendario', exportDeadlinesICS], ['fa-cloud-arrow-down', 'Descargar respaldo', exportBackup], ['fa-arrows-rotate', 'Pasar a otro dispositivo', openSyncLink],
              ['fa-paste', 'Pegar o importar horario o tareas', () => openImport()], ['fa-plug', 'Conectar Moodle, UConline y ALEKS', () => { toolsTab = 'connect'; changeView('tools'); }], ['fa-wand-magic-sparkles', 'Planear mi semana de estudio', makePlan],
              ['fa-user-xmark', 'Registrar faltas de hoy', () => openAbsences()], ['fa-umbrella-beach', 'Agregar vacaciones', () => openBreakEditor()], ['fa-box-archive', 'Empezar semestre nuevo', openNewTerm],
              ['fa-house', 'Pantalla de inicio', goEntry], ['fa-keyboard', 'Atajos de teclado', openShortcuts]].forEach(([icon, label, run]) => items.push({ icon, label, hint: 'Acción', run }));
@@ -3950,6 +3961,7 @@
         // Novedades
         // ---------------------------------------------------------------
         const CHANGELOG = [
+            { icon: 'fa-school', color: '#0c2d6b', title: 'Calendario oficial UCA 2027', text: 'Parciales, finales, descansos, vacaciones, pagos, reinscripción y extraordinarios de enero a julio. Los ves en Hoy y en Calendario, y tus clases ya se saltan los días sin clases.' },
             { icon: 'fa-box-archive', color: '#2563eb', title: 'Semestre nuevo, todo limpio', text: 'Las tareas de Moodle y ALEKS, los exámenes, las clases, las calificaciones y las faltas del semestre pasado ya no estorban. Siguen guardadas en Herramientas → Historial.' },
             { icon: 'fa-plug', color: '#7c3aed', title: 'Conecta Moodle', text: 'Con tu usuario y contraseña, la app trae sola tus materias y entregas. La contraseña no se guarda.' },
             { icon: 'fa-paste', color: '#0891b2', title: 'Pega tu horario o tus tareas', text: 'Copia una tabla, un mensaje o una lista de Moodle, UConline o ALEKS. Revisas lo que entendió y se agrega todo junto. También abre archivos .ics.' },
@@ -3960,6 +3972,7 @@
             { icon: 'fa-clock-rotate-left', color: '#475569', title: 'Más rápida y más segura', text: 'Abre sin depender de otros servidores, guarda copias automáticas y el botón Atrás cierra las ventanas.' }
         ];
         const ALL_FEATURES = [
+            ['Nuevo en 5.1', ['Calendario oficial UCA enero – julio 2027', 'Fechas de la escuela en Hoy, Calendario y el resumen del día', 'Exportar las fechas de la escuela a tu calendario']],
             ['Nuevo en 5.0', ['Cierre de semestre con historial y opción de restaurarlo', 'Conexión con Moodle (materias, entregas nuevas, cambios de fecha y entregadas)', 'Accesos y captura para UConline y ALEKS', 'Pegar horario desde tabla, lista o mensaje', 'Pegar tareas y exámenes', 'Importar calendarios .ics', 'Botón “Mandar a Mi Horario” para la compu', 'Recibir texto con Compartir (Android)', 'Captura en una línea', 'Plan de estudio de 14 días', 'Plan al calendario con aviso', 'Con qué empezar ahora', 'Vacaciones por rango de fechas', 'Fechas de semestre que apagan las clases', 'Detalle de clase con faltas y pendientes', 'Faltas del día en una ventana', 'Limpiar vencidas de un toque', 'Copias automáticas', 'Abrir directo en Hoy', 'Varias pestañas sin pisarse']],
             ['Hoy', ['Tarjeta “ahora” con barra de avance de la clase y cuenta regresiva al segundo', 'Línea de tiempo del día con hora actual', 'Vista de tarjetas opcional', 'Navegar entre días (flechas, fecha o deslizando)', 'Estado “aún no empiezan tus clases”', 'Receso configurable que tiene prioridad', 'Avance del día escolar en la pantalla de inicio', 'Próximas entregas y exámenes al lado', 'Mi día: tareas elegidas para hoy', 'Compartir el horario del día por WhatsApp', 'Saludo según la hora', 'Frase motivacional diaria', 'Días sin clases (festivos, puentes)', 'Periodos de exámenes que sustituyen a las clases']],
             ['Clima', ['Sensación térmica', 'Mínima y máxima del día', 'Pronóstico por horas', 'Aviso de frío, calor, lluvia y UV alto']],
@@ -4053,6 +4066,7 @@
         }
 
         function boot() {
+            autoSchoolCalendar();
             applyTheme(loadSetting(STORAGE_KEYS.theme, 'azul'));
             applyMode(loadSetting(STORAGE_KEYS.mode, 'auto'));
             applyLayoutPrefs();
@@ -4149,6 +4163,6 @@
         });
 
     </script>
-    <script src="mi-horario/extras.js?v=5.0.0"></script>
+    <script src="mi-horario/extras.js?v=5.1.0"></script>
 </body>
 </html>
