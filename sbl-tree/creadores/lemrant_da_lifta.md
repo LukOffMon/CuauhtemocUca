@@ -1,31 +1,44 @@
 # lemrant_da_lifta (@lemrant_da_lifta)
 
-> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok, revisado el 1 de diciembre de 2026, solo lectura.
+> Expediente de creador de hipertrofia para AstraTree. Fuente: su perfil público de TikTok, revisado de nuevo el 29 de diciembre de 2026, solo lectura. Los montajes se describieron viendo los videos, con palabras propias. Corrige la versión anterior, que lo presentaba solo como sátira.
 
-- **Perfil:** https://www.tiktok.com/@lemrant_da_lifta (también YouTube «LeMrAnt» e Instagram).
-- **Tamaño:** 9 K seguidores · 2 215 videos (dic. 2026).
-- **Bio:** solicitud de coaching.
-- **Ranking de la comunidad:** #6 en el segundo ranking: «genuinely the most creative person out there, love the content, in general kind person».
+- **Perfil:** https://www.tiktok.com/@lemrant_da_lifta
+- **Tamaño:** 9.9 K seguidores (dic. 2026).
+- **Ranking de la comunidad:** #6 en el segundo ranking.
 
 ## 1. Su enfoque en una frase
 
-**Sátira creativa del propio SBL:** inventa ejercicios absurdos y se burla de los excesos de la comunidad (rodillos de espuma para el dorsal, «weighted twerking» para los erectores, curls «jetpack»), mientras aclara cuándo algo sí tiene sentido.
+**Entrenar cada acción articular con el montaje más limpio posible.** El humor es la forma; debajo hay un sistema coherente.
 
-## 2. Ejemplos
+## 2. El sistema
 
-| Video | Qué hace |
-|---|---|
-| [«Top 3 most sinister lat exercises of all time»](https://www.tiktok.com/@lemrant_da_lifta/video/7713513428702219528) | Ranking exagerado de dorsal |
-| [Rodillo de espuma para el dorsal](https://www.tiktok.com/@lemrant_da_lifta/video/7714222137166318866) | Sátira del calentamiento con rodillo |
-| [Sin bandas ni estiramientos antes de entrenar](https://www.tiktok.com/@lemrant_da_lifta/video/7714224830891232519) | Crítica al calentamiento ritual: **coincide** en que el estiramiento previo no mejora la hipertrofia; un calentamiento específico basta |
-| [Press de hombro «sin la extensión de codo inútil»](https://www.tiktok.com/@lemrant_da_lifta/video/7714227708753923335) | Humor sobre aislar el deltoides |
-| [«Weighted twerking» para erectores](https://www.tiktok.com/@lemrant_da_lifta/video/7713864063318789384) | Sátira |
-| [«Reverse TKEs» en el curl femoral para el gastrocnemio](https://www.tiktok.com/@lemrant_da_lifta/video/7713860207868218625) | Sátira con base anatómica: el gastrocnemio flexiona la rodilla |
-| [Curls jetpack](https://www.tiktok.com/@lemrant_da_lifta/video/7713453466861014290) | Sátira de curls |
-| [«La verdadera medida de la fuerza» (v2)](https://www.tiktok.com/@lemrant_da_lifta/video/7713456061314780424) | Propone pruebas de fuerza «SBL» frente al powerlifting |
-| [«90 % leg btw»](https://www.tiktok.com/@lemrant_da_lifta/video/7693485768685178164) | — |
+1. **Todas las acciones articulares:** rotación de cadera y hombro, aducción con la cadera recta y flexionada, escápula en todas las direcciones, columna, cuello, muñeca y dedos.
+2. **Sesgo por región:** cambia la posición o el giro de la articulación para cargar más una zona.
+3. **Contracción sostenida:** tensa otro músculo o acción a la vez para cargar una región o quitarle trabajo a un músculo que estorba.
+4. **Criterios de ejercicio:** estable, medible, de una articulación, sin límite de agarre, con saltos de peso chicos y perfil ajustado con discos.
+5. **Series sueltas:** muchos ejercicios de una serie, casi una por minuto, sin ritual de calentamiento.
 
-## 3. Qué toma AstraTree de lemrant
+## 3. Montajes que ya están en AstraTree
 
-1. Un **rincón de humor** en la sección de homenaje: la comunidad de hipertrofia también se ríe de sí misma.
-2. La idea seria detrás de la broma: **no hace falta ritual de calentamiento**; 1–2 series de aproximación del primer ejercicio bastan.
+| Montaje | Video | Músculo |
+|---|---|---|
+| Curl jetpack | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7703532610806467848) | Bíceps |
+| Extensión Boi | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7710511673270029586) | Tríceps |
+| Extensión Honored One | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7693097045132987669) | Isquios |
+| Sentadilla sussy | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7712003762843323655) | Cuádriceps |
+| Crunch cat vomit | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7710129547886234888) | Abdomen |
+| Protracción acostado | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7702801718081244436) | Serrato |
+| Rotación interna de cadera | [ver](https://www.tiktok.com/@lemrant_da_lifta/video/7704212653530434834) | Rotadores de cadera |
+
+Los 18 completos están en la ruta «Nicho · biomecánica fina» de Aprende los ejercicios.
+
+## 4. Veredicto de AstraTree
+
+- **Sólido:** estabilidad, progresión medible y rango completo son buenos criterios para cualquiera.
+- **Razonable, sin ensayos (D):** el sesgo por giro articular y la contracción sostenida. En sus videos de isquios rotula dos giros opuestos con el mismo sesgo, así que AstraTree no afirma qué cabeza trabaja cada uno.
+- **Sin comparar:** ningún estudio prueba que cubrir todas las acciones dé más músculo que una rutina simple con las mismas series.
+- **A su favor:** él mismo avisa cuándo algo es [teoría](https://www.tiktok.com/@lemrant_da_lifta/video/7704945900984061202) o [faltan datos](https://www.tiktok.com/@lemrant_da_lifta/video/7702808008895565076).
+
+## 5. Qué toma AstraTree
+
+La mirada **Nicho** del generador, el mapa de acciones, la rúbrica biomecánica y los 18 montajes. No es su programa oficial.

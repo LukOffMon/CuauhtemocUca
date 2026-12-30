@@ -46,7 +46,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
 
   await p.selectOption('[data-lib="f"]', ''); await p.selectOption('[data-lib="v"]', 'c'); await p.waitForTimeout(300);
   const r6 = await p.evaluate(() => document.querySelectorAll('.exrow').length);
-  check('vista compacta con los 216', r6 === 216, String(r6));
+  check('vista compacta con todos', r6 === 234, String(r6));
   await p.click('.exrow >> nth=5'); await p.waitForTimeout(500);
   const r7 = await p.evaluate(() => [document.querySelectorAll('.exrow').length, location.hash]);
   check('tocar una fila abre su ficha', r7[0] === 0 && /#biblioteca\/ex-/.test(r7[1]), r7.join(' '));
@@ -89,7 +89,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     location.hash = '#programa'; await new Promise(r => setTimeout(r, 700)); const sel = document.querySelector('[data-p="school"]'); sel.value = 'fbeod'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 500));
     const out = [cards, links, document.querySelectorAll('.card.day5').length, /FBEOD/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
     const s2 = document.querySelector('[data-p="school"]'); s2.value = 'sbl'; s2.dispatchEvent(new Event('change', {bubbles: true})); return out; });
-  check('creadores de hipertrofia con sus perfiles y escuela FBEOD en el generador', r14[0] === 14 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
+  check('creadores de hipertrofia con sus perfiles y escuela FBEOD en el generador', r14[0] === 15 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
 
   // 15. enlaces: estudios con ficha por tema, perfiles y videos por ejercicio
   const r15 = await p.evaluate(async () => { location.hash = '#enlaces'; await new Promise(r => setTimeout(r, 700));
@@ -123,7 +123,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
     const card = document.querySelector('#ex-jalon-al-pecho'); const out = [card.querySelectorAll('.learn-steps li').length, !!card.querySelector('.look'), card.querySelector('details.errs li')?.textContent || ''];
     card.querySelector('[data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(JSON.parse(localStorage.getItem('sbl-vidrev') || '{}')['Jalón al pecho']);
-    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 216'));
+    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 234'));
     document.querySelector('[data-vrevf="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.stgrid .st').length);
     document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
   check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
@@ -158,7 +158,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     location.hash = '#aprender'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelectorAll('.route').length);
     const cb = document.querySelector('[data-learn="Jalón al pecho"]'); cb.click(); await new Promise(r => setTimeout(r, 300)); out.push(!!JSON.parse(localStorage.getItem('sbl-learned') || '{}')['Jalón al pecho'], document.querySelector('#ruta-basicos').textContent.includes('1 / 12'));
     document.querySelector('[data-learn="Jalón al pecho"]').click(); return out; });
-  check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 3 && r21[7] && r21[8], r21.join(' / '));
+  check('guía de patrón, comparador de escuelas, por qué, rutas y segundo video', r21[0] && r21[1] && r21[2] && r21[3] === 7 && r21[4] >= 6 && r21[5] === 'antpost' && r21[6] === 4 && r21[7] && r21[8], r21.join(' / '));
 
   // 22. pendientes dentro de AstraTree
   const r22 = await p.evaluate(async () => { location.hash = '#pendientes'; await new Promise(r => setTimeout(r, 1200)); const d = document.querySelector('#doc-pend'); return [d.querySelector('h1, h2')?.textContent || '', d.querySelectorAll('h2').length]; });
@@ -234,6 +234,12 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 29. al volver con «atrás» se conserva la posición
   await p.evaluate(() => { location.hash = '#biblioteca'; }); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(450); await p.evaluate(() => { location.hash = '#mitos'; }); await p.waitForTimeout(400); const y29 = await p.evaluate(() => scrollY); await p.goBack(); await p.waitForTimeout(600);
   const r29 = await p.evaluate(() => scrollY); check('volver conserva la posición', y29 === 0 && Math.abs(r29 - 1500) < 60, `${y29} / ${r29}`);
+
+  await p.goto(U + '#miradas'); await p.waitForTimeout(700);
+  const mi = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), prof = () => JSON.parse(localStorage.getItem('sbl-profile') || '{}'); const cards = document.querySelectorAll('[id^="mi-"]').length, ath = document.querySelectorAll('[data-ath]').length, vids = document.querySelectorAll('[id^="mi-"] [data-clip]').length;
+    const before = prof().lens || 'universal'; document.querySelector('[data-ath="nicho"]').click(); await w(700); const plan = [location.hash, prof().lens, /Funciones cubiertas: \d+ de \d+/.test(document.querySelector('#funciones-plan')?.textContent || '')];
+    location.hash = '#miradas'; await w(500); document.querySelector('[data-act="ath-back"]').click(); await w(300); return {cards, ath, vids, plan, back: (prof().lens || 'universal') === before && !document.querySelector('[data-act="ath-back"]')}; });
+  check('miradas: temas, atletas, probar un perfil y volver al propio', mi.cards >= 14 && mi.ath === 10 && mi.vids >= 30 && mi.plan[0] === '#programa' && mi.plan[1] === 'nicho' && mi.plan[2] && mi.back, JSON.stringify(mi));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();

@@ -564,12 +564,12 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=16"></script>
+<script src="../sbl-tree/engine.js?v=17"></script>
 <script src="../sbl-tree/coach.js?v=2"></script>
-<script src="../sbl-tree/figures.js?v=8"></script>
-<script src="../sbl-tree/tiktok.js?v=7"></script>
-<script src="../sbl-tree/exinfo.js?v=7"></script>
-<script src="../sbl-tree/guides.js?v=5"></script>
+<script src="../sbl-tree/figures.js?v=9"></script>
+<script src="../sbl-tree/tiktok.js?v=8"></script>
+<script src="../sbl-tree/exinfo.js?v=8"></script>
+<script src="../sbl-tree/guides.js?v=6"></script>
 <script src="../cuenta/cuenta.js?v=1"></script>
 <script>
 'use strict';
@@ -617,7 +617,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.3.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -2632,6 +2632,13 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Astra 4.3 · elige tu mirada', [
+    'Universal, técnica o nicho: tres formas de elegir ejercicios en «Rutina a tu medida», con el mismo volumen',
+    'La mirada de nicho cubre casi todas las acciones de cada músculo; pide experiencia y se apoya más en la teoría',
+    'Si un día no cabe en tu tiempo, Astra junta músculos opuestos en superseries y te lo dice',
+    'Tu músculo prioritario es el último que pierde series cuando falta tiempo',
+    '18 ejercicios nuevos con guía y video',
+  ]],
   ['Astra 4.0 · un coach que se adapta a ti', [
     'Carga de hoy exacta: qué peso y cuántas reps tocan en cada ejercicio, con un botón para cargarlo todo',
     'RIR por serie con un toque al marcarla; el peso de la siguiente se ajusta si te sobró o te faltó',
@@ -3192,8 +3199,9 @@ function showSBL(pre){
       ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
       ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
       ${sblSel('phase', 'Fase de dieta', [['mantener','Mantenimiento'],['superavit','Superávit'],['deficit','Déficit']], P)}
+      ${sblSel('lens', 'Mirada', Object.entries(SBLE.LENSES).map(([k, x]) => [k, `${x.name}: ${x.short.toLowerCase()}`]), P)}
       ${sblSel('school', 'Escuela', Object.entries(SBLE.SCHOOLS).map(([k, x]) => [k, x.name]), P)}
-      ${sblSel('ss', 'Superseries', [['','No'],['1','Sí, para ahorrar tiempo']], P)}
+      ${sblSel('ss', 'Superseries', [['','Solo si no cabe en tu tiempo'],['1','Siempre'],['0','Nunca']], P)}
       ${sblSel('warm', 'Calentamiento en la nota', [['1','Sí'],['0','No']], P)}
       ${sblSel('sore', '¿Llegas adolorido?', [['no','No'],['si','Sí, seguido']], P)}
     </div>
@@ -3632,7 +3640,7 @@ function quickSession(kind){
   if(activeS()){ toast('Ya tienes una sesión en curso'); return go('hoy'); } let ex;
   if(kind === 'hotel'){ const free = SBLE.LIB.filter(e => e.eq !== 'gym' && ['k', ''].includes(SBLE.gearOf(e)) && !isUnavail(e.n) && !/barra/i.test(e.n));
     ex = ['cuadriceps', 'pecho', 'dorsales', 'espalda-media', 'isquios', 'deltoides', 'triceps', 'biceps'].map(m => free.filter(e => e.m === m).sort((a, b) => (b.t === 'c') - (a.t === 'c') || SBLE.score(b).score - SBLE.score(a).score)[0]).filter(Boolean).map(e => ({n: e.n, m: e.m, t: e.t, sets: 3, reps: '8–20', rir: 'RIR 0–2', rest: '1.5–2 min'})); }
-  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', minutes: 45, vol: 'mev', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
+  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', minutes: 45, vol: 'mev', ss: '0', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
   const f = COACH.fit(ex, {minutes: kind === 'hotel' ? 30 : 20});
   const s = newSession({title: kind === 'hotel' ? 'Hotel' : 'Mantenimiento', exercises: ex.map((e, i) => ({name: e.n, m: e.m, t: e.t, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, sets: Array.from({length: f.n[i]}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))})).filter(e => e.sets.length)});
   for(const e of s.exercises){ const p = prevExercise(s, e.name), l = p && validSets(p.ex).filter(st => st.t !== 'c').pop(); if(l) e.sets.forEach(st => { st.w = l.w; st.u = l.u; }); } saveNow(); render();

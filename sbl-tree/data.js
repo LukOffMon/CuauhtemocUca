@@ -1378,6 +1378,47 @@ const FUNCTIONS = [
     ['Flexión lateral', 'Con disco o banda', 'Esternocleidomastoideo, escalenos', 'correcto', 'D'],
     ['Rotación isométrica', 'Con toalla o mano', 'Rotadores', 'correcto', 'D'],
   ], src: ['conley1997'], note: 'El cuello solo creció con trabajo directo: el entrenamiento general no bastó (Conley 1997). Empieza muy ligero y progresa lento.'},
+  {m: 'Dorsal ancho', fn: [
+    ['Aducción de hombro (codo por el costado)', 'Jalón al pecho, jalón a una mano arrodillado', 'Dorsal en conjunto', 'correcto', 'C'],
+    ['Extensión de hombro (codo por el frente)', 'Jalón cerrado, pullover en polea, remo cerrado', 'Dorsal en conjunto, con carga en posición larga', 'correcto', 'C'],
+    ['Codo hacia la cadera', 'Jalón ilíaco, remo unilateral en polea', 'Fibras bajas', 'matiz', 'D'],
+  ], src: [], note: 'Las dos acciones principales son anatomía conocida. Que una crezca más la parte alta o baja del dorsal no se ha medido bien: usa las dos y no busques una variante mágica.'},
+  {m: 'Cuádriceps', fn: [
+    ['Extensión de rodilla y cadera', 'Sentadilla hack, prensa, búlgara', 'Vastos', 'correcto', 'B'],
+    ['Extensión de rodilla con la cadera quieta', 'Extensión reclinado, sissy squat', 'Los cuatro, incluido el recto femoral', 'correcto', 'B'],
+    ['Flexión de cadera con la rodilla sujeta', 'Flexión de cadera en máquina o polea', 'Recto femoral cerca de la cadera', 'matiz', 'D'],
+  ], src: ['kubo2019', 'hipflex2024'], note: 'La sentadilla hace crecer poco el recto femoral, porque lo estira en la rodilla y lo acorta en la cadera. La extensión de rodilla con el torso reclinado lo trabaja mejor.'},
+  {m: 'Isquiotibiales', fn: [
+    ['Flexión de rodilla con la cadera flexionada', 'Curl femoral sentado', 'Los que cruzan cadera y rodilla', 'correcto', 'B'],
+    ['Extensión de cadera con la rodilla casi recta', 'Peso muerto rumano, extensión Honored One', 'Isquios cerca del glúteo', 'correcto', 'C'],
+    ['Flexión de rodilla con la cadera rotada', 'Curl sentado con la pierna girada', 'Isquios internos o externos', 'matiz', 'D'],
+  ], src: ['maeo2021'], note: 'El curl sentado hizo crecer más los isquios que el acostado (Maeo 2021). El giro de cadera es una idea sin ensayos: los propios videos que la enseñan rotulan dos giros opuestos con el mismo sesgo.'},
+  {m: 'Glúteos', fn: [
+    ['Extensión de cadera', 'Hip thrust, zancadas, sentadilla profunda', 'Glúteo mayor', 'correcto', 'B'],
+    ['Abducción con la cadera recta', 'Abducción en polea de pie', 'Glúteo medio y menor', 'correcto', 'C'],
+    ['Abducción con la cadera flexionada', 'Máquina de abducción', 'Glúteo mayor alto y rotadores externos', 'matiz', 'D'],
+  ], src: ['plotkin2023', 'kubo2019'], note: 'Hip thrust y sentadilla dieron un crecimiento parecido del glúteo mayor (Plotkin 2023). Elige el que progreses mejor y suma abducción si quieres el costado.'},
+  {m: 'Aductores', fn: [
+    ['Aducción con la cadera flexionada', 'Máquina de aducción', 'Aductores en conjunto', 'correcto', 'C'],
+    ['Extensión de cadera muy flexionada', 'Sentadilla profunda, máquina asistida', 'Aductor mayor', 'correcto', 'B'],
+    ['Aducción con la cadera recta', 'Polea de pie, máquina de curl femoral', 'Aductor largo y grácil', 'matiz', 'D'],
+  ], src: ['kubo2019'], note: 'La sentadilla profunda hizo crecer más los aductores que la media sentadilla (Kubo 2019): si haces mucha pierna profunda, ya reciben trabajo.'},
+  {m: 'Pantorrilla y pie', fn: [
+    ['Flexión plantar con la rodilla recta', 'Elevación de talones de pie o en prensa', 'Gemelos y sóleo', 'correcto', 'B'],
+    ['Flexión plantar con la rodilla doblada', 'Elevación de talones sentado', 'Sóleo; el gemelo ayuda poco', 'correcto', 'B'],
+    ['Dorsiflexión', 'Elevación de tibial', 'Tibial anterior', 'correcto', 'D'],
+    ['Flexión de rodilla casi recta', 'TKE inverso en máquina', 'Gemelo cerca de la rodilla', 'matiz', 'D'],
+    ['Flexión de los dedos', 'Dedos contra correa', 'Flexores largos y planta del pie', 'matiz', 'D'],
+  ], src: ['kassiano2023'], note: 'La carga con el tobillo estirado es lo que mejor respaldo tiene para el gemelo (Kassiano 2023).'},
+  {m: 'Rotadores de cadera', fn: [
+    ['Rotación interna con la cadera flexionada', 'Sentado en máquina de aductores', 'Glúteo medio anterior y menor', 'matiz', 'D'],
+    ['Rotación interna con la cadera recta', 'De pie en máquina', 'Tensor de la fascia lata y glúteo menor', 'matiz', 'D'],
+    ['Rotación externa', 'Abducción en máquina con torso al frente', 'Rotadores profundos y glúteo mayor', 'matiz', 'D'],
+  ], src: [], note: 'Son músculos pequeños y profundos: casi no se ven. Entrénalos si te interesa el control de la cadera, con poca carga.'},
+  {m: 'Erectores de la columna', fn: [
+    ['Sostener la espalda firme', 'Peso muerto rumano, remo con barra', 'Erectores sin moverse', 'correcto', 'C'],
+    ['Extensión de columna', 'Extensión de columna en máquina', 'Erectores en su recorrido', 'matiz', 'D'],
+  ], src: [], note: 'Las bisagras ya los cargan. El trabajo con movimiento es opcional: empieza muy ligero y no lo hagas con dolor de espalda.'},
 ];
 const MAXIMALISM = {title: 'Maximalismo: entrenar cada músculo por todas sus funciones', ev: 'C', src: ['kassiano2022var', 'fonseca2014', 'bazvalle2019', 'remmert2025', 'pelland2025'],
   key: 'Cubrir cada función da variedad regional, pero con 80+ ejercicios cada uno recibe muy pocas series: repártelos en la semana y prioriza.',
@@ -1397,6 +1438,14 @@ MUSCLES.push(
   {id: 'serrato', name: 'Serrato anterior', fn: 'Protrae y rota hacia arriba la escápula; mantiene la escápula pegada al tórax.', sets: '2–6 (opcional)', ev: 'C', src: ['castelein2016', 'ludewig2004'], key: 'Serratus punch o lagartija plus: empuja con el hombro, no con el codo.',
     keys: ['El serratus punch lo aísla mejor que el pectoral menor (2016).', 'La lagartija plus da alta activación con poco trapecio superior (2004).'],
     ex: [['Serratus punch en polea', 'i', 'Mejor aislamiento.'], ['Lagartija plus', 'c', 'Sin equipo.'], ['Deslizamiento en pared protraído', 'i', 'Serrato y trapecio inferior.']]},
+);
+MUSCLES.push(
+  {id: 'cadera', name: 'Rotadores de cadera', fn: 'Glúteo menor, fibras anteriores del medio, tensor de la fascia lata y rotadores profundos: giran el muslo.', sets: '1–4 (opcional)', ev: 'D', src: [], key: 'Gira el muslo sin mover la pelvis, con poca carga.',
+    keys: ['Con la cadera flexionada y con la cadera recta trabajan fibras distintas.', 'Casi no cambian la apariencia: son para control y para quien ya entrena lo principal.'],
+    ex: [['Rotación interna de cadera sentado en máquina', 'i', 'Cadera flexionada.'], ['Rotación interna de cadera de pie en máquina', 'i', 'Cadera recta.']]},
+  {id: 'erectores', name: 'Erectores de la columna', fn: 'Extienden la columna y la mantienen firme en bisagras y remos.', sets: '1–4 (opcional)', ev: 'D', src: [], key: 'Las bisagras ya los cargan; el trabajo con movimiento es un extra ligero.',
+    keys: ['En peso muerto y remos trabajan sin moverse.', 'Si agregas extensión de columna, empieza muy ligero y sin dolor.'],
+    ex: [['Extensión de columna en máquina', 'i', 'Recorrido completo de la columna.']]},
 );
 const neck = MUSCLES.find(m => m.id === 'cuello');
 Object.assign(neck, {name: 'Cuello', fn: 'Flexión, extensión, flexión lateral y rotación de la cabeza.', sets: '4–10', ev: 'B', src: ['conley1997'], key: 'El cuello solo crece con trabajo directo; la extensión con arnés tiene la mejor evidencia.',

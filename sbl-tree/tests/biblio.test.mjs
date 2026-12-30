@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
-for(const f of ['data', 'studies', 'exinfo', 'figures', 'photos', 'tiktok', 'engine', 'biblio', 'youtube', 'temas-tiktok']) require(`../${f}.js`);
+for(const f of ['data', 'studies', 'exinfo', 'figures', 'photos', 'tiktok', 'engine', 'biblio', 'youtube', 'temas-tiktok', 'miradas']) require(`../${f}.js`);
 const E = globalThis.SBLEngine, B = globalThis.SBLBiblio, Y = globalThis.SBLYouTube, C = globalThis.SBLClips;
 
 test('estudios: PMID únicos, tema válido y toda cifra citada existe', () => {
@@ -39,3 +39,12 @@ test('nota: suma sus partes, va de 0 a 100 y propone arreglo en lo que falla', (
   for(const g of plans){ const q = E.quality(g); assert.equal(q.score, q.checks.reduce((a, c) => a + c.pts, 0)); assert.equal(q.checks.reduce((a, c) => a + c.max, 0), 100); assert.ok(q.score >= 0 && q.score <= 100); for(const c of q.checks) assert.ok(c.ok || c.fix.trim(), c.id); }
 });
 test('rutinas listas: solo usan ejercicios de la biblioteca', () => { assert.ok(E.TEMPLATES.length >= 6); for(const t of E.TEMPLATES){ const r = E.template(t.id, {}); assert.equal(r.ex.length, t.ex.length, t.id); for(const n of t.ex) assert.ok(E.libOf(n), n); } });
+
+test('miradas: temas con fuentes y videos que existen; 10 atletas con rutina sensata', () => {
+  const M = globalThis.SBLMiradas, ids = new Set([...C.all.map(c => c.id), ...E.LIB.flatMap(e => globalThis.SBLTikTok.videosOf(e.n).map(v => v.id))]);
+  assert.ok(M.TOPICS.length >= 14); assert.equal(new Set(M.TOPICS.map(t => t.id)).size, M.TOPICS.length);
+  for(const t of M.TOPICS){ assert.match(t.ev, /^[ABCD]$/); for(const k of ['uni', 'tec', 'nic', 'verdict', 'act']) assert.ok(t[k].length > 20, t.id + k); for(const s of t.src) assert.ok(globalThis.SBL.SOURCES[s], t.id + ' ' + s); assert.ok(t.v.length); for(const v of t.v) assert.ok(ids.has(v), t.id + ' ' + v); }
+  assert.equal(M.ATHLETES.length, 10);
+  for(const a of M.ATHLETES){ for(const k of Object.keys(a.p)) assert.ok(k in E.DEFAULT_PROFILE, a.id + ' ' + k); const g = E.generate(a.p); assert.ok(E.quality(g).score >= 85, a.id); assert.ok(g.summary.complete, a.id); }
+  for(const f of globalThis.SBL.FUNCTIONS) for(const x of f.fn) assert.ok(x.length === 5 && ['correcto', 'matiz', 'corregido'].includes(x[3]), f.m);
+});

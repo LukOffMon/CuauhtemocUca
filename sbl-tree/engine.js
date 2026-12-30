@@ -134,7 +134,9 @@ const LEVELS = [
 ];
 const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minutes: 75, prio: '', equip: 'gym', prefer: 'maquinas', age: 25, sleep: 7, stress: 2, phase: 'mantener', sore: 'no', school: 'sbl', gear: '', pain: '', ss: '',
   /* filtros técnicos (fase 5): volumen (mev/mav/mrv), rango de reps, cercanía al fallo, técnica de intensidad, semanas del mesociclo, calentamiento, segunda prioridad */
-  vol: 'mav', rep: 'sbl', rirm: 'std', tech: '', meso: 6, warm: '1', prio2: ''};
+  vol: 'mav', rep: 'sbl', rirm: 'std', tech: '', meso: 6, warm: '1', prio2: '',
+  /* mirada: universal (lo que funciona para casi todos), tecnico (cada función de cada músculo) o nicho (cada acción articular y región) */
+  lens: 'universal'};
 function factors(p){
   const f = [];
   const sl = +p.sleep;
@@ -207,7 +209,8 @@ const PAIN = {
 };
 const LIB_ALL = LIB; /* pick usa una vista filtrada (sin los no disponibles) con el mismo nombre */
 function pick(m, t, p, used, idx, today){
-  const av = avoidSet(p), LIB = av.size && LIB_ALL.some(e => e.m === m && !av.has(nk(e.n))) ? LIB_ALL.filter(e => !av.has(nk(e.n))) : LIB_ALL;
+  const av = avoidSet(p); let LIB = av.size && LIB_ALL.some(e => e.m === m && !av.has(nk(e.n))) ? LIB_ALL.filter(e => !av.has(nk(e.n))) : LIB_ALL;
+  LIB = LIB.filter(e => !e.z);
   const lvl = +p.level, gear = String(p.gear || ''), pain = String(p.pain || '');
   const eqOk = e => p.equip === 'casa' ? e.eq !== 'gym' : true;
   const gearOk = e => !gear || p.equip === 'casa' || (g => !g || gear.includes(g))(gearOf(e));
@@ -222,7 +225,7 @@ function pick(m, t, p, used, idx, today){
   /* gimnasio: máquinas y poleas primero. Con prefer 'libre' se respeta el peso libre.
      Intermedios y avanzados: los ejercicios especializados suben un poco; el principiante evita los de técnica alta;
      los ejercicios sin imagen fiable bajan para que la rutina se pueda aprender viendo cada ejercicio. */
-  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
+  const rank = list => list.map(e => ({e, s: score(e).score + (lvl >= 2 && e.x ? 6 : 0) + (lvl === 0 && diffOf(e) === 3 ? -15 : 0) - (actionsOf(e.n).every(a => a.tier === 3) ? 25 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e);
   if(p.equip !== 'casa' && p.prefer !== 'libre'){
     let mach = pool.filter(isMachine);
     if(!mach.length){ const all = LIB.filter(e => e.m === m && isMachine(e) && okEq(e)), basic = lvl <= 1 ? all.filter(e => !e.x) : all; mach = basic.length ? basic : lvl === 0 ? [] : all; }
@@ -250,6 +253,7 @@ const avoidKey = n => { const L = libOf(n); return nk(L ? L.n : n); };
 function avoidSet(p){ return new Set((p && Array.isArray(p.avoid) ? p.avoid : []).map(avoidKey).filter(Boolean)); }
 /* patrón de movimiento: el sustituto ideal repite el patrón (un jalón por otro jalón, una bisagra por otra bisagra) */
 const PATTERNS = [
+  ['rot-cadera', 'Rotación de cadera', /rotaci[oó]n (interna|externa) de (la )?cadera/i],
   ['jalon', 'Jalón / tracción vertical', /jal[oó]n|dominada|pulldown|pullover|lat prayer|pull-?up|chin-?up/i],
   ['remo', 'Remo / tracción horizontal', /remo|row|face pull|p[aá]jaros|reverse pec|kelso|encogimiento|shrug/i],
   ['apertura', 'Aperturas', /apertura|pec deck|cruce|crossover|fly/i],
@@ -271,7 +275,7 @@ function replacement(name, opts = {}){
   const L = libOf(name), m = L ? L.m : (opts.m || guessMuscle(name)); if(!m) return null;
   const av = avoidSet(opts), used = new Set((opts.used || []).map(avoidKey)), self = avoidKey(name), t = L ? L.t : opts.t || null;
   const gear = String(opts.gear || ''), casa = opts.equip === 'casa', mach = L ? isMachine(L) : /m[aá]quina|polea|cable/i.test(name);
-  const pool = LIB_ALL.filter(e => e.m === m && nk(e.n) !== self && !av.has(nk(e.n)) && !used.has(nk(e.n)) && (!casa || e.eq !== 'gym'));
+  const niche = (L && L.z) || opts.lens === 'nicho', pool = LIB_ALL.filter(e => e.m === m && (niche || !e.z) && nk(e.n) !== self && !av.has(nk(e.n)) && !used.has(nk(e.n)) && (!casa || e.eq !== 'gym'));
   if(!pool.length) return null;
   const gearOk = e => !gear || casa || (g => !g || gear.includes(g))(gearOf(e));
   const pat = patternOf(L ? L.n : name) || patternOf(name);
@@ -347,25 +351,28 @@ function generate(profile){
   const split = schoolSplit(sc, +p.days) || SPLITS.find(s => s.id === p.split && s.days === +p.days) || splitsFor(p.days)[0] || SPLITS[3];
   /* huecos por día: la maximalista duplica brazos, hombro y prioridad con un segundo ejercicio de otra función; natural de competencia suma serrato */
   const ALT = {c: 's', s: 'i', i: 's'};
+  /* con el músculo ya en 2 días o más, el extra solo va a un día de su misma zona y sin días vecinos que lo repitan */
+  const hasPrio = d => !!d && d.slots.some(x => x[0] === p.prio), zoneOf = m => LOWER.includes(m) ? 'l' : UPPER.includes(m) ? 'u' : '';
+  const prioFits = di => split.d.filter(hasPrio).length < 2 || (split.d[di].slots.some(x => zoneOf(x[0]) === zoneOf(p.prio)) && !hasPrio(split.d[di - 1]) && !hasPrio(split.d[di + 1]));
   const dayDefs = split.d.map((d, di) => {
     let slots = d.slots.slice();
     if(sc.double){ const extra = []; for(const [m, t] of slots) if(['biceps', 'triceps', 'deltoides', p.prio].includes(m) && slots.filter(x => x[0] === m).length === 1 && !extra.some(x => x[0] === m)) extra.push([m, ALT[t]]); slots = slots.concat(extra); }
     if(sc.serrato && di === 0 && !slots.some(x => x[0] === 'serrato')) slots.push(['serrato', 'i']);
-    if(p.prio && !sc.sets && !slots.some(x => x[0] === p.prio) && di % 2 === 1) slots.push([p.prio, 's']); /* prioridad: un hueco extra en días alternos */
+    if(p.prio && !sc.sets && !slots.some(x => x[0] === p.prio) && di % 2 === 1 && prioFits(di)) slots.push([p.prio, 's']); /* prioridad: un hueco extra en días alternos */
     return {name: d.name, slots};
   });
   const slots = {}; dayDefs.forEach(d => d.slots.forEach(([m]) => slots[m] = (slots[m] || 0) + 1));
   const indirect = {triceps: .3, biceps: .25, deltoides: .15, gluteos: .3, aductores: .4, 'espalda-media': .3};
-  const used = new Set(), seen = {}, mult = sc.vol || 1;
+  const lens = lensOf(p), done = new Set(), used = new Set(), seen = {}, mult = sc.vol || 1;
   const cap = Math.min(lvl === 0 ? 16 : 99, Math.max(12, Math.floor(+p.minutes / 3.2)));
   const perExMax = lvl === 0 ? 3 : sc.heavy ? 4 : 5;
   const target = m => (I.vol[m] ? I.vol[m].start : 6) * mult;
   const days = dayDefs.map(d => { const today = [];
     let ex = d.slots.map(([m, t]) => {
       const i = seen[m] = (seen[m] || 0); seen[m]++;
-      const e = pick(m, t, p, used, i, today); used.add(e.n); today.push(e);
+      const e = (lens !== 'universal' && pickFn(m, t, p, used, i, done, lens)) || pick(m, t, p, used, i, today); used.add(e.n); today.push(e); actionsOf(e.n).forEach(a => done.add(a.id));
       const direct = target(m) * (1 - (indirect[m] || 0));
-      const sets = sc.sets ? sc.sets + (sc.prio2 && m === p.prio ? 1 : 0) : Math.max(2, Math.min(perExMax, Math.round(direct / slots[m])));
+      const sets = sc.sets ? sc.sets + (sc.prio2 && m === p.prio ? 1 : 0) : Math.max(2, Math.min(EXTRA_MUSCLES.includes(m) ? 2 : perExMax, Math.round(direct / slots[m])));
       const main = (p.goal !== 'hipertrofia' && e.k) || (sc.heavy && e.t === 'c' && !SMALL.includes(m));
       const RT = REPS_PREF[p.rep] || REPS[p.goal];
       const reps = sc.reps || (main ? (p.goal === 'fuerza' ? '3–5' : sc.heavy ? '5–8' : '4–6') : SMALL.includes(m) && e.t !== 'c' ? RT.small : RT[e.t]);
@@ -386,10 +393,12 @@ function generate(profile){
   });
   /* recorte por tiempo: quita series del músculo más pasado de su objetivo semanal (no siempre a los aislados) */
   const weekOf = () => { const w = {}; days.forEach(d => d.ex.forEach(e => { w[e.m] = (w[e.m] || 0) + e.sets; e.h.forEach(h => w[h] = (w[h] || 0) + e.sets * .5); })); return w; };
+  /* al recortar, el músculo prioritario cede al final */
+  const spare = list => { const o = list.filter(e => e.m !== p.prio); return p.prio && o.length ? o : list; };
   for(const d of days){
     let total = d.ex.reduce((a, e) => a + e.sets, 0);
     for(let g = 0; total > cap && g < 80; g++){
-      const w = weekOf(), cand = d.ex.filter(e => e.sets > (sc.sets ? 1 : 2)); if(!cand.length) break;
+      const w = weekOf(), cand = spare(d.ex.filter(e => e.sets > (sc.sets ? 1 : 2))); if(!cand.length) break;
       const e = cand.reduce((a, b) => (w[b.m] / target(b.m)) > (w[a.m] / target(a.m)) ? b : a); e.sets--; total--;
     }
     /* si aún sobra tiempo, se quita el último ejercicio cuyo músculo ya se entrena en otro lado: la rutina nunca pierde un músculo */
@@ -401,7 +410,7 @@ function generate(profile){
   for(let pass = 0; pass < 60; pass++){
     const w = weekOf(); let changed = false;
     for(const m of Object.keys(w)){ const L = lim(m); if(!L) continue;
-      if(w[m] > L.hi + .25){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)).filter(e => e.sets > 1).sort((x, y) => (ORDER[y.t] - ORDER[x.t]) || (y.sets - x.sets)); if(own[0]){ own[0].sets--; changed = true; } }
+      if(w[m] > L.hi + .25 && !(m === p.prio && days.reduce((a, d) => a + d.ex.reduce((x, e) => x + (e.m === m ? e.sets : 0), 0), 0) <= L.lo)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)).filter(e => e.sets > 1).sort((x, y) => (ORDER[y.t] - ORDER[x.t]) || (y.sets - x.sets)); if(own[0]){ own[0].sets--; changed = true; } }
       else if(!sc.sets && w[m] < L.lo - .25){ for(const d of days){ const tot = d.ex.reduce((x, e) => x + e.sets, 0); const e = d.ex.filter(x => x.m === m && x.sets < perExMax).sort((x, y) => x.sets - y.sets)[0]; if(e && tot < cap){ e.sets++; changed = true; break; } } }
     }
     if(!changed) break;
@@ -426,6 +435,7 @@ function generate(profile){
     for(let g = 0; g < 20 && d.ex.reduce((x, y) => x + y.sets, 0) > top; g++){ const big = d.ex.filter(x => !x.added && x.sets > (sc.sets ? 1 : 2)).sort((x, y) => y.sets - x.sets)[0]; if(!big) break; big.sets--; }
     added.push(MUSCLES[m]);
   }
+  if(lens !== 'universal' && !sc.sets) spread(days, p, lens, {used, done, I, RT: REPS_PREF[p.rep] || REPS[p.goal], ORDER});
   /* cambios de ejercicio elegidos por la persona: "día-índice" → nombre */
   if(p.swaps) for(const [k, n] of Object.entries(p.swaps)){ const [di, ei] = k.split('-').map(Number), e = days[di] && days[di].ex[ei], L = libOf(n); if(e && L && L.m === e.m && !avoidSet(p).has(nk(L.n))){ e.n = L.n; e.h = L.h; e.t = L.t; } }
   /* detalle técnico de cada ejercicio: tempo, clave de técnica, técnica de intensidad y calentamiento del primer compuesto del día */
@@ -438,12 +448,13 @@ function generate(profile){
   days.forEach(d => { d.min = dayMinutes(d.ex); });
   /* tope real por tiempo (análisis maestro #12): si el día estimado pasa tus minutos + 5, se quitan series al músculo más pasado de su objetivo;
      nunca se baja de 2 series (1 en escuelas de una serie) ni se quita un ejercicio, así la rutina sigue completa */
-  const wk = weekOf(), flo = sc.sets ? 1 : 2;
+  const wk = weekOf(), flo = sc.sets || lens === 'nicho' ? 1 : 2;
   for(const d of days){ for(let g = 0; d.min > +p.minutes + 5 && g < 60; g++){
     const wNow = weekOf(), dir = m => days.some(dd => dd.ex.some(x => x.m === m)), keeps = e => e.h.every(h => dir(h) || !I.vol[h] || (wNow[h] || 0) - .5 >= Math.max(2, I.vol[h].maint));
-    const cand = d.ex.filter(e => e.sets > flo && keeps(e)); if(!cand.length) break;
+    const cand = spare(d.ex.filter(e => e.sets > flo && keeps(e))); if(!cand.length) break;
     const e = cand.reduce((a, b) => ((wk[b.m] || 0) / target(b.m)) > ((wk[a.m] || 0) / target(a.m)) ? b : a);
     e.sets--; wk[e.m] = (wk[e.m] || 0) - 1; d.min = dayMinutes(d.ex); } }
+  const paired = []; if(!p.ss && !sc.sets) for(const d of days) if(d.min > +p.minutes + 5){ pairSupersets(d.ex); d.min = dayMinutes(d.ex); if(d.ex.some(e => e.ss)) paired.push(d.name); }
   /* ajustes del siguiente bloque (rutina viva): ±series por músculo según tu historial en Astra */
   if(p.adj && typeof p.adj === 'object') for(const [m, n] of Object.entries(p.adj)){ const own = days.flatMap(d => d.ex.filter(e => e.m === m)); if(!own.length) continue;
     for(let k = 0; k < Math.abs(+n || 0) && k < 3; k++){ if(n > 0){ const e = own.slice().sort((x, y) => x.sets - y.sets)[0]; if(e.sets < perExMax + 1) e.sets++; } else { const e = own.slice().sort((x, y) => y.sets - x.sets)[0]; if(e.sets > 1) e.sets--; } } }
@@ -453,11 +464,14 @@ function generate(profile){
   const warn = [];
   if(sc.sets) warn.push('Con 1 serie por ejercicio el volumen semanal queda por debajo de lo que maximiza el crecimiento (Pelland 2025). Si te sobra tiempo, sube a 2 series en tus músculos prioritarios.');
   const longDays = days.filter(d => d.min > +p.minutes + 10); if(longDays.length) warn.push(`${longDays.map(d => d.name).join(', ')}: ~${Math.max(...longDays.map(d => d.min))} min, más que tus ${p.minutes}. ${p.ss === '1' ? 'Sube los minutos o baja un día de series.' : 'Activa las superseries para ahorrar tiempo o sube los minutos.'}`);
+  if(paired.length) warn.push(`Para caber en tus ${p.minutes} min, ${paired.join(', ')} usa${paired.length > 1 ? 'n' : ''} superseries de músculos opuestos: ahorran cerca de un tercio del tiempo con resultados parecidos.`);
   if(p.pain) warn.push(`Molestias marcadas (${[...String(p.pain)].map(z => PAIN[z] && PAIN[z].name).filter(Boolean).join(', ')}): se evitan los ejercicios que más cargan esa zona. Entrena en rangos sin dolor; si la molestia sigue o empeora, consulta a un profesional.`);
   if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
   if(added.length) warn.push(`Para que la rutina esté completa se agregó ${added.join(', ')}: tu split no lo incluía.`);
+  if(+p.level === 0 && p.lens && p.lens !== 'universal') warn.push('La mirada técnica espera: en tus primeros 6 meses creces igual con pocos movimientos bien hechos. El plan usa la mirada universal; cambia cuando subas de nivel.');
+  if(lens === 'nicho') warn.push('Mirada de nicho: cubre más regiones con ejercicios más precisos. Es lógica biomecánica (evidencia C–D); ningún ensayo muestra que la rutina completa gane más músculo que la universal con las mismas series.');
   if(indirectOK.length) warn.push(`${indirectOK.map(m => MUSCLES[m]).join(' y ')}: por ahora se entrena${indirectOK.length > 1 ? 'n' : ''} de forma indirecta (jalones, remos y sentadilla profunda). Agrégalo${indirectOK.length > 1 ? 's' : ''} directo cuando subas de nivel.`);
-  return {split, days, planned, ind: I, meso, profile: p, school: sc, warn, coverage, summary};
+  return {split, days, planned, ind: I, meso, profile: p, school: sc, warn, coverage, summary, lens, functions: functionMap(days, p)};
 }
 /* ---- calendario: en qué día de la semana va cada sesión ----
    Prueba todas las formas de acomodar las sesiones y elige la que menos repite músculo en días seguidos (domingo → lunes incluido). */
@@ -501,6 +515,8 @@ function quality(plan){
   let dup = 0; const pairs = []; plan.days.forEach(d => d.ex.forEach((e, i) => d.ex.slice(0, i).forEach(x => { if(redundant(x, e)){ dup++; pairs.push(`${x.n} y ${e.n}`); } })));
   addF('variedad', 'Ejercicios sin repetir función', 15, 1 - dup / 4, dup ? `Se parecen mucho: ${pairs.slice(0, 2).join('; ')}.` : 'Cada ejercicio del día aporta algo distinto.', 'Cambia uno de los dos con «Cambiar por».');
   addF('ejercicios', 'Calidad de los ejercicios', 15, S0.score / 65, `Puntaje de hipertrofia medio: ${S0.score} de 100.`, 'Marca más equipo disponible o prefiere máquinas y poleas.');
+  if(plan.functions && plan.functions.lens !== 'universal' && plan.functions.total){ const f = plan.functions, i = out.findIndex(x => x.id === 'variedad'), miss = f.list.filter(a => !a.done).map(a => a.name.toLowerCase()); out.splice(i, 1);
+    addF('funciones', 'Funciones cubiertas', 15, f.done / f.total / .8, `${f.done} de ${f.total} funciones de tu mirada tienen un ejercicio.${dup ? ' Se parecen mucho: ' + pairs.slice(0, 1).join('') + '.' : ''}`, `Faltan: ${miss.slice(0, 4).join(', ')}. Suma días o minutos.`); out.splice(i, 0, out.pop()); }
   const late = plan.days.filter(d => d.min > +P0.minutes + 5);
   addF('tiempo', 'Cabe en tu tiempo', 15, 1 - late.length / plan.days.length, late.length ? `${late.map(d => d.name).join(', ')}: pasa de tus ${P0.minutes} min.` : `Todas las sesiones caben en tus ${P0.minutes} min.`, 'Activa las superseries o sube los minutos.');
   return {score: out.reduce((a, x) => a + x.pts, 0), raw: out.reduce((a, x) => a + x.raw, 0), checks: out};
@@ -578,6 +594,8 @@ function dayMinutes(ex){ let sec = 300; /* 5 min de calentamiento general */
 const KEYS = [
   [/cuello|neck|esternocleido/i, 'cuello'],
   [/serrat|protracci|push-?up plus|lagartija plus|punch/i, 'serrato'],
+  [/rotaci[oó]n (interna|externa) de (la )?cadera|hip (internal|external) rot/i, 'cadera'],
+  [/extensi[oó]n de columna|erector|spinal ext/i, 'erectores'],
   [/rotaci[oó]n (externa|interna)|external rot|internal rot|scaption|manguito|rotator/i, 'manguito'],
   [/lateral|militar|ovh press|overhead press|hombro|deltoid|p[aá]jaro|rear delt|face ?pull|y ?rise|y-raise|\bsp\b/i, 'deltoides'],
   [/keenan|jal[oó]n|pulldown|dominad|pull ?up|pullover|\blats?\b|dorsal/i, 'dorsales'],
@@ -732,9 +750,9 @@ LIB.forEach(e => { if(/Keenan|Kelso|JM press|Katana|Bayesian|Pullover sagital|Cu
 
 Object.assign(CUES, {"Aperturas con mancuernas": ["Banco plano, codos un poco doblados; baja hasta estirar el pecho sin pasar de la línea del hombro. Arriba la tensión casi desaparece.", "abajo"], "Lagartijas con déficit": ["Manos sobre discos o asas para bajar el pecho más abajo que las manos; cuerpo recto.", "abajo"], "Jalón a una mano arrodillado": ["De rodillas junto a la polea, estira arriba con el torso un poco inclinado al lado contrario y lleva el codo a la cadera.", "abajo"], "Pullover con mancuerna": ["Espalda alta cruzada en el banco, cadera baja; baja la mancuerna detrás de la cabeza con codos un poco doblados.", "abajo"], "Remo con mancuerna a una mano": ["Mano y rodilla en el banco; jala el codo hacia la cadera y estira completo abajo.", "medio"], "Remo en máquina codos abiertos": ["Pecho al respaldo, codos a la altura del pecho; junta las escápulas al final.", "medio"], "Remo con barra": ["Torso a ~45°, espalda neutra; jala la barra al abdomen bajo sin rebotar.", "medio"], "Encogimientos con mancuerna": ["Sube los hombros hacia las orejas, pausa 1 s y baja completo; sin girar los hombros.", "arriba"], "Press militar con barra": ["De pie, glúteos apretados; la barra pasa cerca de la cara y termina sobre la mitad del pie.", "medio"], "Pájaros con mancuerna": ["Torso casi paralelo al suelo, brazos casi rectos; abre hacia los lados sin juntar escápulas.", "medio"], "Extensión sobre la cabeza con mancuerna": ["Mancuerna a dos manos detrás de la cabeza, codos apuntando arriba; baja hasta un estiramiento profundo.", "abajo"], "Press cerrado": ["Agarre a la anchura de los hombros, codos pegados; baja al pecho bajo.", "medio"], "Curl de muñeca": ["Antebrazos apoyados, deja que la barra ruede hasta los dedos y flexiona la muñeca completo.", "medio"], "Extensión de muñeca": ["Palmas abajo, antebrazos apoyados; sube el dorso de la mano con peso ligero y rango completo.", "medio"], "Curl invertido": ["Agarre prono con barra EZ; codos quietos, sube sin balanceo (braquiorradial y braquial).", "medio"], "Sentadilla goblet profunda": ["Mancuerna al pecho, codos entre las rodillas; baja lo más profundo posible con el torso erguido.", "abajo"], "Sissy squat": ["Talones elevados, rodillas al frente y torso atrás; baja hasta donde controles y sube con cuádriceps.", "abajo"], "Nordic curl": ["Tobillos sujetos, cuerpo recto de rodillas a cabeza; baja lo más lento posible y ayúdate con las manos al final.", "abajo"], "Peso muerto convencional": ["Barra sobre la mitad del pie, espalda neutra y bracing; empuja el suelo y extiende cadera y rodilla a la vez.", "abajo"], "Zancadas caminando": ["Pasos largos, rodilla de atrás casi al piso; torso un poco al frente para más glúteo.", "abajo"], "Copenhagen plank": ["Plancha lateral con la pierna de arriba sobre el banco; sostén con la cadera alineada. Empieza con la rodilla apoyada.", "constante"], "Elevación de piernas colgado": ["Colgado sin balanceo, sube las piernas redondeando la pelvis hacia el pecho.", "arriba"], "Ab wheel": ["Desde rodillas, rueda al frente con las costillas abajo y la espalda sin arquear; regresa con el abdomen.", "abajo"], "Rotación con cable": ["De lado a la polea, brazos al frente; gira el tronco desde las costillas, no desde los brazos.", "medio"], "Elevación lateral tumbado de lado": ["Tumbado de lado en banco inclinado, sube la mancuerna desde abajo del cuerpo: tensión con el deltoide estirado.", "abajo"], "Hip thrust en máquina": ["Cinturón sobre la cadera, barbilla abajo; extiende la cadera completa y sostén 1 s.", "arriba"], "Remo sentado en polea": ["Pecho alto, jala el agarre al abdomen y deja que los hombros avancen al regresar para estirar.", "medio"], "Press Larsen / banca con pausa": ["Pausa de 1–2 s en el pecho (o pies en el aire en el Larsen) para quitar el rebote y el impulso de piernas.", "medio"], "Face pull": ["Cuerda a la altura de la cara, jala separando las manos hacia las orejas con rotación externa.", "arriba"], "Elevación de tibial": ["Espalda contra la pared, talones al frente; sube las puntas de los pies lo más posible.", "arriba"]});
 /* músculos accesorios del enfoque maximalista: el generador no los programa por defecto; el evaluador sí los cuenta */
-Object.assign(MUSCLES, {manguito: 'Manguito rotador', serrato: 'Serrato anterior', cuello: 'Cuello'});
-Object.assign(SIZE, {manguito: .35, serrato: .35, cuello: .35});
-const EXTRA_MUSCLES = ['manguito', 'serrato', 'cuello'];
+Object.assign(MUSCLES, {manguito: 'Manguito rotador', serrato: 'Serrato anterior', cuello: 'Cuello', cadera: 'Rotadores de cadera', erectores: 'Erectores de la columna'});
+Object.assign(SIZE, {manguito: .35, serrato: .35, cuello: .35, cadera: .35, erectores: .35});
+const EXTRA_MUSCLES = ['manguito', 'serrato', 'cuello', 'cadera', 'erectores'];
 /* ejercicios por función (enfoque maximalista): [nombre, músculo, ayudantes, tipo, equipo, técnica, curva] */
 const FUNCX = [
   ['Press sagital en máquina (pecho alto)', 'pecho', ['deltoides', 'triceps'], 'c', 'gym', 'Empuje en el plano sagital (flexión de hombro con los codos cerca del cuerpo, agarres hacia arriba): sesga la porción clavicular. Asiento bajo para que las manos suban en diagonal.', 'medio'],
@@ -810,6 +828,145 @@ const FUNCX = [
   ['Press de serrato en máquina', 'serrato', ['pecho'], 'i', 'gym', 'En la máquina de press, codos rectos; empuja solo con las escápulas hacia delante y deja que regresen. Recorrido corto.', 'medio'],
 ];
 for(const [n, m, h, t, eq, c, cv] of FUNCX){ if(!LIB.some(e => e.n === n)) LIB.push({n, m, h, t, eq, k: false, x: true}); if(!CUES[n]) CUES[n] = [c, cv]; }
+/* ---- ejercicios de nicho (z): montajes que enseña @lemrant_da_lifta, descritos con nuestras palabras viendo sus videos ----
+   Buena lógica biomecánica (estables, de una articulación, sin límite de agarre), pero sin estudios propios: nivel D.
+   Solo entran a la rutina con la mirada «nicho». */
+const NICHX = [
+  ['Curl jetpack en polea (brazos fijos atrás)', 'biceps', [], 's', 'gym', 'De espaldas a la máquina, brazaletes arriba del codo sujetos atrás y brazos detrás del torso; empuja los brazos hacia delante contra ellos sin que se muevan y flexiona el codo.', 'abajo'],
+  ['Extensión de tríceps Boi en máquina', 'triceps', [], 'i', 'gym', 'De rodillas frente a la máquina de curl femoral, espalda apoyada y antebrazos sobre el rodillo; estira los codos empujando el rodillo hacia abajo sin mover el hombro.', 'medio'],
+  ['Extensión de cadera Honored One en máquina', 'isquios', ['gluteos'], 's', 'gym', 'Reclinado, piernas casi rectas y talones sobre el cojín; empuja hacia abajo desde la cadera sin doblar las rodillas. Deja que el peso suba las piernas hasta estirar los isquios.', 'abajo'],
+  ['Curl femoral sentado con cadera rotada', 'isquios', [], 's', 'gym', 'Curl femoral con la cadera flexionada y toda la pierna girada un poco hacia dentro o hacia fuera desde la cadera, no desde el pie; mantén ese giro toda la serie.', 'abajo'],
+  ['Sentadilla sussy en máquina de extensión', 'cuadriceps', [], 's', 'gym', 'En cuclillas, con el rodillo en el pliegue de la cadera y el torso doblado sobre él; estira las rodillas con el torso abajo. Dominio de rodilla con poco glúteo.', 'abajo'],
+  ['Flexión de cadera para recto femoral en máquina', 'cuadriceps', [], 's', 'gym', 'Torso apoyado al frente, rodilla muy doblada y sujeta con una correa, rodillo sobre el muslo; lleva el muslo hacia delante y regresa hasta que quede atrás.', 'abajo'],
+  ['Aducción con cadera extendida en máquina', 'aductores', [], 's', 'gym', 'Sentado de lado en la máquina de curl femoral, cadera casi recta y rodillo por dentro de la pierna; junta la pierna hacia el centro y abre hasta estirar.', 'abajo'],
+  ['Extensión de cadera profunda en máquina asistida (aductor mayor)', 'aductores', ['gluteos'], 's', 'gym', 'Un pie en el piso y la otra pierna cruzada sobre el cojín de la máquina asistida, con la cadera muy flexionada; empuja el cojín hacia abajo con el muslo.', 'abajo'],
+  ['Elevación de talones en máquina asistida', 'pantorrillas', [], 's', 'gym', 'De pie sobre el cojín de la máquina asistida, antepié apoyado y rodillas rectas; empuja el cojín hacia abajo con la punta y deja subir hasta estirar.', 'abajo'],
+  ['TKE inverso para gemelo en máquina', 'pantorrillas', ['isquios'], 'i', 'gym', 'Torso apoyado, rodillo detrás de la pierna y rodilla casi recta; dobla la rodilla en un recorrido corto contra el rodillo con el tobillo quieto.', 'medio'],
+  ['Flexión de dedos del pie con correa', 'pantorrillas', [], 'i', 'gym', 'Rodilla apoyada y una correa en la base de los dedos; dóblalos contra la correa y regresa hasta estirarlos, sin mover el tobillo.', 'medio'],
+  ['Crunch cat vomit en máquina de extensión', 'abdomen', [], 'i', 'gym', 'De rodillas, antebrazos en el asiento y rodillo detrás de la pelvis; redondea la espalda baja como un gato y empuja el rodillo hacia atrás.', 'medio'],
+  ['Kelso en máquina de predicador', 'espalda-media', [], 'i', 'gym', 'De pie detrás de la máquina de predicador, pecho contra el cojín y brazos rectos en el agarre; junta las escápulas sin doblar los codos.', 'medio'],
+  ['Depresión escapular en máquina', 'espalda-media', [], 'i', 'gym', 'De rodillas, manos sobre el rodillo de la máquina de curl femoral y codos rectos; baja los hombros empujando el rodillo y deja que suban.', 'medio'],
+  ['Protracción acostado en máquina (serrato)', 'serrato', [], 'i', 'gym', 'Acostado bajo el rodillo, con los brazos verticales contra él; empújalo hacia arriba separando las escápulas y deja que se junten.', 'medio'],
+  ['Rotación interna de cadera sentado en máquina', 'cadera', [], 'i', 'gym', 'Sentado de lado en la máquina de aductores, cadera y rodilla a 90° y el cojín por fuera del tobillo; lleva el pie hacia fuera sin mover el muslo.', 'medio'],
+  ['Rotación interna de cadera de pie en máquina', 'cadera', [], 'i', 'gym', 'De pie, una rodilla apoyada en el asiento con la cadera recta y el cojín por fuera del tobillo; lleva el pie hacia fuera sin girar la pelvis.', 'medio'],
+  ['Extensión de columna en máquina', 'erectores', [], 'i', 'gym', 'De rodillas, pelvis apoyada y rodillo en la espalda alta; empieza con la espalda redondeada y extiéndela vértebra por vértebra, sin mover la cadera.', 'medio'],
+];
+for(const [n, m, h, t, eq, c, cv] of NICHX){ LIB.push({n, m, h, t, eq, k: false, x: true, z: true}); CUES[n] = [c, cv]; }
+/* ---- miradas: tres formas serias de elegir ejercicios ---- */
+const LENSES = {
+  universal: {name: 'Universal', short: 'Lo que funciona para casi todos', max: 1, min: 2, why: 'Pocos ejercicios probados, volumen suficiente y esfuerzo. Es la que mejor respaldo tiene.', who: 'Fran Pérez', h: 'franperezjurado'},
+  tecnico: {name: 'Técnica', short: 'Cada función de cada músculo', max: 2, min: 2, why: 'Mismo volumen, repartido para que cada músculo trabaje todas sus acciones principales.', who: 'BigPro', h: 'bigpro427'},
+  nicho: {name: 'Nicho', short: 'Cada acción articular y cada región', max: 3, min: 1, why: 'Muchos ejercicios muy precisos, de 1 a 3 series, elegidos por su biomecánica. Pide experiencia, equipo y paciencia.', who: 'lemrant', h: 'lemrant_da_lifta'},
+};
+/* el principiante siempre usa la universal: necesita repetir pocos movimientos */
+const lensOf = p => +(p || {}).level === 0 || !LENSES[(p || {}).lens] ? 'universal' : p.lens;
+/* ---- mapa de acciones: [id, músculo, acción, qué sesga, nivel (1 esencial · 2 técnica · 3 nicho), evidencia del sesgo, ejercicios] ----
+   Un ejercicio puede cubrir acciones de otro músculo. «ev» califica el sesgo regional, no el ejercicio. */
+const ACTIONS = [
+  ['pec-ah', 'pecho', 'Aducción horizontal', 'Todo el pecho, sobre todo la parte media', 1, 'B', ['Aperturas en máquina (pec deck)', 'Press de banca', 'Press en máquina (pecho)', 'Aperturas con mancuernas', 'Pec deck a una mano', 'Cruce de cable a una mano', 'Press-around en polea con cuff', 'Press sentado en polea', 'Press Larsen / banca con pausa', 'Lagartijas con déficit']],
+  ['pec-flex', 'pecho', 'Flexión de hombro', 'Porción clavicular (pecho alto)', 1, 'C', ['Press inclinado en máquina', 'Press inclinado con mancuernas', 'Press inclinado bajo (15°) con mancuernas', 'Press sagital en máquina (pecho alto)', 'Press inclinado en Smith', 'Aperturas con cable bajas a altas', 'Aperturas con cable en banco inclinado']],
+  ['pec-ad', 'pecho', 'Aducción y extensión desde arriba', 'Porción esternal y baja', 2, 'D', ['Cruce de cable de alto a bajo (aducción de hombro)', 'Fondos en paralelas', 'Pullover con mancuerna para pecho (esternal)']],
+  ['pec-ri', 'pecho', 'Rotación interna con el brazo abierto', 'Función secundaria del pecho', 3, 'D', ['Rotación interna con el brazo abducido (pecho)']],
+  ['dor-ad', 'dorsales', 'Aducción de hombro (plano frontal)', 'Dorsal, con el codo por el costado', 1, 'C', ['Jalón al pecho', 'Dominadas', 'Keenan flap frontal (cuff)', 'Jalón a una mano arrodillado', 'Jalón unilateral con cuff', 'Jalón cruzado en polea']],
+  ['dor-ext', 'dorsales', 'Extensión de hombro (plano sagital)', 'Dorsal, con el codo por el frente', 1, 'C', ['Jalón agarre cerrado', 'Pullover sagital en máquina', 'Pullover en polea', 'Pullover con mancuerna', 'Keenan flap (cuff, a un brazo)', 'Keenan flap sagital (cuff)', 'Lat prayer (pullover de rodillas en polea)', 'Remo con pecho apoyado', 'Remo sentado en polea', 'Remo con mancuerna a una mano', 'Remo Kroc', 'Remo Meadows']],
+  ['dor-ili', 'dorsales', 'Codo hacia la cadera', 'Fibras bajas (ilíacas)', 3, 'D', ['Jalón ilíaco a una mano', 'Remo unilateral en polea (codo a la cadera)']],
+  ['esc-ret', 'espalda-media', 'Retracción escapular', 'Trapecio medio y romboides', 1, 'C', ['Kelso shrug', 'Kelso en máquina de predicador', 'Remo en máquina codos abiertos', 'Remo T con pecho apoyado (agarre abierto)', 'Remo con barra', 'Remo Helms (pecho apoyado con mancuernas)', 'Remo Pendlay', 'Remo Yates', 'Remo seal con barra', 'Remo alto en polea a una mano']],
+  ['esc-ele', 'espalda-media', 'Elevación escapular', 'Trapecio superior', 2, 'C', ['Encogimientos con mancuerna', 'Encogimiento en polea a una mano', 'Encogimiento con barra', 'Encogimiento por encima de la cabeza']],
+  ['esc-dep', 'espalda-media', 'Depresión escapular', 'Trapecio inferior y pectoral menor', 3, 'C', ['Depresión escapular en máquina', 'Depresión escapular (fondos de escápula)', 'Fondos escapulares sentado (rotación descendente)']],
+  ['esc-rot', 'espalda-media', 'Rotación hacia arriba', 'Trapecio inferior', 2, 'C', ['Y-raise boca abajo (trapecio inferior)', 'Y-raise en polea', 'Lu raise', 'Deslizamiento en pared protraído']],
+  ['del-abd', 'deltoides', 'Abducción', 'Deltoide lateral', 1, 'B', ['Elevación lateral con cable', 'Elevación lateral con mancuerna', 'Elevación lateral en máquina', 'Elevación lateral tumbado de lado', 'Elevación lateral con cuff (polea detrás)', 'Y-raise en polea', 'Elevación lateral egipcia', 'Lu raise', 'Elevación lateral de rango completo', 'Elevación lateral en banco inclinado']],
+  ['del-post', 'deltoides', 'Abducción horizontal', 'Deltoide posterior', 1, 'C', ['Pájaros en máquina (reverse pec deck)', 'Pájaros con mancuerna', 'Face pull', 'Pájaros en polea cruzados', 'Reverse pec deck a una mano', 'Powell raise', 'Pájaro a una mano en polea']],
+  ['del-ant', 'deltoides', 'Flexión', 'Deltoide anterior (los presses ya lo cubren)', 1, 'C', ['Press militar en máquina', 'Press militar con barra', 'Press de hombro en Smith', 'Press Z', 'Elevación frontal en banco predicador', 'Press inclinado en máquina', 'Press inclinado con mancuernas', 'Press de banca', 'Press en máquina (pecho)', 'Press sagital en máquina (pecho alto)', 'Press inclinado en Smith']],
+  ['bic-atras', 'biceps', 'Flexión de codo con el brazo atrás', 'Bíceps en largo, sobre todo la cabeza larga', 1, 'C', ['Curl inclinado con mancuernas', 'Bayesian curl (polea detrás)', 'Curl reclinado con mancuerna', 'Curl inclinado en polea', 'Curl de arrastre (drag curl)', 'Curl jetpack en polea (brazos fijos atrás)']],
+  ['bic-pred', 'biceps', 'Flexión de codo con el brazo al frente', 'Braquial y bíceps, parte baja del brazo', 2, 'C', ['Curl predicador', 'Curl predicador en máquina', 'Curl predicador en polea a una mano', 'Curl araña (spider curl)', 'Curl waiter', 'Curl de concentración', 'Curl acostado en polea', 'Curl en polea alta']],
+  ['bic-neu', 'biceps', 'Flexión de codo neutra o prona', 'Braquial y braquiorradial', 2, 'C', ['Curl martillo', 'Curl predicador agarre neutro (braquial)', 'Curl Zottman', 'Curl invertido', 'Curl martillo en mitad superior']],
+  ['bic-sup', 'biceps', 'Supinación', 'Bíceps como supinador', 3, 'D', ['Supinación en polea', 'Pronación y supinación con martillo']],
+  ['tri-arriba', 'triceps', 'Extensión de codo con el brazo arriba', 'Cabeza larga en estiramiento', 1, 'B', ['Extensión de tríceps sobre la cabeza (cable)', 'Extensión sobre la cabeza con mancuerna', 'Katana extension', 'Extensión de tríceps tumbado en polea', 'Rompecráneos inclinado con barra Z', 'Extensión PJR', 'Extensión sobre la cabeza a una mano en polea']],
+  ['tri-abajo', 'triceps', 'Extensión de codo con el brazo abajo', 'Cabezas lateral y medial', 2, 'C', ['Pushdown con cuerda', 'Pushdown con cuff (Quinton press)', 'Extensión de tríceps cruzada en polea', 'Extensión de tríceps en polea con cuff', 'Extensión de tríceps Boi en máquina', 'JM press', 'JM press en máquina', 'JM press en Smith', 'Press cerrado', 'Press Tate']],
+  ['tri-hombro', 'triceps', 'Extensión de hombro', 'Cabeza larga en corto', 3, 'D', ['Pullover de tríceps (mitad superior)', 'Kickback en polea']],
+  ['ant-flex', 'antebrazo', 'Flexión de muñeca y dedos', 'Flexores del antebrazo', 1, 'D', ['Curl de muñeca', 'Curl de muñeca en polea', 'Curl de muñeca detrás de la espalda', 'Curl de dedos en polea', 'Farmer walk']],
+  ['ant-ext', 'antebrazo', 'Extensión de muñeca y dedos', 'Extensores del antebrazo', 2, 'D', ['Extensión de muñeca', 'Extensión de dedos con banda', 'Curl invertido']],
+  ['ant-rot', 'antebrazo', 'Pronación y desviación de muñeca', 'Pronadores, cubitales y radiales', 3, 'D', ['Pronación y supinación con martillo', 'Pronación con mancuerna', 'Desviación cubital', 'Desviación radial']],
+  ['cua-comp', 'cuadriceps', 'Extensión de rodilla y cadera a la vez', 'Vastos y glúteo', 1, 'B', ['Sentadilla con barra', 'Sentadilla hack o péndulo', 'Prensa de pierna', 'Sentadilla búlgara', 'Sentadilla goblet profunda', 'Sentadilla péndulo', 'Sentadilla con talones elevados (ciclista)', 'Belt squat', 'Prensa unilateral', 'Spanish squat', 'Sentadilla en Smith', 'Sentadilla somersault en Smith', 'Sentadilla Hatfield', 'Step-down Poliquin']],
+  ['cua-ext', 'cuadriceps', 'Extensión de rodilla con la cadera quieta', 'Los cuatro, incluido el recto femoral', 1, 'B', ['Extensión de rodilla reclinado', 'Extensión de rodilla a una pierna', 'Sissy squat', 'Sentadilla sissy en máquina', 'Reverse nordic', 'Sentadilla sussy en máquina de extensión']],
+  ['cua-rf', 'cuadriceps', 'Flexión de cadera', 'Recto femoral proximal y psoas', 3, 'C', ['Flexión de cadera para recto femoral en máquina', 'Elevación de rodilla en polea']],
+  ['isq-rod', 'isquios', 'Flexión de rodilla', 'Los cuatro; con la cadera flexionada crecen más', 1, 'B', ['Curl femoral sentado', 'Curl femoral acostado', 'Curl femoral sentado a una pierna', 'Curl femoral sentado con cadera rotada', 'Curl femoral con deslizadores', 'Curl femoral de pie', 'Nordic curl', 'Glute-ham raise']],
+  ['isq-cad', 'isquios', 'Extensión de cadera con la rodilla casi recta', 'Isquios proximales', 1, 'C', ['Peso muerto rumano', 'Peso muerto convencional', 'Peso muerto rumano a una pierna', 'Peso muerto piernas rígidas', 'Peso muerto piernas rígidas en polea', 'Buenos días con barra', 'Hiperextensión a 45° a una pierna', 'Extensión de cadera Honored One en máquina']],
+  ['isq-rota', 'isquios', 'Flexión de rodilla con la cadera rotada', 'Posible sesgo medial o lateral', 3, 'D', ['Curl femoral sentado con cadera rotada']],
+  ['glu-ext', 'gluteos', 'Extensión de cadera', 'Glúteo mayor', 1, 'B', ['Hip thrust', 'Hip thrust en máquina', 'Hip thrust a una pierna', 'Puente de glúteo KAS', 'Zancadas caminando', 'Zancada inversa en déficit', 'Zancada inversa en Smith', 'Step-up alto', 'Hiperextensión 45° (glúteo)', 'Hiperextensión inversa', 'Pull-through en polea', 'Patada de glúteo en polea', 'Sentadilla búlgara', 'Peso muerto rumano']],
+  ['glu-abd', 'gluteos', 'Abducción con la cadera recta', 'Glúteo medio y menor', 2, 'C', ['Abducción en polea de pie', 'Patada a 45° para glúteo medio']],
+  ['glu-abdf', 'gluteos', 'Abducción con la cadera flexionada', 'Glúteo mayor alto y rotadores externos', 2, 'D', ['Abducción de cadera en máquina', 'Abducción en máquina con torso al frente']],
+  ['adu-flex', 'aductores', 'Aducción con la cadera flexionada', 'Aductores, posición de la máquina', 1, 'C', ['Aducción en máquina', 'Sentadilla cosaca']],
+  ['adu-neu', 'aductores', 'Aducción con la cadera recta', 'Aductor largo y grácil', 3, 'D', ['Aducción en polea de pie', 'Copenhagen plank', 'Aducción con cadera extendida en máquina']],
+  ['adu-may', 'aductores', 'Extensión de cadera muy flexionada', 'Aductor mayor', 3, 'C', ['Extensión de cadera profunda en máquina asistida (aductor mayor)', 'Sentadilla con barra', 'Sentadilla búlgara', 'Zancada inversa en déficit']],
+  ['pan-recta', 'pantorrillas', 'Flexión plantar con la rodilla recta', 'Gemelos y sóleo', 1, 'B', ['Elevación de talones de pie', 'Elevación de talones en prensa', 'Elevación de talones a una pierna con mancuerna', 'Burro (donkey calf raise)', 'Elevación de talones en Smith', 'Elevación de talones en hack', 'Elevación de talones en máquina asistida']],
+  ['pan-dob', 'pantorrillas', 'Flexión plantar con la rodilla doblada', 'Sóleo', 2, 'B', ['Elevación de talones sentado']],
+  ['pan-tib', 'pantorrillas', 'Dorsiflexión', 'Tibial anterior', 2, 'D', ['Elevación de tibial']],
+  ['pan-gem', 'pantorrillas', 'Flexión de rodilla casi recta', 'Gemelo proximal', 3, 'D', ['TKE inverso para gemelo en máquina']],
+  ['pan-ded', 'pantorrillas', 'Flexión de los dedos del pie', 'Flexores largos y planta del pie', 3, 'D', ['Flexión de dedos del pie con correa']],
+  ['abd-flex', 'abdomen', 'Flexión de columna', 'Recto abdominal', 1, 'C', ['Crunch en polea', 'Crunch en máquina', 'Crunch con estiramiento en balón', 'Crunch sentado en polea', 'Crunch en banco declinado', 'Ab wheel']],
+  ['abd-pel', 'abdomen', 'Retroversión de la pelvis', 'Recto abdominal desde abajo', 2, 'C', ['Elevación de piernas colgado', 'Crunch inverso en banco inclinado', 'Crunch inverso con inclinación pélvica', 'Dragon flag', 'Crunch cat vomit en máquina de extensión']],
+  ['abd-rot', 'abdomen', 'Rotación o antirrotación', 'Oblicuos', 2, 'D', ['Rotación con cable', 'Giro en máquina (oblicuos)', 'Pallof press']],
+  ['abd-lat', 'abdomen', 'Flexión lateral', 'Oblicuos y cuadrado lumbar', 3, 'D', ['Flexión lateral con mancuerna', 'Flexión lateral en polea']],
+  ['ere-ext', 'erectores', 'Extensión de columna', 'Erectores; las bisagras los cargan sin moverlos', 3, 'D', ['Extensión de columna en máquina']],
+  ['man-ext', 'manguito', 'Rotación externa de hombro', 'Infraespinoso y redondo menor', 3, 'D', ['Rotación externa en polea (brazo pegado)', 'Rotación externa con el brazo abducido']],
+  ['man-int', 'manguito', 'Rotación interna de hombro', 'Subescapular', 3, 'D', ['Rotación interna en polea (brazo pegado)']],
+  ['man-sup', 'manguito', 'Elevación en el plano de la escápula', 'Supraespinoso', 3, 'D', ['Scaption (elevación en plano escapular)']],
+  ['ser-pro', 'serrato', 'Protracción escapular', 'Serrato anterior', 3, 'C', ['Serratus punch en polea', 'Lagartija plus', 'Deslizamiento en pared protraído', 'Press de serrato en máquina', 'Protracción acostado en máquina (serrato)']],
+  ['cad-ri', 'cadera', 'Rotación interna con la cadera flexionada', 'Glúteo medio anterior y menor', 3, 'D', ['Rotación interna de cadera sentado en máquina']],
+  ['cad-rin', 'cadera', 'Rotación interna con la cadera recta', 'Tensor de la fascia lata y glúteo menor', 3, 'D', ['Rotación interna de cadera de pie en máquina']],
+  ['cue-ext', 'cuello', 'Extensión de cuello', 'Extensores', 3, 'B', ['Extensión de cuello con arnés']],
+  ['cue-flex', 'cuello', 'Flexión de cuello', 'Esternocleidomastoideo', 3, 'C', ['Flexión de cuello con disco']],
+  ['cue-lat', 'cuello', 'Flexión lateral y rotación de cuello', 'Escalenos y rotadores', 3, 'D', ['Flexión lateral de cuello', 'Rotación isométrica de cuello']],
+].map(([id, m, name, region, tier, ev, ex]) => ({id, m, name, region, tier, ev, ex}));
+const ACT_OF = {}; for(const a of ACTIONS) for(const n of a.ex) (ACT_OF[n] = ACT_OF[n] || []).push(a);
+const actionsOf = n => { const L = libOf(n); return (L && ACT_OF[L.n]) || []; };
+/* ---- rúbrica biomecánica: 6 criterios de 0 a 2 (criterio de entrenador, nivel D). No mide crecimiento: mide qué tan limpio llega el esfuerzo al músculo ---- */
+const BIO = [
+  ['Estabilidad', e => /m[aá]quina|pec deck|predicador|pecho apoyado|smith|prensa|hack|p[eé]ndulo|reclinado|tumbado|acostado|curl femoral|extensi[oó]n de rodilla/i.test(e.n) ? 2 : isMachine(e) || /banco|inclinado|seal|helms|sentado/i.test(e.n) ? 1 : 0, ['El equilibrio te limita antes que el músculo.', 'Tienes algo de apoyo.', 'Cuerpo sujeto: todo el esfuerzo va al músculo.']],
+  ['Una sola articulación', e => e.t === 'c' ? 0 : e.h.length ? 1 : 2, ['Varios músculos se reparten el trabajo.', 'Una articulación, con ayuda de otro músculo.', 'Una articulación y un músculo.']],
+  ['Perfil de resistencia', e => ({abajo: 2, constante: 2, medio: 1, arriba: 0}[(cue(e.n) || {}).curve] ?? 1), ['Pesa más con el músculo acortado.', 'Pesa más a media altura.', 'Hay tensión con el músculo largo.']],
+  ['El músculo falla primero', e => /peso muerto|rumano|buenos d[ií]as|remo con barra|pendlay|yates|kroc|sentadilla con barra|farmer|colgado|pull-through/i.test(e.n) ? 0 : isMachine(e) && !/dominada/i.test(e.n) || /cuff|predicador|apoyado|reclinado/i.test(e.n) ? 2 : 1, ['El agarre o la espalda baja pueden rendirse antes.', 'Casi siempre falla el músculo objetivo.', 'Nada más limita la serie.']],
+  ['Progresión fina', e => isMachine(e) ? 2 : /lagartija|nordic|sissy squat|copenhagen|ab wheel|dragon|deslizad|pared|banda|isom|dominadas|fondos/i.test(e.n) ? 0 : 1, ['Difícil subir de a poco.', 'Subes en saltos medianos.', 'Subes con saltos chicos.']],
+  ['Montaje rápido', e => /jetpack|correa|asistida|recto femoral|sussy|boi |hip thrust con|belt|arn[eé]s/i.test(e.n) ? 0 : /cuff|una (mano|pierna)|barra|hip thrust$|rodillas|bayesian|katana|rotada|cadera extendida/i.test(e.n) ? 1 : 2, ['Preparar toma varios minutos.', 'Preparar toma un poco.', 'Te sientas y empiezas.']],
+];
+function biomech(x){ const e = libOf(x && x.n || x); if(!e) return null; const parts = BIO.map(([name, f, txt]) => { const v = f(e); return {name, v, why: txt[v]}; }); return {n: e.n, score: Math.round(parts.reduce((a, q) => a + q.v, 0) / 12 * 100), parts, actions: actionsOf(e.n)}; }
+/* ejercicios que la persona puede usar (equipo, molestias, no disponibles, nivel y mirada) */
+function usable(p, lens){ const av = avoidSet(p), gear = String(p.gear || ''), pain = [...String(p.pain || '')], casa = p.equip === 'casa';
+  return e => !av.has(nk(e.n)) && (lens === 'nicho' || !e.z) && (+p.level >= 2 || lens === 'nicho' || !e.x) && (!casa || e.eq !== 'gym') && (casa || !gear || !gearOf(e) || gear.includes(gearOf(e))) && !pain.some(z => PAIN[z] && PAIN[z].re.test(e.n)); }
+const W_TIER = {1: 90, 2: 60, 3: 0};
+/* cuánto aporta un ejercicio en un hueco principal: la función esencial que falta, luego la técnica, luego repetir una esencial.
+   Las de nicho y los sesgos sin respaldo (D) no ocupan huecos principales: entran con pocas series en spread() */
+function fnValue(e, p, done, lens){ const news = actionsOf(e.n).filter(a => !done.has(a.id)).map(a => (W_TIER[a.tier] - (a.tier === 2 && a.ev === 'D' ? 25 : 0)) * (a.m === e.m ? 1 : .15)).sort((a, b) => b - a);
+  const again = actionsOf(e.n).some(a => a.tier === 1 && a.m === e.m) ? 45 : 0;
+  return Math.max(news[0] || 0, again) + news.slice(1).reduce((a, x) => a + x * .15, 0) + biomech(e).score * (lens === 'nicho' ? .45 : .25) + score(e).score * (lens === 'nicho' ? .2 : .4) + (p.prefer === 'libre' && !isMachine(e) ? 25 : 0); }
+function pickFn(m, t, p, used, idx, done, lens){
+  if(p.goal !== 'hipertrofia' && t === 'c' && idx === 0) return null; /* fuerza: el levantamiento principal manda */
+  const ok = usable(p, lens), pool = LIB.filter(e => e.m === m && ok(e) && !used.has(e.n)); if(!pool.length) return null;
+  return pool.map(e => [e, fnValue(e, p, done, lens) + (e.t === t ? 14 : 0)]).sort((a, b) => b[1] - a[1] || a[0].n.localeCompare(b[0].n, 'es'))[0][0];
+}
+/* reparte el mismo volumen entre más funciones: divide las series de un ejercicio con otro que cubra lo que falta; si sobra tiempo, agrega los músculos accesorios */
+function spread(days, p, lens, {used, done, I, RT, ORDER}){
+  const L = LENSES[lens], ok = usable(p, lens), top = +p.minutes + 3, touched = new Set();
+  const make = (e, sets) => { const R = e.t === 'c' ? I.rir : I.rirIso, small = SMALL.includes(e.m) || EXTRA_MUSCLES.includes(e.m), a = actionsOf(e.n).find(x => !done.has(x.id));
+    used.add(e.n); actionsOf(e.n).forEach(x => done.add(x.id));
+    return {n: e.n, m: e.m, h: e.h, t: e.t, sets, reps: small && e.t !== 'c' ? RT.small : RT[e.t], rir: `RIR ${R[0]}–${R[1]}`, rest: e.t === 'c' ? '2–3 min' : '1.5–2 min', tip: a ? `Cubre ${a.name.toLowerCase()}: ${a.region.toLowerCase()}.` : 'Suma variedad con las mismas series.', prog: ''}; };
+  for(const a of ACTIONS.filter(x => x.tier <= L.max).sort((x, y) => x.tier - y.tier)){ if(done.has(a.id)) continue;
+    const cand = a.ex.map(libOf).filter(e => e && e.m === a.m && !used.has(e.n) && ok(e)).sort((x, y) => fnValue(y, p, done, lens) - fnValue(x, p, done, lens))[0]; if(!cand) continue;
+    const spot = days.flatMap((d, di) => d.ex.filter(e => e.m === a.m && e.sets >= L.min * 2).map(e => ({d, di, e}))).filter(x => dayMinutes(x.d.ex) + 1 <= top).sort((x, y) => y.e.sets - x.e.sets)[0];
+    if(spot){ spot.e.sets -= L.min; spot.d.ex.push(make(cand, L.min)); touched.add(spot.di); continue; }
+    /* sin series que repartir: solo se agrega si cabe en el tiempo y no pasa el máximo del músculo */
+    const now = days.reduce((s, d) => s + d.ex.reduce((q, e) => q + (e.m === a.m ? e.sets : e.h.includes(a.m) ? e.sets * .5 : 0), 0), 0); if(I.vol[a.m] && now + L.min > I.vol[a.m].max) continue;
+    const zone = LOWER.includes(a.m) || a.m === 'cadera' ? LOWER : UPPER, fits = days.map((d, di) => ({d, di, z: d.ex.filter(e => zone.includes(e.m)).length, min: dayMinutes(d.ex)})).filter(x => x.z && x.min + 4 * L.min <= top).sort((x, y) => (y.d.ex.some(e => e.m === a.m) - x.d.ex.some(e => e.m === a.m)) || y.z - x.z || x.min - y.min)[0];
+    if(fits){ fits.d.ex.push(make(cand, L.min)); touched.add(fits.di); }
+  }
+  for(const di of touched) days[di].ex = days[di].ex.map((e, i) => ({e, k: (e.m === p.prio ? 0 : EXTRA_MUSCLES.includes(e.m) ? 9 : ORDER[e.t] || 2) * 100 + i})).sort((x, y) => x.k - y.k).map(x => x.e);
+}
+/* qué funciones cubre una semana y qué ejercicio cubriría cada hueco */
+function functionMap(days, profile){ const p = Object.assign({}, DEFAULT_PROFILE, profile || {}), lens = lensOf(p), ok = usable(p, lens), by = {};
+  for(const d of days || []) for(const e of d.ex || []) for(const a of actionsOf(e.n || e.name)) (by[a.id] = by[a.id] || new Set()).add(libOf(e.n || e.name).n);
+  const list = ACTIONS.filter(a => a.tier <= LENSES[lens].max).map(a => { const can = a.ex.map(libOf).filter(e => e && ok(e)).sort((x, y) => biomech(y).score - biomech(x).score)[0]; return {id: a.id, m: a.m, name: a.name, region: a.region, tier: a.tier, ev: a.ev, done: !!by[a.id], by: [...(by[a.id] || [])], can: can ? can.n : ''}; }).filter(a => a.done || a.can);
+  return {lens, list, done: list.filter(a => a.done).length, total: list.length}; }
 function cue(name){ return CUES[name] ? {cue: CUES[name][0], curve: CUES[name][1]} : null; }
 function libOf(name){ const k = String(name).toLowerCase().trim(); return LIB.find(e => e.n.toLowerCase() === k) || aliasOf(name) || null; }
 function aliasOf(name){ const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; const a = X && X.fromAlias(name); return a ? LIB.find(e => e.n === a) || null : null; } /* apodos y nombres en inglés (Kelsos, Peckfly, Lat Pulldown) vía exinfo.js */
@@ -898,7 +1055,7 @@ function score(e){
   const c = cue(e.n) || {}, ev = EVID[e.n] || [0, ''];
   const tipo = {s: 30, c: 24, i: 16}[e.t] || 16, curva = {abajo: 20, constante: 15, medio: 12, arriba: 6}[c.curve] ?? 10;
   const est = isMachine(e) ? 28 : /mancuerna|kroc|helms|egipcia/i.test(e.n) ? 8 : /barra|press militar|sentadilla con|peso muerto|rumano|pendlay|yates|meadows/i.test(e.n) ? 6 : 6;
-  const raw = tipo + curva + est + ev[0];
+  const raw = tipo + curva + est + ev[0] - (e.z ? 14 : 0); /* nicho: sin estudios propios, no puede encabezar el ranking general */
   return {n: e.n, m: e.m, t: e.t, machine: isMachine(e), score: Math.max(5, Math.min(100, Math.round(raw / 103 * 100))), parts: {tipo, curva, est, ev: ev[0]}, why: ev[1], curve: c.curve};
 }
 const famKey = n => n.toLowerCase().replace(/\(.*?\)/g, '').replace(/\b(con|en|de|del|la|el|a|y|una|un)\b/g, ' ').replace(/[^a-záéíóúñ ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
@@ -1025,5 +1182,5 @@ function fromText(text){
   }
   return {days: cleanDays(days.filter(d => d.ex.length)), unknown};
 }
-root.SBLEngine = {custom, toDays, edit, ideas, suggest, autofix, balance, express, encode, decode, fromText, cleanDays, TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, redundant, calendar, weeks, quality, WEEK, avoidKey, PATTERNS, patternOf, version: '3.0'};
+root.SBLEngine = {custom, toDays, edit, ideas, suggest, autofix, balance, express, encode, decode, fromText, cleanDays, TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, redundant, calendar, weeks, quality, WEEK, avoidKey, PATTERNS, patternOf, LENSES, ACTIONS, actionsOf, biomech, functionMap, lensOf, version: '4.0'};
 })(typeof window !== 'undefined' ? window : globalThis);
