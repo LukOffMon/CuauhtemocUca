@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} ${name}${extra ? ' · ' + extra : ''}`); if(!ok) failed++; };
 
@@ -46,7 +46,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
 
   await p.selectOption('[data-lib="f"]', ''); await p.selectOption('[data-lib="v"]', 'c'); await p.waitForTimeout(300);
   const r6 = await p.evaluate(() => document.querySelectorAll('.exrow').length);
-  check('vista compacta con todos', r6 === 234, String(r6));
+  check('vista compacta con todos', r6 === 284, String(r6));
   await p.click('.exrow >> nth=5'); await p.waitForTimeout(500);
   const r7 = await p.evaluate(() => [document.querySelectorAll('.exrow').length, location.hash]);
   check('tocar una fila abre su ficha', r7[0] === 0 && /#biblioteca\/ex-/.test(r7[1]), r7.join(' '));
@@ -81,7 +81,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const setSel = (k, v) => { const el = document.querySelector(`[data-lib="${k}"]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); };
     setSel('d', '3'); await new Promise(r => setTimeout(r, 300)); const n3 = document.querySelectorAll('.excard').length; setSel('d', ''); setSel('cv', 'arriba'); await new Promise(r => setTimeout(r, 300));
     const na = document.querySelectorAll('.excard').length; setSel('cv', ''); setSel('v', ''); await new Promise(r => setTimeout(r, 400)); const g = document.querySelectorAll('.exgal .gal').length; return [n3, na, g]; });
-  check('filtros por dificultad y curva, galería con todos los ejercicios', r13[0] === 17 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
+  check('filtros por dificultad y curva, galería con todos los ejercicios', r13[0] === 20 && r13[1] > 0 && r13[2] > 170, r13.join(' / '));
 
   // 14. homenaje a los creadores de hipertrofia y escuelas del generador
   const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));
@@ -123,7 +123,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
     const card = document.querySelector('#ex-jalon-al-pecho'); const out = [card.querySelectorAll('.learn-steps li').length, !!card.querySelector('.look'), card.querySelector('details.errs li')?.textContent || ''];
     card.querySelector('[data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(JSON.parse(localStorage.getItem('sbl-vidrev') || '{}')['Jalón al pecho']);
-    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 234'));
+    location.hash = '#revisar-videos'; await new Promise(r => setTimeout(r, 700)); out.push(document.querySelector('.nums').textContent.includes('1 / 284'));
     document.querySelector('[data-vrevf="ok"]').click(); await new Promise(r => setTimeout(r, 200)); out.push(document.querySelectorAll('.stgrid .st').length);
     document.querySelector('.stgrid [data-vrev="ok"]').click(); await new Promise(r => setTimeout(r, 200)); return out; });
   check('aprende en 5 pasos, fíjate en y revisión de videos', r19[0] === 5 && r19[1] && /Echarte hacia atrás/.test(r19[2]) && r19[3] === 'ok' && r19[4] && r19[5] === 1, r19.join(' / '));
@@ -240,6 +240,27 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const before = prof().lens || 'universal'; document.querySelector('[data-ath="nicho"]').click(); await w(700); const plan = [location.hash, prof().lens, /Funciones cubiertas: \d+ de \d+/.test(document.querySelector('#funciones-plan')?.textContent || '')];
     location.hash = '#miradas'; await w(500); document.querySelector('[data-act="ath-back"]').click(); await w(300); return {cards, ath, vids, plan, back: (prof().lens || 'universal') === before && !document.querySelector('[data-act="ath-back"]')}; });
   check('miradas: temas, atletas, probar un perfil y volver al propio', mi.cards >= 14 && mi.ath === 10 && mi.vids >= 30 && mi.plan[0] === '#programa' && mi.plan[1] === 'nicho' && mi.plan[2] && mi.back, JSON.stringify(mi));
+
+  // 30. etapa, rutina enfocada, guías de nicho y máquinas
+  const r30 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), out = {}, get = k => JSON.parse(localStorage.getItem('sbl-' + k) || 'null'), prof = localStorage.getItem('sbl-profile');
+    ['etapa', 'foco', 'gym', 'unavail', 'own'].forEach(k => localStorage.removeItem('sbl-' + k));
+    location.hash = '#etapas'; await w(300); out.quince = document.querySelectorAll('[id^="etapa-"]').length === 15;
+    q('[data-etq="t0"]').click(); q('[data-q]').click(); await w(100); out.novato = get('etapa').id === 1 && get('profile').lens === 'universal'; location.hash = '#inicio'; await w(300); out.base = !q('.nx') && /Aprender/.test(q('.todo').textContent);
+    location.hash = '#etapas'; await w(300); for(const x of ['t7', 'r2', 'g2', 'm2', 'n2']) q(`[data-etq="${x}"]`).click(); q('[data-q]').click(); await w(100); out.avanzado = get('etapa').id >= 12 && get('profile').lens === 'nicho';
+    location.hash = '#inicio'; await w(300); out.nichoPrimero = /Guías de nicho/.test(q('.todo a').textContent) && document.querySelectorAll('.nx a').length === 6;
+    location.hash = '#enfoque/cuello'; await w(300); out.cuello = /cuello/i.test(q('#foco-out h2').textContent) && document.querySelectorAll('.foco-d li').length >= 3;
+    q('[data-foco-form] input').value = 'tibial y cuello 2 dias 15 min'; q('[data-foco-form]').requestSubmit(); await w(150); out.texto = get('foco').ms.join() === 'cuello,pantorrillas' && get('foco').days === 2 && get('foco').min === 15 && document.querySelectorAll('.foco-d > div').length === 2;
+    q('[data-foco-do="save"]').click(); await w(400); out.editor = location.hash === '#disena' && get('own').list[0].days.length === 2;
+    location.hash = '#enfoque/cuello'; await w(300); q('[data-foco-do="mix"]').click(); await w(400); out.suma = get('own').list.length === 2 && get('own').list[1].days.length === 2;
+    location.hash = '#nicho/no-verificadas'; await w(300); out.nicho = document.querySelectorAll('[id^="n-"]').length >= 18 && document.querySelectorAll('.nv-l li').length === SBLNicho.OPEN.length && /no respalda/.test(q('#no-verificadas').textContent);
+    location.hash = '#maquinas'; await w(1200); const say = async t => { const i = q('[data-mqq]'); i.value = t; i.dispatchEvent(new Event('input', {bubbles: true})); await w(400); return q('#mq-out').textContent; };
+    out.busca = /fichas/.test(await say('cuello')) && document.querySelectorAll('#mq-out li').length > 5; out.falta = /no está en la lista/.test(await say('zzzqqq'));
+    q('.mq [data-mq="no"][data-t="hip-thrust"]').click(); await w(100); out.gym = get('gym').no.includes('hip-thrust') && JSON.stringify(get('unavail') || {}).includes('Hip thrust en máquina'); q('.mq [data-mq="no"][data-t="hip-thrust"]').click(); await w(100); out.gymDeshacer = !JSON.stringify(get('unavail') || {}).includes('Hip thrust en máquina');
+    setUnavail(['Hip thrust en máquina']); q('.mq [data-mq="no"][data-t="hip-thrust"]').click(); q('.mq [data-mq="no"][data-t="hip-thrust"]').click(); out.manual = unavail().includes('Hip thrust en máquina'); setUnavail([]);
+    out.antebrazo = SBLVistas.parse('antebrazo').ms.join() === 'antebrazo'; location.hash = '#enfoque/pecho+triceps/2/15'; await w(300); out.enlace = /Pecho, Tríceps/.test(q('.foco-m summary').textContent) && q('[data-focod="2"]').getAttribute('aria-pressed') === 'true'; location.hash = '#maquinas'; await w(400);
+    q('[data-mqform] input').value = '<b>Marca X</b>'; q('[data-mqform]').requestSubmit(); await w(200); out.mia = get('gym').mine[0] === '<b>Marca X</b>' && !q('#falta li b b');
+    ['etapa', 'foco', 'gym', 'unavail', 'own'].forEach(k => localStorage.removeItem('sbl-' + k)); if(prof) localStorage.setItem('sbl-profile', prof); return out; });
+  check('etapas, rutina enfocada, nicho y máquinas', Object.values(r30).every(Boolean), JSON.stringify(r30));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
