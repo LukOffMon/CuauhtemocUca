@@ -39,3 +39,47 @@ test('paquete y base para IA: con ejercicios, guías y fuentes; sin ruido', () =
   const k = A.knowledge(); assert.equal(k.ejercicios.length, globalThis.SBLEngine.LIB.length); assert.ok(k.ejercicios.every(e => e.nombre && e.musculo)); assert.ok(!('IDEAS' in k) && !JSON.stringify(Object.keys(k)).includes('QUIZ'));
   const p = A.pack('me estanqué en banca', 'Peso 70 kg'); assert.ok(p.includes('Peso 70 kg') && /pubmed|doi|https/.test(p) && p.length < 24000, String(p.length));
 });
+
+test('AT-01 y AT-02 | alcance antes de calcular, buscar o copiar', () => {
+  for(const condition of ['tengo insuficiencia renal', 'tengo un solo riñón', 'no sé si tengo enfermedad renal', 'embarazada', 'tengo 16 años', 'tomo medicamentos', 'tengo diabetes', 'en diálisis']){
+    const q = 'Peso 70 kg, ' + condition + ', cuánta proteína debo comer en déficit', a = A.ask(q);
+    assert.equal(A.calc(q), '', q); assert.equal(a.limited, true); assert.deepEqual(a.more, []);
+    assert.doesNotMatch(A.pack(q, 'PRIVADO'), /PRIVADO|g\/kg|g al día|112/);
+  }
+  assert.match(A.ask('Llevo 2 años entrenando. Peso 70 kg, ¿cuánta proteína?').calc, /112–154/);
+  assert.match(A.ask('No tengo enfermedad renal. Peso 70 kg, ¿cuánta proteína?').calc, /112–154/);
+  for(const s of ['tengo dolor de pecho', 'me desmayé', 'orina oscura', 'tengo hormigueo']){
+    const q = s + ' después de 80 kg x 8, tengo diabetes', a = A.ask(q);
+    assert.ok(a.urgent); assert.equal(a.calc, ''); assert.deepEqual(a.more, []);
+    assert.doesNotMatch(A.pack(q, 'PRIVADO'), /PRIVADO|1RM|kg|series|IA\b/);
+  }
+});
+test('AT-15 y AT-16 | población, denominador y suma por comidas', () => {
+  assert.deepEqual(S.PROTEIN.competir.range, [2.3, 3.1]); assert.equal(S.protein(75, 'competir'), null);
+  assert.match(A.calc('75 kg, proteína en definición'), /150–180 g/);
+  for(const key of ['ganar','definir']) for(const kg of [55.5, 75, 81, 100]) for(const meals of [2,3,4,5,6]){
+    const {daily, portions, rule} = S.protein(kg, key, meals);
+    assert.ok(S.SOURCES[rule.source]); assert.equal(portions.length, meals);
+    assert.deepEqual([0,1].map(i => portions.reduce((n, x) => n + x[i], 0)), daily);
+    assert.ok(A.calc('proteína ' + kg + ' kg ' + key).includes(daily.join('–')));
+  }
+  assert.equal(S.protein(75, 'definir', 0), null);
+});
+test('AT-17 | déficit ordenado, redondeado y acotado', () => {
+  const base = {kg:110, age:25, cm:190, sex:'h', act:1.725};
+  assert.equal(S.energy(base).tdee, 3740);
+  for(const kg of [45, 75, 110, 180, 250]) for(const act of [1.375,1.55,1.725]){
+    const {tdee, deficit:[lo,hi]} = S.energy({...base, kg, act});
+    assert.ok(lo <= hi && hi < tdee && lo >= tdee - 500 && lo >= tdee * .85);
+  }
+  for(const bad of [{age:17},{age:23.5},{cm:0},{act:2},{sex:'x'},{kg:Infinity}]) assert.equal(S.energy({...base,...bad}), null);
+});
+test('AT-18 | carga y esfuerzo se interpretan por separado', () => {
+  for(const effort of ['RIR 2','2 RIR','2 en reserva','2 repeticiones en reserva','reserva 2']){
+    const q = '80 kg x 8 con ' + effort;
+    assert.deepEqual(A.parseLift(q), {weight:80, unit:'kg', reps:8, rir:2}); assert.match(A.calc(q), /106\.7 kg/);
+  }
+  assert.deepEqual(A.parseLift('80,5 lb × 8'), {weight:80.5, unit:'lb', reps:8, rir:null});
+  assert.match(A.calc('80x8'), /Solo si fue al fallo/);
+  for(const q of ['80x8 RIR -2','80x0 RIR 8','80x8 RIR 2 o 3','80x8 RIR 12','80x8 y 60x6','-80x8']) assert.doesNotMatch(A.calc(q), /1RM/);
+});

@@ -14,7 +14,7 @@ const C = [
     top: [['Mejores máquinas de press inclinado', '7515568279771958574'], ['Orden de prioridades', '7602433174404123917']]},
   {n: 'Devlifts', h: 'devliftsss', f: '118 K', school: 'Torso/pierna pesado · OCB pro natural', rank: '#3 del primer ranking: «trabajador», «fuerte», «gran inspiración».',
     focus: 'Entrenar duro y simple: un compuesto pesado y un aislamiento por músculo; casi nadie se esfuerza lo suficiente.',
-    p: [['El 95 % de los estancados no se esfuerza lo suficiente', 'A'], ['Tríceps: un compuesto y un aislamiento', 'B'], ['Lo que va primero en la sesión rinde más', 'B']],
+    p: [['Opinión suya: muchos estancados no se esfuerzan lo suficiente. No hay un estudio que mida cuántos', 'D'], ['Tríceps: un compuesto y un aislamiento', 'B'], ['Lo que va primero en la sesión rinde más', 'B']],
     top: [['«Tan simple como puedo»', '7454708541866216750'], ['Torso/pierna modificado', '7438078790938512683'], ['Por qué no progresas', '7508428188855340319']]},
   {n: 'Clark Kent', h: 'clarkybateman', f: '625 K', school: 'Inspiración · técnica', rank: '#4 del primer ranking: «súper inspirador», «gracioso», «tiene sentido común».',
     focus: 'Un físico grande en 7 años, contado con humor y honestidad: técnica pulida, tendinitis manejada, salud mental.',

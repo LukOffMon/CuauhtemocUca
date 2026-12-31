@@ -169,7 +169,7 @@ Cuarenta cosas que no había:
 25. Nombre en inglés para los 50.
 26. Un video de TikTok para cada uno de los 50.
 27. 18 guías de nicho con estudio, uso y límite.
-28. 85 guías no verificadas de @justingomode, separadas del contenido oficial.
+28. 85 guías no verificadas, completas y en español dentro del sitio, separadas del contenido oficial.
 29. Etiqueta rápida en cada guía no verificada: coincide, a medias, opinión o precaución.
 30. Filtro por tema en las guías no verificadas.
 31. Catálogo de 12,788 fichas de máquinas con marca y enlace.
@@ -188,4 +188,3 @@ Cuarenta cosas que no había:
 Falta:
 - Que una persona confirme los 50 montajes nuevos contra su video: se eligieron por título y descripción.
 - Medir la foto con imágenes tomadas en gimnasios reales.
-- Resumir 30 de las 85 guías no verificadas: solo se leyó su título y así lo dice cada una.

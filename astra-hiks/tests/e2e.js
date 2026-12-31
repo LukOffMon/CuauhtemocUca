@@ -158,7 +158,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     go('rutina', base.id); await new Promise(r => setTimeout(r, 150));
     const k = base.exercises.find(e => e.name === 'Kelsos'); const btn = document.querySelector(`[data-act="unavail-ex"][data-ex="${k.id}"]`); if(!btn) return ['sin botón'];
     btn.click(); await new Promise(r => setTimeout(r, 150));
-    const n1 = base.exercises.find(e => e.id === k.id).name, n2 = copy.exercises.find(e => /en lugar de Kelsos/.test(e.note))?.name;
+    const changed = base.exercises.find(e => e.id === k.id), n1 = changed.name; if(!/RIR/.test(changed.note) || !changed.previous || changed.previous.name !== 'Kelsos') return ['sin prescripción']; const n2 = copy.exercises.find(e => /en lugar de Kelsos/.test(e.note))?.name;
     const shared = JSON.parse(localStorage.getItem('sbl-unavail') || 'null');
     const alts = SBLE.alternatives('Jalón al pecho').filter(a => !isUnavail(a.n)).some(a => a.n === 'Kelso shrug');
     const card = (go('ajustes'), !!document.querySelector('[data-act="unavail-back"]'));

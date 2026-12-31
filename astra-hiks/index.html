@@ -564,13 +564,14 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=18"></script>
-<script src="../sbl-tree/coach.js?v=2"></script>
+<script src="../sbl-tree/engine.js?v=20"></script>
+<script src="../sbl-tree/maquinas.js?v=2"></script>
+<script src="../sbl-tree/coach.js?v=3"></script>
 <script src="../sbl-tree/figures.js?v=9"></script>
 <script src="../sbl-tree/tiktok.js?v=9"></script>
 <script src="../sbl-tree/exinfo.js?v=9"></script>
-<script src="../sbl-tree/guides.js?v=7"></script>
-<script src="../cuenta/cuenta.js?v=1"></script>
+<script src="../sbl-tree/guides.js?v=8"></script>
+<script src="../cuenta/cuenta.js?v=2"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -617,7 +618,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.3.1';
+const APP_VERSION = '4.3.3';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -711,10 +712,11 @@ function saveNow(){
     if(stored && lastRaw && stored !== lastRaw) mirror(stored, `${today()} otra ventana ${nowHM()}`);
     localStorage.setItem(KEY, raw); lastRaw = raw;
   }catch(e){
+    if(window.Cuenta) Cuenta.local(false);
     const full = e && (e.name === 'QuotaExceededError' || e.code === 22);
     toast(full ? 'El almacenamiento del navegador está lleno: vacía la Papelera o descarga un respaldo .json' : 'No se pudo guardar en este navegador. Exporta un respaldo.');
     return false; }
-  mirror(raw); flashSaved();
+  mirror(raw); flashSaved(); if(window.Cuenta) Cuenta.local();
   return true;
 }
 function save(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
@@ -1959,7 +1961,7 @@ function energyHTML(s){
 }
 function editor(s, mode){
   const live = mode === 'live', routine = mode === 'routine';
-  const names = allExerciseNames();
+  const names = allExerciseNames().filter(n => !SBLE || !sblBlocked(n));
   const dur = routine ? null : duration(s);
   const reorder = s.exercises.length > 2 ? `<button class="btn sm ghost" data-act="reorder">${ICON.sort} Reordenar</button>` : '';
   const head = routine ? `
@@ -2485,6 +2487,7 @@ function applySync(plan){
 function addExercise(){
   const s = currentS(), inp = $('#new-ex'); if(!s) return;
   const name = (inp?.value || '').trim();
+  if(name && SBLE && !s.finished && sblBlocked(name)) return toast('Ejercicio incompatible con tu equipo, molestias o vetos.');
   const prev = name ? prevExercise(s, name) : null;
   const u = prev ? (validSets(prev.ex).slice(-1)[0]?.u || dispUnit()) : dispUnit();
   const ex = {id:uid(), name, note: prev?.ex.note || '', sets: prev ? validSets(prev.ex).map(bare) : [{reps:'', w:'', u}]};
@@ -2495,6 +2498,7 @@ function addExercise(){
 /* agregar un ejercicio por nombre (desde AstraTree: ?add=Nombre). Si no hay sesión en curso, empieza una sesión libre. */
 function addByName(name){
   name = String(name || '').trim().slice(0, 80); if(!name) return;
+  if(SBLE && sblBlocked(name)) return toast('Ejercicio incompatible con tu equipo, molestias o vetos.');
   const s = activeS() || newSession(null);
   const prev = prevExercise(s, name), L = SBLE && SBLE.libOf(name);
   const u = prev ? (validSets(prev.ex).slice(-1)[0]?.u || dispUnit()) : dispUnit();
@@ -2632,6 +2636,12 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Astra 4.3.2 · rutina 100 % a tu medida', [
+    'Lo que eliges manda sobre la escuela: series, repeticiones, RIR, split y minutos',
+    'Filtros nuevos: ejercicios poco comunes, un lado a la vez, dónde pesa más, dificultad, montaje y descanso',
+    'De 1 a 7 días y de 20 a 180 minutos por sesión',
+    'El plan te dice qué filtros cumplió y cuáles quedaron a medias',
+  ]],
   ['Astra 4.3 · elige tu mirada', [
     'Universal, técnica o nicho: tres formas de elegir ejercicios en «Rutina a tu medida», con el mismo volumen',
     'La mirada de nicho cubre casi todas las acciones de cada músculo; pide experiencia y se apoya más en la teoría',
@@ -2817,7 +2827,7 @@ document.addEventListener('click', e => {
       if(b.classList.contains('tab') && ui.view === v){ scrollTo({top:0, behavior: reduceMotion() ? 'auto' : 'smooth'}); break; }
       go(v); break; }
     case 'start': newSession(null); break;
-    case 'repeat': { if(activeS()) { toast('Ya tienes una sesión en curso'); go('hoy'); break; } newSession(getS(b.dataset.id)); toast('Sesión copiada: ajusta los números de hoy'); break; }
+    case 'repeat': { if(activeS()) { toast('Ya tienes una sesión en curso'); go('hoy'); break; } const from = getS(b.dataset.id); if(SBLE && from.exercises.some(e => sblBlocked(e.name))) return toast('Revisa tus restricciones antes de repetir esta sesión.'); newSession(from); toast('Sesión copiada: ajusta los números de hoy'); break; }
     case 'save-name': { const v = $('#welcome-name').value.trim(); if(!v) return toast('Escribe tu nombre'); db.profile.name = v; saveNow(); render(); toast(`Listo, ${v}`); break; }
     case 'add-ex': addExercise(); break;
     case 'add-set': { buzz(8); const last = ex.sets[ex.sets.length - 1]; ex.done = false; ex.sets.push(last ? bare(last) : {reps:'', w:'', u:dispUnit()}); syncN(s, ex, 1); touch(s); saveNow(); render();
@@ -2879,7 +2889,7 @@ document.addEventListener('click', e => {
     case 'import': showImport(); break;
     case 'pick-file': $('#file').click(); break;
     case 'paste-import': { const t = $('#paste-text').value; if(!t.trim()) return toast('Pega el texto primero'); closeSheets(); setTimeout(() => handleImportText(t), 200); break; }
-    case 'start-routine': { if(activeS()){ toast('Ya tienes una sesión en curso'); go('hoy'); break; } const rt = getR(b.dataset.id), ch = applyUnavail(rt); if(ch.done) saveNow(); newSession(rt, true); toast(ch.done ? `Rutina cargada · ${ch.done} ejercicio${ch.done > 1 ? 's' : ''} no disponible${ch.done > 1 ? 's' : ''} sustituido${ch.done > 1 ? 's' : ''}` : 'Rutina cargada con tus últimos números'); break; }
+    case 'start-routine': { if(activeS()){ toast('Ya tienes una sesión en curso'); go('hoy'); break; } const rt = getR(b.dataset.id), ch = applyUnavail(rt); if(ch.done && !saveNow()) return; if(ch.missing.length) return toast('Sin alternativa compatible para ' + ch.missing.join(', ')); newSession(rt, true); toast(ch.done ? `Rutina cargada · ${ch.done} ejercicio${ch.done > 1 ? 's' : ''} no disponible${ch.done > 1 ? 's' : ''} sustituido${ch.done > 1 ? 's' : ''}` : 'Rutina cargada con tus últimos números'); break; }
     case 'edit-routine': go('rutina', b.dataset.id); break;
     case 'dup-routine': { const r = getR(b.dataset.id); const c = JSON.parse(JSON.stringify(r)); c.id = uid(); c.name = `${r.name} (copia)`; c.exercises.forEach(e => e.id = uid()); delete c.editedAt;
       db.routines.splice(db.routines.indexOf(r) + 1, 0, c); saveNow(); go('rutina', c.id); toast('Rutina duplicada'); break; }
@@ -2927,8 +2937,8 @@ document.addEventListener('click', e => {
     case 'tpl': createTemplate(b.dataset.id); break;
     case 'swap-ex': showSwap(b.dataset.ex); break;
     case 'unavail-ex': markUnavailable(b.dataset.ex); break;
-    case 'unavail-back': { const snap = JSON.stringify(db); setUnavail(unavail().filter(n => n !== b.dataset.n)); saveNow(); render(); toastUndo(`${b.dataset.n} vuelve a estar disponible`, snap); break; }
-    case 'unavail-clear': { const snap = JSON.stringify(db); setUnavail([]); saveNow(); render(); toastUndo('Todos los ejercicios vuelven a estar disponibles', snap); break; }
+    case 'unavail-back': { const snap = JSON.stringify(db); setUnavail(storedVeto().filter(n => n !== b.dataset.n)); saveNow(); render(); toastUndo(`${b.dataset.n} vuelve a estar disponible`, snap); break; }
+    case 'unavail-clear': { const snap = JSON.stringify(db); setUnavail([]); saveNow(); render(); toastUndo('Se quitaron los vetos manuales. Se mantiene el inventario de máquinas.', snap); break; }
     case 'see-ex': showExec(b.dataset.ex); break;
     case 'warmup': addWarmup(b.dataset.ex); break;
     case 'plates': showPlates(b.dataset.ex); break;
@@ -2993,7 +3003,7 @@ document.addEventListener('input', e => {
     touch(s); save(); return;
   }
   const [s, ex] = findEx(el.dataset.ex); if(!ex) return;
-  if(f === 'name'){ ex.name = el.value; }
+  if(f === 'name'){ if(SBLE && !s.finished && sblBlocked(el.value)){ el.value = ex.name; return toast('Ese ejercicio no es compatible con tus restricciones.'); } ex.name = el.value; }
   else if(f === 'note'){ ex.note = el.value; syncSummary(s, ex); }
   else { const st = ex.sets[+el.dataset.i]; if(st) st[f] = el.value; }
   touch(s); save();
@@ -3084,6 +3094,7 @@ function showImportPreview(P){
 }
 function runImport(P, mode){
   const snap = JSON.stringify(db);
+  if(SBLE && mode !== 'replace' && P.routines.some(r => r.exercises.some(e => sblBlocked(e.name)))) return toast('La rutina contiene ejercicios incompatibles. Revisa tu equipo, molestias y vetos.');
   try{
     if(hasContent(db)) mirror(snap, `${today()} antes de importar ${nowHM()}`);
     if(mode === 'replace'){ replaceAll(P); applyTheme(); go('hoy'); return toastUndo('Respaldo restaurado', snap); }
@@ -3152,13 +3163,33 @@ const SBL_NUM = ['level', 'days', 'minutes', 'age', 'sleep', 'stress', 'meso'];
 function sblClean(p){
   const d = SBLE.DEFAULT_PROFILE, out = {};
   for(const k of Object.keys(d)){ const v = p && p[k]; if(v == null || v === '') continue; out[k] = SBL_NUM.includes(k) ? (isNaN(+v) ? d[k] : +v) : String(v).slice(0, 20); }
-  if(p && p.swaps && typeof p.swaps === 'object') out.swaps = Object.fromEntries(Object.entries(p.swaps).filter(([k, v]) => /^\d+-\d+$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, v.slice(0, 60)]));
+  { const t = SBLE.tidy(Object.assign({}, d, p)); for(const k of ['cs', 'repx', 'mus', 'fn', 'fav']) out[k] = t[k]; } /* filtros a la medida: el motor ya los valida */
+  if(p && p.warm === '') out.warm = '0';
+  if(p && Number.isSafeInteger(p.planVersion)) out.planVersion = p.planVersion;
+  if(p && Array.isArray(p.avoid)) out.avoid = p.avoid.filter(n => typeof n === 'string');
+  if(p && p.swaps && typeof p.swaps === 'object') out.swaps = Object.fromEntries(Object.entries(p.swaps).filter(([k, v]) => /^\d+-\d+$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, v.slice(0, 100)]));
   if(p && p.adj && typeof p.adj === 'object') out.adj = Object.fromEntries(Object.entries(p.adj).filter(([k, v]) => SBLE.MUSCLES[k] && Math.abs(+v) <= 3).map(([k, v]) => [k, Math.round(+v)]));
   return Object.assign({}, d, out);
 }
 /* «0» = sin calentamiento (en el motor es una cadena vacía, que aquí significa «sin elegir») */
-const sblGen = P => ({...P, warm: P.warm === '0' ? '' : P.warm, avoid: unavail()});
+const sblGen = P => ({...P, warm: P.warm === '0' ? '' : P.warm, avoid: [...new Set([...unavail(), ...(P.avoid || [])])]});
 function sblProfile(){ return sblClean(db.profile.sbl || {}); }
+/* Se comprueban los ejercicios conocidos antes de crear o cambiar una rutina.
+   Los nombres libres de la bitácora no se interpretan como ejercicios de la biblioteca. */
+function sblBlocked(name, p = sblGen(sblProfile())){
+  const L = SBLE.libOf(name); return L ? !SBLE.allowedFor(p)(L) : isUnavail(name);
+}
+function changeExercise(ex, L, p, day = [ex]){
+  const first = !day.slice(0, day.indexOf(ex)).some(x => (x.m || SBLE.libOf(x.name)?.m) === L.m);
+  const next = SBLE.prescription(L, p, ex.n || ex.sets.length || 1, first);
+  if(!next || ex.sets.some(st => st.ok)) return false;
+  if(!ex.previous) ex.previous = {name: ex.name, note: ex.note, sets: ex.sets};
+  const from = ex.name;
+  ex.name = L.n; ex.m = L.m; ex.t = L.t;
+  ex.note = `${next.reps} reps · ${next.rir} · ${next.rest} · en lugar de ${from}. ${(SBLE.cue(L.n) || {}).cue || next.tip} ${next.prog}`;
+  ex.sets = Array.from({length: next.sets}, () => ({reps: String(parseInt(next.reps, 10)), w: '', u: dispUnit()}));
+  return true;
+}
 function sblSel(k, label, list, P){ return `<div class="field"${k === 'level' || k === 'split' ? ' style="grid-column:1/-1"' : ''}><label for="sbl-${k}">${label}</label><select class="inp" id="sbl-${k}" data-sbl="${k}">${list.map(([v, l]) => `<option value="${esc(v)}" ${String(P[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`; }
 function sblDoseHTML(I, planned){
   const rows = Object.entries(SBLE.MUSCLES).filter(([m]) => !(SBLE.EXTRA_MUSCLES || []).includes(m) || (planned && planned[m])).map(([m, n]) => { const v = I.vol[m], pl = planned ? Math.round((planned[m] || 0) * 2) / 2 : null;
@@ -3182,19 +3213,19 @@ function showSBL(pre){
     const g = SBLE.generate(sblGen(P)), sp = g.split;
     body.innerHTML = `<div class="grid-2">
       ${sblSel('level', 'Experiencia', SBLE.LEVELS.map(l => [l.id, l.name]), P)}
-      ${sblSel('days', 'Días por semana', [2,3,4,5,6].map(d => [d, `${d} días`]), P)}
-      ${sblSel('split', 'Split', splits.map(x => [x.id, x.name]), P)}
+      ${sblSel('days', 'Días por semana', [1,2,3,4,5,6,7].map(d => [d, d === 1 ? '1 día' : `${d} días`]), P)}
+      ${sblSel('mysplit', 'Split', [['', `Automático${P.mysplit ? '' : ': ' + sp.name}`], ...splits.map(x => [x.id, x.name]), ...(P.cs.length ? [['own', 'El que armaste en AstraTree']] : [])], P)}
       ${sblSel('goal', 'Objetivo', [['hipertrofia','Hipertrofia'],['mixto','Hipertrofia + fuerza'],['fuerza','Fuerza']], P)}
-      ${sblSel('minutes', 'Minutos por sesión', [[45,'45 min'],[60,'60 min'],[75,'75 min'],[90,'90 min'],[120,'120 min']], P)}
+      ${sblSel('minutes', 'Minutos por sesión', [20,30,40,45,50,60,75,90,105,120,150,180].map(n => [n, `${n} min`]), P)}
       ${sblSel('prio', 'Músculo prioritario', [['','Ninguno'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('prio2', 'Segunda prioridad', [['','Ninguna'], ...Object.entries(SBLE.MUSCLES)], P)}
       ${sblSel('vol', 'Volumen semanal', [['mev','Mínimo efectivo (MEV)'],['mav','Adaptativo (MAV)'],['mrv','Alto (MRV)']], P)}
-      ${sblSel('rep', 'Rango de reps', [['sbl','Automático según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)']], P)}
-      ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados']], P)}
+      ${sblSel('rep', 'Rango de reps', [['sbl','Automático según el ejercicio'],['bajo','Bajo (5–10)'],['medio','Medio (8–15)'],['alto','Alto (12–25)'], ...(P.rep === 'propio' ? [['propio','Los que escribiste']] : [])], P)}
+      ${sblSel('rirm', 'Cercanía al fallo', [['cons','Conservadora (+1 RIR)'],['std','Estándar'],['fallo','Al fallo en aislados'], ...[0,1,2,3,4].map(n => [String(n), `RIR ${n} en todo`])], P)}
       ${sblSel('tech', 'Técnica de intensidad', [['','Ninguna'],['parciales','Parciales estirados'],['myo','Myo-reps'],['drop','Drop sets']], P)}
       ${sblSel('meso', 'Mesociclo', [[4,'4 semanas + descarga'],[5,'5 semanas + descarga'],[6,'6 semanas + descarga'],[8,'8 semanas + descarga']], P)}
       ${sblSel('equip', 'Equipo', [['gym','Gimnasio completo'],['casa','Casa']], P)}
-      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas'],['libre','Peso libre']], P)}
+      ${sblSel('prefer', 'Preferir', [['maquinas','Máquinas y poleas'],['poleas','Sobre todo poleas'],['libre','Peso libre'],['corporal','Peso corporal'],['todo','Me da igual']], P)}
       ${sblSel('age', 'Edad', [[18,'Menos de 30'],[35,'30–49'],[55,'50–64'],[70,'65 o más']], P)}
       ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
       ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
@@ -3204,11 +3235,14 @@ function showSBL(pre){
       ${sblSel('ss', 'Superseries', [['','Solo si no cabe en tu tiempo'],['1','Siempre'],['0','Nunca']], P)}
       ${sblSel('warm', 'Calentamiento en la nota', [['1','Sí'],['0','No']], P)}
       ${sblSel('sore', '¿Llegas adolorido?', [['no','No'],['si','Sí, seguido']], P)}
+      ${SBLE.PICK.map(([k, , label, list]) => sblSel(k, label, list, P)).join('')}
     </div>
+    ${g.filters.length ? `<div class="muted" style="font-size:13px"><b>Tus filtros</b><br>${g.filters.map(f => `${f.ok ? 'Cumple' : 'A medias'}: ${esc(f.name)}. ${esc(f.why)}`).join('<br>')}</div>` : ''}
+    <a class="btn ghost" href="../sbl-tree/#programa">Ajustar músculo por músculo, funciones y ejercicios fijos en AstraTree</a>
     <div class="field"><label>Cuidar una articulación</label><div class="chips">${Object.entries(SBLE.PAIN).map(([k, z]) => `<button class="chip-b" data-sbl-pain="${k}" aria-pressed="${P.pain.includes(k)}">${esc(z.name)}</button>`).join('')}</div></div>
     <details><summary style="cursor:pointer;font-weight:600;font-size:14px">Equipo de tu gimnasio</summary><div class="chips" style="margin-top:8px">${SBLE.GEAR.map(([k, n]) => `<button class="chip-b" data-sbl-gear="${k}" aria-pressed="${!P.gear || P.gear.includes(k)}">${esc(n)}</button>`).join('')}</div></details>
     ${g.warn.length ? `<div class="muted" style="font-size:13px">${g.warn.map(esc).join('<br>')}</div>` : ''}
-    <div class="note-ok" style="display:block"><b>${esc(sp.name)}</b> · <span class="muted">${esc(sp.why)}</span></div>
+    <div class="note-ok" style="display:block"><b>${P.planVersion ? `Plan v${P.planVersion} · ` : ''}${esc(sp.name)}</b> · <span class="muted">${esc(sp.why)}</span></div>
     ${sblDoseHTML(g.ind, g.planned)}
     <div class="stack" style="gap:8px">${g.days.map((d, i) => `<details class="retro-group"${i === 0 ? ' open' : ''}><summary><b>Plan ${i + 1} · ${esc(d.name)}</b><span class="muted num" style="font-size:12.5px">${d.ex.length} ej · ${d.ex.reduce((a, e) => a + e.sets, 0)} series</span></summary>
       <div class="names">${d.ex.map(e => `<div><b style="color:var(--fg)">${esc(e.n)}</b> <span class="num">${e.sets}×${esc(e.reps)}</span> · ${esc(e.rir)} · tempo ${esc(e.tempo || '')} · ${esc(e.rest)}${e.tech ? `<br><span class="muted" style="font-size:12px">${esc(e.tech)}</span>` : ''}</div>`).join('')}</div></details>`).join('')}</div>
@@ -3216,7 +3250,7 @@ function showSBL(pre){
     <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
     <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en AstraTree</a>`;
   };
-  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days') P.split = ''; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
+  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days'){ P.split = ''; P.mysplit = ''; } if(k === 'mysplit' && P.mysplit === 'own') P.days = P.cs.length; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
   w.addEventListener('click', e => { const pa = e.target.closest('[data-sbl-pain]'), ge = e.target.closest('[data-sbl-gear]'); if(!pa && !ge) return; const y = w.firstElementChild.scrollTop, open = !!ge;
     if(pa){ const k = pa.dataset.sblPain; P.pain = P.pain.includes(k) ? P.pain.replace(k, '') : P.pain + k; }
     else { const all = SBLE.GEAR.map(x => x[0]).join(''), k = ge.dataset.sblGear, c = P.gear || all, n = c.includes(k) ? c.replace(k, '') : c + k; if(!n) return toast('Deja al menos un equipo'); P.gear = n.length === all.length ? '' : n; }
@@ -3226,12 +3260,14 @@ function showSBL(pre){
 }
 function createSBL(P, replace){
   const g = SBLE.generate(sblGen(P)), snap = JSON.stringify(db), plan = uid();
+  if(g.days.some(d => !d.ex.length)) return toast('Hay días sin ejercicios compatibles. Revisa tus restricciones.');
   if(replace) db.routines = db.routines.filter(r => !r.sbl);
   const made = g.days.map((d, i) => ({id: uid(), sbl: plan, name: `Plan ${i + 1} · ${d.name}`, note: [`${g.split.name} · RIR ${g.ind.rir[0]}–${g.ind.rir[1]}`, d.ex.some(e => e.tech) ? (d.ex.find(e => e.tech).tech) : '', d.warm].filter(Boolean).join(' · '), editedAt: Date.now(),
     exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}${e.tempo ? ` · tempo ${e.tempo}` : ''}`, m: e.m, t: e.t, n: e.sets, ...(e.ss ? {ss: e.ss} : {}),
       sets: Array.from({length: e.sets}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
-  db.routines.push(...made); db.profile.sbl = {...P, start: today()};
-  saveNow(); closeSheets(); setTimeout(() => { go('hoy'); toastUndo(`${made.length} rutinas generadas creadas`, snap); }, 200);
+  db.routines.push(...made); db.profile.sbl = {...P, start: today()}; delete db.profile.sbl.avoid;
+  if(P.avoid?.some(n => !isUnavail(n))) setUnavail([...storedVeto(), ...P.avoid.filter(n => !isUnavail(n))]);
+  if(!saveNow()){ db = JSON.parse(snap); return; } closeSheets(); setTimeout(() => { go('hoy'); toastUndo(`${made.length} rutinas generadas creadas`, snap); }, 200);
 }
 /* volumen fraccional hecho esta semana por músculo (reconoce los ejercicios por su nombre) */
 function sblWeekVolume(monStr){
@@ -3273,7 +3309,7 @@ function sblProfileCard(){
 /* ================= Parche SBL 2: plantillas, cambiar ejercicio, técnica, calentamiento, discos, análisis ================= */
 function createTemplate(id){
   if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
-  const r = SBLE.template(id, {...sblProfile(), avoid: unavail()}); if(!r) return;
+  const r = SBLE.template(id, {...sblProfile(), avoid: unavail()}); if(!r) return; if(r.missing.length) return toast('Sin alternativa compatible para ' + r.missing.join(', '));
   const snap = JSON.stringify(db);
   const rt = {id: uid(), sbl: 'tpl-' + id, name: r.template.name, note: r.template.why, editedAt: Date.now(), freq: r.template.freq || 2,
     exercises: r.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))};
@@ -3283,7 +3319,7 @@ function createTemplate(id){
 function createDesigned(code){
   if(!SBLE || !SBLE.decode) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   const r = SBLE.decode(code); if(!r) return toast('Ese enlace de rutina no se pudo leer');
-  const snap = JSON.stringify(db), plan = SBLE.custom({...sblProfile(), days: r.days.length}, r.days, r.name), days = plan.days.filter(d => d.ex.length); if(!days.length) return toast('Esa rutina no tiene ejercicios');
+  const snap = JSON.stringify(db), plan = SBLE.custom({...sblGen(sblProfile()), days: r.days.length}, r.days, r.name), days = plan.days.filter(d => d.ex.length); if(plan.blocked.length) return toast(plan.warn[0]); if(!days.length) return toast('Esa rutina no tiene ejercicios');
   const made = days.map(d => ({id: uid(), sbl: 'propia', name: `${r.name}: ${d.name}`, note: 'Diseñada en AstraTree', editedAt: Date.now(), freq: 1,
     exercises: d.ex.map(e => ({id: uid(), name: e.n, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, m: e.m, t: e.t, n: Math.max(1, e.sets), ...(e.ss ? {ss: e.ss} : {}), sets: Array.from({length: Math.max(1, e.sets)}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))}))}));
   db.routines.push(...made); saveNow(); closeSheets(); setTimeout(() => { go('rutina', made[0].id); toastUndo(made.length === 1 ? 'Rutina creada' : `${made.length} rutinas creadas`, snap); }, 200);
@@ -3320,13 +3356,13 @@ const techNote = name => (db.tech || {})[techKey(name)] || '';
 function setTechNote(name, txt){ db.tech = db.tech || {}; const k = techKey(name); txt = String(txt || '').trim().slice(0, 300); if(txt) db.tech[k] = txt; else delete db.tech[k]; save(); }
 function exTools(s, ex, live){
   if(!SBLE || !ex.name.trim()) return '';
-  const lib = SBLE.libOf(ex.name), c = SBLE.cue(lib ? lib.n : ex.name), alts = SBLE.alternatives(ex.name).filter(a => !isUnavail(a.n));
+  const lib = SBLE.libOf(ex.name), c = SBLE.cue(lib ? lib.n : ex.name), alts = SBLE.alternatives(ex.name, sblGen(sblProfile()));
   const top = ex.sets.map(st => ({w: num(st.w), u: st.u})).filter(x => !isNaN(x.w) && (x.u === 'kg' || x.u === 'lb')).sort((a, b) => b.w - a.w)[0];
   const bits = [];
   const tn = techNote(ex.name);
   if(tn) bits.push(`<div class="cue mine"><b>Tu nota:</b> ${esc(tn)}</div>`);
   if(c) bits.push(`<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div>`);
-  if(stalled(s, ex.name)){ const ch = lib ? SBLE.chain(lib.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]) : [], i = lib ? ch.indexOf(lib.n) : -1, nx = i >= 0 ? ch.slice(i + 1).find(n => n !== lib.n) : null;
+  if(stalled(s, ex.name)){ const ch = lib ? SBLE.chain(lib.m).flatMap(f => [f.n, ...f.variants.map(v => v.n)]) : [], i = lib ? ch.indexOf(lib.n) : -1, nx = i >= 0 ? ch.slice(i + 1).find(n => n !== lib.n && !sblBlocked(n)) : null;
     bits.push(`<div class="cue warn-t"><b>Estancado 3 sesiones.</b> Esto es lo que veo en tus datos:</div>${plateauHTML(s, ex.name)}<div class="cue">Revisa los errores comunes en «Ver ejecución»${nx ? `. Siguiente en su cadena: <b>${esc(nx)}</b>` : ''}.</div>`); }
   else if(live && !prevExercise(s, ex.name) && (window.SBLTikTok || window.SBLGuides)) bits.push(`<div class="cue"><b>Primera vez con este ejercicio:</b> mira «Ver ejecución» (video y cómo hacerlo en 5 pasos) antes de la primera serie, y usa un peso con el que te sobren 3–4 reps.</div>`);
   const btns = [];
@@ -3353,25 +3389,25 @@ function showExec(exId){
   const w = sheet(`<div class="row"><h2 class="h-sec">${esc(n)}${enN ? `<small style="display:block;font-size:12.5px;font-weight:500;opacity:.65" lang="en">${esc(enN)}</small>` : ''}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     ${vidOr}
     ${window.SBLGuides && SBLGuides.learned ? `<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-learn="${esc(n)}" ${SBLGuides.learned()[n] ? 'checked' : ''} style="width:18px;height:18px"> Ya lo domino (aprendido)</label>` : ''}
-    ${window.SBLTikTok && SBLTikTok.extraHTML ? (SBLTikTok.extraHTML(n) || SBLTikTok.extraHTML(ex.name)) : ''}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n) || SBLGuides.learnHTML(ex.name)) : ''}
+    ${window.SBLTikTok && SBLTikTok.extraHTML ? (SBLTikTok.extraHTML(n) || SBLTikTok.extraHTML(ex.name)) : ''}${window.SBLGuides ? (SBLGuides.lookHTML(n) || SBLGuides.lookHTML(ex.name)) + (SBLGuides.learnHTML(n, false, null, sblGen(sblProfile())) || SBLGuides.learnHTML(ex.name, false, null, sblGen(sblProfile()))) : ''}
     <label class="cue mine" style="display:block"><b>Tu nota de técnica</b> <span class="muted" style="font-size:12px">(se guarda para este ejercicio y sale en cada sesión)</span><textarea class="inp" data-technote rows="2" maxlength="300" placeholder="Ej.: asiento en 4, agarre en la marca, pausa abajo" style="width:100%;margin-top:6px;resize:vertical">${esc(techNote(ex.name))}</textarea></label>
     ${rc ? `<div class="cue"><b>Para hipertrofia:</b> ${rc.reps} reps · descanso ${rc.rest} · RIR ${rc.rir}${rc.cable ? ' · ' + rc.cable : ''}<br><span class="muted" style="font-size:12.5px">${esc(rc.why)}</span></div>` : ''}
     ${XI && XI.errs ? `<div class="cue errs"><b>Errores comunes:</b><ul>${XI.errs(n, L && L.m).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${c ? `<div class="cue"><b>Técnica:</b> ${esc(c.cue)}</div><div class="row" style="gap:10px;align-items:center">${window.SBLFigures ? `<div class="curvebox">${SBLFigures.curveSVG(c.curve)}</div>` : ''}<span class="muted" style="font-size:13px">Curva: ${esc(CV[c.curve] || c.curve)}</span></div>` : ''}
-    ${sc ? `<div class="muted" style="font-size:13px">Puntaje de hipertrofia <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''}</div>` : ''}
+    ${sc ? `<div class="muted" style="font-size:13px">Preferencia del motor <b>${sc.score}</b>${XI && XI.diff ? ` · dificultad técnica <b>${XI.diff(n, L.m).label.toLowerCase()}</b>` : ""}${pos >= 0 ? ` · #${pos + 1} de ${ch.length} en ${esc(SBLE.MUSCLES[L.m])}` : ''}${sc.why && sc.why !== '—' ? ` · ${esc(sc.why)}` : ''} · ${esc(SBLE.preference)}</div>` : ''}
     ${pos > 0 ? `<div class="muted" style="font-size:13px">Mejor en la cadena: ${ch.slice(0, Math.min(pos, 3)).map(f => esc(f.n)).join(' → ')}</div>` : ''}
     <a class="link" href="../sbl-tree/#biblioteca/ex-${n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}" target="_blank" rel="noopener">Abrir en AstraTree</a>`, null, 'Ver ejecución');
-  const lc = w.querySelector('[data-learn]'); lc && lc.addEventListener('change', () => { SBLGuides.setLearned(lc.dataset.learn, lc.checked); toast(lc.checked ? 'Marcado como aprendido' : 'Quitado de aprendidos'); });
+  const lc = w.querySelector('[data-learn]'); lc && lc.addEventListener('change', () => { if(!SBLGuides.setLearned(lc.dataset.learn, lc.checked)){ lc.checked = !lc.checked; return toast('No se pudo guardar el cambio en este dispositivo.'); } toast(lc.checked ? 'Marcado como aprendido' : 'Quitado de aprendidos'); });
   const ta = w.querySelector('[data-technote]'); ta && ta.addEventListener('input', () => setTechNote(ex.name, ta.value)); ta && ta.addEventListener('change', () => render());
 }
 function showSwap(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
-  const alts = SBLE.alternatives(ex.name).filter(a => !isUnavail(a.n));
+  const alts = SBLE.alternatives(ex.name, sblGen(sblProfile()));
   const w = sheet(`<div class="row"><h2 class="h-sec">Cambiar ${esc(ex.name)}</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
-    <p class="muted" style="margin:0;font-size:13px">Mismo músculo. Se conservan tus series; la nota se reemplaza por la técnica del nuevo ejercicio.</p>
-    <div class="stack" style="gap:6px">${alts.map(a => { const c = SBLE.cue(a.n); return `<button class="hist-item" data-pick="${esc(a.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(a.n)}</div><div class="s">${esc(c ? c.cue : '')}</div></div><span class="chip ${a.t === 's' ? 'mejoro' : 'igual'}">${a.t === 's' ? 'estirado' : a.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`; }).join('')}</div>`, null, 'Cambiar ejercicio');
+    <p class="muted" style="margin:0;font-size:13px">Mismo músculo. Se conserva el número de series. Cambian las instrucciones y se reinicia la carga.</p>
+    <div class="stack" style="gap:6px">${alts.map(a => { const c = SBLE.cue(a.n); return `<button class="hist-item" data-pick="${esc(a.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(a.n)}</div><div class="s">${esc(SBLE.requirements(a).label)} · ${esc(c ? c.cue : '')}</div></div><span class="chip ${a.t === 's' ? 'mejoro' : 'igual'}">${a.t === 's' ? 'estirado' : a.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`; }).join('')}</div>`, null, 'Cambiar ejercicio');
   w.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(!b) return; const snap = JSON.stringify(db), L = SBLE.libOf(b.dataset.pick);
-    ex.name = L.n; ex.m = L.m; ex.t = L.t; touch(s); saveNow(); closeSheets(); render(); toastUndo(`Cambiado por ${L.n}`, snap); });
+    if(s.finished || !changeExercise(ex, L, sblGen(sblProfile()), s.exercises)) return toast('Revisa las restricciones o agrega otro ejercicio si ya registraste series.'); touch(s); saveNow(); closeSheets(); render(); toastUndo(`Cambiado por ${L.n}`, snap); });
 }
 /* ================= Ejercicios no disponibles en tu gimnasio =================
    Lista compartida con AstraTree (misma clave «sbl-unavail», que AstraTree respalda en su nube) y guardada también aquí,
@@ -3379,10 +3415,15 @@ function showSwap(exId){
    Marcar un ejercicio lo cambia en esa rutina y en todas las demás por el mejor sustituto del motor de rutinas:
    mismo músculo y patrón de movimiento, sin la misma máquina. Las sesiones terminadas nunca se tocan. */
 const UNAV_KEY = 'sbl-unavail';
-const unavail = () => (db.unavail && db.unavail.list) || [];
+function gymVeto(){
+  if(!SBLE || !window.SBLMaquinas) return [];
+  try{ return SBLMaquinas.gone(JSON.parse(localStorage.getItem('sbl-gym') || '{}').no || []); }catch(e){ return []; }
+}
+const storedVeto = () => (db.unavail && db.unavail.list) || [];
+const unavail = () => [...new Set([...storedVeto(), ...gymVeto()])];
 const unavKey = n => SBLE ? SBLE.avoidKey(n) : String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 function isUnavail(n){ if(!n || !unavail().length) return false; const k = unavKey(n); return unavail().some(x => unavKey(x) === k); }
-function pushUnavail(){ db.unavail = {at: Date.now(), list: unavail().slice()}; try{ localStorage.setItem(UNAV_KEY, JSON.stringify(db.unavail)); }catch(e){} }
+function pushUnavail(){ db.unavail = {at: Date.now(), list: storedVeto().slice()}; try{ localStorage.setItem(UNAV_KEY, JSON.stringify(db.unavail)); }catch(e){} }
 function setUnavail(list){ const seen = new Set(), out = []; for(const n of list){ const k = unavKey(n); if(k && !seen.has(k)){ seen.add(k); out.push(n); } } db.unavail = {at: Date.now(), list: out}; pushUnavail(); }
 function syncUnavail(){
   let sh = null; try{ sh = JSON.parse(localStorage.getItem(UNAV_KEY) || 'null'); }catch(e){}
@@ -3393,14 +3434,11 @@ function syncUnavail(){
 }
 /* cambia en una rutina (o sesión en curso) los ejercicios no disponibles; only = id de un solo ejercicio */
 function applyUnavail(c, only){
-  const out = {done: 0, missing: [], pairs: []}; if(!c || !SBLE || !unavail().length || (c.finished && !isRoutine(c))) return out;
-  const P = db.profile.sbl || {}, res = SBLE.replaceUnavailable(c.exercises.map(e => ({n: e.name, m: e.m, t: e.t})), {avoid: unavail(), equip: P.equip, gear: P.gear});
+  const out = {done: 0, missing: [], pairs: []}; if(!c || !SBLE || (c.finished && !isRoutine(c))) return out;
+  const P = sblGen(sblProfile()), res = SBLE.replaceUnavailable(c.exercises.map(e => ({n: e.name, m: e.m, t: e.t})), P);
   for(const r of res){ const ex = c.exercises[r.i]; if(only && ex.id !== only) continue;
-    if(!r.to){ out.missing.push(r.from); continue; }
-    ex.name = r.to.n; ex.m = r.to.m; ex.t = r.to.t;
-    /* otra máquina: se conservan series y reps, el peso se vuelve a buscar */
-    ex.sets = (ex.sets.length ? ex.sets : [{reps: '8'}]).map(st => ({...st, w: '', u: st.u === 'pl' || st.u === 'indf' ? dispUnit() : st.u || dispUnit()}));
-    ex.note = `en lugar de ${r.from}`; out.done++; out.pairs.push([r.from, r.to.n]); }
+    if(!r.to || !changeExercise(ex, r.to, P, c.exercises)){ out.missing.push(r.from); continue; }
+    out.done++; out.pairs.push([r.from, r.to.n]); }
   if(out.done) touch(c);
   return out;
 }
@@ -3408,7 +3446,7 @@ function markUnavailable(exId){
   if(!SBLE) return toast('Abre la app una vez con internet para cargar el motor de rutinas');
   const [s, ex] = findEx(exId); if(!ex || !ex.name.trim()) return;
   const snap = JSON.stringify(db), name = ex.name.trim();
-  setUnavail([...unavail(), name]); /* tal como lo llamas; el motor lo reconoce por apodo */
+  setUnavail([...storedVeto(), name]); /* tal como lo llamas; el motor lo reconoce por apodo */
   const here = applyUnavail(s, isRoutine(s) ? null : ex.id);
   let others = 0; for(const r of db.routines) if(r !== s) others += applyUnavail(r).done;
   saveNow(); render();
@@ -3416,10 +3454,10 @@ function markUnavailable(exId){
   toastUndo(to ? `${name} no disponible → ${to[1]}${others ? ` (también en ${others} ejercicio${others > 1 ? 's' : ''} de otras rutinas)` : ''}` : `${name} marcado como no disponible; no hay otro del mismo músculo: elígelo tú`, snap);
 }
 function unavailCard(){
-  const l = unavail(); if(!l.length) return '';
-  return `<section class="card stack"><div class="row"><h2 class="h-sec">No disponibles en tu gimnasio</h2><span class="spacer"></span><button class="btn sm ghost" data-act="unavail-clear">Quitar todos</button></div>
-    <p class="muted" style="margin:0;font-size:13px">Las rutinas, plantillas y rutinas generadas los cambian solos por otro del mismo músculo y patrón. También aplica en AstraTree.</p>
-    <div class="chips">${l.map(n => `<button class="chip-b" data-act="unavail-back" data-n="${esc(n)}" title="Volver a disponible">${esc(n)} ✕</button>`).join('')}</div></section>`;
+  const l = unavail(), machines = new Set(gymVeto()); if(!l.length) return '';
+  return `<section class="card stack"><div class="row"><h2 class="h-sec">No disponibles en tu gimnasio</h2><span class="spacer"></span><button class="btn sm ghost" data-act="unavail-clear">Quitar los manuales</button></div>
+    <p class="muted" style="margin:0;font-size:13px">Si falta una máquina, revisa el inventario en <a href="../sbl-tree/#maquinas">AstraTree</a>. Los demás ejercicios se pueden habilitar aquí.</p>
+    <div class="chips">${l.map(n => machines.has(n) ? `<a class="chip-b" href="../sbl-tree/#maquinas">${esc(n)} · Máquina</a>` : `<button class="chip-b" data-act="unavail-back" data-n="${esc(n)}" title="Volver a disponible">${esc(n)} ✕</button>`).join('')}</div></section>`;
 }
 function addWarmup(exId){
   const [s, ex] = findEx(exId); if(!ex) return;
@@ -3441,7 +3479,7 @@ function showAddByMuscle(){
   if(!SBLE) return;
   const w = sheet(`<div class="row"><h2 class="h-sec">Agregar por músculo</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <div class="chips" id="abm-m">${Object.entries(SBLE.MUSCLES).map(([m, n], i) => `<button type="button" class="chip-b" data-m="${m}" aria-pressed="${i === 0}">${esc(n)}</button>`).join('')}</div><div class="stack" id="abm-l" style="gap:6px"></div>`, null, 'Agregar por músculo');
-  const draw = m => { w.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); w.querySelector('#abm-l').innerHTML = SBLE.LIB.filter(e => e.m === m && !isUnavail(e.n)).map(e => `<button class="hist-item" data-add="${esc(e.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(e.n)}</div><div class="s">${esc((SBLE.cue(e.n) || {}).cue || '')}</div></div><span class="chip ${e.t === 's' ? 'mejoro' : 'igual'}">${e.t === 's' ? 'estirado' : e.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`).join(''); };
+  const draw = m => { w.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); w.querySelector('#abm-l').innerHTML = SBLE.LIB.filter(SBLE.allowedFor(sblGen(sblProfile()))).filter(e => e.m === m).map(e => `<button class="hist-item" data-add="${esc(e.n)}" style="grid-template-columns:minmax(0,1fr) auto"><div style="min-width:0"><div class="t">${esc(e.n)}</div><div class="s">${esc((SBLE.cue(e.n) || {}).cue || '')}</div></div><span class="chip ${e.t === 's' ? 'mejoro' : 'igual'}">${e.t === 's' ? 'estirado' : e.t === 'c' ? 'compuesto' : 'aislado'}</span></button>`).join(''); };
   draw(Object.keys(SBLE.MUSCLES)[0]);
   w.addEventListener('click', e => { const m = e.target.closest('[data-m]'); if(m) return draw(m.dataset.m);
     const a = e.target.closest('[data-add]'); if(!a) return; closeSheets(); setTimeout(() => { const inp = $('#new-ex'); if(inp){ inp.value = a.dataset.add; addExercise(); const [s, ex] = findEx(currentS()?.exercises.slice(-1)[0]?.id); const L = SBLE.libOf(a.dataset.add); if(ex && L){ ex.m = L.m; ex.t = L.t; saveNow(); } } }, 220); });
@@ -3624,7 +3662,7 @@ function showBlock(){
 function applyBlock(a){
   const snap = JSON.stringify(db), rs = db.routines.filter(isPlan), all = rs.flatMap(r => r.exercises), P = db.profile.sbl, n = e => e.n || workN(e);
   for(const [m, d] of Object.entries(a.adj)){ const own = all.filter(e => muscleOf(e.name, e.m) === m).sort((x, y) => d > 0 ? n(x) - n(y) : n(y) - n(x))[0]; if(!own || n(own) + d < 1 || n(own) + d > 6) continue; own.n = n(own) + d; setWork(own, own.n); P.adj = {...(P.adj || {}), [m]: Math.max(-3, Math.min(3, ((P.adj || {})[m] || 0) + d))}; }
-  for(const x of a.swaps){ const L = SBLE.libOf(x.to); for(const e of all) if((SBLE.libOf(e.name) || {}).n === x.from){ e.name = L.n; e.m = L.m; e.t = L.t; e.sets = e.sets.filter(st => st.t !== 'c').map(st => ({...st, w: '', u: st.u === 'pl' || st.u === 'indf' ? dispUnit() : st.u})); } }
+  for(const x of a.swaps){ const L = SBLE.libOf(x.to); for(const e of all) if((SBLE.libOf(e.name) || {}).n === x.from) changeExercise(e, L, sblGen(P)); }
   rs.forEach(touch); P.start = today(); saveNow(); render(); toastUndo('Bloque nuevo aplicado a tus rutinas', snap);
 }
 
@@ -3638,9 +3676,10 @@ function showQuick(){
 }
 function quickSession(kind){
   if(activeS()){ toast('Ya tienes una sesión en curso'); return go('hoy'); } let ex;
-  if(kind === 'hotel'){ const free = SBLE.LIB.filter(e => e.eq !== 'gym' && ['k', ''].includes(SBLE.gearOf(e)) && !isUnavail(e.n) && !/barra/i.test(e.n));
+  if(kind === 'hotel'){ const free = SBLE.LIB.filter(SBLE.allowedFor(sblGen(sblProfile()))).filter(e => e.eq !== 'gym' && ['k', ''].includes(SBLE.gearOf(e)) && !isUnavail(e.n) && !/barra/i.test(e.n));
     ex = ['cuadriceps', 'pecho', 'dorsales', 'espalda-media', 'isquios', 'deltoides', 'triceps', 'biceps'].map(m => free.filter(e => e.m === m).sort((a, b) => (b.t === 'c') - (a.t === 'c') || SBLE.score(b).score - SBLE.score(a).score)[0]).filter(Boolean).map(e => ({n: e.n, m: e.m, t: e.t, sets: 3, reps: '8–20', rir: 'RIR 0–2', rest: '1.5–2 min'})); }
-  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', minutes: 45, vol: 'mev', ss: '0', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
+  else ex = SBLE.generate({...sblProfile(), days: 3, split: 'fb3', school: 'sbl', mysplit: '', exn: '', spe: '', fill: '', fav: [], fn: [], mus: {}, minutes: 45, vol: 'mev', ss: '0', swaps: {}, adj: null, avoid: unavail()}).days[0].ex;
+  if(!ex.length) return toast('Sin ejercicios compatibles. Revisa tu equipo y restricciones.');
   const f = COACH.fit(ex, {minutes: kind === 'hotel' ? 30 : 20});
   const s = newSession({title: kind === 'hotel' ? 'Hotel' : 'Mantenimiento', exercises: ex.map((e, i) => ({name: e.n, m: e.m, t: e.t, note: `${e.reps} reps · ${e.rir} · ${e.rest}`, sets: Array.from({length: f.n[i]}, () => ({reps: String(parseInt(e.reps, 10) || 8), w: '', u: dispUnit()}))})).filter(e => e.sets.length)});
   for(const e of s.exercises){ const p = prevExercise(s, e.name), l = p && validSets(p.ex).filter(st => st.t !== 'c').pop(); if(l) e.sets.forEach(st => { st.w = l.w; st.u = l.u; }); } saveNow(); render();
@@ -3847,9 +3886,22 @@ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.h
   }).catch(() => {});
 }
 /* cuenta en la nube (Supabase): sube tus datos comprimidos y los sincroniza en tus dispositivos */
+function cloudData(raw){
+  const d = JSON.parse(raw), valid = x => x && Array.isArray(x.exercises) && x.exercises.every(e => e && typeof e.name === 'string' && Array.isArray(e.sets) && e.sets.every(st => st && typeof st === 'object' && !Array.isArray(st)));
+  if(!d || (d.v != null && ![1,2,3].includes(d.v)) || !Array.isArray(d.sessions) || !d.sessions.every(x => valid(x) && /^\d{4}-\d{2}-\d{2}$/.test(x.date)) ||
+    (d.routines != null && (!Array.isArray(d.routines) || !d.routines.every(valid)))) throw new Error('Copia incompatible o dañada. Se conservan los datos de Astra.');
+  return normalize(d);
+}
 if(window.Cuenta) Cuenta.init({app: 'astra', label: "Astra Hik's", mount: '#cu-slot',
-  collect: () => { try{ saveNow(); return localStorage.getItem(KEY); }catch(e){ return null; } },
-  apply: raw => { const d = normalize(JSON.parse(raw)); if(!d) return; db = d; lastRaw = null; saveNow(); applyTheme(); render(); },
+  collect: () => { if(!saveNow()) throw new Error('Cambios sin guardar en Astra.'); return localStorage.getItem(KEY); },
+  validate: cloudData,
+  apply: raw => { const next = cloudData(raw), before = db, previous = lastRaw;
+    localStorage.setItem('astra-respaldo-nube', JSON.stringify(before));
+    db = next; lastRaw = null;
+    if(!saveNow()){ db = before; lastRaw = previous; return false; }
+    applyTheme(); render(); return true; },
+
+
   isEmpty: raw => { try{ return !hasContent(normalize(JSON.parse(raw))); }catch(e){ return true; } }});
 </script>
 </body>

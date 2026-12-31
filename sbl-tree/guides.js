@@ -620,10 +620,10 @@ function guideAny(name){
   const g = PAT[(X && X.groupOf ? X.groupOf(L.n, L.m) : 'def')] || PAT.def, c = E.cue(L.n);
   return Object.assign({own: false, feel: E.MUSCLES[L.m] + (L.h.length ? ' (ayudan: ' + L.h.map(h => E.MUSCLES[h]).join(', ') + ')' : '') + '.', key: c ? c.cue : ''}, g);
 }
-/* más fácil, más difícil y si duele: calculados con la dificultad técnica, el puntaje de hipertrofia y las zonas de molestia */
-function variants(name){
+/* más fácil, más difícil y si duele: calculados con la dificultad técnica, la preferencia del motor y las zonas de molestia */
+function variants(name, profile){
   const E = root.SBLEngine, X = root.SBLExInfo, L = E && E.libOf(name); if(!L || !X || !X.diff) return null;
-  const d = e => X.diff(e.n, e.m).lv, me = d(L), same = E.LIB.filter(e => e.m === L.m && e.n !== L.n);
+  const d = e => X.diff(e.n, e.m).lv, me = d(L), ok = E.allowedFor(profile), same = E.LIB.filter(e => e.m === L.m && e.n !== L.n && ok(e));
   const best = list => list.map(e => ({e, s: E.score(e).score + (e.t === L.t ? 8 : 0)})).sort((a, b) => b.s - a.s).map(x => x.e)[0] || null;
   const easy = best(same.filter(e => d(e) < me)) || (me > 1 ? null : best(same.filter(e => d(e) === 1 && E.isMachine(e) && !E.isMachine(L))));
   const hard = best(same.filter(e => d(e) > me)) || best(same.filter(e => d(e) === me && e.x && !L.x));
@@ -632,11 +632,13 @@ function variants(name){
   return {easy, hard, pain};
 }
 /* «Aprende en 5 pasos» (sin los errores: esos ya se muestran aparte). link(n) da el enlace a otro ejercicio (o null) */
-function learnHTML(name, open, link){ const g = guideAny(name); if(!g) return ''; const v = variants(name), a = e => e ? (link ? `<a href="${link(e.n)}">${esc(e.n)}</a>` : esc(e.n)) : '';
+function learnHTML(name, open, link, profile){ const g = guideAny(name); if(!g) return ''; const v = variants(name, profile);
+  const restricted = profile && (profile.gear || profile.pain || profile.equip === 'casa' || profile.avoid?.length);
+  const a = e => e ? (link ? `<a href="${link(e.n)}">${esc(e.n)}</a>` : esc(e.n)) + ` (${esc(root.SBLEngine.requirements(e).label)})` : '';
   return `<details class="learn"${open ? ' open' : ''}><summary>Aprende en 5 pasos${g.own ? '' : ' <span class="learn-gen">guía de su patrón</span>'}</summary><ol class="learn-steps">
     <li><b>Montaje.</b> ${esc(g.set)}</li><li><b>Esfuerzo.</b> ${esc(g.up)}</li><li><b>Regreso al estiramiento.</b> ${esc(g.down)}</li><li><b>Dónde sentirlo.</b> ${esc(g.feel)}</li><li><b>Lo haces bien si…</b> ${esc(g.ok)}</li></ol>
     ${!g.own && g.key ? `<p class="learn-var"><b>Clave propia de este ejercicio:</b> ${esc(g.key)}</p>` : ''}
-    <p class="learn-var">${g.own ? `<b>Más fácil:</b> ${esc(g.easy)}${v && v.easy ? ` (o ${a(v.easy)})` : ''}<br><b>Más difícil:</b> ${esc(g.hard)}${v && v.hard ? ` (o ${a(v.hard)})` : ''}` : `${v && v.easy ? `<b>Más fácil:</b> ${a(v.easy)}<br>` : ''}${v && v.hard ? `<b>Más difícil:</b> ${a(v.hard)}` : ''}`}
+    <p class="learn-var">${g.own && !restricted ? `<b>Más fácil:</b> ${esc(g.easy)}${v && v.easy ? ` (o ${a(v.easy)})` : ''}<br><b>Más difícil:</b> ${esc(g.hard)}${v && v.hard ? ` (o ${a(v.hard)})` : ''}` : `${v && v.easy ? `<b>Más fácil:</b> ${a(v.easy)}<br>` : ''}${v && v.hard ? `<b>Más difícil:</b> ${a(v.hard)}` : ''}`}
     ${v && v.pain.length ? `<br><b>Si te molesta ${v.pain.map(([z, e]) => `${esc(z.toLowerCase())}: ${a(e)}`).join(' · ')}</b>` : ''}</p></details>`; }
 /* qué mirar mientras ves el video */
 function lookHTML(name){ const g = guideAny(name); if(!g || !g.look) return ''; return `<div class="look"><b>En el video, fíjate en:</b> ${g.look.map(esc).join(' · ')}</div>`; }
@@ -650,6 +652,6 @@ const ROUTES = [
 /* «aprendido»: se comparte entre AstraTree y Astra (mismo sitio) */
 const LKEY = 'sbl-learned';
 const learned = () => { try{ return JSON.parse(localStorage.getItem(LKEY) || '{}') || {}; }catch(e){ return {}; } };
-function setLearned(n, on){ const L = learned(); if(on) L[n] = new Date().toISOString().slice(0, 10); else delete L[n]; try{ localStorage.setItem(LKEY, JSON.stringify(L)); }catch(e){} return L; }
+function setLearned(n, on, store){ const L = store ? store.get('learned', {}) : learned(); if(on) L[n] = new Date().toISOString().slice(0, 10); else delete L[n]; if(store) return store.set('learned', L); try{ localStorage.setItem(LKEY, JSON.stringify(L)); return true; }catch(e){ return false; } }
 root.SBLGuides = {ROUTES, learned, setLearned, guide, guideAny, variants, learnHTML, lookHTML, count: Object.keys(GUIDES).length, names: Object.keys(GUIDES), patterns: Object.keys(PAT)};
 })(typeof window !== 'undefined' ? window : globalThis);

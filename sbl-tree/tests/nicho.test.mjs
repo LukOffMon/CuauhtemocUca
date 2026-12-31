@@ -1,7 +1,7 @@
 // Etapas, rutina enfocada, guías de nicho y máquinas.
 import test from 'node:test'; import assert from 'node:assert/strict'; import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
-for(const f of ['engine', 'etapas', 'nicho', 'maquinas']) require(`../${f}.js`);
+for(const f of ['engine', 'etapas', 'guias-abiertas', 'nicho', 'maquinas']) require(`../${f}.js`);
 const {SBLEngine: E, SBLEtapas: X, SBLNicho: N, SBLMaquinas: M} = globalThis, db = require('../maquinas.json'), model = require('../maquinas-modelo.json');
 const every = f => { for(let t = 0; t < 9; t++) for(let r = 0; r < 3; r++) for(let g = 0; g < 3; g++) for(let m = 0; m < 3; m++) for(let n = 0; n < 3; n++) f({t, r, g, m, n}, X.place({t, r, g, m, n})); };
 
@@ -24,7 +24,9 @@ test('rutina enfocada: solo el músculo pedido, sin repetir en el día, y cuello
 test('guías de nicho: con estudio y límite; las no verificadas no tocan al motor', () => {
   for(const a of N.ART){ assert.ok(a.src.length && a.limit && a.use, a.id); a.src.forEach(s => assert.match(s[1], /^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/\d+\/$/)); a.ex.forEach(n => assert.equal(E.libOf(n)?.n, n)); if(a.m) assert.ok(E.MUSCLES[a.m]); }
   assert.equal(new Set(N.OPEN.map(g => g.id)).size, N.OPEN.length);
-  for(const g of N.OPEN){ assert.match(g.id, /^\d{19}$/); assert.ok(N.TOP[g.th] && N.STATE[g.k], g.t); if(g.k === 'c') assert.ok(g.note, g.t + ' pide precaución sin explicarla'); }
+  for(const g of N.OPEN){ assert.match(g.id, /^\d{19}$/); assert.ok(N.TOP[g.th] && N.STATE[g.k], g.t); if(g.k === 'c') assert.ok(g.note, g.t + ' pide precaución sin explicarla');
+    assert.ok(g.t && g.why.length > 80 && g.steps.length >= 6 && g.err && g.know, g.id + ' incompleta'); assert.doesNotMatch(JSON.stringify(g), /TikTok|desliza|https?:/i, g.t); }
+  assert.equal(N.OPEN.length, 85); assert.equal(Object.keys(globalThis.SBLGuiasAbiertas).length, 85); assert.equal(new Set(N.OPEN.map(g => g.t)).size, 85);
 });
 
 test('máquinas: catálogo de más de 10,000 fichas con tipo conocido y enlace', () => {

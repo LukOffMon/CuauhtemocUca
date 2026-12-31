@@ -14,13 +14,14 @@ const MSG = {credenciales: 'Usuario o contraseña incorrectos.', demasiados_inte
   usuario_invalido: 'El usuario debe tener 3 a 24 caracteres: letras, números, punto, guion o guion bajo, sin espacios.', contrasena_invalida: 'La contraseña debe tener entre 8 y 72 caracteres.',
   preguntas_invalidas: 'Elige 3 preguntas distintas y responde cada una (mínimo 2 letras).', respuestas: 'Alguna respuesta no coincide.', usuario_no_existe: 'No existe ese usuario.',
   sesion_invalida: 'Tu sesión venció. Entra de nuevo.', datos_muy_grandes: 'Tus datos superan 3 MB comprimidos: descarga un respaldo y limpia la papelera.', red: 'Sin conexión con el servidor. Tus datos siguen guardados en este dispositivo.'};
-const ls = {get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }};
+const ls = {get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k, v){ try{ v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 async function rpc(fn, args){
   let r; try{ r = await fetch(URL + fn, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(args)}); }catch(e){ throw new Error('red'); }
-  const j = await r.json().catch(() => null);
+  const j = await r.json().catch(() => { throw new Error('red'); });
   if(!r.ok){ const m = j && j.message; if(m === 'sesion_invalida') session(null); throw new Error(m || 'red'); }
   if(j && j.error) throw new Error(j.error);
+  if(j === null && fn === 'cu_save') throw new Error('red');
   return j;
 }
 /* compresión: gzip nativo del navegador; si no existe, JSON plano */
@@ -30,55 +31,77 @@ async function ungz(b64){ const bin = atob(b64), b = new Uint8Array(bin.length);
 /* huella rápida para saber si algo cambió (cyrb53) */
 function hash(str){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for(let i = 0, ch; i < str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
-const session = v => { if(v === undefined) return ls.get('cu-session', null); ls.set('cu-session', v); emit(); };
+const session = v => { if(v === undefined) return ls.get('cu-session', null); if(!ls.set('cu-session', v)){ status('sin guardar'); return false; } emit(); return true; };
 let A = null, busy = false, timer = 0, listeners = [];
 const emit = () => { listeners.forEach(f => { try{ f(state()); }catch(e){} }); paintButton(); };
 const meta = () => ls.get('cu-sync-' + A.app, {base: null, hash: null, at: 0});
-const setMeta = m => ls.set('cu-sync-' + A.app, Object.assign(meta(), m));
+const setMeta = m => localStorage.setItem('cu-sync-' + A.app, JSON.stringify(Object.assign(meta(), m)));
 function state(){ const s = session(), m = A ? meta() : {}; return {user: s && s.username, app: A && A.app, lastSync: m.at || 0, status: Cuenta.status}; }
 
 /* ---------- sincronización ---------- */
+function status(value){ Cuenta.status = value; paintButton(); }
+function pending(e){ status(e.message === 'red' ? 'pendiente, sin conexión' : 'pendiente'); }
 async function pull(force){
-  const s = session(); if(!s || !A) return;
-  const row = await rpc('cu_load', {p_token: s.token, p_app: A.app});
-  const local = A.collect() || '', m = meta(), lh = hash(local);
-  if(!row){ if(local && local.length > 2) await push(true); return; }
-  const remote = row.enc === 'gz' ? await ungz(row.data) : row.data, rh = hash(remote);
-  if(rh === lh){ setMeta({base: row.updated_at, hash: lh, at: Date.now()}); return 'igual'; }
-  const empty = x => !x || x.length < 3 || (A.isEmpty ? A.isEmpty(x) : false), lEmpty = empty(local), rEmpty = empty(remote);
-  /* si un lado no tiene datos, gana el que sí tiene: nunca se pregunta ni se pisa algo con datos vacíos */
-  if(!force && lEmpty && !rEmpty) force = 'remote'; else if(!force && rEmpty && !lEmpty) force = 'local';
-  const localChanged = m.hash ? lh !== m.hash : !lEmpty;
-  const remoteChanged = !m.base || Date.parse(row.updated_at) > Date.parse(m.base) + 1000;
-  if(force === 'remote' || (remoteChanged && !localChanged)){ A.apply(remote); setMeta({base: row.updated_at, hash: hash(A.collect() || remote), at: Date.now()}); toast(`${A.label}: datos traídos de tu cuenta`); return 'remoto'; }
-  if(force === 'local' || (!remoteChanged && localChanged)){ await push(true); return 'local'; }
-  return conflict(row.updated_at);
-}
-async function push(force){
-  const s = session(); if(!s || !A || busy) return; const local = A.collect() || ''; if(!local) return; const lh = hash(local), m = meta();
-  if(!force && lh === m.hash) return;
-  busy = true; Cuenta.status = 'guardando'; paintButton();
+  const s = session(); if(!s || !A || busy) return false;
   try{
+    const row = await rpc('cu_load', {p_token: s.token, p_app: A.app});
+    if(!session() || session().token !== s.token || busy) return false;
+    const local = A.collect() || '', m = meta(), lh = hash(local);
+    if(!row){ if(local && local.length > 2) return push(true); status('sin datos'); return false; }
+    if(!row.data || !row.updated_at) throw new Error('La copia recibida está incompleta.');
+    const remote = row.enc === 'gz' ? await ungz(row.data) : row.data;
+    if(A.validate) A.validate(remote);
+    if((A.collect() || '') !== local || busy) return false;
+    if(remote === local){ setMeta({base: row.updated_at, hash: lh, at: Date.now()}); status('sincronizado'); return 'igual'; }
+    const empty = x => !x || x.length < 3 || (A.isEmpty ? A.isEmpty(x) : false), lEmpty = empty(local), rEmpty = empty(remote);
+    if(!force && lEmpty && !rEmpty) force = 'remote';
+    const localChanged = m.hash ? lh !== m.hash : !lEmpty, remoteChanged = m.base !== row.updated_at;
+    if(force === 'remote' || (remoteChanged && !localChanged && !rEmpty)){
+      if(A.apply(remote) === false) throw new Error('La copia no se guardó en el dispositivo.');
+      const restored = A.collect(); if(!restored) throw new Error('No se pudo comprobar el guardado local.');
+      setMeta({base: row.updated_at, hash: hash(remote), at: Date.now()});
+      if(restored !== remote){ status('pendiente'); return push(true); }
+      status('sincronizado'); toast(`${A.label}: datos traídos de tu cuenta`); return 'remoto';
+    }
+    if(force === 'local' || !remoteChanged || rEmpty && !lEmpty) return push(true, row.updated_at);
+    return conflict(row.updated_at);
+  }catch(e){ pending(e); throw e; }
+}
+async function push(force, base){
+  const s = session(); if(!s || !A || busy) return false;
+  busy = true;
+  try{
+    const local = A.collect() || ''; if(!local) return false;
+    const lh = hash(local), m = meta();
+    if(!force && !m.base){ busy = false; return pull(); }
+    if(!force && lh === m.hash) return 'igual';
+    status('guardando');
     const enc = canGz ? 'gz' : 'json', data = canGz ? await gz(local) : local;
-    const r = await rpc('cu_save', {p_token: s.token, p_app: A.app, p_data: data, p_enc: enc, p_raw: local.length, p_base: force === 'overwrite' ? null : m.base});
-    if(r.conflict){ busy = false; Cuenta.status = 'conflicto'; paintButton(); return conflict(r.updated_at); }
-    setMeta({base: r.updated_at, hash: lh, at: Date.now()}); Cuenta.status = 'ok';
-  }catch(e){ Cuenta.status = e.message === 'red' ? 'sin conexión' : 'error'; if(e.message === 'sesion_invalida') toast(MSG.sesion_invalida); }
-  busy = false; paintButton();
+    const r = await rpc('cu_save', {p_token: s.token, p_app: A.app, p_data: data, p_enc: enc, p_raw: local.length, p_base: base || m.base});
+    if(!session() || session().token !== s.token) return false;
+    if(r.conflict){ busy = false; return conflict(r.updated_at); }
+    if(!r.updated_at) throw new Error('Falta la confirmación de guardado.');
+    setMeta({base: r.updated_at, hash: lh, at: Date.now()});
+    if(A.collect() !== local){ status('pendiente'); return false; }
+    status('sincronizado'); return 'local';
+  }catch(e){ pending(e); if(e.message === 'sesion_invalida') toast(MSG.sesion_invalida); throw e; }
+  finally{ busy = false; paintButton(); }
 }
 function conflict(remoteAt){
-  return new Promise(res => {
+  status('conflicto');
+  return new Promise((res, reject) => {
     const d = modal(`<h2>Tus datos de ${esc(A.label)} no coinciden</h2>
       <p>Cambiaron en tu cuenta (último guardado ${esc(fmt(remoteAt))}) y también en este dispositivo. Elige cuáles conservar; los otros se reemplazan.</p>
       <div class="cu-row"><button class="cu-btn" data-k="remote">Usar los de mi cuenta</button><button class="cu-btn ghost" data-k="local">Usar los de este dispositivo</button></div>
       <p class="cu-mut">Consejo: si no estás seguro, descarga antes un respaldo desde la app.</p>`, true);
     d.addEventListener('click', async e => { const k = e.target.closest('[data-k]')?.dataset.k; if(!k) return; close();
-      if(k === 'remote'){ setMeta({hash: null}); await pull('remote'); } else await push('overwrite'); res(k); });
+      try{ res(await (k === 'remote' ? pull('remote') : push(true, remoteAt))); }catch(err){ reject(err); } });
   });
 }
-function schedule(){ clearInterval(timer); if(!session()) return; timer = setInterval(() => push(), 20000); }
-addEventListener('visibilitychange', () => { if(!A || !session()) return; if(document.hidden) push(); else pull().catch(() => {}); });
-addEventListener('pagehide', () => { if(A && session()) push(); });
+const autoPush = () => push().catch(() => {});
+function schedule(){ clearInterval(timer); if(!session()) return; timer = setInterval(autoPush, 20000); }
+addEventListener('visibilitychange', () => { if(!A || !session()) return; if(document.hidden) autoPush(); else pull().catch(() => {}); });
+addEventListener('pagehide', () => { if(A && session()) autoPush(); });
 
 /* ---------- interfaz ---------- */
 const fmt = t => { try{ return new Date(t).toLocaleString('es-MX', {dateStyle: 'medium', timeStyle: 'short'}); }catch(e){ return String(t); } };
@@ -102,11 +125,14 @@ const CSS = `.cu-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99
 .cu-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:10000;font:600 14px system-ui;max-width:90vw}`;
 function css(){ if(document.getElementById('cu-css')) return; const s = document.createElement('style'); s.id = 'cu-css'; s.textContent = CSS; document.head.appendChild(s); }
 function toast(t){ const d = document.createElement('div'); d.className = 'cu-toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
-let ov = null;
-function close(){ if(ov){ ov.remove(); ov = null; } }
-function modal(html, sticky){ close(); css(); ov = document.createElement('div'); ov.className = 'cu-ov';
+let ov = null, back = null;
+function close(){ if(ov){ ov.remove(); ov = null; back?.focus?.(); } }
+function modal(html, sticky){ const from = ov ? back : document.activeElement; close(); back = from; css(); ov = document.createElement('div'); ov.className = 'cu-ov';
   ov.innerHTML = `<div class="cu-dlg" role="dialog" aria-modal="true" aria-label="Cuenta">${sticky ? '' : '<button class="cu-x" aria-label="Cerrar" data-x>×</button>'}${html}</div>`;
   ov.addEventListener('click', e => { if(!sticky && (e.target === ov || e.target.closest('[data-x]'))) close(); });
+  ov.addEventListener('keydown', e => { if(e.key === 'Escape' && !sticky){ e.stopPropagation(); return close(); } if(e.key !== 'Tab') return;
+    const f = [...ov.querySelectorAll('button,input,select,textarea,a[href]')].filter(x => !x.disabled && x.offsetParent), a = f[0], z = f[f.length - 1]; if(!a) return;
+    if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } });
   document.body.appendChild(ov); setTimeout(() => ov && ov.querySelector('input,button:not([data-x])')?.focus(), 30); return ov.firstElementChild; }
 function strength(p){ let s = 0; if(p.length >= 8) s++; if(p.length >= 12) s++; if(/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if(/\d/.test(p)) s++; if(/[^A-Za-z0-9]/.test(p)) s++; return s; }
 const qSel = (i, val) => `<div class="cu-q"><label>Pregunta ${i + 1}<select data-q="${i}">${QUESTIONS.map(q => `<option ${q === val ? 'selected' : ''}>${esc(q)}</option>`).join('')}<option value="__">Escribir mi propia pregunta…</option></select></label>
@@ -156,7 +182,7 @@ function open(tab){
 }
 async function go(form, call, isNew, errSel){
   const err = form.querySelector(errSel || '#cu-e'), btn = form.querySelector('.cu-btn'); btn.disabled = true; err.textContent = '';
-  try{ const r = await call(); session({token: r.token, username: r.username}); schedule();
+  try{ const r = await call(); if(!session({token: r.token, username: r.username})) throw new Error('No se pudo guardar la sesión en el dispositivo.'); schedule();
     if(A){ setMeta({base: null, hash: null}); const res = await pull().catch(x => { toast(MSG[x.message] || 'No se pudo sincronizar todavía'); }); }
     close(); toast(isNew ? `Cuenta creada: hola, ${r.username}` : `Hola, ${r.username}`); emit();
   }catch(x){ err.textContent = MSG[x.message] || 'Algo falló: ' + x.message; }
@@ -173,10 +199,10 @@ async function account(){
     <details style="margin-top:6px"><summary><b>Cambiar preguntas de seguridad</b></summary><form class="cu-f" data-f="q" style="margin-top:8px">${[0, 1, 2].map(i => qSel(i, (me && me.q[i] && QUESTIONS.includes(me.q[i])) ? me.q[i] : QUESTIONS[i * 3])).join('')}<label>Contraseña actual<input name="o" type="password" required></label><div class="cu-err" id="cu-e3"></div><button class="cu-btn">Guardar preguntas</button></form></details>
     <details style="margin-top:6px"><summary><b>Eliminar cuenta</b></summary><form class="cu-f" data-f="del" style="margin-top:8px"><p class="cu-mut">Borra la cuenta y los datos guardados en la nube de las tres apps. Lo que está en este dispositivo no se toca.</p><label>Contraseña<input name="o" type="password" required></label><div class="cu-err" id="cu-e4"></div><button class="cu-btn" style="background:#c0392b">Eliminar para siempre</button></form></details>
     <div class="cu-row" style="margin-top:12px"><button class="cu-btn ghost" data-a="out">Cerrar sesión</button></div>
-    <p class="cu-mut" id="cu-st">${A ? `Última sincronización: ${meta().at ? esc(fmt(meta().at)) : 'nunca'}.` : ''}</p>`);
+    <p class="cu-mut" id="cu-st">${A ? `${esc(Cuenta.status || 'Guardado local')}. Última sincronización: ${meta().at ? esc(fmt(meta().at)) : 'nunca'}.` : ''}</p>`);
   d.addEventListener('click', async e => { const a = e.target.closest('[data-a]')?.dataset.a;
-    if(a === 'sync'){ e.target.disabled = true; try{ const r = await pull(); await push(); d.querySelector('#cu-st').innerHTML = `<span class="cu-ok">Sincronizado ${r === 'remoto' ? '(se trajeron datos de tu cuenta)' : ''}</span>`; }catch(x){ d.querySelector('#cu-st').textContent = MSG[x.message] || x.message; } e.target.disabled = false; }
-    if(a === 'out'){ try{ await push(); }catch(x){} try{ await rpc('cu_logout', {p_token: s.token}); }catch(x){} session(null); clearInterval(timer); close(); toast('Sesión cerrada. Tus datos siguen en este dispositivo.'); } });
+    if(a === 'sync'){ e.target.disabled = true; try{ const r = await pull(); if(!r) throw new Error('Sincronización pendiente. Revisa el guardado local y vuelve a intentarlo.'); d.querySelector('#cu-st').innerHTML = `<span class="cu-ok">Sincronizado ${r === 'remoto' ? '(se trajeron datos de tu cuenta)' : ''}</span>`; }catch(x){ d.querySelector('#cu-st').textContent = MSG[x.message] || x.message; } e.target.disabled = false; }
+    if(a === 'out'){ try{ await push(); }catch(x){} try{ await rpc('cu_logout', {p_token: s.token}); }catch(x){} if(!session(null)) return toast('No se pudo quitar la sesión local. Revisa el acceso al almacenamiento.'); clearInterval(timer); close(); toast('Sesión cerrada. Tus datos siguen en este dispositivo.'); } });
   d.addEventListener('change', e => { const i = e.target.dataset.q; if(i != null) e.target.closest('.cu-q').querySelector(`[data-qc="${i}"]`).hidden = e.target.value !== '__'; });
   d.addEventListener('submit', async e => { e.preventDefault(); const f = e.target, k = f.dataset.f, err = f.querySelector('.cu-err'), btn = f.querySelector('.cu-btn'); btn.disabled = true; err.textContent = '';
     try{
@@ -188,14 +214,14 @@ async function account(){
 }
 let btnEl = null;
 function paintButton(){ if(!btnEl) return; const s = session(), st = Cuenta.status;
-  btnEl.innerHTML = `<span class="dot ${!s ? '' : st === 'guardando' ? 'wait' : st === 'ok' || !st ? 'ok' : 'bad'}"></span>${s ? esc(s.username) : 'Entrar'}`;
+  btnEl.innerHTML = `<span class="dot ${!s ? '' : st === 'guardando' ? 'wait' : st === 'sincronizado' ? 'ok' : 'bad'}"></span>${s ? esc(s.username) : 'Entrar'}`;
   btnEl.title = s ? `Cuenta: ${s.username}${st ? ' · ' + st : ''}` : 'Crea una cuenta para guardar tus datos en la nube'; btnEl.setAttribute('aria-label', s ? `Cuenta de ${s.username}` : 'Entrar o crear cuenta'); }
 const Cuenta = {status: '', QUESTIONS,
   init(adapter){ A = adapter; css();
     if(adapter.mount){ const m = typeof adapter.mount === 'string' ? document.querySelector(adapter.mount) : adapter.mount;
       if(m){ btnEl = document.createElement('button'); btnEl.type = 'button'; btnEl.className = 'cu-pill ' + (adapter.btnClass || ''); btnEl.addEventListener('click', () => open()); adapter.before ? m.insertBefore(btnEl, adapter.before === true ? m.firstChild : m.querySelector(adapter.before)) : m.appendChild(btnEl); paintButton(); } }
-    if(session()){ schedule(); setTimeout(() => pull().catch(() => { Cuenta.status = 'sin conexión'; paintButton(); }), 1500); } },
-  open, sync: async () => { await pull(); await push(); }, push, pull, onChange(f){ listeners.push(f); }, get user(){ const s = session(); return s && s.username; },
+    if(session()){ schedule(); setTimeout(() => pull().catch(() => {}), 1500); } },
+  open, sync: () => pull(), local: (saved = true) => status(!saved ? 'sin guardar' : session() ? 'guardado local, pendiente' : 'guardado local'), push, pull, onChange(f){ listeners.push(f); }, get user(){ const s = session(); return s && s.username; },
   _rpc: rpc, _hash: hash};
 root.Cuenta = Cuenta;
 })(window);

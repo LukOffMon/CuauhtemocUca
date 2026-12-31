@@ -146,7 +146,8 @@ Pruebas: `node --test mi-horario/tests/motor.test.mjs` y `node mi-horario/tests/
 - **Diseña tu rutina** (`sbl-tree/disena.js`, motor 3.0): editor de rutinas propias. El motor cuenta el volumen por músculo, califica cada cambio y propone mejoras con la razón de cada una. Lista completa en `sbl-tree/PENDIENTES.md`.
 - **Etapas** (`sbl-tree/etapas.js`): 15 categorías de progreso que ordenan el inicio y la biblioteca y fijan con qué nivel y mirada parte la rutina.
 - **Rutina de un solo músculo** (`SBLEngine.focus`, vista en `sbl-tree/vistas.js`): de uno a cuatro músculos, con días y minutos.
-- **Guías de nicho** (`sbl-tree/nicho.js`): 18 propias con estudio y límite, y 85 no verificadas de @justingomode que no alimentan al motor ni al coach.
+- **Guías de nicho** (`sbl-tree/nicho.js`): 18 propias con estudio y límite, y 85 no verificadas, completas y con texto propio en `sbl-tree/guias-abiertas.js` (los temas vienen de @justingomode), que no alimentan al motor ni al coach.
+- **Rutina a la medida** (`PICK`, `tidy` y `filterCheck` en `sbl-tree/engine.js`): lo que la persona elige manda sobre la escuela, y el plan dice qué filtros cumplió.
 - **Máquinas** (`sbl-tree/maquinas.js`, `maquinas.json`): 12,788 fichas de producto y reconocimiento por foto en el dispositivo (`maquinas-modelo.json` sobre MobileCLIP-S0, descargado al usarlo).
 - **Empieza aquí** (`sbl-tree/start.js`): seis preguntas dan una rutina, la primera sesión explicada y un plan de 4 semanas, desde cero hasta avanzado.
 - **Nivel técnico** (`sbl-tree/expert.js`): fichas, protocolos «si pasa esto, haz esto» y fórmulas. Nivel F = anatomía, física o aritmética.

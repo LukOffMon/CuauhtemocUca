@@ -48,8 +48,8 @@ function timeFrom(dates, today){
 /* qué se muestra primero en el inicio, según el tipo de contenido de la etapa */
 const FEED = {
   base: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['aprender', 'Aprender los 12 básicos', 'En orden, con video y pasos'], ['maquinas', '¿Qué máquina es esta?', 'Búscala o tómale foto'], ['coach', 'Resolver una duda', 'Respuestas con números y fuentes']],
-  medio: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['enfoque', 'Rutina de un solo músculo', 'Eliges qué y sale en un toque'], ['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes'], ['funciones', 'Mapa de funciones', 'Qué hace cada músculo y con qué']],
-  nicho: [['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['enfoque', 'Rutina de un solo músculo', 'Cuello, tibial, lo que quieras'], ['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['funciones', 'Mapa de funciones', 'Cada acción y su evidencia'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes']],
+  medio: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['enfoque', 'Rutina por músculo', 'Eliges qué y sale en un toque'], ['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes'], ['funciones', 'Mapa de funciones', 'Qué hace cada músculo y con qué']],
+  nicho: [['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['enfoque', 'Rutina por músculo', 'Cuello, tibial, lo que quieras'], ['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['funciones', 'Mapa de funciones', 'Cada acción y su evidencia'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes']],
 };
 const of = id => STAGES[id - 1] || null;
 root.SBLEtapas = {STAGES, QUESTIONS, DEFAULTS, FEED, place, timeFrom, of};
