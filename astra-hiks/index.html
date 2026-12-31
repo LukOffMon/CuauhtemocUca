@@ -564,14 +564,14 @@ window.__t0 = performance.now();</script>
 
 <input type="file" id="file" hidden aria-hidden="true" tabindex="-1">
 
-<script src="../sbl-tree/engine.js?v=20"></script>
-<script src="../sbl-tree/maquinas.js?v=2"></script>
+<script src="../sbl-tree/engine.js?v=21"></script>
+<script src="../sbl-tree/maquinas.js?v=3"></script>
 <script src="../sbl-tree/coach.js?v=3"></script>
 <script src="../sbl-tree/figures.js?v=9"></script>
 <script src="../sbl-tree/tiktok.js?v=9"></script>
 <script src="../sbl-tree/exinfo.js?v=9"></script>
 <script src="../sbl-tree/guides.js?v=8"></script>
-<script src="../cuenta/cuenta.js?v=2"></script>
+<script src="../cuenta/cuenta.js?v=3"></script>
 <script>
 'use strict';
 /* ================= Datos ================= */
@@ -618,7 +618,7 @@ const THEME_SETS = [
   ['Claros', 'light', ['astradia', 'lunar', 'solar', 'papel', 'menta', 'cielo', 'lavanda', 'sakura']],
 ];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const APP_VERSION = '4.3.3';
+const APP_VERSION = '4.4.0';
 function blankDB(){ return {v:3, profile:{name:'', theme:'astra', unit:'kg', sound:true, autoSync:true, rest:90, goal:3, big:false, askRir:true, barKg:20, barLb:45}, sessions:[], routines:[], seeded:[], active:null, body:[], trash:[], measures:[], restBy:{}, goals:{}, mus:{}}; }
 /* La app ya no trae rutina predeterminada: empieza lista para crear la primera.
    Las versiones anteriores sembraban "full Body x3" (id r-fullbody-x3). Si en este dispositivo nunca se usó
@@ -2636,6 +2636,12 @@ function exportCSV(){
   deliver(`astra-hiks_series_${today()}.csv`, new Blob(['﻿' + csv], {type:'text/csv'}), 'Tabla CSV');
 }
 const NEWS = [
+  ['Astra 4.4 · rutinas más claras', [
+    'Una sola escala de especificidad, de 6 niveles: de lo convencional a lo más específico por región y acción articular',
+    'Cada opción dice qué hace: «Método», «Perfil de resistencia», «Lateralidad», «Tempo de ejecución»',
+    'En AstraTree, «Crear tu rutina» va por pasos, con las fotos de cada máquina para decir cuáles tienes',
+    'Si no tienes una máquina, eliges otra opción que trabaje la misma función y Astra lo respeta',
+  ]],
   ['Astra 4.3.2 · rutina 100 % a tu medida', [
     'Lo que eliges manda sobre la escuela: series, repeticiones, RIR, split y minutos',
     'Filtros nuevos: ejercicios poco comunes, un lado a la vez, dónde pesa más, dificultad, montaje y descanso',
@@ -3205,7 +3211,7 @@ function showSBL(pre){
   const hasOld = db.routines.some(r => r.sbl);
   const w = sheet(`<div class="row"><h2 class="h-sec">Rutina a tu medida</h2><span class="spacer"></span><button class="icon-btn" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <p class="muted" style="margin:0;font-size:13.5px">Contesta y se calculan tu volumen por músculo y tu RIR; luego se crean las rutinas de tu split. Tus otras rutinas no se tocan.</p>
-    <button class="btn" data-act="templates">${ICON.copy} Plantillas verificadas (full body semi-maximalista / minimalista)</button>
+    <button class="btn" data-act="templates">${ICON.copy} Plantillas verificadas (cuerpo completo, corta, en casa y más)</button>
     <div id="sbl-body" class="stack"></div>`, null, 'Rutina');
   const body = w.querySelector('#sbl-body');
   const draw = () => {
@@ -3230,15 +3236,15 @@ function showSBL(pre){
       ${sblSel('sleep', 'Sueño', [[8,'7–9 h'],[6.5,'6–7 h'],[5.5,'Menos de 6 h']], P)}
       ${sblSel('stress', 'Estrés', [[1,'Bajo'],[2,'Medio'],[3,'Alto']], P)}
       ${sblSel('phase', 'Fase de dieta', [['mantener','Mantenimiento'],['superavit','Superávit'],['deficit','Déficit']], P)}
-      ${sblSel('lens', 'Mirada', Object.entries(SBLE.LENSES).map(([k, x]) => [k, `${x.name}: ${x.short.toLowerCase()}`]), P)}
-      ${sblSel('school', 'Escuela', Object.entries(SBLE.SCHOOLS).map(([k, x]) => [k, x.name]), P)}
+      ${sblSel('spec', 'Especificidad', SBLE.SPEC.slice(0, SBLE.specMax(P) + 1).map((x, i) => [i, `${i + 1}. ${x.name}`]), {spec: Math.min(SBLE.specOf(P), SBLE.specMax(P))})}
+      ${sblSel('school', 'Método', Object.entries(SBLE.SCHOOLS).map(([k, x]) => [k, x.name]), P)}
       ${sblSel('ss', 'Superseries', [['','Solo si no cabe en tu tiempo'],['1','Siempre'],['0','Nunca']], P)}
       ${sblSel('warm', 'Calentamiento en la nota', [['1','Sí'],['0','No']], P)}
       ${sblSel('sore', '¿Llegas adolorido?', [['no','No'],['si','Sí, seguido']], P)}
-      ${SBLE.PICK.map(([k, , label, list]) => sblSel(k, label, list, P)).join('')}
+      ${SBLE.PICK.filter(x => x[0] !== 'rare' && x[0] !== 'dif').map(([k, , label, list]) => sblSel(k, label, list, P)).join('')}
     </div>
     ${g.filters.length ? `<div class="muted" style="font-size:13px"><b>Tus filtros</b><br>${g.filters.map(f => `${f.ok ? 'Cumple' : 'A medias'}: ${esc(f.name)}. ${esc(f.why)}`).join('<br>')}</div>` : ''}
-    <a class="btn ghost" href="../sbl-tree/#programa">Ajustar músculo por músculo, funciones y ejercicios fijos en AstraTree</a>
+    <a class="btn ghost" href="../sbl-tree/#crear">Crear por pasos, elegir tus máquinas con fotos y ajustar cada músculo en AstraTree</a>
     <div class="field"><label>Cuidar una articulación</label><div class="chips">${Object.entries(SBLE.PAIN).map(([k, z]) => `<button class="chip-b" data-sbl-pain="${k}" aria-pressed="${P.pain.includes(k)}">${esc(z.name)}</button>`).join('')}</div></div>
     <details><summary style="cursor:pointer;font-weight:600;font-size:14px">Equipo de tu gimnasio</summary><div class="chips" style="margin-top:8px">${SBLE.GEAR.map(([k, n]) => `<button class="chip-b" data-sbl-gear="${k}" aria-pressed="${!P.gear || P.gear.includes(k)}">${esc(n)}</button>`).join('')}</div></details>
     ${g.warn.length ? `<div class="muted" style="font-size:13px">${g.warn.map(esc).join('<br>')}</div>` : ''}
@@ -3250,7 +3256,7 @@ function showSBL(pre){
     <button class="btn primary big" data-sbl-create>${ICON.plus} Crear ${g.days.length} rutinas</button>
     <a class="btn ghost" href="../sbl-tree/#programa" target="_blank" rel="noopener">Ver la evidencia en AstraTree</a>`;
   };
-  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days'){ P.split = ''; P.mysplit = ''; } if(k === 'mysplit' && P.mysplit === 'own') P.days = P.cs.length; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
+  w.addEventListener('change', e => { const k = e.target.dataset.sbl; if(!k) return; if(k === 'spec') Object.assign(P, SBLE.SPEC[+e.target.value].set); else P[k] = SBL_NUM.includes(k) ? +e.target.value : e.target.value; if(k === 'days'){ P.split = ''; P.mysplit = ''; } if(k === 'mysplit' && P.mysplit === 'own') P.days = P.cs.length; const y = w.firstElementChild.scrollTop; draw(); w.firstElementChild.scrollTop = y; });
   w.addEventListener('click', e => { const pa = e.target.closest('[data-sbl-pain]'), ge = e.target.closest('[data-sbl-gear]'); if(!pa && !ge) return; const y = w.firstElementChild.scrollTop, open = !!ge;
     if(pa){ const k = pa.dataset.sblPain; P.pain = P.pain.includes(k) ? P.pain.replace(k, '') : P.pain + k; }
     else { const all = SBLE.GEAR.map(x => x[0]).join(''), k = ge.dataset.sblGear, c = P.gear || all, n = c.includes(k) ? c.replace(k, '') : c + k; if(!n) return toast('Deja al menos un equipo'); P.gear = n.length === all.length ? '' : n; }

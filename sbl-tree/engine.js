@@ -142,19 +142,19 @@ const DEFAULT_PROFILE = {level: 1, days: 4, split: '', goal: 'hipertrofia', minu
   /* filtros a la medida: vacío = automático. Lo que la persona elige aquí manda sobre la escuela */
   rare: '', curve: '', uni: '', iso: '', lift: '', dif: '', mount: '', exn: '', fill: '', spe: '', rest: '', tmp: '', ord: '', seed: 0, mysplit: '', cs: null, repx: null, mus: null, fn: [], fav: []};
 const PICK = [
-  ['rare', 'estilo', 'Tipo de ejercicio', [['', 'Según tu mirada'], ['probados', 'Conocidos'], ['mezcla', 'Mezcla con especializados'], ['raros', 'Poco comunes y de nicho']], 'Poco común no significa mejor: suele aislar más y pide aprender el montaje.'],
-  ['curve', 'estilo', 'Dónde pesa más', [['', 'Automático'], ['abajo', 'Con el músculo largo'], ['medio', 'A media altura'], ['arriba', 'Con el músculo corto'], ['varia', 'Variado']], 'Zona del recorrido donde la carga cuesta más.'],
-  ['uni', 'estilo', 'Un lado o los dos', [['', 'Automático'], ['uni', 'Un lado a la vez'], ['bi', 'Los dos lados juntos']], ''],
-  ['iso', 'estilo', 'Compuestos y aislados', [['', 'Equilibrado'], ['comp', 'Más compuestos'], ['iso', 'Más aislados'], ['solo', 'Solo aislados']], ''],
-  ['lift', 'estilo', 'Levantamiento principal', [['', 'Automático'], ['barra', 'Con barra'], ['maq', 'En tu implemento preferido'], ['no', 'Ninguno']], 'Automático usa barra si tu objetivo es fuerza.'],
+  ['rare', 'estilo', 'Selección de ejercicios', [['', 'Según la especificidad'], ['probados', 'Comunes'], ['mezcla', 'Comunes y especializados'], ['raros', 'Especializados']], 'Especializado no significa mejor: suele aislar más y pide aprender el montaje.'],
+  ['curve', 'estilo', 'Perfil de resistencia', [['', 'Automático'], ['abajo', 'Máxima en estiramiento'], ['medio', 'Máxima a medio recorrido'], ['arriba', 'Máxima en acortamiento'], ['varia', 'Combinado']], 'Punto del recorrido donde la carga exige más al músculo.'],
+  ['uni', 'estilo', 'Lateralidad', [['', 'Automática'], ['uni', 'Unilateral'], ['bi', 'Bilateral']], 'Unilateral: un brazo o una pierna a la vez. Toma más tiempo.'],
+  ['iso', 'estilo', 'Multiarticulares y monoarticulares', [['comp', 'Predominio multiarticular'], ['', 'Proporción equilibrada'], ['iso', 'Predominio monoarticular'], ['solo', 'Solo monoarticulares']], 'Multiarticular mueve varias articulaciones (prensa, remo). Monoarticular mueve una (curl, extensión).'],
+  ['lift', 'estilo', 'Levantamiento principal', [['', 'Automático'], ['barra', 'Con barra'], ['maq', 'Con mi equipo preferido'], ['no', 'Ninguno']], 'El ejercicio más pesado del día. Automático usa barra si tu objetivo es fuerza.'],
   ['dif', 'estilo', 'Dificultad técnica', [['', 'Cualquiera'], ['1', 'Solo fáciles'], ['2', 'Hasta intermedios']], ''],
-  ['mount', 'estilo', 'Montaje', [['', 'Cualquiera'], ['1', 'Rápido, para gimnasio lleno']], ''],
+  ['mount', 'estilo', 'Tiempo de preparación', [['', 'Sin restricción'], ['1', 'Preparación rápida']], 'Preparación rápida evita montajes largos: útil si el gimnasio está lleno.'],
   ['exn', 'agenda', 'Ejercicios por sesión', [['', 'Automático'], ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16].map(n => [String(n), String(n)])], ''],
-  ['fill', 'agenda', 'Uso del tiempo', [['', 'Solo lo que pide tu volumen'], ['1', 'Llenar mis minutos']], ''],
+  ['fill', 'agenda', 'Uso del tiempo', [['', 'El necesario para tu volumen'], ['1', 'Toda la sesión disponible']], ''],
   ['spe', 'volumen', 'Series por ejercicio', [['', 'Automático'], ...[1, 2, 3, 4, 5].map(n => [String(n), String(n)])], 'Con 1 o 2 caben más ejercicios distintos.'],
-  ['rest', 'volumen', 'Descanso', [['', 'Automático'], ['corto', 'Corto, 60 a 90 s'], ['largo', 'Largo, 2 a 5 min']], ''],
-  ['tmp', 'volumen', 'Tempo', [['', 'Automático'], ['lento', 'Bajada lenta'], ['pausa', 'Pausa abajo'], ['natural', 'Natural']], ''],
-  ['ord', 'volumen', 'Orden del día', [['', 'Prioridad, compuestos, aislados'], ['pre', 'Aislados primero'], ['musc', 'Por músculo']], ''],
+  ['rest', 'volumen', 'Descanso entre series', [['', 'Automático'], ['corto', '60 a 90 s'], ['largo', '2 a 5 min']], ''],
+  ['tmp', 'volumen', 'Tempo de ejecución', [['', 'Automático'], ['lento', 'Excéntrica lenta (4 s)'], ['pausa', 'Pausa en estiramiento (2 s)'], ['natural', 'Continuo']], 'Velocidad de cada fase de la repetición.'],
+  ['ord', 'volumen', 'Orden de los ejercicios', [['', 'Prioridad y multiarticulares primero'], ['pre', 'Monoarticulares primero (preagotamiento)'], ['musc', 'Agrupados por músculo']], 'Lo que va al inicio de la sesión rinde más.'],
 ];
 /* enfoque por músculo: cuánto cambia su volumen semanal */
 const FOCUS_LV = {no: 0, mant: .4, menos: .7, '': 1, mas: 1.3, max: 1.6};
@@ -357,8 +357,9 @@ function allowedFor(p = {}){
   const av = avoidSet(p), pain = [...String(p.pain || '')].map(k => PAIN[k]).filter(Boolean), gear = String(p.gear || '');
   return e => {
     if(!e || av.has(nk(e.n)) || pain.some(z => z.re.test(e.n))) return false;
-    if(p.equip === 'casa') return e.eq !== 'gym';
     const k = gear && gearOf(e);
+    /* en casa el equipo solo filtra si se detalló (lleva una x); los perfiles anteriores siguen igual */
+    if(p.equip === 'casa') return e.eq !== 'gym' && (!gear.includes('x') || !k || gear.includes(k));
     return !k || gear.includes(k);
   };
 }
@@ -392,22 +393,22 @@ function replaceUnavailable(list, opts = {}){
 const diffOf = e => { const X = (typeof window !== 'undefined' ? window : globalThis).SBLExInfo; return X && X.diff ? X.diff(e.n, e.m).lv : 2; };
 /* escuelas: inspiradas en lo que enseñan públicamente los creadores de hipertrofia (no son sus programas oficiales) */
 const SCHOOLS = {
-  sbl: {name: 'Equilibrado (recomendado)', who: '', why: 'Volumen según tu perfil, máquinas y ejercicios estirados primero, y la evidencia de volumen aplicada.'},
-  minimal: {name: 'Minimalista · una serie dura', who: 'YO', sets: 1, why: 'Una serie al fallo por ejercicio, full body. Lo más eficiente por minuto. El volumen semanal queda bajo: ideal con poco tiempo o para mantener; para el máximo la evidencia pide más series.',
+  sbl: {name: 'Volumen individualizado', tag: 'Recomendado', why: 'Las series de cada músculo se calculan con tu nivel, recuperación y prioridades.'},
+  minimal: {name: 'Volumen bajo, 1 serie por ejercicio', tag: '', sets: 1, why: 'Una serie al fallo por ejercicio, cuerpo completo. Lo más eficiente por minuto. El volumen semanal queda bajo: ideal con poco tiempo o para mantener; para el máximo la evidencia pide más series.',
     split: {2: 'fb2', 3: 'fb3', 4: 'fb4', 5: 'fb4', 6: 'fb4'}},
-  fbeod: {name: 'FBEOD · full body cada dos días', who: 'Keenan Malloy', sets: 1, prio2: true, reps: '4–8', rir: 'RIR 0–1', why: 'Dos sesiones (A y B) que alternas cada 48 h: un ejercicio por categoría, 1 serie de 4–8 reps a 0–1 RIR. Tu músculo prioritario lleva 2 series.', fixed: 'fbeod'},
-  antpost: {name: 'Anterior / Posterior', who: 'BigPro', why: 'Anterior: pecho, hombro, cuádriceps, bíceps y abdomen. Posterior: espalda, isquios, glúteo, tríceps y pantorrilla. Frecuencia 2–3 por músculo.', fixed: 'antpost'},
-  maximal: {name: 'Maximalista · varios ejercicios por músculo', who: 'Toosa', vol: 1.25, double: true, why: 'Dos ejercicios con funciones distintas para brazos, hombro y tu músculo prioritario, y más volumen semanal. Para quien se recupera bien; da más techo.'},
-  heavy: {name: 'Torso / Pierna pesado', who: 'Devlifts', heavy: true, why: 'Un compuesto pesado (top set + series de apoyo) y un aislamiento por músculo. Simple y duro: casi nadie se esfuerza lo suficiente.',
+  fbeod: {name: 'Cuerpo completo cada 48 horas', tag: '', sets: 1, prio2: true, reps: '4–8', rir: 'RIR 0–1', why: 'Dos sesiones (A y B) que alternas cada 48 h: un ejercicio por categoría, 1 serie de 4–8 reps a 0–1 RIR. Tu músculo prioritario lleva 2 series.', fixed: 'fbeod'},
+  antpost: {name: 'Cadena anterior y posterior', tag: '', why: 'Anterior: pecho, hombro, cuádriceps, bíceps y abdomen. Posterior: espalda, isquios, glúteo, tríceps y pantorrilla. Frecuencia 2–3 por músculo.', fixed: 'antpost'},
+  maximal: {name: 'Volumen alto, 2 ejercicios por músculo', tag: '', vol: 1.25, double: true, why: 'Dos ejercicios con funciones distintas para brazos, hombro y tu músculo prioritario, y más volumen semanal. Para quien se recupera bien; da más techo.'},
+  heavy: {name: 'Cargas altas, serie principal y de apoyo', tag: '', heavy: true, why: 'Un multiarticular pesado (serie principal y series de apoyo con menos carga) y un monoarticular por músculo.',
     split: {2: 'fb2', 3: 'ulf', 4: 'ul4', 5: 'ul5arm', 6: 'ul6'}},
-  natcomp: {name: 'Natural de competencia', who: 'TNF', vol: 1.1, serrato: true, why: 'Volumen moderado-alto, técnica estricta, serrato y abdomen incluidos, y pasos o cardio para llegar magro. Sin miedo a la «redundancia» si te recuperas.'},
+  natcomp: {name: 'Volumen moderado-alto con serrato y abdomen', tag: '', vol: 1.1, serrato: true, why: 'Más series que el método individualizado, con trabajo directo de serrato y abdomen. Pide buena recuperación.'},
 };
 const ANT = [['cuadriceps','c'],['pecho','c'],['deltoides','c'],['cuadriceps','s'],['deltoides','s'],['biceps','s'],['abdomen','s']];
 const POST = [['isquios','s'],['dorsales','c'],['gluteos','c'],['espalda-media','c'],['triceps','s'],['pantorrillas','s']];
 const ANT_B = [['pecho','c'],['cuadriceps','c'],['pecho','s'],['deltoides','i'],['biceps','i'],['aductores','s'],['abdomen','i']];
 const POST_B = [['dorsales','c'],['gluteos','c'],['isquios','s'],['dorsales','s'],['deltoides','i'],['triceps','c'],['pantorrillas','s']];
 function schoolSplit(sc, days){
-  if(sc.fixed === 'fbeod') return {id: 'fbeod', days: 2, name: 'FBEOD (A/B cada dos días)', why: 'Alterna A y B cada 48 h: unas 3–4 sesiones por semana.', d: [D('Full body A', FB_A), D('Full body B', FB_B)]};
+  if(sc.fixed === 'fbeod') return {id: 'fbeod', days: 2, name: 'Cuerpo completo A/B cada 48 h', why: 'Alterna A y B cada 48 h: unas 3–4 sesiones por semana.', d: [D('Full body A', FB_A), D('Full body B', FB_B)]};
   if(sc.fixed === 'antpost'){
     const seq = {2: [['Anterior', ANT], ['Posterior', POST]], 3: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B]], 4: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B]],
       5: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B], ['Anterior C', ANT]], 6: [['Anterior A', ANT], ['Posterior A', POST], ['Anterior B', ANT_B], ['Posterior B', POST_B], ['Anterior C', ANT], ['Posterior C', POST]]}[days];
@@ -667,13 +668,13 @@ function generate(profile){
   const longDays = days.filter(d => d.min > +p.minutes + 10); if(longDays.length) warn.push(`${longDays.map(d => d.name).join(', ')}: ~${Math.max(...longDays.map(d => d.min))} min, más que tus ${p.minutes}. ${p.ss === '1' ? 'Sube los minutos o baja un día de series.' : 'Activa las superseries para ahorrar tiempo o sube los minutos.'}`);
   if(paired.length) warn.push(`Para caber en tus ${p.minutes} min, ${paired.join(', ')} usa${paired.length > 1 ? 'n' : ''} superseries de músculos opuestos: ahorran cerca de un tercio del tiempo con resultados parecidos.`);
   if(p.pain) warn.push(`Molestias marcadas (${[...String(p.pain)].map(z => PAIN[z] && PAIN[z].name).filter(Boolean).join(', ')}): se evitan los ejercicios que más cargan esa zona. Entrena en rangos sin dolor; si la molestia sigue o empeora, consulta a un profesional.`);
-  if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, la escuela maximalista es más volumen del necesario: con menos ya creces casi al máximo.');
+  if(lvl === 0 && sc.vol > 1) warn.push('Para principiante, el volumen alto es más del necesario: con menos ya creces casi al máximo.');
   if(noFn.length) warn.push(`Sin ejercicio posible con tu equipo y molestias para: ${noFn.join(', ')}.`);
-  if(lvl === 0 && p.rare === 'raros') warn.push('Pediste ejercicios poco comunes siendo principiante. Se respeta, pero cada montaje nuevo cuesta semanas de aprendizaje: con los conocidos progresas más fácil.');
+  if(lvl === 0 && p.rare === 'raros') warn.push('Pediste ejercicios especializados siendo principiante. Se respeta, pero cada montaje nuevo cuesta semanas de aprendizaje: con los conocidos progresas más fácil.');
   if(own && !summary.complete) warn.push(`Tu split deja sin trabajo suficiente: ${Object.entries(coverage).filter(([, c]) => c.status === 'falta').map(([m]) => MUSCLES[m]).join(', ') || 'algún músculo'}.`);
   if(added.length) warn.push(`Para que la rutina esté completa se agregó ${added.join(', ')}: tu split no lo incluía.`);
-  if(+p.level === 0 && p.lens && p.lens !== 'universal') warn.push('La mirada técnica espera: en tus primeros 6 meses creces igual con pocos movimientos bien hechos. El plan usa la mirada universal; cambia cuando subas de nivel.');
-  if(lens === 'nicho') warn.push('Mirada de nicho: cubre más regiones con ejercicios más precisos. Es lógica biomecánica (evidencia C–D); ningún ensayo muestra que la rutina completa gane más músculo que la universal con las mismas series.');
+  if(+p.level === 0 && p.lens && p.lens !== 'universal') warn.push('La selección por función o por región espera: en tus primeros 6 meses creces igual con pocos movimientos bien hechos. El plan usa el criterio general; cambia cuando subas de nivel.');
+  if(lens === 'nicho') warn.push('Especificidad máxima: cubre más regiones con ejercicios más precisos. Es lógica biomecánica (evidencia C–D); ningún ensayo muestra que la rutina completa gane más músculo que la convencional con las mismas series.');
   if(indirectOK.length) warn.push(`${indirectOK.map(m => MUSCLES[m]).join(' y ')}: por ahora se entrena${indirectOK.length > 1 ? 'n' : ''} de forma indirecta (jalones, remos y sentadilla profunda). Agrégalo${indirectOK.length > 1 ? 's' : ''} directo cuando subas de nivel.`);
   const plan = {split, days, planned, ind: I, meso, profile: p, school: sc, warn, coverage, summary, lens, functions: functionMap(days, p)};
   plan.filters = filterCheck(plan); return plan;
@@ -721,7 +722,7 @@ function quality(plan){
   addF('variedad', 'Ejercicios sin repetir función', 15, 1 - dup / 4, dup ? `Se parecen mucho: ${pairs.slice(0, 2).join('; ')}.` : 'Cada ejercicio del día aporta algo distinto.', 'Cambia uno de los dos con «Cambiar por».');
   addF('ejercicios', 'Preferencia del motor', 15, S0.score / 65, `Preferencia media del motor, ${S0.score} de 100.`, 'Elige según comodidad y disponibilidad. La nota no predice crecimiento.');
   if(plan.functions && plan.functions.lens !== 'universal' && plan.functions.total){ const f = plan.functions, i = out.findIndex(x => x.id === 'variedad'), miss = f.list.filter(a => !a.done).map(a => a.name.toLowerCase()); out.splice(i, 1);
-    addF('funciones', 'Funciones cubiertas', 15, f.done / f.total / .8, `${f.done} de ${f.total} funciones de tu mirada tienen un ejercicio.${dup ? ' Se parecen mucho: ' + pairs.slice(0, 1).join('') + '.' : ''}`, `Faltan: ${miss.slice(0, 4).join(', ')}. Suma días o minutos.`); out.splice(i, 0, out.pop()); }
+    addF('funciones', 'Funciones cubiertas', 15, f.done / f.total / .8, `${f.done} de ${f.total} funciones de tu nivel de especificidad tienen un ejercicio.${dup ? ' Se parecen mucho: ' + pairs.slice(0, 1).join('') + '.' : ''}`, `Faltan: ${miss.slice(0, 4).join(', ')}. Suma días o minutos.`); out.splice(i, 0, out.pop()); }
   const late = plan.days.filter(d => d.min > +P0.minutes + 5);
   addF('tiempo', 'Cabe en tu tiempo', 15, 1 - late.length / plan.days.length, late.length ? `${late.map(d => d.name).join(', ')}: pasa de tus ${P0.minutes} min.` : `Todas las sesiones caben en tus ${P0.minutes} min.`, 'Activa las superseries o sube los minutos.');
   return {score: out.reduce((a, x) => a + x.pts, 0), raw: out.reduce((a, x) => a + x.raw, 0), checks: out};
@@ -1114,11 +1115,26 @@ const NICHY = [
 for(const [n, m, h, t, eq, c, cv] of NICHX.concat(NICHY)){ LIB.push({n, m, h, t, eq, k: false, x: true, z: true}); CUES[n] = [c, cv]; }
 /* ---- miradas: tres formas serias de elegir ejercicios ---- */
 const LENSES = {
-  universal: {name: 'Universal', short: 'Lo que funciona para casi todos', max: 1, min: 2, why: 'Pocos ejercicios probados, volumen suficiente y esfuerzo. Es la que mejor respaldo tiene.', who: 'Fran Pérez', h: 'franperezjurado'},
-  tecnico: {name: 'Técnica', short: 'Cada función de cada músculo', max: 2, min: 2, why: 'Mismo volumen, repartido para que cada músculo trabaje todas sus acciones principales.', who: 'BigPro', h: 'bigpro427'},
-  nicho: {name: 'Nicho', short: 'Cada acción articular y cada región', max: 3, min: 1, why: 'Muchos ejercicios muy precisos, de 1 a 3 series, elegidos por su biomecánica. Pide experiencia, equipo y paciencia.', who: 'lemrant', h: 'lemrant_da_lifta'},
+  universal: {name: 'General', short: 'Patrones de movimiento principales', max: 1, min: 2, why: 'Pocos ejercicios probados, volumen suficiente y esfuerzo. Es el criterio con mejor respaldo.'},
+  tecnico: {name: 'Por función muscular', short: 'Cada función de cada músculo', max: 2, min: 2, why: 'Mismo volumen, repartido para que cada músculo trabaje todas sus acciones principales.'},
+  nicho: {name: 'Por región y acción articular', short: 'Cada acción articular y cada región', max: 3, min: 1, why: 'Muchos ejercicios muy precisos, de 1 a 3 series, elegidos por su biomecánica. Pide experiencia, equipo y paciencia.'},
 };
-/* el principiante siempre usa la universal: necesita repetir pocos movimientos */
+/* ---- especificidad: una sola escala, de lo convencional a lo más específico ----
+   Cada nivel es una combinación de criterio (lens), selección (rare) y dificultad (dif), así que no agrega campos al perfil. */
+const SPEC = [
+  {name: 'Fundamentos técnicos', short: 'Fundamentos', desc: 'Ejercicios estables y de técnica sencilla. Para aprender los movimientos y registrar tus primeras cargas.', ev: 'Respaldo alto', set: {lens: 'universal', rare: 'probados', dif: '1'}},
+  {name: 'Entrenamiento convencional estructurado', short: 'Convencional', desc: 'Los ejercicios que hay en cualquier gimnasio. Con volumen planeado y sobrecarga progresiva es suficiente para progresar.', ev: 'Respaldo alto', set: {lens: 'universal', rare: 'probados', dif: ''}},
+  {name: 'Convencional con variantes especializadas', short: 'Variantes', desc: 'La misma estructura, con variantes menos comunes: poleas, trabajo unilateral y apoyos que dan estabilidad.', ev: 'Respaldo alto en volumen y esfuerzo; moderado en la elección de variantes', set: {lens: 'universal', rare: 'mezcla', dif: ''}},
+  {name: 'Específico por función muscular', short: 'Por función', desc: 'Reparte las series para que cada músculo trabaje todas sus funciones principales, no solo la más conocida.', ev: 'Respaldo moderado', set: {lens: 'tecnico', rare: '', dif: ''}},
+  {name: 'Específico por función, con variantes especializadas', short: 'Función avanzada', desc: 'Cubre cada función con montajes más precisos. Pide dominar la técnica y un gimnasio con poleas y máquinas.', ev: 'Respaldo moderado a limitado', set: {lens: 'tecnico', rare: 'mezcla', dif: ''}},
+  {name: 'Específico por región y acción articular', short: 'Máxima especificidad', desc: 'El nivel más detallado: un ejercicio para cada acción articular y cada región del músculo, con pocas series de cada uno.', ev: 'Se apoya en biomecánica. Ningún ensayo muestra que gane más músculo que lo convencional con las mismas series', set: {lens: 'nicho', rare: '', dif: ''}},
+];
+/* nivel (0 a 5) que corresponde a un perfil, también a los guardados antes de esta escala */
+const specOf = p => { p = Object.assign({}, DEFAULT_PROFILE, p || {}); const l = lensOf(p), plus = p.rare === 'mezcla' || p.rare === 'raros';
+  return l === 'nicho' ? 5 : l === 'tecnico' ? (plus ? 4 : 3) : plus ? 2 : String(p.dif) === '1' ? 0 : p.rare === 'probados' || +p.level < 2 ? 1 : 2; };
+/* en los primeros 6 meses la escala llega a la mitad */
+const specMax = p => +(p || {}).level === 0 ? 2 : SPEC.length - 1;
+/* el principiante siempre usa el criterio general: necesita repetir pocos movimientos */
 const lensOf = p => +(p || {}).level === 0 || !LENSES[(p || {}).lens] ? 'universal' : p.lens;
 /* ---- mapa de acciones: [id, músculo, acción, qué sesga, nivel (1 esencial · 2 técnica · 3 nicho), evidencia del sesgo, ejercicios] ----
    Un ejercicio puede cubrir acciones de otro músculo. «ev» califica el sesgo regional, no el ejercicio. */
@@ -1233,15 +1249,15 @@ function aliasOf(name){ const X = (typeof window !== 'undefined' ? window : glob
 function alternatives(name, profile){ const ok = allowedFor(typeof profile === 'string' ? {equip: profile} : profile), m = (libOf(name) || {}).m || guessMuscle(name); if(!m) return []; return LIB.filter(e => e.m === m && e.n.toLowerCase() !== String(name).toLowerCase() && ok(e)); }
 /* plantillas fijas: rutinas tipo full body de un ejercicio por músculo */
 const TEMPLATES = [
-  {id: 'semimax', name: 'Full body semi-maximalista', why: 'Versión con evidencia corregida: un ejercicio por músculo, casi todo en máquinas, con elevación lateral y un compuesto de pierna. Ordénalo por prioridad. 2–3 veces por semana con 1–3 series duras por ejercicio.', sets: 2, min: 60, freq: 3,
+  {id: 'semimax', name: 'Cuerpo completo, un ejercicio por músculo', why: 'Versión con evidencia corregida: un ejercicio por músculo, casi todo en máquinas, con elevación lateral y un compuesto de pierna. Ordénalo por prioridad. 2–3 veces por semana con 1–3 series duras por ejercicio.', sets: 2, min: 60, freq: 3,
     ex: ['Aperturas en máquina (pec deck)', 'Press inclinado en máquina', 'Jalón al pecho', 'Jalón agarre cerrado', 'Kelso shrug', 'Press militar en máquina', 'Elevación lateral en máquina', 'Pushdown con cuerda', 'JM press en máquina', 'Curl predicador en máquina', 'Sentadilla hack o péndulo', 'Extensión de rodilla reclinado', 'Curl femoral sentado', 'Hiperextensión 45° (glúteo)', 'Elevación de talones de pie']},
-  {id: 'minimal', name: 'Full body minimalista (~30 min)', why: 'Versión con evidencia corregida: 9 ejercicios con tensión en estiramiento y una búlgara para cuádriceps y glúteos. 2 series en los músculos grandes y 1 en el resto, al fallo o casi, 3 veces por semana.', sets: 1, big: ['pecho', 'dorsales', 'cuadriceps', 'isquios'], min: 35, freq: 3,
+  {id: 'minimal', name: 'Cuerpo completo corto (~30 min)', why: 'Versión con evidencia corregida: 9 ejercicios con tensión en estiramiento y una búlgara para cuádriceps y glúteos. 2 series en los músculos grandes y 1 en el resto, al fallo o casi, 3 veces por semana.', sets: 1, big: ['pecho', 'dorsales', 'cuadriceps', 'isquios'], min: 35, freq: 3,
     ex: ['Aperturas en máquina (pec deck)', 'Remo T con pecho apoyado (agarre abierto)', 'Elevación de talones de pie', 'Elevación lateral en máquina', 'Curl reclinado con mancuerna', 'Sentadilla búlgara', 'Pullover sagital en máquina', 'Curl femoral sentado', 'Extensión de tríceps sobre la cabeza (cable)']},
   {id: 'cinco', name: 'Solo 5 ejercicios (~25 min)', why: 'Lo mínimo para todo el cuerpo: dos empujes, un remo, una rodilla y una cadera. Brazos y pantorrilla trabajan poco: es para semanas ocupadas o para mantener.', sets: 2, min: 25, freq: 3,
     ex: ['Press inclinado en máquina', 'Remo T con pecho apoyado (agarre abierto)', 'Sentadilla hack o péndulo', 'Peso muerto rumano', 'Elevación lateral en máquina']},
   {id: 'casa', name: 'Casa con mancuernas (~35 min)', why: 'Siete ejercicios con mancuernas y una silla o banco. Cubre todo el cuerpo sin máquinas.', sets: 2, min: 35, freq: 3,
     ex: ['Lagartijas con déficit', 'Remo con mancuerna a una mano', 'Sentadilla búlgara', 'Peso muerto rumano', 'Elevación lateral con mancuerna', 'Curl inclinado con mancuernas', 'Extensión sobre la cabeza con mancuerna']},
-  {id: 'unicos', name: 'Full body de ejercicios únicos (~55 min)', why: 'Los ejercicios que popularizó la comunidad de hipertrofia aplicada: brazaletes, poleas y posiciones estiradas. Son lógicos por biomecánica, pero no hay ensayos que muestren que superan a los clásicos.', sets: 2, min: 55, freq: 2,
+  {id: 'unicos', name: 'Cuerpo completo con ejercicios especializados (~55 min)', why: 'Los ejercicios que popularizó la comunidad de hipertrofia aplicada: brazaletes, poleas y posiciones estiradas. Son lógicos por biomecánica, pero no hay ensayos que muestren que superan a los clásicos.', sets: 2, min: 55, freq: 2,
     ex: ['Press-around en polea con cuff', 'Keenan flap (cuff, a un brazo)', 'Kelso shrug', 'Elevación lateral con cuff (polea detrás)', 'Bayesian curl (polea detrás)', 'Katana extension', 'Extensión de rodilla reclinado', 'Curl femoral sentado', 'Puente de glúteo KAS', 'Elevación de talones en prensa']},
   {id: 'brazos', name: 'Brazos y hombro (~30 min)', why: 'Un día extra corto para lo que más rezaga: dos de bíceps, dos de tríceps y dos de hombro con funciones distintas.', sets: 3, min: 30, freq: 1,
     ex: ['Elevación lateral con cable', 'Curl inclinado con mancuernas', 'Extensión de tríceps sobre la cabeza (cable)', 'Pájaros en máquina (reverse pec deck)', 'Curl martillo', 'Pushdown con cuerda']},
@@ -1495,5 +1511,5 @@ function fromText(text){
   }
   return {days: cleanDays(days.filter(d => d.ex.length)), unknown};
 }
-root.SBLEngine = {allowedFor, requirements, conflicts, prescription, preference, tidy, PICK, KIND, taste, custom, focus, toDays, edit, ideas, suggest, autofix, balance, express, encode, decode, fromText, cleanDays, TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, volumeText, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, redundant, calendar, weeks, quality, WEEK, avoidKey, PATTERNS, patternOf, LENSES, ACTIONS, actionsOf, biomech, functionMap, lensOf, version: '6.0'};
+root.SBLEngine = {allowedFor, requirements, conflicts, prescription, preference, tidy, PICK, KIND, taste, custom, focus, toDays, edit, ideas, suggest, autofix, balance, express, encode, decode, fromText, cleanDays, TEMPO, TECH, REPS_PREF, MUSCLES, LIB, SPLITS, LEVELS, DEFAULT_PROFILE, individual, generate, splitsFor, SCHOOLS, GEAR, gearOf, PAIN, adapt, dayMinutes, guessMuscle, helpersOf, toHiks, volumeText, EXTRA_MUSCLES, score, chain, EVID, isMachine, cue, libOf, alternatives, TEMPLATES, template, analyze, warmup, plates, estimateMinutes, replacement, replaceUnavailable, redundant, calendar, weeks, quality, WEEK, avoidKey, PATTERNS, patternOf, LENSES, ACTIONS, actionsOf, biomech, functionMap, lensOf, SPEC, specOf, specMax, version: '6.0'};
 })(typeof window !== 'undefined' ? window : globalThis);

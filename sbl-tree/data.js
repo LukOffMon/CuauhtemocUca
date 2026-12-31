@@ -852,11 +852,11 @@ sup.src.push('supnma2025', 'basb2024', 'omega2024', 'clifford2019');
 /* ======================= AMPLIACIÓN 4: aprender, evaluar y aplicar ======================= */
 /* rutinas de referencia (de contenido actual de hipertrofia) con su verificación */
 const REFS = [
-  {id: 'ref-semimax', name: 'Full body semi-maximalista', note: 'Un ejercicio por músculo, casi todo en máquinas, ordenado por prioridad personal.',
+  {id: 'ref-semimax', name: 'Cuerpo completo, un ejercicio por músculo', note: 'Un ejercicio por músculo, casi todo en máquinas, ordenado por prioridad personal.',
     ex: ['Aperturas en máquina (pec deck)', 'Press inclinado en máquina', 'Jalón al pecho', 'Jalón agarre cerrado', 'Kelso shrug', 'Press militar en máquina', 'Pushdown con cuerda', 'JM press en máquina', 'Curl predicador en máquina', 'Extensión de rodilla reclinado', 'Curl femoral sentado', 'Aducción en máquina', 'Hiperextensión 45° (glúteo)', 'Elevación de talones de pie'],
     verdict: 'Válida y bien fundamentada (B): máquinas estables (Haugen 2023), curl femoral sentado (Maeo 2021), orden por prioridad (Nunes 2021), 2–3 ejercicios por zona. Huecos: sin elevación lateral (el press de hombro casi no hace crecer el deltoide lateral) y sin un compuesto de pierna (sentadilla, hack o prensa). Con 14 ejercicios, 1–2 series cada uno bastan para 2–3 sesiones por semana.',
     fix: ['Agrega elevación lateral en máquina o con cable.', 'Cambia la extensión de rodilla o la aducción por una sentadilla hack o prensa en 1 de cada 2 sesiones.', '1–2 series por ejercicio, RIR 0–2; ordénalos de lo más a lo menos importante para ti.']},
-  {id: 'ref-minimal', name: 'Full body minimalista (< 30 min)', note: 'Lo mínimo para progresar con poco tiempo.',
+  {id: 'ref-minimal', name: 'Cuerpo completo corto (< 30 min)', note: 'Lo mínimo para progresar con poco tiempo.',
     ex: ['Aperturas en máquina (pec deck)', 'Remo T con pecho apoyado (agarre abierto)', 'Kelso shrug', 'Elevación de talones de pie', 'Elevación lateral en máquina', 'Curl reclinado con mancuerna', 'Extensión de rodilla reclinado', 'Pullover sagital en máquina', 'Curl femoral acostado', 'Extensión de tríceps sobre la cabeza (cable)'],
     verdict: 'Válida para mantener o progresar con poco tiempo (B): casi todo carga el estiramiento (curl reclinado, extensión reclinada con más recto femoral — estudio de 2024 —, pullover, pec deck con asiento alto). Con 1–2 series duras por ejercicio y 2–3 veces por semana se superan las ~4 series/semana mínimas (Iversen 2021). Huecos: glúteos sin trabajo y cuádriceps solo con extensión.',
     fix: ['Agrega una sentadilla búlgara, hack o prensa (cubre cuádriceps y glúteos) en lugar del Kelso si falta tiempo.', 'Lleva cada serie al fallo o a 1 RIR: con tan pocas series, el esfuerzo manda.', 'Curl femoral sentado si existe en tu gimnasio (mejor que acostado).']},
@@ -1501,7 +1501,7 @@ GLOSSARY.push(
 /* oportunidades: auditoría de la propia documentación (se calcula sola y se complementa con lo detectado a mano) */
 const OPPS = [
   ['Precisión', 'P1', 'Varias cifras vienen del resumen y no del texto completo: verificarlas contra el artículo (tamaños del efecto, n, semanas).'],
-  ['Precisión', 'P1', 'Casi todo lo de ejercicios de nicho y músculos accesorios es nivel D (EMG o mecanismo): faltan ensayos de hipertrofia; señalarlo en cada ficha.'],
+  ['Precisión', 'P1', 'Casi todo lo de ejercicios muy específicos y músculos accesorios es nivel D (EMG o mecanismo): faltan ensayos de hipertrofia; señalarlo en cada ficha.'],
   ['Precisión', 'P1', 'EMG no es hipertrofia: marcar explícitamente cuando una recomendación se basa solo en activación.'],
   ['Precisión', 'P2', 'Unificar cómo se citan los preprints (etiqueta visible "preprint").'],
   ['Precisión', 'P2', 'Agregar el método de medición (ultrasonido, resonancia, DXA) a cada estudio de las fichas.'],

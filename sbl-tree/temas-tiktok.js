@@ -1247,7 +1247,7 @@ const ROWS = {
 ['lemrant_da_lifta','7702808008895565076','Cuándo no hay datos suficientes',0],
 ['lemrant_da_lifta','7722625711571340551','Kelso en máquina de predicador, otra toma',0]],
 };
-const SHELVES = [['funciones', 'Elegir por función'], ['nicho', 'Nicho: biomecánica fina'], ['minimalista', 'Rutinas minimalistas'], ['unicos', 'Ejercicios únicos'], ['inspiracion', 'Inspiración'], ['rutinas', 'Rutinas y splits']];
+const SHELVES = [['funciones', 'Elegir por función'], ['nicho', 'Biomecánica aplicada'], ['minimalista', 'Rutinas cortas'], ['unicos', 'Ejercicios únicos'], ['inspiracion', 'Inspiración'], ['rutinas', 'Rutinas y splits']];
 const all = []; for(const [k, rows] of Object.entries(ROWS)) for(const [user, id, title, es] of rows) all.push({user, id, title, es: !!es, m: k.startsWith('m:') ? k.slice(2) : '', shelf: k.startsWith('s:') ? k.slice(2) : '', topic: /^[ms]:/.test(k) ? '' : k, url: `https://www.tiktok.com/@${user}/video/${id}`});
 const creators = ['franperezjurado', 'sbased_jordi', 'elgomasss', 'izansimon', 'romanrosas.training'];
 root.SBLClips = {all, SHELVES: SHELVES.filter(([k]) => ROWS['s:' + k]), creators};

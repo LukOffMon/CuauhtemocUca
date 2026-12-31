@@ -51,3 +51,17 @@ test('rutina enfocada: ningún músculo ni día desaparece sin aviso', () => {
   const b = E.focus({}, ['pecho'], {days: 6, minutes: 60}); assert.equal(b.days.at(-1).name.slice(-1), String.fromCharCode(64 + b.days.length)); assert.ok(b.days.length === 6 || b.notes.some(n => /en lugar de 6/.test(n)));
   const c = E.custom({}, [{name: 'x', ex: [{n: E.LIB.find(e => /isom[eé]tric/i.test(e.n)).n, sets: 2}]}]).days[0].ex[0]; assert.match(c.prog, /segundos/);
 });
+test('máquinas: fotos, zonas y preguntas pendientes según el plan', async () => {
+  const fs = await import('node:fs'), M = globalThis.SBLMaquinas, E = globalThis.SBLEngine, zonas = M.AREAS.flatMap(a => a[2]); require('../photos.js');
+  assert.equal(new Set(zonas).size, zonas.length); assert.deepEqual(Object.keys(M.TYPES).filter(t => !M.VAGUE.has(t)).sort(), [...zonas].sort());
+  for(const t of zonas){ const f = M.photo(t); if(f) assert.ok(fs.existsSync(new URL(`../img/ex/${f.id}-0.webp`, import.meta.url)), t); assert.match(M.images(t), /^https:\/\/www\.google\.com\/search/); }
+  assert.ok(zonas.filter(t => M.photo(t)).length >= 40);
+  const plan = E.generate({days: 4}), q = M.pending(plan.days, {yes: [], no: []}); assert.ok(q.length > 5 && q.every(x => x.ex.length && !M.VAGUE.has(x.t)));
+  /* al decir que sí a todo no quedan preguntas; al decir que no, el plan deja de usarla */
+  assert.equal(M.pending(plan.days, {yes: zonas, no: []}).length, 0);
+  const no = ['hack', 'pendulo', 'v-squat', 'prensa-hack'], g = E.generate({days: 4, avoid: M.gone(no)}); assert.ok(!g.days.some(d => d.ex.some(e => e.n === 'Sentadilla hack o péndulo')));
+});
+test('equipo en casa: solo filtra cuando se detalla', () => {
+  const E = globalThis.SBLEngine, n = p => E.generate({equip: 'casa', days: 3, ...p}).days.flatMap(d => d.ex.map(e => E.gearOf(E.libOf(e.n))));
+  assert.deepEqual(n({gear: 'pc'}), n({gear: ''})); assert.ok(!n({gear: 'xk'}).some(k => k && k !== 'k'));
+});
