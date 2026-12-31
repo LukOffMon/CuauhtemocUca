@@ -15,7 +15,7 @@ const STAGES = [
   L(10, 'Especialista', 'De 4 a 6 años, quieres traer un punto débil', 2, 'tecnico', 'nicho', ['Sube uno o dos músculos y mantén el resto.', 'Trabaja el atrasado 3 veces por semana.', 'Haz bloques de 6 a 8 semanas.'], 'Especializar cinco músculos.', 'Terminaste un bloque de especialización con medidas.', ['enfoque', 'funciones']),
   L(11, 'Avanzado por funciones', 'Más de 5 años, quieres cubrir cada acción articular', 3, 'nicho', 'nicho', ['Una acción, un ejercicio, de 1 a 3 series.', 'Montajes estables que permitan ir al fallo.', 'Prioriza lo que ningún compuesto cubre.'], 'Llenar la sesión de variantes de lo mismo.', 'Tu semana cubre las funciones que elegiste.', ['nicho', 'funciones']),
   L(12, 'Avanzado por regiones', 'Más de 5 años, afinas partes de un mismo músculo', 3, 'nicho', 'nicho', ['Usa los sesgos regionales que sí se midieron: recto femoral, sóleo, tríceps largo.', 'Trata los demás como apuesta.', 'Fotos con la misma luz cada 8 semanas.'], 'Confundir electromiografía con crecimiento.', 'Distingues un sesgo medido de uno teórico.', ['nicho', 'estudios']),
-  L(13, 'Avanzado de nicho', 'Entrenas también cuello, tibial, manguito o rotadores de cadera', 3, 'nicho', 'nicho', ['Agrega un músculo pequeño por bloque.', 'Empieza con la mitad de la carga que crees poder.', 'Deja lo pequeño para el final o en su propia sesión.'], 'Quitarle recuperación a lo grande.', 'Tu músculo pequeño subió de carga 8 semanas.', ['enfoque/cuello', 'nicho']),
+  L(13, 'Avanzado en músculos accesorios', 'Entrenas también cuello, tibial, manguito o rotadores de cadera', 3, 'nicho', 'nicho', ['Agrega un músculo pequeño por bloque.', 'Empieza con la mitad de la carga que crees poder.', 'Deja lo pequeño para el final o en su propia sesión.'], 'Quitarle recuperación a lo grande.', 'Tu músculo pequeño subió de carga 8 semanas.', ['enfoque/cuello', 'nicho']),
   L(14, 'Cerca de tu techo', 'Más de 8 años, ganas poco y muy lento', 3, 'nicho', 'nicho', ['Mantén con cerca de un tercio de las series lo que ya lograste.', 'Usa los bloques para un solo objetivo.', 'Cuida articulaciones y sueño.'], 'Doblar el volumen por desesperación.', 'Aceptas medir en semestres.', ['recientes', 'enfoque']),
   L(15, 'Experimentador', 'Más de 8 años, registras todo y pones a prueba ideas', 3, 'nicho', 'nicho', ['Escribe la hipótesis antes de empezar.', 'Cambia una variable y deja la otra pierna o brazo como control.', 'Decide antes qué resultado te haría abandonar la idea.'], 'Sacar conclusiones de una persona para todos.', 'No hay siguiente: repite con otra pregunta.', ['nicho/no-verificadas', 'estudios']),
 ];
@@ -24,7 +24,7 @@ const QUESTIONS = [
   ['r', '¿Cada cuánto logras subir peso o reps?', ['Casi cada semana', 'Cada pocas semanas', 'Cada varios meses']],
   ['g', '¿Anotas tus series?', ['No', 'A veces', 'Siempre']],
   ['m', '¿Cómo eliges tus ejercicios?', ['Los que me recomiendan', 'Por el músculo que trabajan', 'Por la función y el montaje']],
-  ['n', '¿Qué quieres ver primero?', ['Lo básico que funciona', 'Lo técnico', 'Lo más de nicho']],
+  ['n', '¿Qué quieres ver primero?', ['Lo básico que funciona', 'Lo técnico', 'Lo más específico']],
 ];
 const DEFAULTS = {t: 0, r: 1, g: 0, m: 0, n: 0};
 /* el tiempo pone la base; registro, forma de elegir y ritmo de avance la mueven. Quien aún sube cada semana no necesita una etapa avanzada */
@@ -48,8 +48,8 @@ function timeFrom(dates, today){
 /* qué se muestra primero en el inicio, según el tipo de contenido de la etapa */
 const FEED = {
   base: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['aprender', 'Aprender los 12 básicos', 'En orden, con video y pasos'], ['maquinas', '¿Qué máquina es esta?', 'Búscala o tómale foto'], ['coach', 'Resolver una duda', 'Respuestas con números y fuentes']],
-  medio: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['enfoque', 'Rutina por músculo', 'Eliges qué y sale en un toque'], ['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes'], ['funciones', 'Mapa de funciones', 'Qué hace cada músculo y con qué']],
-  nicho: [['nicho', 'Guías de nicho', 'Estudios aplicados y sus límites'], ['enfoque', 'Rutina por músculo', 'Cuello, tibial, lo que quieras'], ['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['funciones', 'Mapa de funciones', 'Cada acción y su evidencia'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes']],
+  medio: [['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['enfoque', 'Rutina por músculo', 'Eliges qué y sale en un toque'], ['nicho', 'Guías de biomecánica', 'Estudios aplicados y sus límites'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes'], ['funciones', 'Mapa de funciones', 'Qué hace cada músculo y con qué']],
+  nicho: [['nicho', 'Guías de biomecánica', 'Estudios aplicados y sus límites'], ['enfoque', 'Rutina por músculo', 'Cuello, tibial, lo que quieras'], ['programa', 'Entrenar', 'Tu semana, con series y descansos'], ['funciones', 'Mapa de funciones', 'Cada acción y su evidencia'], ['disena', 'Diseñar una rutina', 'La armas tú y el motor la revisa'], ['maquinas', 'Máquinas de tu gym', 'Marca las que tienes']],
 };
 const of = id => STAGES[id - 1] || null;
 root.SBLEtapas = {STAGES, QUESTIONS, DEFAULTS, FEED, place, timeFrom, of};

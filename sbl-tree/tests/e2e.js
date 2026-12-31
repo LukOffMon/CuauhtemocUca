@@ -1,6 +1,6 @@
 // Pruebas de punta a punta de AstraTree (biblioteca, marcas de Astra, comunidad, buscador).
 // Requiere Playwright: `node sbl-tree/tests/e2e.js`. Sirve los archivos del repositorio sin servidor.
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
@@ -86,10 +86,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   // 14. homenaje a los creadores de hipertrofia y escuelas del generador
   const r14 = await p.evaluate(async () => { location.hash = '#creadores'; await new Promise(r => setTimeout(r, 700));
     const cards = document.querySelectorAll('.cr').length, links = [...document.querySelectorAll('.cr a[href^="https://www.tiktok.com/@"]')].length;
-    location.hash = '#programa'; await new Promise(r => setTimeout(r, 700)); const sel = document.querySelector('[data-p="school"]'); sel.value = 'fbeod'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 500));
-    const out = [cards, links, document.querySelectorAll('.card.day5').length, /FBEOD/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
-    const s2 = document.querySelector('[data-p="school"]'); s2.value = 'sbl'; s2.dispatchEvent(new Event('change', {bubbles: true})); return out; });
-  check('creadores de hipertrofia con sus perfiles y escuela FBEOD en el generador', r14[0] === 15 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
+    location.hash = '#crear/5'; await new Promise(r => setTimeout(r, 700)); document.querySelector('#oc-school-fbeod').click(); location.hash = '#programa'; await new Promise(r => setTimeout(r, 700));
+    const out = [cards, links, document.querySelectorAll('.card.day5').length, /Cuerpo completo cada 48 horas/.test(document.querySelector('#view').textContent), /Doble progresión|Una serie al fallo/.test(document.querySelector('#view').textContent)];
+    location.hash = '#crear/5'; await new Promise(r => setTimeout(r, 500)); document.querySelector('#oc-school-sbl').click(); return out; });
+  check('creadores de hipertrofia con sus perfiles y métodos del generador sin nombres de personas', r14[0] === 15 && r14[1] >= 28 && r14[2] === 2 && r14[3] && r14[4], r14.join(' / '));
 
   // 15. enlaces: estudios con ficha por tema, perfiles y videos por ejercicio
   const r15 = await p.evaluate(async () => { location.hash = '#enlaces'; await new Promise(r => setTimeout(r, 700));
@@ -111,13 +111,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   check('plan maestro dentro de AstraTree', /Plan maestro/.test(r17[0]) && r17[1] >= 6, r17.join(' / '));
 
   // 18. fase 1: tu gimnasio y molestias en la rutina
-  const r18 = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 700));
-    const box = document.querySelector('[data-gear="c"]'); const n = document.querySelectorAll('[data-gear]').length; box.click(); await new Promise(r => setTimeout(r, 400));
-    const t1 = document.querySelector('#view').textContent; document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 400));
-    const t2 = document.querySelector('#view').textContent; const gear = SBLEngine && JSON.parse(localStorage.getItem('sbl-profile') || '{}').gear;
-    document.querySelector('[data-gear="c"]').click(); await new Promise(r => setTimeout(r, 300)); document.querySelector('[data-pain="h"]').click(); await new Promise(r => setTimeout(r, 300));
-    return [n, /de 13 tipos/.test(t1), /Molestias marcadas/.test(t2) && /Hombro/.test(t2), String(gear)]; });
-  check('tu gimnasio y molestias en la rutina', r18[0] === 13 && r18[1] && r18[2], r18.join(' / '));
+  const r18 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), prof = () => JSON.parse(localStorage.getItem('sbl-profile')); location.hash = '#crear/4'; await w(600);
+    const n = document.querySelectorAll('[data-crgear]').length; q('[data-crgear="c"]').click(); await w(200); const off = q('[data-crgear="c"]').getAttribute('aria-pressed') === 'false' && !prof().gear.includes('c') && prof().gear.length === 12; q('[data-crgear="c"]').click(); await w(200); const full = prof().gear === '';
+    location.hash = '#crear/1'; await w(400); q('[data-crpain="h"]').click(); await w(200); const pain = prof().pain; location.hash = '#programa'; await w(500); const t = /Molestias marcadas/.test(q('#view').textContent); location.hash = '#crear/1'; await w(400); q('[data-crpain="h"]').click(); await w(200); return [n, off, full, pain, t]; });
+  check('equipo y molestias en el creador', r18[0] === 13 && r18[1] && r18[2] && r18[3] === 'h' && r18[4], r18.join(' / '));
 
   // 19. fase 2: aprende en 5 pasos, «fíjate en» y revisión de videos
   const r19 = await p.evaluate(async () => { location.hash = '#biblioteca/ex-jalon-al-pecho'; await new Promise(r => setTimeout(r, 900));
@@ -141,9 +138,9 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     const box = document.querySelector('#live-block'); const out = [!!box, box ? box.querySelectorAll('tbody tr').length : 0, !!document.querySelector('[data-act="live-apply"]')];
     document.querySelector('[data-act="live-apply"]')?.click(); await new Promise(r => setTimeout(r, 400)); const P = JSON.parse(localStorage.getItem('sbl-profile'));
     out.push(Object.keys(P.adj || {}).length + (P.swapsLive || []).length > 0);
-    const sel = document.querySelector('[data-p="ss"]'); sel.value = '1'; sel.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 400));
-    out.push(document.querySelectorAll('.ss-tag').length > 0 && document.querySelectorAll('.card.day5 select.swap').length === document.querySelectorAll('.card.day5 .ex5').length, /~\d+ min/.test(document.querySelector('.card.day5').textContent));
-    document.querySelector('[data-act="live-reset"]')?.click(); await new Promise(r => setTimeout(r, 300)); const s2 = document.querySelector('[data-p="ss"]'); s2.value = ''; s2.dispatchEvent(new Event('change', {bubbles: true}));
+    location.hash = '#crear/3'; await new Promise(r => setTimeout(r, 500)); document.querySelector('#op-ss-1').click(); location.hash = '#programa'; await new Promise(r => setTimeout(r, 600));
+    out.push(document.querySelectorAll('.ss-tag').length > 0 && !document.querySelector('.card.day5 select') && document.querySelectorAll('.card.day5 [data-crswap]').length === document.querySelectorAll('.card.day5 .ex5').length, /~\d+ min/.test(document.querySelector('.card.day5').textContent));
+    document.querySelector('[data-act="live-reset"]')?.click(); await new Promise(r => setTimeout(r, 300)); location.hash = '#crear/3'; await new Promise(r => setTimeout(r, 500)); document.querySelector('#op-ss-').click();
     localStorage.removeItem('astra-hiks-v1'); return out; });
   check('rutina viva con historial de Astra, aplicar ajustes y superseries con minutos', r20b[0] && r20b[1] >= 10 && r20b[2] && r20b[3] && r20b[4] && r20b[5], r20b.join(' / '));
 
@@ -194,23 +191,37 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     q('[data-start="level"][data-v="2"]').click(); q('[data-start="days"][data-v="6"]').click(); q('[data-start="level"][data-v="0"]').click(); out.cap = q('[data-start="days"][aria-pressed="true"]').dataset.v === '4' && !q('[data-start="days"][data-v="6"]');
     q('[data-start="equip"][data-v="casa"]').click(); q('[data-start="pain"][data-v="r"]').click(); out.focus = document.activeElement.dataset.v === 'r'; q('[data-act="start-go"]').click(); await w(200);
     const P = JSON.parse(localStorage.getItem('sbl-profile')); out.prof = P.level === 0 && P.days === 4 && P.equip === 'casa' && P.pain === 'r'; out.ex = document.querySelectorAll('#view .ex5-list li').length >= 3 && document.querySelectorAll('#view .ex5-list a[href*="tiktok.com"]').length >= 3;
-    q('[data-act="start-chk"]').click(); out.chk = /1 \/ 12/.test(q('#view .kpis').textContent); location.hash = '#programa'; await w(300); out.plan = q('#p-days').value === '4' && q('#p-level').value === '0';
+    q('[data-act="start-chk"]').click(); out.chk = /1 \/ 12/.test(q('#view .kpis').textContent); location.hash = '#programa'; await w(300); out.plan = P.days === 4 && P.level === 0 && /4 días/.test(q('#config').textContent) && /menos de 6 meses/.test(q('#config').textContent);
     location.hash = '#etapas'; await w(250); const original = localStorage.getItem('sbl-profile'); q('[data-et="15"]').click(); await w(200); out.still = localStorage.getItem('sbl-profile') === original; location.hash = '#empieza'; await w(250); out.same = /Desde cero/.test(q('#view h1').textContent); location.hash = '#etapas'; await w(200); q('[data-et-apply]').click(); await w(200); location.hash = '#empieza'; await w(200); out.changed = /Avanzado/.test(q('#view h1').textContent); location.hash = '#etapas'; await w(200); q('[data-et-undo]').click(); await w(200); out.back = JSON.parse(localStorage.getItem('sbl-profile')).level === 0; localStorage.removeItem('sbl-etapa'); localStorage.removeItem('sbl-plan-prev');
     location.hash = '#inicio'; await w(200); out.home = /Seguir mi plan/.test(q('.hero').textContent) && document.querySelectorAll('h2.grp').length === 5; out.name = !/\bSBL\b/.test(document.body.innerText);
     localStorage.removeItem('sbl-start'); if(prof) localStorage.setItem('sbl-profile', prof); else localStorage.removeItem('sbl-profile'); return out; });
   check('empieza aquí: plan desde cero, límites, avance e inicio agrupado', Object.values(r25).every(Boolean), JSON.stringify(r25));
 
-  // «No disponible en mi gym»: el plan cambia el ejercicio por otro del mismo músculo, se comparte con Astra y se deshace
-  const rU = await p.evaluate(async () => { location.hash = '#programa'; await new Promise(r => setTimeout(r, 800));
-    const b = document.querySelector('[data-act="unavail"]'), n = b.dataset.n, m = SBLEngine.libOf(n).m, li = b.closest('.ex5'), di = li.dataset.di, ei = li.dataset.ei;
-    b.click(); await new Promise(r => setTimeout(r, 300));
-    const li2 = document.querySelector(`.ex5[data-di="${di}"][data-ei="${ei}"]`), now = li2.querySelector('[data-act="unavail"]').dataset.n;
-    const shared = JSON.parse(localStorage.getItem('sbl-unavail')).list, chip = !!document.querySelector('[data-act="unavail-back"]');
-    const gone = ![...document.querySelectorAll('[data-act="unavail"]')].some(x => x.dataset.n === n);
-    document.querySelector('.toast-undo').click(); await new Promise(r => setTimeout(r, 300));
-    const back = [...document.querySelectorAll('[data-act="unavail"]')].some(x => x.dataset.n === n) && JSON.parse(localStorage.getItem('sbl-unavail')).list.length === 0;
-    return [n, now, SBLEngine.libOf(now).m === m, shared.join(','), chip, gone, back]; });
-  check('no disponible: se reasigna, se comparte con Astra y se deshace', rU[0] !== rU[1] && rU[2] && rU[3] === rU[0] && rU[4] && rU[5] && rU[6], rU.join(' / '));
+  // «No tengo esta máquina»: queda anotada con su foto, el plan cambia, se comparte con Astra y se deshace; «Cambiar» respeta lo elegido
+  const rU = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), out = {}, get = k => JSON.parse(localStorage.getItem('sbl-' + k) || 'null'), names = () => [...document.querySelectorAll('.ex5 [data-crswap]')].map(x => x.dataset.n);
+    tune({...E.DEFAULT_PROFILE}); localStorage.removeItem('sbl-gym'); localStorage.removeItem('sbl-unavail'); location.hash = '#programa'; await w(700); const b = q('[data-crno]'), n = b.dataset.n, before = names().join(); b.click(); await w(300);
+    out.dialogo = !!q('dialog[open] .sw-n b') && document.querySelectorAll('dialog[open] [data-sw="use"]').length > 2; out.anotada = get('gym').no.length > 0; out.compartida = get('unavail').list.includes(n); out.fuera = !names().includes(n); out.fotos = document.querySelectorAll('dialog[open] .mp').length > 1;
+    q('dialog[open] [data-sw="undo"]').click(); await w(200); out.deshecho = names().join() === before && get('unavail').list.length === 0 && get('gym').no.length === 0;
+    q('[data-crswap]').click(); await w(200); const to = q('dialog[open] [data-sw="use"]').dataset.n; q('dialog[open] [data-sw="use"]').click(); await w(200); out.cambio = names()[0] === to && !q('dialog[open]'); q('.toast-undo').click(); await w(200); out.vuelve = names().join() === before;
+    q('#ask-m [data-crask="yes"]').click(); await w(150); out.si = get('gym').yes.length === 1; q('#ask-m [data-crask="no"]').click(); await w(150); out.no = get('gym').no.length === 1; const t = q('#ask-m [data-crask="later"]').dataset.t; q('#ask-m [data-crask="later"]').click(); await w(150); out.despues = q('#ask-m [data-crask="yes"]').dataset.t !== t;
+    localStorage.removeItem('sbl-gym'); localStorage.removeItem('sbl-unavail'); return out; });
+  check('no tengo esta máquina, cambiar ejercicio y preguntas de Astra', Object.values(rU).every(Boolean), JSON.stringify(rU));
+
+  // Creador: todas las opciones a la vista (sin menús nativos), deslizador con ratón y teclado, y tope para principiantes
+  await p.goto(U + '#crear/2'); await p.waitForTimeout(700);
+  const box = await p.locator('[data-rail="spec"] .rail-g').boundingBox(), px = i => box.x + box.width * (i + .5) / 6, py = box.y + box.height - 20, spec = () => p.evaluate(() => [E.specOf(P), document.querySelector('#rl-spec').getAttribute('aria-valuetext'), document.querySelector('#sp-info h2').textContent]);
+  await p.mouse.move(px(1), py); await p.mouse.down(); await p.mouse.move(px(3), py, {steps: 4}); const live = await p.evaluate(() => document.querySelector('#sp-info h2').textContent); await p.mouse.move(px(5), py, {steps: 4}); await p.mouse.up(); await p.waitForTimeout(200); const sA = await spec();
+  await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(200); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(200); const sB = await spec();
+  check('escala de especificidad: arrastrar y teclado', live === 'Específico por función muscular' && sA[0] === 5 && sA[1] === sA[2] && sB[0] === 3, JSON.stringify([live, sA, sB]));
+  const rC = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {selects: 0, mal: []}; for(let i = 1; i <= 7; i++){ location.hash = '#crear/' + i; await w(350); out.selects += document.querySelectorAll('#view select').length; if(/nicho|escuela|\bmirada\b|minimalis|maximalis|big ?pro|yo ?talks|toosa|keenan/i.test(document.querySelector('#view').innerText)) out.mal.push(i); }
+    tune({level: 0}); location.hash = '#crear/2'; await w(400); const el = document.querySelector('#rl-spec'); el.value = 5; el.dispatchEvent(new Event('change', {bubbles: true})); await w(200); out.tope = E.specOf(P); tune({...E.DEFAULT_PROFILE}); return out; });
+  check('creador sin menús nativos, sin jerga y con tope para principiantes', rC.selects === 0 && !rC.mal.length && rC.tope === 2, JSON.stringify(rC));
+
+  // El menú nativo se cerraba y volvía a abrirse en iPhone: al redibujar no se le devuelve el foco. Y la bolita responde al dedo
+  { const cT = await browser.newContext({...devices['iPhone 13'], defaultBrowserType: undefined, serviceWorkers: 'block'}); await cT.route('**/*', r => { const u = new URL(r.request().url()); if(u.host !== 'app.test') return r.abort(); let f = decodeURIComponent(u.pathname); if(f.endsWith('/')) f += 'index.html'; const fp = path.join(ROOT, f); fs.existsSync(fp) ? r.fulfill({status: 200, body: fs.readFileSync(fp), contentType: TYPES[path.extname(fp)]}) : r.fulfill({status: 404, body: ''}); });
+    const t = await cT.newPage(); await t.goto(U + '#biblioteca'); await t.waitForTimeout(800); await t.evaluate(() => document.querySelectorAll('#view details').forEach(d => { if(d.querySelector('[data-lib="d"]')) d.open = true; })); await t.focus('[data-lib="d"]'); await t.selectOption('[data-lib="d"]', '3'); await t.waitForTimeout(300); const foco = await t.evaluate(() => [document.activeElement.tagName, document.querySelector('[data-lib="d"]').value]);
+    await t.goto(U + '#crear/3'); await t.waitForTimeout(600); const g = await t.locator('[data-rail="days"] .rail-g').boundingBox(); await t.touchscreen.tap(g.x + g.width * 5.5 / 7, g.y + 20); await t.waitForTimeout(300); const dias = await t.evaluate(() => P.days);
+    check('iPhone: el menú no se vuelve a abrir y la bolita responde al toque', foco[0] !== 'SELECT' && foco[1] === '3' && dias === 6, JSON.stringify([foco, dias])); await cT.close(); }
 
   // 26. videos: estantes, filtro por músculo, buscador, reproductor con siguiente, guardar, y guías con fecha
   const r26 = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, q = s => document.querySelector(s); location.hash = '#videos'; await w(500);
@@ -254,7 +265,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
     q('[data-etq="t0"]').click(); q('[data-q]').click(); await w(100); q('[data-et-apply]')?.click(); await w(120); const antes = localStorage.getItem('sbl-profile'); out.novato = get('etapa').id === 1 && P.level === 0 && P.lens === 'universal'; location.hash = '#inicio'; await w(300); out.base = !q('.nx') && /Aprender/.test(q('.todo').textContent);
     location.hash = '#etapas'; await w(300); for(const x of ['t7', 'r2', 'g2', 'm2', 'n2']) q(`[data-etq="${x}"]`).click(); q('[data-q]').click(); await w(100); out.avanzado = get('etapa').id >= 12 && localStorage.getItem('sbl-profile') === antes;
     q('[data-et-apply]')?.click(); await w(120); out.aceptado = get('profile').lens === 'nicho'; q('[data-et-undo]')?.click(); await w(120); out.deshacer = get('profile').level === 0; q('[data-et-apply]')?.click(); await w(100);
-    location.hash = '#inicio'; await w(300); out.nichoPrimero = /Guías de nicho/.test(q('.todo a').textContent) && document.querySelectorAll('.nx a').length === 6;
+    location.hash = '#inicio'; await w(300); out.nichoPrimero = /Guías de biomecánica/.test(q('.todo a').textContent) && document.querySelectorAll('.nx a').length === 6;
     location.hash = '#enfoque/cuello'; await w(300); out.cuello = /cuello/i.test(q('#foco-out h2').textContent) && document.querySelectorAll('.foco-d li').length >= 3;
     q('[data-foco-form] input').value = 'tibial y cuello 2 dias 15 min'; q('[data-foco-form]').requestSubmit(); await w(150); out.texto = get('foco').ms.join() === 'cuello,pantorrillas' && get('foco').days === 2 && get('foco').min === 15 && document.querySelectorAll('.foco-d > div').length === 2;
     q('[data-foco-do="save"]').click(); await w(400); out.editor = location.hash === '#disena' && get('own').list[0].days.length === 2;

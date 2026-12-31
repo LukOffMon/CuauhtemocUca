@@ -73,6 +73,38 @@ const TYPES = {
   'escaladora': T('Escaladora', [], [], 'Escalones que giran o pedales que suben y bajan.'),
   'remo-cardio': T('Remo de cardio', [], [], 'Asiento que corre sobre un riel y una cadena o cuerda.'),
 };
+/* fotos de dominio público (Free Exercise DB). Las que no están aquí salen de la foto del primer ejercicio que se hace en esa máquina */
+const PHOTO = {'press-declinado': 'Leverage_Decline_Chest_Press', 'remo-alto': 'Leverage_High_Row', triceps: 'Machine_Triceps_Extension', 'fondos-maquina': 'Dip_Machine', 'curl-femoral-pie': 'Standing_Leg_Curl', 'hiper-inversa': 'Reverse_Hyperextension', smith: 'Smith_Machine_Squat', biceps: 'Machine_Bicep_Curl', cinta: 'Jogging_Treadmill', bici: 'Bicycling_Stationary', eliptica: 'Elliptical_Trainer', escaladora: 'Stairmaster', 'remo-cardio': 'Rowing_Stationary'};
+/* la foto muestra una máquina de la misma familia, no exactamente esta: se avisa al verla */
+const NEAR = new Set(['pendulo', 'v-squat', 'prensa-vertical', 'prensa-hack', 'prensa-ext-combo', 'jalon-remo-combo', 'ext-curl-combo', 'abd-add', 'pec-rear', 'press-multi']);
+function photo(t){ const v = TYPES[t]; if(!v) return null; let id = PHOTO[t];
+  if(!id && root.SBLPhotos) for(const n of v.ex){ id = root.SBLPhotos.photoOf(n); if(id) break; }
+  return id ? {id, near: NEAR.has(t)} : null; }
+/* nombre en inglés para buscar más fotos: así las publican los fabricantes */
+const EN = {'press-pecho': 'chest press', 'press-inclinado': 'incline chest press', 'press-declinado': 'decline chest press', 'press-multi': 'multi press', 'pec-deck': 'pec deck', 'pec-rear': 'pec fly rear delt', 'posterior-hombro': 'rear delt', 'press-hombro': 'shoulder press', 'elevacion-lateral': 'lateral raise', jalon: 'lat pulldown', 'jalon-remo-combo': 'lat pulldown low row', 'remo-bajo': 'seated row', 'remo-alto': 'high row', 'remo-t': 't-bar row', 'remo-pecho': 'chest supported row', pullover: 'pullover', 'dominada-asistida': 'assisted pull up dip', encogimiento: 'shrug', biceps: 'biceps curl', predicador: 'preacher curl bench', triceps: 'triceps extension', 'fondos-maquina': 'seated dip', muneca: 'wrist roller', 'extension-pierna': 'leg extension', 'ext-curl-combo': 'leg extension leg curl combo', 'curl-femoral': 'leg curl', 'curl-femoral-acostado': 'lying leg curl', 'curl-femoral-sentado': 'seated leg curl', 'curl-femoral-pie': 'standing leg curl', 'isquio-ghd': 'glute ham developer', prensa: 'leg press', 'prensa-vertical': 'vertical leg press', 'prensa-hack': 'leg press hack squat combo', 'prensa-ext-combo': 'leg press calf raise', hack: 'hack squat', 'v-squat': 'v squat', pendulo: 'pendulum squat', 'belt-squat': 'belt squat', sissy: 'sissy squat', 'hip-thrust': 'hip thrust', 'patada-gluteo': 'glute kickback', abductor: 'hip abductor', aductor: 'hip adductor', 'abd-add': 'inner outer thigh', 'abductor-pie': 'standing abductor', 'multi-hip': 'multi hip', 'hiper-inversa': 'reverse hyperextension', pantorrilla: 'calf raise', 'pantorrilla-pie': 'standing calf raise', 'pantorrilla-sentado': 'seated calf raise', tibial: 'tibialis raise', abdomen: 'abdominal crunch', 'rotacion-torso': 'torso rotation', lumbar: '45 degree back extension', cuello: '4 way neck', 'polea-ajustable': 'functional trainer cable', 'cruce-poleas': 'cable crossover', smith: 'smith', multiestacion: 'multi station home gym', rack: 'power rack', banco: 'adjustable bench', 'torre-dominadas': 'pull up dip tower', cinta: 'treadmill', bici: 'exercise bike', eliptica: 'elliptical', escaladora: 'stair climber', 'remo-cardio': 'rowing machine'};
+const images = t => 'https://www.google.com/search?udm=2&q=' + encodeURIComponent((EN[t] || TYPES[t].name) + ' gym machine');
+/* grupos para recorrer el inventario por partes */
+const AREAS = [
+  ['pecho', 'Pecho', ['press-pecho', 'press-inclinado', 'press-declinado', 'press-multi', 'pec-deck', 'pec-rear']],
+  ['espalda', 'Espalda', ['jalon', 'jalon-remo-combo', 'remo-bajo', 'remo-alto', 'remo-t', 'remo-pecho', 'pullover', 'dominada-asistida', 'encogimiento']],
+  ['hombro', 'Hombro', ['press-hombro', 'elevacion-lateral', 'posterior-hombro']],
+  ['brazo', 'Brazo', ['biceps', 'predicador', 'triceps', 'fondos-maquina', 'muneca']],
+  ['cuadriceps', 'Cuádriceps', ['prensa', 'hack', 'extension-pierna', 'pendulo', 'v-squat', 'belt-squat', 'prensa-vertical', 'prensa-hack', 'prensa-ext-combo', 'ext-curl-combo', 'sissy']],
+  ['isquios', 'Isquiosurales y glúteo', ['curl-femoral-sentado', 'curl-femoral-acostado', 'curl-femoral-pie', 'hip-thrust', 'abductor', 'aductor', 'abd-add', 'patada-gluteo', 'abductor-pie', 'multi-hip', 'isquio-ghd', 'hiper-inversa']],
+  ['pantorrilla', 'Pantorrilla', ['pantorrilla-pie', 'pantorrilla-sentado', 'tibial']],
+  ['tronco', 'Abdomen, lumbar y cuello', ['abdomen', 'rotacion-torso', 'lumbar', 'cuello']],
+  ['base', 'Poleas, Smith y bancos', ['polea-ajustable', 'cruce-poleas', 'smith', 'rack', 'banco', 'torre-dominadas']],
+  ['cardio', 'Cardio', ['cinta', 'bici', 'eliptica', 'escaladora', 'remo-cardio']],
+];
+/* máquinas que tu plan usa y de las que aún no se sabe si las tienes. Cada ejercicio pide un grupo de máquinas equivalentes:
+   basta una. Se pregunta por la primera que no hayas descartado. Devuelve [{t, ex}] en orden de uso */
+/* tipos que solo existen porque una ficha no dice cuál es: nunca se preguntan ni sostienen un ejercicio por sí solos */
+const VAGUE = new Set(['curl-femoral', 'pantorrilla', 'multiestacion']);
+const clear = grp => { const l = grp.filter(t => !VAGUE.has(t)); return (l.length ? l : grp).slice().sort((a, b) => NEAR.has(a) - NEAR.has(b)); };
+function pending(days, g){ const out = new Map(), yes = new Set(g.yes || []), no = new Set(g.no || []);
+  for(const d of days) for(const e of d.ex){ const L = root.SBLEngine.libOf(e.n); if(!L) continue;
+    for(const grp of requirements(L).groups){ if(grp.some(t => yes.has(t))) continue; const t = clear(grp).find(x => !no.has(x)); if(!t) continue; if(!out.has(t)) out.set(t, new Set()); out.get(t).add(e.n); } }
+  return [...out].map(([t, ex]) => ({t, ex: [...ex]})); }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /* palabras en español que la gente usa y no salen en las fichas en inglés */
 const WORDS = {'press-pecho': 'chest press pectoral', 'pec-deck': 'mariposa peck contractora aperturas fly butterfly', 'jalon': 'lat pulldown polea al pecho dorsal', 'remo-bajo': 'seated low row remo', 'extension-pierna': 'leg extension sillon cuadriceps extensiones', 'curl-femoral-acostado': 'leg curl femoral', 'curl-femoral-sentado': 'leg curl femoral', 'prensa': 'leg press', 'hack': 'squat hack', 'abductor': 'outer thigh gluteo medio', 'aductor': 'inner thigh', 'patada-gluteo': 'glute kickback', 'hip-thrust': 'glute bridge puente', 'pantorrilla-pie': 'calf raise', 'pantorrilla-sentado': 'calf raise soleo costurera', 'abdomen': 'ab crunch', 'lumbar': 'back extension roman chair hiperextension', 'cuello': 'neck', 'cinta': 'treadmill corredora', 'bici': 'bike spinning', 'eliptica': 'elliptical', 'escaladora': 'stairmaster stepper', 'polea-ajustable': 'cable functional trainer', 'predicador': 'preacher scott', 'triceps': 'tricep extension', 'biceps': 'arm curl', 'elevacion-lateral': 'lateral raise', 'press-hombro': 'shoulder press militar', 'dominada-asistida': 'assisted chin dip gravitron', 'rack': 'power rack jaula sentadilla', 'banco': 'bench', 'smith': 'multipower'};
@@ -119,7 +151,7 @@ function gone(no){
   if(!no.length) return [];
   if(!inventory) inventory = root.SBLEngine.LIB.map(e => [e.n, requirements(e).groups]);
   const absent = new Set(no);
-  return inventory.filter(([, groups]) => groups.some(g => g.every(t => absent.has(t)))).map(([n]) => n);
+  return inventory.filter(([, groups]) => groups.some(g => clear(g).every(t => absent.has(t)))).map(([n]) => n);
 }
 /* foto → tipos probables. Por debajo de SEEN no se parece a ninguna máquina conocida y se dice */
 const SEEN = .45, SURE = .6;
@@ -146,5 +178,5 @@ async function recognize(blob, say = () => {}){
   const out = await net(await proc(await X.RawImage.fromBlob(blob))), v = Array.from(out.image_embeds.data), n = Math.hypot(...v);
   return classify(model, v.map(x => x / n));
 }
-root.SBLMaquinas = {TYPES, requirements, search, gone, classify, typesOf, load, recognize, SEEN, SURE};
+root.SBLMaquinas = {photo, images, AREAS, VAGUE, clear, pending, TYPES, requirements, search, gone, classify, typesOf, load, recognize, SEEN, SURE};
 })(typeof window !== 'undefined' ? window : globalThis);

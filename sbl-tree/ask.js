@@ -159,7 +159,7 @@ function personal(p, selected = [], marks = {}){
   const E = root.SBLEngine, out = [];
   if(selected.includes('plan')){
     const g = E.generate(p);
-    out.push('Configuración del plan (puede incluir supuestos). Objetivo ' + p.goal + '. Nivel ' + root.SBLStart.active(p).short + '. Mirada ' + E.LENSES[g.lens].name + '. ' + g.days.length + ' sesiones de ' + p.minutes + ' min. Equipo ' + p.equip + '. Fase ' + p.phase + '.');
+    out.push('Configuración del plan (puede incluir supuestos). Objetivo ' + p.goal + '. Nivel ' + root.SBLStart.active(p).short + '. Selección de ejercicios: ' + E.LENSES[g.lens].name.toLowerCase() + '. ' + g.days.length + ' sesiones de ' + p.minutes + ' min. Equipo ' + p.equip + '. Fase ' + p.phase + '.');
   }
   if(selected.includes('age') && +p.age > 0) out.push('Edad declarada para esta consulta, ' + p.age + ' años.');
   if(selected.includes('sleep') && +p.sleep > 0) out.push('Sueño declarado para esta consulta, ' + p.sleep + ' h.');
@@ -168,26 +168,26 @@ function personal(p, selected = [], marks = {}){
     out.push('Marca importada de Astra. ' + n + ', ' + x.kg + ' kg × ' + x.reps + ' (1RM estimado ' + Math.round(x.e1) + ' kg).');
   return out.join('\n') || 'Sin datos personales confirmados.';
 }
-const coverage = 'Base educativa con ejercicios, reglas, fuentes, temas de Biblio, nicho, guías abiertas, etapas, máquinas y miradas. Sin perfiles, marcas, videos, quiz ni configuración personal.';
+const coverage = 'Base educativa con ejercicios, reglas, fuentes, temas de Biblio, guías de biomecánica, guías abiertas, etapas, máquinas y criterios de selección. Sin perfiles, marcas, videos, quiz ni configuración personal.';
 
 function knowledge(){
   const S = root.SBL, E = root.SBLEngine, G = root.SBLGuides, X = root.SBLExInfo, C = root.SBLCoach;
   const base = {nombre: 'AstraTree', actualizado: S.UPDATED, instrucciones: prompt(), niveles: S.LEVELS, protocolos: S.RULES, fichas_tecnicas: S.EXPERT, formulas: S.FORMULAS, principios: S.ROOTS, variables: S.TRUNK, proteina: S.PROTEIN, nutricion: S.FUEL, fuerza: S.STRENGTH, recuperacion: S.RECOVERY, fisiologia: S.FISIO, musculos: S.MUSCLES, funciones: S.FUNCTIONS, tablas: S.TABLES, mitos: S.MYTHS, glosario: S.GLOSSARY, errores: S.ERRORS, dolor: S.PAIN,
     ejercicios: E ? E.LIB.map(e => { const c = E.cue(e.n), g = G && G.guideAny(e.n); return {nombre: e.n, tambien: X ? X.aliases(e.n) : [], musculo: E.MUSCLES[e.m], ayudan: E.helpersOf(e.n).map(h => E.MUSCLES[h] || h), tipo: {s: 'estirado', c: 'compuesto', i: 'aislado'}[e.t], equipo: e.eq, clave: c ? c.cue : '', preferencia_del_motor: E.score(e).score, guia: g || undefined}; }) : [],
-    rutinas: E ? {criterio: E.preference, divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), escuelas: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
+    rutinas: E ? {criterio: E.preference, divisiones: E.SPLITS.map(s => ({id: s.id, nombre: s.name, dias: s.days})), metodos: Object.values(E.SCHOOLS).map(s => s.name)} : {}, consejos_del_coach: C ? C.EVID : {}, fuentes: S.SOURCES};
   if(root.SBLBiblio){
     base.estudios = root.SBLBiblio.studies;
     base.temas = root.SBLBiblio.topics;
     base.tipos_de_estudio = root.SBLBiblio.TYPES;
   }
   if(root.SBLNicho){
-    base.nicho = root.SBLNicho.ART;
+    base.guias_de_biomecanica = root.SBLNicho.ART;
     base.guias_abiertas = root.SBLNicho.OPEN;
-    base.alcance = 'Nicho es una opción de variedad sin superioridad demostrada. Las guías abiertas son educativas y no alimentan al motor.';
+    base.alcance = 'La máxima especificidad es una opción de variedad sin superioridad demostrada. Las guías abiertas son educativas y no alimentan al motor.';
   }
   if(root.SBLEtapas) base.etapas = root.SBLEtapas.STAGES;
   if(root.SBLMaquinas) base.maquinas = root.SBLMaquinas.TYPES;
-  if(root.SBLMiradas) base.miradas = root.SBLMiradas.TOPICS.map(({v, ...t}) => t);
+  if(root.SBLMiradas) base.criterios_de_seleccion = root.SBLMiradas.TOPICS.map(({v, ...t}) => t);
   if(S.CHARTS) base.graficas = S.CHARTS;
   const modulos = {};
   for(const [key, value] of Object.entries(base)) if(value && typeof value === 'object')

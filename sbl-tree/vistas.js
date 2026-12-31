@@ -1,4 +1,4 @@
-/* Vistas nuevas: rutina enfocada, etapas, guías de nicho y máquinas. Usan las utilidades de index.html cuando ya existen. */
+/* Vistas nuevas: rutina enfocada, etapas, guías de biomecánica y máquinas. Usan las utilidades de index.html cuando ya existen. */
 (() => {
 'use strict';
 const E = window.SBLEngine, MU = E.MUSCLES, X = window.SBLEtapas, N = window.SBLNicho, M = window.SBLMaquinas;
@@ -22,7 +22,7 @@ let QA = null;
 const linkName = l => { const [k, a] = l.split('/'); return a === 'cuello' ? 'Rutina de cuello' : a === 'no-verificadas' ? 'Guías no verificadas' : a === 'volumen' ? 'Volumen' : (SECTIONS.find(s => s[0] === k) || [, k])[1]; };
 function stagePlan(e){
   const ST = window.SBLStart, before = E.generate(P), next = E.generate(ST.proposal(P, e)), prev = store.get('plan-prev', null);
-  const summary = g => `${esc(ST.active(g.profile).short)}, mirada ${esc(E.LENSES[g.lens].name)}, ${g.summary.sets} series semanales y unos ${g.summary.minutes} min por sesión`;
+  const summary = g => `${esc(ST.active(g.profile).short)}, selección ${esc(E.LENSES[g.lens].name.toLowerCase())}, ${g.summary.sets} series semanales y unos ${g.summary.minutes} min por sesión`;
   return `<section class="card"><h2>Plan activo · versión ${P.planVersion}</h2><p>${summary(before)}.</p>
     ${+P.level === e.level && P.lens === e.lens ? '' : `<p>Si aplicas la propuesta de esta etapa, quedaría así. ${summary(next)}. Pueden cambiar ejercicios y esfuerzo. Conservamos tus sustituciones y solo aplicamos las compatibles con la nueva posición y tus restricciones.</p>
     <button class="btn primary" data-et-apply="${e.id}">Aplicar al entrenamiento</button>`}
@@ -34,7 +34,7 @@ function setStage(id, answers){ const e = X.of(+id); if(!e) return;
 
 
 /* ---- rutina enfocada ---- */
-const GROUP = [['Torso', ['pecho', 'dorsales', 'espalda-media', 'deltoides', 'biceps', 'triceps', 'antebrazo']], ['Pierna y abdomen', ['cuadriceps', 'isquios', 'gluteos', 'aductores', 'pantorrillas', 'abdomen']], ['Lo que casi nadie entrena', ['cuello', 'manguito', 'serrato', 'cadera', 'erectores']]];
+const GROUP = [['Torso', ['pecho', 'dorsales', 'espalda-media', 'deltoides', 'biceps', 'triceps', 'antebrazo']], ['Pierna y abdomen', ['cuadriceps', 'isquios', 'gluteos', 'aductores', 'pantorrillas', 'abdomen']], ['Accesorios', ['cuello', 'manguito', 'serrato', 'cadera', 'erectores']]];
 let F = null;
 const fState = () => F || (F = Object.assign({ms: [], days: 3, min: 30}, store.get('foco', null) || {}));
 /* «rutina de cuello 3 días 20 min» → músculos, días y minutos */
@@ -61,13 +61,13 @@ function mix(){ const f = fState(), r = E.focus(P, f.ms, {days: f.days, minutes:
   if(base.some(d => d.ex.length > 16 || d.ex.some(e => e.sets > 10))){ toast('No cabe: un día pasaría de 16 ejercicios o de 10 series en uno. Baja los días o los minutos'); return; }
   if(window.SBLDesigner.begin(`${cur ? cur.name : 'Mi rutina'} + ${f.ms.map(m => MU[m].toLowerCase()).join(' y ')}`.slice(0, 60), base)) toast('Se creó una copia. Tu rutina anterior sigue guardada'); }
 
-/* ---- guías de nicho ---- */
+/* ---- guías de biomecánica ---- */
 let NT = '';
 const badge = k => `<span class="nk nk-${k}">${N.STATE[k]}</span>`;
 function nicho(){
   if(/\/g-\d/.test(location.hash) && !N.OPEN.some(g => g.th === NT && location.hash.endsWith(g.id))) NT = ''; /* un enlace directo gana al filtro */
   const open = N.OPEN.filter(g => !NT || g.th === NT);
-  return `<h1>Guías de nicho</h1><p class="lead">Lo fino, con lo que se midió y lo que no se sabe.</p>
+  return `<h1>Guías de biomecánica</h1><p class="lead">Lo fino, con lo que se midió y lo que no se sabe.</p>
   ${N.ART.map(a => `<article class="card" id="n-${a.id}"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><h2 style="flex:1;min-width:0">${esc(a.q)}</h2>${evBadge(a.ev)}</div><p>${esc(a.found)}</p>${keyBox(a.use)}<p class="muted"><b>Límite.</b> ${esc(a.limit)}</p>
     ${a.ex.length ? `<p>${a.ex.map(ex).join(', ')}</p>` : ''}<div class="row">${a.m ? `<a class="btn no-print" href="#enfoque/${a.m}">Rutina de ${esc(MU[a.m].toLowerCase())}</a>` : ''}${a.src.map(([t, u]) => `<a class="lk" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div></article>`).join('')}
   <section id="no-verificadas" class="nv"><h2>Guías no verificadas</h2>
@@ -83,8 +83,7 @@ const gym = () => Object.assign({yes: [], no: [], mine: []}, store.get('gym', nu
 /* g.auto = lo que quitaron las máquinas; lo que la persona excluyó a mano nunca se toca */
 function setGym(g){ const old = g.auto || [], keep = unavailState().list.filter(n => !old.includes(n)); g.auto = M.gone(g.no).filter(n => !keep.includes(n)); if(!store.set('gym', g)) return; setUnavail([...keep, ...g.auto]); const c = $1('#mq-n'); if(c) c.textContent = count(g); }
 const count = g => `${g.yes.length} marcadas que sí, ${g.no.length} que no.`;
-const have = t => { const g = gym(), y = g.yes.includes(t), n = g.no.includes(t); return `<span class="row no-print mq-h"><button class="chip" data-mq="yes" data-t="${t}" aria-pressed="${y}">La tengo</button><button class="chip" data-mq="no" data-t="${t}" aria-pressed="${n}">No la tengo</button></span>`; };
-const typeCard = t => { const v = M.TYPES[t]; return `<article class="mq"><h3>${esc(v.name)}</h3><p>${esc(v.look)}</p><p class="muted">${v.m.length ? v.m.map(m => esc(MU[m])).join(', ') : 'Cardio'}</p>${v.ex.length ? `<p>${v.ex.slice(0, 3).map(ex).join(', ')}</p>` : ''}${have(t)}</article>`; };
+const typeCard = t => window.SBLCrear.machine(t);
 function results(){ if(!DBV) return '<p class="muted">Cargando el catálogo…</p>'; if(!Q.trim() && !QT) return '';
   const r = M.search(DBV, Q, QT); if(!r.total) return `<div class="mq-no"><h3>«${esc(Q)}» no está en la lista</h3><p>No la voy a adivinar. Prueba con la marca o el movimiento, tómale una foto o agrégala abajo.</p></div>`;
   return `<p class="muted">${r.total.toLocaleString('es-MX')} ${r.total === 1 ? 'ficha' : 'fichas'}${r.total > r.rows.length ? `. Se muestran ${r.rows.length}; escribe más para afinar` : ''}.</p><ul class="mq-l">${r.rows.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow"><b>${esc(x.brand ? x.brand + ' ' : '')}${esc(x.name)}</b></a><small>${esc(M.TYPES[x.type].name)}. ${x.brand ? '' : 'Marca sin identificar. '}Ficha en ${esc(x.site)}</small></li>`).join('')}</ul>`; }
@@ -98,7 +97,7 @@ function maquinas(){
     ${PICU ? `<img class="mq-img" src="${PICU}" alt="Tu foto">` : ''}<div id="mq-pic" aria-live="polite">${picHTML()}</div></section>
   <section class="card"><h2>Buscar en ${n.toLocaleString('es-MX')} fichas</h2><div class="row no-print"><input class="inp" type="search" data-mqq value="${esc(Q)}" placeholder="Marca o movimiento: hammer remo, neck" aria-label="Buscar máquina" style="flex:1;min-width:200px"><select class="inp" data-mqt aria-label="Tipo de máquina"><option value="">Todos los tipos</option>${Object.entries(M.TYPES).map(([k, v]) => `<option value="${k}" ${QT === k ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></div><div id="mq-out" aria-live="polite">${results()}</div>
     <p class="muted">Son fichas publicadas por 72 fabricantes y tiendas. Un mismo modelo puede salir más de una vez y no están todas las del mundo.</p></section>
-  <h2 id="tipos">¿Cuáles hay en tu gimnasio?</h2><p class="muted">«La tengo» es un registro parcial. Puedes usar otras máquinas salvo que las descartes. Al marcar «No la tengo», tu rutina deja de proponer lo que solo se hace ahí. <span id="mq-n" aria-live="polite">${count(g)}</span></p><div class="mq-g">${Object.keys(M.TYPES).map(typeCard).join('')}</div>
+  <h2 id="tipos">¿Cuáles hay en tu gimnasio?</h2><nav class="chips no-print" aria-label="Zonas">${M.AREAS.map(a => `<a class="chip" href="#maquinas/zona-${a[0]}">${esc(a[1])}</a>`).join('')}</nav><p class="muted">«La tengo» es un registro parcial. Puedes usar otras máquinas salvo que las descartes. Al marcar «No la tengo», tu rutina deja de proponer lo que solo se hace ahí. <span id="mq-n" aria-live="polite">${count(g)}</span></p>${M.AREAS.map(a => `<h3 class="grp" id="zona-${a[0]}">${esc(a[1])}</h3><div class="mq-g">${a[2].map(typeCard).join('')}</div>`).join('')}
   <section class="card" id="falta"><h2>¿Falta la tuya?</h2><p>Queda guardada solo para ti, como no identificada. No se usa para recomendarte ejercicios.</p><form data-mqform class="row no-print"><input class="inp" name="n" required maxlength="60" placeholder="Marca y nombre de la placa" aria-label="Marca y nombre" style="flex:1;min-width:200px"><button class="btn">Agregar</button></form>
     ${g.mine.length ? `<ul class="mq-l">${g.mine.map((x, i) => `<li><b>${esc(x)}</b><small>Sin identificar <button class="lk no-print" data-mqdel="${i}">Quitar</button></small></li>`).join('')}</ul>` : ''}</section>`;
 }
@@ -116,8 +115,8 @@ document.addEventListener('click', ev => {
   else if(d.focoDo === 'save'){ const f = fState(), r = E.focus(P, f.ms, {days: f.days, minutes: f.min}); window.SBLDesigner.begin(r.name, r.days); }
   else if(d.focoDo === 'mix') mix();
   else if('nt' in d){ NT = d.nt; paint(nicho()); }
-  else if(d.mq){ const g = gym(), o = d.mq === 'yes' ? 'no' : 'yes', on = g[d.mq].includes(d.t); g[d.mq] = g[d.mq].filter(x => x !== d.t).concat(on ? [] : d.t); g[o] = g[o].filter(x => x !== d.t); setGym(g);
-    document.querySelectorAll(`[data-mq][data-t="${d.t}"]`).forEach(b => b.setAttribute('aria-pressed', g[b.dataset.mq].includes(d.t))); if(d.mq === 'no' && !on) toast(M.gone(g.no).length ? 'Tu rutina ya no usará lo que solo se hace ahí' : 'Anotado'); }
+  else if(d.mq){ const C = window.SBLCrear; C.mark(d.t, d.mq); const g = gym(); document.querySelectorAll(`[data-mq][data-t="${d.t}"]`).forEach(b => b.setAttribute('aria-pressed', g[b.dataset.mq].includes(d.t)));
+    if(/^#(crear|programa)/.test(location.hash)) C.redraw(); if(C.isOpen()) C.dlgDraw(); }
   else if(d.mqdel != null){ const g = gym(); g.mine.splice(+d.mqdel, 1); store.set('gym', g); paint(maquinas()); }
 });
 document.addEventListener('submit', ev => { const f = ev.target;
@@ -131,5 +130,5 @@ document.addEventListener('change', async ev => { const d = ev.target.dataset; i
   if('mqpic' in d){ const f = ev.target.files[0]; if(!f) return; if(PICU) URL.revokeObjectURL(PICU); PICU = URL.createObjectURL(f); PIC = {msg: 'Preparando…'}; paint(maquinas()); const mine = PIC;
     try{ const r = await M.recognize(f, m => { if(PIC === mine){ PIC.msg = m; pic(); } }); if(PIC !== mine) return; PIC = {r}; }catch(e){ if(PIC !== mine) return; PIC = {msg: 'No se pudo analizar la foto. Revisa tu conexión o prueba con JPG o PNG. Mientras, busca la máquina por marca.'}; } pic(); } });
 const fromHash = () => { const m = /^#enfoque\/([\w+-]+)(?:\/(\d)\/(\d+))?/.exec(location.hash); if(m){ const ms = m[1].split('+').filter(x => MU[x]); if(ms.length) Object.assign(fState(), {ms: ms.slice(0, 4), q: ''}, +m[2] ? {days: Math.min(6, +m[2])} : {}, +m[3] ? {min: Math.max(10, Math.min(120, +m[3]))} : {}); } };
-window.SBLVistas = {etapas, enfoque: () => { fromHash(); return enfoque(); }, nicho, maquinas, stage, parse};
+window.SBLVistas = {etapas, enfoque: () => { fromHash(); return enfoque(); }, nicho, maquinas, stage, parse, gym, setGym};
 })();

@@ -310,7 +310,7 @@ test('a la medida: lo que elige la persona manda sobre la escuela', () => {
 });
 test('a la medida: cada filtro cambia la rutina y se cumple', () => {
   const base = {level: 3, days: 4, minutes: 90}, ok = (o, part) => { const g = E.generate({...base, ...o}), f = g.filters.filter(x => x.name.includes(part)); assert.ok(f.length && f.every(x => x.ok), JSON.stringify(o) + ' ' + JSON.stringify(g.filters)); return g; };
-  ok({rare: 'raros'}, 'Tipo'); ok({rare: 'probados'}, 'Tipo'); ok({curve: 'abajo'}, 'Dónde'); ok({uni: 'uni'}, 'Un lado'); ok({uni: 'bi'}, 'Un lado'); ok({iso: 'solo'}, 'Compuestos'); ok({iso: 'comp'}, 'Compuestos'); ok({dif: '1'}, 'Dificultad'); ok({mount: '1'}, 'Montaje');
+  ok({rare: 'raros'}, 'Selección de ejercicios'); ok({rare: 'probados'}, 'Selección de ejercicios'); ok({curve: 'abajo'}, 'Perfil de resistencia'); ok({uni: 'uni'}, 'Lateralidad'); ok({uni: 'bi'}, 'Lateralidad'); ok({iso: 'solo'}, 'Multiarticulares'); ok({iso: 'comp'}, 'Multiarticulares'); ok({dif: '1'}, 'Dificultad'); ok({mount: '1'}, 'Tiempo de preparación');
   ok({prefer: 'poleas'}, 'Preferir'); ok({prefer: 'libre'}, 'Preferir'); for(const n of ['3', '6', '10']) ok({exn: n, minutes: 120}, 'por sesión'); for(const n of ['1', '2', '3']) ok({spe: n}, 'por ejercicio'); ok({fill: '1', vol: 'mrv'}, 'Llenar');
   ok({mus: {pecho: {lv: 'no'}, cuello: {n: 9, f: 3}, deltoides: {n: 20}}}, 'Cuello'); ok({mus: {pecho: {lv: 'no'}}}, 'Sin pecho'); ok({mus: {deltoides: {n: 20}}}, 'Hombros');
   ok({fav: ['Katana extension', 'Press de banca']}, 'fijos'); for(const a of E.ACTIONS) ok({fn: [a.id]}, 'Funciones');
@@ -319,6 +319,14 @@ test('a la medida: cada filtro cambia la rutina y se cumple', () => {
   assert.ok(E.generate({...base, rirm: '3'}).days.flatMap(d => d.ex).every(e => e.rir === 'RIR 3')); assert.ok(E.generate({...base, rest: 'corto'}).days.flatMap(d => d.ex).every(e => /s$/.test(e.rest)));
   const names = g => g.days.flatMap(d => d.ex.map(e => e.n)).join(); assert.notEqual(names(E.generate(base)), names(E.generate({...base, seed: 1}))); assert.equal(names(E.generate({...base, seed: 1})), names(E.generate({...base, seed: 1})));
   assert.deepEqual(E.generate(base).filters, []);
+});
+test('especificidad: seis niveles, cada perfil cae en el suyo y el principiante tiene tope', () => {
+  assert.equal(E.SPEC.length, 6); const base = {level: 3, days: 5, minutes: 90};
+  E.SPEC.forEach((x, i) => { assert.equal(E.specOf({...base, ...x.set}), i, x.name); assert.ok(x.name && x.desc && x.ev); });
+  assert.equal(E.specMax({level: 0}), 2); assert.equal(E.specMax({level: 1}), 5);
+  const fn = E.SPEC.map(x => E.functionMap(E.generate({...base, ...x.set}).days, {lens: 'nicho', level: 3}).done); assert.ok(fn[3] > fn[1] && fn[5] > fn[3], fn.join());
+  /* los nombres dicen qué hace cada opción: sin creadores ni jerga de la comunidad */
+  const txt = JSON.stringify([E.PICK, E.SPEC, E.LENSES, E.SCHOOLS]); assert.doesNotMatch(txt, /nicho[^":]|minimalis|maximalis|big ?pro|yo ?talks|toosa|keenan|escuela|mirada/i);
 });
 test('a la medida: ninguna combinación rompe el plan y un enlace manipulado se limpia', () => {
   let seed = 7; const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n, one = a => a[rnd(a.length)], M = Object.keys(E.MUSCLES);

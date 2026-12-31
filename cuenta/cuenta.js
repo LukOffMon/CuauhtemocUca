@@ -214,7 +214,7 @@ async function account(){
 }
 let btnEl = null;
 function paintButton(){ if(!btnEl) return; const s = session(), st = Cuenta.status;
-  btnEl.innerHTML = `<span class="dot ${!s ? '' : st === 'guardando' ? 'wait' : st === 'sincronizado' ? 'ok' : 'bad'}"></span>${s ? esc(s.username) : 'Entrar'}`;
+  btnEl.innerHTML = `<span class="dot ${!s ? '' : /^guardando|pendiente$/.test(st) ? 'wait' : st === 'sincronizado' ? 'ok' : 'bad'}"></span>${s ? esc(s.username) : 'Entrar'}`;
   btnEl.title = s ? `Cuenta: ${s.username}${st ? ' · ' + st : ''}` : 'Crea una cuenta para guardar tus datos en la nube'; btnEl.setAttribute('aria-label', s ? `Cuenta de ${s.username}` : 'Entrar o crear cuenta'); }
 const Cuenta = {status: '', QUESTIONS,
   init(adapter){ A = adapter; css();
