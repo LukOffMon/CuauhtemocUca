@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml'};
+const TYPES = {'.css': 'text/css', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml'};
 let failed = 0; const check = (n, ok, x = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} ${n}${x ? ' · ' + x : ''}`); if(!ok) failed++; };
 (async () => {
   const browser = await chromium.launch(); const ctx = await browser.newContext({...devices['iPhone 13'], serviceWorkers: 'block'});
@@ -14,6 +14,8 @@ let failed = 0; const check = (n, ok, x = '') => { console.log(`${ok ? 'ok  ' : 
   // 1. primera vez: calculadora con objetivos
   const r1 = await p.evaluate(() => [location.hash || '', document.querySelector('h1').textContent, !!document.querySelector('[data-prof="kg"]')]);
   check('primera vez abre la calculadora', /Calculadora/.test(r1[1]) && r1[2], r1.join(' / '));
+  await p.click('#empezar');
+  check('la bienvenida lleva al primer campo', await p.evaluate(() => document.activeElement.id === 'c-sex'));
   await p.fill('#c-kg', '82'); await p.dispatchEvent('#c-kg', 'change'); await p.waitForTimeout(150);
   await p.selectOption('#c-goal', 'perder'); await p.waitForTimeout(150);
   const kcal = await p.evaluate(() => +document.querySelector('.burn b.k').textContent);
@@ -28,6 +30,10 @@ let failed = 0; const check = (n, ok, x = '') => { console.log(`${ok ? 'ok  ' : 
   await p.fill('[data-gi="0"]', '150'); await p.dispatchEvent('[data-gi="0"]', 'input'); await p.click('[data-act="saveitems"]'); await p.waitForTimeout(400);
   const r2b = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('articfit-v1')); const e = Object.values(d.log)[0].entries[0]; return [e.meal, e.kcal, e.items.length, e.items[0].g]; });
   check('describir: guarda con gramos editados', r2b[0] === 'desayuno' && r2b[2] === 3 && r2b[3] === 150 && r2b[1] > 300, r2b.join(' / '));
+  check('el témpano refleja las calorías del diario', await p.evaluate(() => {
+    const a = Math.min(1, E.sum(dayLog(DAY).entries).kcal / targetsFor(DAY).kcal);
+    return Math.abs(+document.querySelector('#nivel rect').getAttribute('y') - (200 + 169 * (.5 + .5 * a) * (1 - a))) < .01;
+  }));
   // 3. foto + descripción
   await p.goto(U + '#agregar'); await p.waitForTimeout(200); await p.click('[data-addtab="foto"]'); await p.waitForTimeout(200);
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDEwMDAwAAAoNwIBNTp6lQAAAABJRU5ErkJggg==', 'base64');
