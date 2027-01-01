@@ -68,3 +68,11 @@ test('recetas marcadas «no lo consigo» nunca salen en el plan', () => {
 test('sesión de Astra que cruza la medianoche cuenta su duración real', () => {
   assert.equal(E.sessionMinutes({start: '23:30', end: '00:45'}), 75); assert.equal(E.sessionMinutes({start: '18:00', end: '19:10'}), 70); assert.equal(E.sessionMinutes({start: '18:00', end: '17:00'}), 60); assert.equal(E.sessionMinutes({start: '18:00'}), 60);
 });
+
+test('témpano: la masa crece con lo registrado y la luz llega al agua en la meta', async () => {
+  const {readFileSync} = await import('node:fs');
+  const tempano = new Function(readFileSync(new URL('../tempano.js', import.meta.url), 'utf8') + ';return tempano')();
+  const meta = {kcal: 2000, protein: 150, carbs: 200, fat: 60}, nivel = a => Number(tempano({kcal: 2000 * a, p: 150 * a, c: 200 * a, f: 60 * a}, meta).match(/id="nivel"><rect x="0" y="([\d.]+)"/)[1]);
+  const cima = a => Math.min(...tempano({kcal: 2000 * a, p: 150 * a, c: 200 * a, f: 60 * a}, meta).match(/id="contorno"><polygon points="([^"]+)"/)[1].split(' ').map(q => Number(q.split(',')[1])));
+  assert.ok(cima(0) - cima(1) > 60); assert.equal(nivel(1), 200); assert.ok(nivel(.5) > 200);
+});

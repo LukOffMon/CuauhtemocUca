@@ -3,15 +3,15 @@
 // Cuando hay internet, el navegador revisa si hay una versión nueva de este archivo; si la hay,
 // la descarga completa en segundo plano y la app avisa para aplicarla (o se aplica sola al reabrir).
 // Cambia VERSION en cada actualización para que los teléfonos la reciban.
-const VERSION = '4.4.0';
+const VERSION = '4.5.1';
 const CACHE = 'astra-hiks-' + VERSION;
 const CORE = [
-    './', 'index.html', 'manifest.webmanifest',
+    './', 'noche.css?v=2', 'orbita.svg?v=2', 'bitacora.svg?v=1', 'index.html', 'manifest.webmanifest',
     'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
     'vendor/jspdf.umd.min.js',
     'fonts/display-800.woff2', 'fonts/archivo-400.woff2', 'fonts/archivo-500.woff2',
     'fonts/archivo-600.woff2', 'fonts/archivo-700.woff2', 'fonts/mono-500.woff2', 'fonts/mono-700.woff2',
-    '../sbl-tree/engine.js', '../sbl-tree/maquinas.js', '../sbl-tree/coach.js', '../cuenta/cuenta.js', '../sbl-tree/figures.js', '../sbl-tree/tiktok.js', '../sbl-tree/exinfo.js', '../sbl-tree/guides.js' // motor SBL compartido con SBL~Tree (rutinas a tu medida sin internet)
+    '../sbl-tree/engine.js?v=21', '../sbl-tree/maquinas.js?v=3', '../sbl-tree/coach.js?v=3', '../cuenta/cuenta.js?v=3', '../sbl-tree/figures.js?v=9', '../sbl-tree/tiktok.js?v=9', '../sbl-tree/exinfo.js?v=9', '../sbl-tree/guides.js?v=8' // motor SBL compartido con SBL~Tree (rutinas a tu medida sin internet)
 ];
 
 self.addEventListener('install', e => {
@@ -43,13 +43,15 @@ self.addEventListener('fetch', e => {
     if (url.origin !== location.origin || !(url.pathname.includes('/astra-hiks/') || url.pathname.endsWith('/cuenta/cuenta.js') || url.pathname.endsWith('/sbl-tree/engine.js') || url.pathname.endsWith('/sbl-tree/maquinas.js') || url.pathname.endsWith('/sbl-tree/coach.js') || url.pathname.endsWith('/sbl-tree/figures.js') || url.pathname.endsWith('/sbl-tree/tiktok.js') || url.pathname.endsWith('/sbl-tree/exinfo.js') || url.pathname.endsWith('/sbl-tree/guides.js') || url.pathname.includes('/sbl-tree/img/ex/'))) return;
     // Primero la copia guardada (carga instantánea); si no está, la red, y se guarda para la próxima.
     e.respondWith(caches.open(CACHE).then(async c => {
-        const hit = await c.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await c.match('index.html') : null);
+        const versionada = url.searchParams.has('v');
+        const hit = versionada ? await c.match(req) : await c.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await c.match('index.html') : null);
         if (hit) return hit;
         try {
             const res = await fetch(req);
             if (res.ok) c.put(req, res.clone());
             return res;
         } catch (err) {
+            if (versionada) return Response.error();
             return (await c.match('index.html')) || Response.error();
         }
     }));

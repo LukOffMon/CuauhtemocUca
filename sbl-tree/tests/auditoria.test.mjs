@@ -138,3 +138,8 @@ test('AT-34: el respaldo HTML del service worker es solo para navegar', async ()
   const get = async mode => { let r; on.fetch({request: {method: 'GET', url: 'https://x/sbl-tree/a.json', mode}, respondWith: p => r = p}); return r; };
   assert.equal(await get('navigate'), 'HTML'); assert.equal(await get('cors'), 'ERROR');
 });
+test('árbol: cada rama es un músculo del motor y cada hoja clara un ejercicio', () => {
+  require('../arbol.js'); const n = {}; for(const e of E.LIB) n[e.m] = (n[e.m] || 0) + 1;
+  assert.deepEqual(Object.fromEntries(Object.entries(globalThis.SBLArbol.LOBES).map(([k, v]) => [k, v[1]]).sort()), Object.fromEntries(Object.entries(n).sort()));
+  assert.equal(globalThis.SBLArbol.build().leaves.filter(f => f.ex).length, E.LIB.length);
+});

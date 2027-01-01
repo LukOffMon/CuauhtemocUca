@@ -59,12 +59,7 @@ textarea.inp{min-height:96px;resize:vertical}
 .field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 4px}.field small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
 .tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .k{color:var(--K)}.p{color:var(--P)}.c{color:var(--C)}.f{color:var(--F)}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
-/* anillos y barras */
-.dash{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
-@media (max-width:420px){.dash{grid-template-columns:120px 1fr}}
-.ring{position:relative;width:100%;aspect-ratio:1}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
-.ring .ctr b{font-size:24px;font-family:var(--mono)}.ring .ctr span{font-size:11.5px;color:var(--muted)}
+.num{font-family:var(--body);font-variant-numeric:tabular-nums}
 .mbar{margin:7px 0}.mbar .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.mbar .tr{height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:3px}.mbar .tr i{display:block;height:100%;border-radius:6px}
 .burn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,46%),1fr));gap:8px}.burn div{background:var(--surface-2);border-radius:12px;padding:8px 10px}.burn span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}.burn b{font-family:var(--mono)}
 .meal h3{display:flex;align-items:center;gap:8px}.meal h3 .spacer{flex:1}
@@ -96,10 +91,13 @@ textarea.inp{min-height:96px;resize:vertical}
 .cu-slot{display:inline-flex;flex:none}@media (max-width:430px){.cu-slot .cu-pill{max-width:96px;overflow:hidden;text-overflow:ellipsis;padding:5px 8px;font-size:11.5px}}
 @media print{header.top,nav.tabs,.no-print{display:none!important}body{padding:0}}
 </style>
+<link rel="stylesheet" href="polar.css?v=1">
+<script>try{const t=localStorage.getItem('articfit-theme'); if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="bar">
-  <a class="brand" href="#hoy" aria-label="ArticFit, inicio"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0b2531"/><path d="M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20" stroke="#5fd3f3" stroke-width="4.5" stroke-linecap="round"/><path d="M32 12l-5 5M32 12l5 5M32 52l-5-5M32 52l5-5" stroke="#a8ecff" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="6" fill="#ffd166"/></svg><b>Artic<i>Fit</i></b></a>
+  <a class="brand" href="#hoy" aria-label="ArticFit, inicio"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M0 22 10 9 15 13 24 2 40 22ZM3 25H37L22 38Z"/><path fill="#42cddf" d="M10 9 15 13 7 22ZM24 2 32 22H17ZM17 25H32L22 38Z"/></svg><b>Artic<i>Fit</i></b></a>
+  <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
   <span class="spacer"></span>
   <a class="xlink" href="../astra-hiks/" title="Abrir Astra Hik's: tus entrenamientos">Astra</a>
   <a class="xlink" href="../sbl-tree/#nutricion" title="Abrir AstraTree: la evidencia de nutrición y entrenamiento">Árbol</a>
@@ -107,7 +105,11 @@ textarea.inp{min-height:96px;resize:vertical}
   <button class="icon-btn" id="theme" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
 </div></div></header>
 <main class="wrap" id="view" tabindex="-1"></main>
-<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+
+<script src="tempano.js?v=2"></script>
+<script>
+if(!location.hash || ['#calculadora','#hoy'].includes(location.hash)) document.getElementById('view').innerHTML = '<div class="polar previa">' + tempano() + '</div>';
+</script>
 <script src="engine.js?v=3"></script>
 <script src="foods.js?v=1"></script>
 <script src="recipes.js?v=1"></script>
@@ -152,7 +154,7 @@ const IDB = {db: null, open(){ return this.db || (this.db = new Promise((ok, no)
 /* reduce la foto a 900 px y JPEG 0.72 (≈ 80–150 KB) */
 function shrink(file){ return new Promise((ok, no) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = R(img.width * k); c.height = R(img.height * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? ok(b) : no(new Error('foto')), 'image/jpeg', .72); URL.revokeObjectURL(img.src); }; img.onerror = () => no(new Error('foto')); img.src = URL.createObjectURL(file); }); }
-async function hydratePhotos(root){ for(const im of $$('img[data-photo]', root)){ if(im.src) continue; try{ const b = await IDB.get(im.dataset.photo); if(b) im.src = URL.createObjectURL(b); else im.replaceWith(Object.assign(document.createElement('span'), {className: 'th', textContent: '📷'})); }catch(e){} } }
+async function hydratePhotos(root){ for(const im of $$('img[data-photo]', root)){ if(im.src) continue; try{ const b = await IDB.get(im.dataset.photo); if(b) im.src = URL.createObjectURL(b); else im.replaceWith(Object.assign(document.createElement('span'), {className: 'th', textContent: 'Foto'})); }catch(e){} } }
 
 /* ================= Navegación ================= */
 const ICON = {
@@ -172,7 +174,10 @@ function route(){
   const [sec, arg] = h.split('/'), view = V[sec] ? sec : 'hoy';
   $('#tabs').innerHTML = TABS.map(([id, l, ic]) => `<a href="#${id}" class="${id === 'agregar' ? 'add' : ''}" ${(id === view || (id === 'mas' && MORE.includes(view) && view !== 'receta') || (id === 'recetas' && view === 'receta')) ? 'aria-current="page"' : ''}>${id === 'agregar' ? `<span class="plus">${ICON[ic]}</span>` : ICON[ic]}${l}</a>`).join('');
   const v = $('#view');
+  v.dataset.vista = view;
   try{ v.innerHTML = V[view](arg); }catch(err){ console.error(err); v.innerHTML = `<section class="card"><h1>Esta sección no cargó</h1><p class="muted">Recarga la página; tus datos están a salvo.</p><pre class="small">${esc(err && err.message)}</pre></section>`; }
+  iniciarPolar();
+  if($('#empezar')) $('#empezar').onclick = () => { $('#datos').scrollIntoView(); $('#c-sex').focus({preventScroll:true}); };
   document.title = view === 'hoy' ? 'ArticFit' : `${(TITLES[view] || view)} · ArticFit`;
   hydratePhotos(v); after[view] && after[view](arg);
   if(route.moved) v.focus({preventScroll: true}); route.moved = true; scrollTo(0, 0);
@@ -182,8 +187,6 @@ const after = {};
 addEventListener('hashchange', route);
 
 /* ================= Componentes ================= */
-const ring = (val, max, label, sub) => { const pct = Math.min(1, max ? val / max : 0), r = 52, c = 2 * Math.PI * r, over = val > max * 1.05;
-  return `<div class="ring" role="img" aria-label="${label}: ${val} de ${max}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${over ? 'var(--bad)' : 'var(--K)'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="ctr"><div><b>${max - val >= 0 ? (max - val).toLocaleString('es-MX') : '+' + (val - max).toLocaleString('es-MX')}</b><br><span>${sub}</span></div></div></div>`; };
 const mbar = (lbl, v, t, cls) => `<div class="mbar"><div class="lbl"><span class="${cls}">${lbl}</span><span class="num">${R(v)} / ${R(t)} g</span></div><div class="tr"><i style="width:${Math.min(100, t ? v / t * 100 : 0)}%;background:var(--${cls.toUpperCase()})"></i></div></div>`;
 const macroLine = m => `<span class="k num">${R(m.kcal)} kcal</span> · <span class="p">P ${R1(m.p)}</span> · <span class="c">C ${R1(m.c)}</span> · <span class="f">G ${R1(m.f)}</span>`;
 const MEALS = [['desayuno', 'Desayuno'], ['colacion1', 'Colación'], ['comida', 'Comida'], ['colacion2', 'Colación'], ['cena', 'Cena'], ['extra', 'Otros']];
@@ -196,12 +199,10 @@ V.hoy = () => {
   const left = {p: T.protein - tot.p}, sugg = left.p > 20 ? suggestProtein(left.p, T.kcal - tot.kcal) : '';
   const score = E.dayScore(tot, T), wTarget = T.water * 1000, cups = Math.ceil(wTarget / 250);
   return `${!S.setup ? `<section class="card key"><span>Empieza aquí</span>Configura tu perfil en la <a href="#calculadora">calculadora</a> para tener tus objetivos exactos.</section>` : ''}
-  <div class="datebar no-print"><button class="icon-btn" data-act="day" data-d="-1" aria-label="Día anterior">‹</button><b>${esc(fmtDate(DAY))}</b><button class="icon-btn" data-act="day" data-d="1" aria-label="Día siguiente" ${DAY >= todayStr() ? 'disabled' : ''}>›</button></div>
-  <h1 class="sr-only">Hoy</h1>
-  <section class="card"><div class="dash">${ring(tot.kcal, T.kcal, 'Calorías', tot.kcal > T.kcal ? 'kcal de más' : 'kcal restantes')}
-    <div>${mbar('Proteína', tot.p, T.protein, 'p')}${mbar('Carbohidratos', tot.c, T.carbs, 'c')}${mbar('Grasa', tot.f, T.fat, 'f')}<div class="small muted">Fibra ${R(tot.fib)} / ${T.fiber} g · <span class="num">${tot.kcal} / ${T.kcal} kcal</span></div></div></div>
+  ${portada(tot,T,`<div class="datebar no-print"><button class="icon-btn" data-act="day" data-d="-1" aria-label="Día anterior">‹</button><b>${esc(fmtDate(DAY))}</b><button class="icon-btn" data-act="day" data-d="1" aria-label="Día siguiente" ${DAY >= todayStr() ? 'disabled' : ''}>›</button></div>`)}
+  <section class="macrodatos">${mbar('Proteína', tot.p, T.protein, 'p')}${mbar('Carbohidratos', tot.c, T.carbs, 'c')}${mbar('Grasa', tot.f, T.fat, 'f')}<div class="small muted">Fibra ${R(tot.fib)} / ${T.fiber} g · Tu témpano crece con lo que registras: proteína a la izquierda, carbohidratos al centro, grasa a la derecha y calorías bajo el agua. Llega a la línea de agua en tu meta.</div>
     ${T.adjusted ? `<p class="small muted" style="margin:8px 0 0">Objetivo ${T.adjusted > 0 ? '+' : ''}${T.adjusted} kcal por tu actividad de hoy (sobre todo carbohidratos).</p>` : ''}</section>
-  ${b ? `<section class="card"><div class="row"><h2 style="margin:0">Gasto de hoy</h2><span class="spacer"></span><a class="btn sm ghost" href="#pasos">Pasos</a></div>
+  ${b ? `<section class="card gasto"><div class="row"><h2 style="margin:0">Gasto de hoy</h2><span class="spacer"></span><a class="btn sm ghost" href="#pasos">Pasos</a></div>
     <div class="burn" style="margin-top:8px"><div><span>Metabolismo × 1.2</span><b>${b.base}</b></div><div><span>Pasos (${(b.steps || 0).toLocaleString('es-MX')})</span><b>+${b.stepsKcal}</b></div><div><span>Entreno${b.sessions ? ' · Astra' : ''} (${b.train} min)</span><b>+${b.trainKcal}</b></div><div><span>Total del día</span><b>${b.total}</b></div></div>
     ${ses.length ? `<p class="small muted" style="margin:8px 0 0">Astra: ${ses.map(s => esc(s.title || 'Sesión')).join(', ')}.</p>` : ''}</section>` : ''}
   ${MEALS.map(([k, n]) => { const es = L.entries.filter(e => (e.meal || 'extra') === k); if(!es.length && (k === 'extra' || k.startsWith('colacion'))) return '';
@@ -214,7 +215,7 @@ V.hoy = () => {
   <section class="card row"><span class="score" title="Proteína 45 %, calorías 40 %, fibra 15 %">${score}</span><div style="flex:1;min-width:0"><b>Puntaje del día</b><div class="small muted">Proteína, calorías en objetivo y fibra.</div></div>
     <button class="btn sm ghost no-print" data-act="copy-prev">Copiar ayer</button></section>`;
 };
-function entryHTML(e){ return `<div class="entry">${e.photo ? `<img class="th" data-photo="${esc(e.photo)}" alt="Foto de ${esc(e.name)}">` : `<span class="th" aria-hidden="true">${({texto: '✍️', foto: '📷', codigo: '▦', receta: '🍲', rapido: '⚡'})[e.src] || '🍽️'}</span>`}
+function entryHTML(e){ return `<div class="entry">${e.photo ? `<img class="th" data-photo="${esc(e.photo)}" alt="Foto de ${esc(e.name)}">` : `<span class="th" aria-hidden="true">${ICON.recetas}</span>`}
   <div><div class="nm">${esc(e.name)}</div><div class="mc">${e.grams ? `${R(e.grams)} g · ` : ''}${macroLine(e)}</div>${e.note ? `<div class="mc">${esc(e.note)}</div>` : ''}</div>
   <div class="row nw no-print"><span class="kc">${R(e.kcal)}</span><button data-act="del" data-id="${e.id}" aria-label="Borrar ${esc(e.name)}">✕</button></div></div>`; }
 function suggestProtein(gap, kcalLeft){ const opts = [['whey', 30], ['yogur-griego-0', 200], ['pechuga-pollo-cocida', 100], ['atun-agua', 120], ['clara-huevo', 200], ['cottage', 150], ['tofu-firme', 150]].map(([id, g]) => { const f = E.foodOf(id); return f && {f, g, m: E.macrosOf(f, g)}; }).filter(Boolean)
@@ -225,7 +226,7 @@ function suggestProtein(gap, kcalLeft){ const opts = [['whey', 30], ['yogur-grie
 let ADD = {tab: 'describir', meal: null, text: '', items: [], photo: null, photoURL: '', q: '', cat: '', bar: null, recipe: null, serv: 1};
 V.agregar = (meal) => {
   if(meal) ADD.meal = meal; if(!ADD.meal) ADD.meal = mealNow();
-  const tabs = [['describir', '✍️ Describir'], ['foto', '📷 Foto'], ['buscar', '🔎 Buscar'], ['codigo', '▦ Código'], ['receta', '🍲 Receta'], ['rapido', '⚡ Rápido']];
+  const tabs = [['describir', 'Describir'], ['foto', 'Foto'], ['buscar', 'Buscar'], ['codigo', 'Código'], ['receta', 'Receta'], ['rapido', 'Rápido']];
   return `<h1>Agregar comida</h1>
   <div class="row"><label class="small muted" for="add-meal">A</label><select id="add-meal" class="inp" style="width:auto;flex:1" data-add="meal">${MEALS.map(([k, n]) => `<option value="${k}" ${k === ADD.meal ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="small muted">${esc(fmtDate(DAY))}</span></div>
   <div class="chips" role="tablist">${tabs.map(([k, l]) => `<button class="chip" role="tab" data-addtab="${k}" aria-pressed="${ADD.tab === k}">${l}</button>`).join('')}</div>
@@ -245,7 +246,7 @@ const ADDV = {
     ${ADD.items.some(i => i.food) ? `<button class="btn primary block" data-act="saveitems" data-src="texto">Guardar en ${MEALS.find(m => m[0] === ADD.meal)[1]}</button>` : ''}</section>
     ${portionGuide()}`,
   foto: () => `<section class="card"><h2>Foto de tu comida</h2>
-    ${ADD.photoURL ? `<img class="photo-prev" src="${ADD.photoURL}" alt="Foto de tu comida">` : `<label class="camzone"><span style="font-size:42px" aria-hidden="true">📷</span><b>Tomar o elegir una foto</b><span class="small muted">Se guarda solo en este teléfono (reducida a ~100 KB).</span>
+    ${ADD.photoURL ? `<img class="photo-prev" src="${ADD.photoURL}" alt="Foto de tu comida">` : `<label class="camzone"><span style="font-size:42px" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 6H7L9 3H15L17 6H22V20H2Z"/><circle cx="12" cy="13" r="4"/></svg></span><b>Tomar o elegir una foto</b><span class="small muted">Se guarda solo en este teléfono (reducida a ~100 KB).</span>
       <input type="file" accept="image/*" capture="environment" data-act="photo" class="sr-only"><span class="btn primary">Abrir cámara</span></label>`}
     ${ADD.photoURL ? `<div class="row" style="margin-top:8px"><label class="btn sm ghost">Cambiar foto<input type="file" accept="image/*" capture="environment" data-act="photo" class="sr-only"></label></div>` : ''}
     <div class="field" style="margin-top:10px"><label for="pdesc">¿Qué es y cuánto? (obligatorio)</label><textarea id="pdesc" class="inp" data-add="text" placeholder="Ej.: 3 tacos de asada con salsa y un vaso de agua de jamaica">${esc(ADD.text)}</textarea>
@@ -277,8 +278,8 @@ const ADDV = {
 };
 const CATN = {ave: 'Aves', carne: 'Carnes', pescado: 'Pescados', huevo: 'Huevo', lacteo: 'Lácteos', cereal: 'Cereales', leguminosa: 'Leguminosas', verdura: 'Verduras', fruta: 'Frutas', grasa: 'Grasas', nuez: 'Nueces y semillas', suplemento: 'Suplementos', bebida: 'Bebidas', dulce: 'Dulces', condimento: 'Condimentos', platillo: 'Platillos', propio: 'Tus alimentos'};
 const portionGuide = () => `<details class="card"><summary><b>Guía de porciones con tu mano</b></summary><div class="grid2 small" style="margin-top:8px">
-  <div>✋ <b>Palma</b> (grosor y tamaño): ~100 g de carne o pescado cocido.</div><div>✊ <b>Puño</b>: ~1 taza de arroz, pasta, cereal o fruta picada.</div>
-  <div>🤲 <b>Mano ahuecada</b>: ~30 g de nueces o totopos.</div><div>👍 <b>Pulgar</b>: ~1 cda (15 g) de aceite, crema de cacahuate o mantequilla.</div></div></details>`;
+  <div><b>Palma</b> (grosor y tamaño): ~100 g de carne o pescado cocido.</div><div><b>Puño</b>: ~1 taza de arroz, pasta, cereal o fruta picada.</div>
+  <div><b>Mano ahuecada</b>: ~30 g de nueces o totopos.</div><div><b>Pulgar</b>: ~1 cda (15 g) de aceite, crema de cacahuate o mantequilla.</div></div></details>`;
 const barHTML = b => b.error ? `<p class="small" style="color:var(--bad)">${esc(b.error)}</p>` : `<div class="card"><b>${esc(b.n)}</b><div class="small muted">100 g: ${macroLine(b)}${b.serving ? ` · porción de la etiqueta: ${esc(b.serving)}` : ''}</div>
   <div class="row" style="margin-top:8px"><input class="inp num" id="bcg" inputmode="decimal" value="${b.servingG || 100}" style="width:110px" aria-label="Gramos"><span class="small">g</span><button class="btn primary" data-act="addbar">Agregar</button><button class="btn ghost" data-act="savebar">Guardar como mi alimento</button></div></div>`;
 function addEntry(e){ const L = dayLog(DAY); L.entries.push(Object.assign({id: uid(), meal: ADD.meal, at: Date.now()}, e)); ADC = null; save(); }
@@ -360,12 +361,12 @@ V.calculadora = () => { const p = S.profile, T = T0(), c = ctx(), ad = adaptiveC
   const sel = (k, label, list, help) => `<div class="field"><label for="c-${k}">${label}</label><select id="c-${k}" class="inp" data-prof="${k}">${list.map(([v, l]) => `<option value="${v}" ${String(p[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${help ? `<small>${help}</small>` : ''}</div>`;
   const inp = (k, label, help, attrs) => `<div class="field"><label for="c-${k}">${label}</label><input id="c-${k}" class="inp num" data-prof="${k}" inputmode="decimal" value="${esc(p[k])}" ${attrs || ''}>${help ? `<small>${help}</small>` : ''}</div>`;
   const wk = T.weeklyKg, gk = +p.goalKg, weeks = gk && wk ? Math.ceil(Math.abs((gk - +p.kg) / wk)) : 0;
-  return `<h1>Calculadora de macros</h1><p class="muted">Con tus datos calcula tu gasto (con tus pasos reales y tus entrenamientos de Astra) y tus objetivos diarios.</p>
-  <section class="card"><h2>Tus datos</h2><div class="form">
+  return `${S.setup ? '<h1>Calculadora de macros</h1>' : portada()}
+  <section class="card" id="datos" style="scroll-margin-top:80px"><h2>Tus datos</h2><div class="form">
     ${sel('sex', 'Sexo', [['h', 'Hombre'], ['m', 'Mujer']])}${inp('age', 'Edad', '', 'inputmode="numeric"')}${inp('kg', 'Peso (kg)')}${inp('cm', 'Estatura (cm)', '', 'inputmode="numeric"')}
     ${inp('bf', '% de grasa (opcional)', 'Si lo sabes, se usa Katch-McArdle (más exacto en personas musculosas).')}${inp('goalKg', 'Peso meta (opcional)')}
   </div></section>
-  <section class="card"><h2>Objetivo y actividad</h2><div class="form">
+  <section class="card formulario"><h2>Objetivo y actividad</h2><div class="form">
     ${sel('goal', 'Objetivo', Object.entries(E.GOALS).map(([k, g]) => [k, g.name]), E.GOALS[p.goal] ? E.GOALS[p.goal].note : '')}
     ${sel('act', 'Cómo calcular tu actividad', Object.entries(E.ACT).map(([k, a]) => [k, a.name]), p.act === 'pasos' ? 'Base sedentaria (×1.2) + calorías netas de tus pasos + tus entrenamientos.' : '')}
     ${p.act === 'pasos' ? `${inp('stepsGoal', 'Pasos típicos al día', 'Se usa hasta que registres 3 días de pasos.', 'inputmode="numeric"')}${sel('trainDays', 'Entrenamientos por semana', [0, 1, 2, 3, 4, 5, 6].map(n => [n, n + ' días']), 'Se usa hasta que Astra registre sesiones.')}${sel('trainInt', 'Intensidad de tus pesas', [['suave', 'Suave (3 MET)'], ['moderado', 'Moderada (3.5 MET)'], ['duro', 'Dura, poco descanso (5 MET)']])}` : ''}

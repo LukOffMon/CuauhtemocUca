@@ -1,0 +1,125 @@
+@font-face{font-family:Instrument;src:url(fonts/InstrumentSans-Regular.woff2?v=1) format("woff2");font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/InstrumentSans-Bold.woff2?v=1) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:Bricolage;src:url(fonts/BricolageGrotesque-Bold.woff2?v=1) format("woff2");font-weight:700 900;font-display:swap}
+:root{
+  --body:Instrument,sans-serif;--mono:var(--body);--titulo:Bricolage,var(--body);
+  --bg:light-dark(#f6fafc,#071522);--fg:light-dark(#092940,#edfaff);
+  --surface:light-dark(white,#0d2031);--surface-2:light-dark(#e5f1f6,#162f42);
+  --line:light-dark(#c8dce6,#294458);--muted:light-dark(#446071,#aac4d4);
+  --accent:light-dark(#006783,#68e2ed);
+  --cielo:light-dark(#aeddf2,#061733);--horizonte:light-dark(#f6fcff,#296287);
+  --sierra:light-dark(#76aecb,#0e304d);--sol:light-dark(#fffdec,#caffff);
+}
+body{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;padding-inline:clamp(16px,4vw,56px)}
+#view{padding-top:24px}
+h1,h2,h3,.brand,.big,.burn b{font-family:var(--titulo);letter-spacing:-.035em}
+h1{font-size:clamp(32px,4vw,52px);margin:0 0 18px}
+h2{font-size:24px}
+.brand b{font-size:24px;letter-spacing:-.045em}
+.brand b i{color:inherit}
+.xlink,#theme{background:none;border:none;color:var(--fg);font-size:14px}
+#cu-slot .cu-pill{font-family:var(--body)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:where(button,a):active{transform:scale(.97)}
+:where(button,a):hover{filter:brightness(.92)}
+:where(input,select,button,a){scroll-margin-block:88px}
+.card{padding:clamp(16px,2vw,26px);margin:16px 0}
+.inp{background:var(--surface);border-color:color-mix(in srgb,var(--muted) 55%,var(--surface))}
+.form{grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:20px}
+.field label{font-size:14px;color:var(--fg)}
+.field small{font-size:13px;line-height:1.4;margin-top:6px}
+.burn b{font-size:clamp(21px,2.4vw,32px)}
+.burn span{font-size:13px}
+#view[data-vista=calculadora]>.card:has(.form),.meal,.gasto{
+  background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0 28px
+}
+#datos .form{grid-template-columns:repeat(3,1fr)}
+#datos h2,.formulario h2{margin-bottom:16px}
+.polar{
+  --alto:clamp(370px,35vw,464px);
+  height:var(--alto);position:relative;isolation:isolate;overflow:hidden;
+  border-radius:26px;background:
+    radial-gradient(ellipse 35% 55% at 81% 24%,#5fffe744,transparent),
+    linear-gradient(var(--cielo),var(--horizonte) 49.9%,#147b9a 50%,#084367 57%,#041f3e 100%);
+}
+.paisaje{position:absolute;z-index:-1;height:100%;width:auto;left:71%;transform:translateX(-50%);overflow:visible}
+.cielo,.mar{position:absolute;left:5%;width:39%;display:flex;flex-direction:column;align-items:start}
+.cielo{bottom:57%}
+.cielo h1{font-size:clamp(35px,4.3vw,60px);letter-spacing:-.055em;line-height:1.04;margin:0}
+.cielo p{font-size:clamp(16px,1.4vw,19px);max-width:32ch;line-height:1.45;margin:14px 0 0;text-wrap:pretty}
+.mar{top:60%;color:white;gap:16px}
+.mar .btn{border:none;background:#a1f6f1;color:#042942;gap:20px;padding:13px 21px;border-radius:100px}
+.mar .btn:focus-visible{outline-color:white}
+.mar .btn span{font-size:21px;line-height:1}
+.diario strong{display:block;font-size:clamp(62px,7.6vw,106px);letter-spacing:-.015em}
+.diario h1{font:700 20px var(--body);letter-spacing:-.02em}
+.diario strong{font-family:var(--titulo);line-height:1}
+.datebar{gap:12px}
+.datebar button{height:34px;width:34px;border-radius:50%;font-size:20px}
+.datebar button:disabled{opacity:.55}
+.balance{font-size:15px}
+.balance b{font-size:21px}
+.macrodatos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4%;margin:20px 0}
+.mbar .lbl{font-size:16px}
+.mbar .num{font-family:var(--titulo);font-size:19px}
+.mbar .tr{height:6px;background:var(--line)}
+.macrodatos .small{grid-column:1/-1}
+.meal{margin:0;padding:14px 0}
+.meal h3{font-size:20px}
+@media(min-width:960px){
+  nav.tabs{position:static;display:flex;gap:6px;background:none;border:none;margin-left:1%}
+  nav.tabs a{display:flex;gap:6px;padding:8px 9px;min-height:42px;font-size:14px;border-radius:24px}
+  nav.tabs a[aria-current]{background:var(--surface-2)}
+  nav.tabs a svg{width:18px;height:18px}
+  nav.tabs a.add span.plus{margin:0;width:24px;height:24px;box-shadow:none}
+  .bar{min-height:72px;gap:14px}
+  .bienvenida .mar{top:62%}
+}
+@media(max-width:959px){
+  .paisaje{height:76%;top:12%;left:71%}
+  .mar{top:57%}
+  .mbar .lbl{flex-direction:column}
+}
+@media(max-width:719px){
+  #view{padding-top:14px}
+  .bar{gap:4px}
+  .brand{gap:4px}.brand b{font-size:19px}
+  .xlink{font-size:12px;padding-inline:5px}
+  #theme{width:32px}
+  #datos .form{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .polar{--alto:470px;border-radius:20px}
+  .cielo,.mar{width:100%;left:0;align-items:center;text-align:center;padding-inline:12px}
+  .cielo{top:25px;bottom:auto}
+  .cielo h1{font-size:clamp(30px,8.8vw,40px)}
+  .cielo p{font-size:15px;margin-top:9px;max-width:32ch}
+  .paisaje{left:50%;height:auto;width:min(99%,367px);top:50%;transform:translate(-50%,-50%)}
+  .mar{top:auto;bottom:24px}
+  .diario{--alto:510px}
+  .diario .cielo{top:9px}
+  .diario h1{font-size:16px}
+  .diario strong{font-size:52px;display:inline;margin-right:5px}
+  .diario .mar{gap:9px;bottom:15px}
+  .balance,.balance b{font-size:14px}
+  .macrodatos{gap:6px}.mbar .lbl,.mbar .num{font-size:13px}
+  .burn{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .entrada .emerge{animation:salir 1.5s both}
+  .entrada .ondas{animation:calma 1.6s both}
+}
+@keyframes salir{0%{transform:translateY(115px);opacity:0}55%{transform:translateY(-9px)}80%{transform:translateY(3px)}100%{transform:none}}
+@keyframes calma{0%{transform:translate(-36px,6px)}45%{transform:translate(18px,-3px)}75%{transform:translate(-8px,1px)}100%{transform:none}}
+
+@media(max-width:959px){header.top{backdrop-filter:none;background:var(--bg)}}
+.entry .th svg{width:23px}
+
+.toast{width:max-content;pointer-events:none}
+@media(min-width:960px) and (max-width:1080px){
+  .bar{gap:4px}
+  nav.tabs a{padding-inline:6px}
+}
+@media(min-width:720px) and (max-width:767px){
+  .cielo h1:not(.diario h1){font-size:32px}
+}
+@media(prefers-reduced-motion:no-preference){.previa .emerge{opacity:0}}

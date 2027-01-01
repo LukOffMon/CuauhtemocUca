@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
+const TYPES = {'.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json'};
 const FIXTURE = {id: 'r-fullbody-x3', name: 'full Body x3', note: '~> FullBody <~ · RIR 2 · CUAU', ex: [
   ['Matt Lats','UNI',[[8,'6','pl']]], ['Sagi Row','UNI',[[8,'5','pl']]], ['Kelsos','',[[8,'143','lb']]],
   ['ZapEChest','',[[6,'51','lb'],[8,'37','lb']]], ['Sagi Pullover','',[[8,'7','pl']]], ['TNF extension','UNI · H12',[[8,'64','lb']]],
@@ -351,6 +351,13 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FALLA'} 
   await p.goto(U + '?rt=' + encodeURIComponent(code)); await p.waitForTimeout(2600);
   const r20 = await p.evaluate(() => { const r = db.routines.filter(x => x.sbl === 'propia'); return [r.length, r[0]?.exercises.length > 2, r[0]?.exercises.filter(e => e.ss).length, location.search]; });
   check('importa la rutina diseñada con superseries', r20[0] === 1 && r20[1] && r20[2] === 2 && r20[3] === '', r20.join(' / '));
+
+  // 21. el cielo de la portada: una estrella por día entrenado en 28 días, y tocarla abre esa sesión
+  const r21 = await p.evaluate(() => { const e = n => [{name: 'Press de banca', sets: Array.from({length: n}, () => ({w: '60', reps: '8', done: true}))}];
+    const fin = [[30, 3], [5, 2], [1, 6]].map(([d, n], i) => ({id: 'cielo' + i, title: 'C' + i, date: dstr(addDays(pdate(today()), -d)), finished: 1, exercises: e(n)}));
+    const t = document.createElement('div'); t.innerHTML = cieloHTML(fin); const g = [...t.querySelectorAll('g[data-act="open"]')], k = x => +x.querySelector('.e').getAttribute('transform').match(/scale\(([\d.]+)/)[1];
+    return [g.map(x => x.dataset.id).join(), k(g[0]) < k(g[1]), t.querySelectorAll('.p').length]; });
+  check('cielo: cada estrella es una sesión y crece con el volumen', r21[0] === 'cielo1,cielo2' && r21[1] && r21[2] === 25, r21.join(' / '));
 
   check('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
   await browser.close();
